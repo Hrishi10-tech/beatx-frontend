@@ -1,0 +1,121 @@
+body {
+  background-color: var(--cui-tertiary-bg);
+}
+
+.wrapper {
+  width: 100%;
+  @include ltr-rtl("padding-left", var(--cui-sidebar-occupy-start, 0));
+  @include ltr-rtl("padding-right", var(--cui-sidebar-occupy-end, 0));
+  will-change: auto;
+  @include transition(padding .15s);
+}
+
+.header {
+  min-height: calc(4rem + 1px); /* Existing min-height */
+}
+
+// .extra-small-title {
+//   font-size: 0.0001rem !important; /* Adjust as needed */
+//   color: red !important; /* Change to your desired color */
+// }
+
+.sidebar-brand-full {
+  margin-left: 3px;
+}
+
+.sidebar-header {
+  .nav-underline-border {
+    --cui-nav-underline-border-link-padding-x: 1rem;
+    --cui-nav-underline-border-gap: 0;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: calc(4rem + 1px); // stylelint-disable-line function-disallowed-list
+  }
+}
+
+.sidebar-toggler {
+  @include ltr-rtl("margin-left", auto);
+}
+
+.sidebar-narrow,
+.sidebar-narrow-unfoldable:not(:hover) {
+  .sidebar-toggler {
+    display: none;
+  }
+}
+
+.card,
+.dropdown-menu,
+.footer,
+.sidebar {
+  background-color: white !important; // Set sidebar background to white
+  color: black; // Ensure text is visible against the white background
+}
+
+.sidebar-nav .nav-link {
+  color: black; // Default nav link text color
+  background-color: white; // Default background color
+  transition: color 0.15s, background-color 0.15s;
+  
+  .nav-icon {
+    color: black; // Default icon color
+    transition: color 0.15s;
+  }
+}
+
+.sidebar-nav .nav-link:hover {
+  color: white;
+  background-color: blue; // Blue background on hover
+  
+  .nav-icon {
+    color: white; // Icon color on hover
+  }
+}
+
+.sidebar-nav .nav-link.active {
+  color: white !important; // White text color when active
+  background-color: blue !important; // Blue background when active
+  
+  .nav-icon {
+    color: white !important; // White icon color when active
+  }
+}
+
+.rounded-content-card {
+  border-radius: 17px; /* Extra rounded corners */
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-outer-container {
+  background-color: #f8f9fa; /* Light gray background outside the sidebar */
+  padding: 1rem; /* Add some padding around the card */
+  height: 100vh; /* Ensure it takes the full viewport height */
+}
+
+.rounded-sidebar-card {
+  border-radius: 20px; /* Adjust for desired roundness */
+  overflow: hidden; /* Ensure content stays within rounded edges */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Optional shadow for depth */
+}
+
+
+@if $enable-dark-mode {
+  @include color-mode(dark) {
+    body {
+      background-color: var(--cui-dark-bg-subtle);
+    }
+
+    .sidebar {
+      background-color: var(--cui-body-bg) !important; // stylelint-disable-line
+      background-image: none !important; // stylelint-disable-line
+    }
+
+    .footer {
+      --cui-footer-bg: var(--cui-body-bg);
+    }
+  }
+}
