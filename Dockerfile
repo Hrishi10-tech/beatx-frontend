@@ -7,19 +7,24 @@ COPY . .
 COPY .build.env .env.production
 COPY .build.env .env
 
-# RUN npm cache clean --force
-RUN npm install --save --legacy-peer-deps
+RUN npm install
 RUN npm run build
 
 # Package stage
-# FROM node:18-alpine
+FROM node:18-alpine
 
-# WORKDIR /usr/src/app
+WORKDIR /usr/src/app
 
-# COPY package*.json .
-# RUN npm install --only=production
+COPY package*.json .
 
-# COPY --from=builder /usr/src/app .
+COPY --from=builder /usr/src/app/build ./build/
+COPY --from=builder /usr/src/app/public ./public/
+COPY --from=builder /usr/src/app/index.html ./index.html
+COPY --from=builder /usr/src/app/.env ./.env
+RUN npm install --only=production
+RUN npm install vite@5.4.10
+
+# RUN cd build && ls -la ./
 
 EXPOSE 3060
-CMD ["npm", "start"]
+CMD ["npm", "run", "serve"]
