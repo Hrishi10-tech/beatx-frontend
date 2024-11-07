@@ -30,9 +30,6 @@ dist/
 .parcel-cache
 *.tsbuildinfo
 
-# Storybook build output (if applicable)
-storybook-static
-
 # OS-specific files
 .DS_Store
 Thumbs.db
