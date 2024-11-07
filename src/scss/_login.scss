@@ -1,0 +1,78 @@
+/* Full height for the login page */
+.login-page {
+    height: 100vh; /* Full viewport height */
+  }
+  
+  /* Left side styling */
+  .login-left {
+    background-color: #003f7d; /* Optional: Background color */
+    width: 65%; /* Ensure it takes 65% of the width */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%; /* Full height within the viewport */
+  }
+  
+  /* Right side styling */
+  .login-right {
+    background-color: #f8f9fa; /* Light background */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%; /* Full height within the viewport */
+  }
+  
+  /* Illustration image styling */
+  .illustration-img {
+    width: 100%; /* Make it fill the width of the .login-left container */
+    height: auto; /* Maintain aspect ratio */
+    max-height: 100%; /* Ensure it doesn’t exceed the height of the container */
+    object-fit: contain; /* Make the image cover without distortion */
+  }
+  
+  /* Input field styling */
+  .input-field {
+    background-color: #113d7b !important; /* Darker blue background */
+    color: #ffffff !important; /* White text */
+    border: none !important;
+    padding: 0.4rem;
+    font-size: 0.85rem;
+    border-radius: 4px;
+    text-align: left; /* Ensures entered text is left-aligned */
+    padding-left: 1.5rem; /* Center-aligns placeholder text approximately */
+  }
+  
+  /* Center-align placeholder text */
+  .input-field::placeholder {
+    color: #ffffff !important;
+    padding-left: 1.5rem; /* Shift placeholder text towards center */
+    opacity: 1; /* Ensure full visibility */
+  }
+  
+  /* Styles when the input field is focused */
+.input-field:focus {
+    outline: none; /* Remove default outline */
+    background-color:  #113d7b !important; /* Keep background color consistent */
+    color: white !important; /* Keep text color consistent */
+  }
+  
+  /* Ensure that the input retains the styles even when filled */
+  .input-field:valid {
+    background-color:  #113d7b !important; /* Maintain dark blue background */
+    color: white !important; /* Maintain white text color */
+  }
+  /* Styling for login button */
+  .login-button {
+    background-color: #0058cbca;
+    color: #ffffff;
+    border: none;
+    padding: 0.4rem 1.25rem; /* Smaller padding for a compact button */
+    font-size: 0.85rem; /* Slightly smaller font size */
+    border-radius: 50px; /* Optional: rounded corners */
+  }
+  
+  .login-button:hover {
+    background-color: #517dbb; /* Darker hover color */
+  }
+  

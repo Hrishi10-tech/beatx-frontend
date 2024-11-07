@@ -1,0 +1,33 @@
+.c-toaster {
+    position: fixed;
+    top: 20px;  /* Adjust this value to move it further from the top */
+    right: 20px;  /* Adjust this value to move it further from the right */
+    z-index: 1050;  /* Ensure it sits above other elements */
+  }
+
+  .table-container {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+}
+
+.csmart-table thead th {
+    width: 150px; /* Set your desired width for columns */
+}
+
+.csmart-table tbody tr {
+    height: 50px; /* Set your desired height for rows */
+}
+
+.csmart-table tbody td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.table-header th {
+    white-space: nowrap; /* Prevent header text from wrapping */
+    overflow: hidden;    /* Hide overflow */
+    text-overflow: ellipsis; /* Add ellipsis for overflowed text */
+    color: gray;
+}
