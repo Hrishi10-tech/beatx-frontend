@@ -1,29 +1,21 @@
-# README #
+# iBeat Monitor Frontend
 
-This README would normally document whatever steps are necessary to get your application up and running.
+React.js based front end service.
 
-### What is this repository for? ###
+## Teamplate
+coreui - ***
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+**Installation Steps**
 
-### How do I get set up? ###
+1. Run `npm install`
+1. start backend server or use cloud backend service.
+1. clone `.env` to `.env.local` and change local variables
+1. run `npm run dev` to start the server @ `http://localhost:3060`
+1. now the server is started
+1. check [http://localhost:3060](http://localhost:3060) for `{ "s": 1 }` response
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+**Commands**
 
-### Contribution guidelines ###
-
-* Writing tests
-* Code review
-* Other guidelines
-
-### Who do I talk to? ###
-
-* Repo owner or admin
-* Other community or team contact
+- dev `npm run dev`
+- build `npm run build`
+- test `npm run dev`

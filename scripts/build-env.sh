@@ -1,0 +1,4 @@
+cat >>.build.env <<EOF
+PROFILE=${PROFILE}
+PUBLIC_API=${PUBLIC_API}
+EOF
