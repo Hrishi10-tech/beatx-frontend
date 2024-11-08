@@ -1,27 +1,27 @@
 {
-  "name": "@coreui/coreui-pro-react-admin-template",
-  "version": "5.2.0",
-  "description": "CoreUI PRO React Admin Template",
+  "name": "ibeat-monitor-fe",
+  "version": "1.0.0",
+  "description": "React.js based frontend monitor webapp",
+  "author": "B Bharath Kumar <bbharathkumarreddy96@gmail.com>",
   "config": {
     "theme": "modern",
     "zipPrefix": ".zip/coreui-pro-react-admin-template-theme",
     "bundler": "vite"
   },
-  "homepage": ".",
-  "bugs": {
-    "url": "https://github.com/coreui/coreui-pro-react-admin-template/issues"
-  },
   "repository": {
     "type": "git",
-    "url": "git@github.com:coreui/coreui-pro-react-admin-template.git"
+    "url": "git@git@bitbucket.org:ti-health/ibeat-monitor-fe.git"
   },
-  "license": "SEE LICENSE IN LICENSE",
-  "author": "The CoreUI Team (https://github.com/orgs/coreui/people)",
+  "private": true,
   "scripts": {
+    "dev": "vite --port 3060",
+    "start": "vite --port 3060",
     "build": "vite build",
+    "serve": "vite preview --port 3060",
     "lint": "eslint \"src/**/*.js\"",
-    "serve": "vite preview",
-    "start": "vite",
+    "prettier": "prettier --write .",
+    "docker": "sh scripts/docker-build.sh && sh scripts/docker-run.sh",
+    "docker-arm64": "sh scripts/docker-build-arm64.sh && sh scripts/docker-run.sh",
     "zip": "git archive -o $npm_package_config_zipPrefix-$npm_package_config_theme-$npm_package_config_bundler-v$npm_package_version.zip -9 HEAD"
   },
   "dependencies": {
@@ -69,6 +69,6 @@
     "postcss": "^8.4.47",
     "prettier": "3.3.3",
     "sass": "^1.79.3",
-    "vite": "^5.4.8"
+    "vite": "^5.4.10"
   }
 }
