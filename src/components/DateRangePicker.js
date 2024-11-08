@@ -4,7 +4,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { CFormCheck, CCol, CRow } from '@coreui/react-pro';
 
 const DateRangePicker = ({ dateRange, setDateRange }) => {
-  const [startDate, endDate] = dateRange;
+  const [startDate, endDate] = Array.isArray(dateRange) && dateRange.length === 2 ? dateRange : [null, null];
   const [showDatePicker, setShowDatePicker] = useState(false);
 
   const formattedDateRange = startDate && endDate

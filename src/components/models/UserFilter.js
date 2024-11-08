@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React ,{useState,useEffect} from 'react';
 import {
   CModal,
   CModalHeader,
@@ -12,110 +12,156 @@ import {
   CCol,
 } from '@coreui/react-pro';
 import DateRangePicker from '../DateRangePicker';
+import { getPractice } from 'src/service/admin.js'
+const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange,onSave }) => {
+  const [practiceOptions, setPracticeOptions] = useState([])
 
-const UserFilterModal = ({ isVisible, onClose }) => {
-  // State for Created Date range
-  const [createdDateRange, setCreatedDateRange] = useState([null, null]);
-  const [isCreatedDateChecked, setIsCreatedDateChecked] = useState(false);
+const userTypeOptions = [
+  { label: 'Device Admin', value: 'device_admin' },
+  { label: 'Practice Admin', value: 'practice_admin' },
+  {label:'Physician',value:'physician'},
+  {label:'Physician Assistant',value:'physician_assistant'},
+  {label:'Technician',value:'technician'}
+];
 
-  // State for Modified Date range
-  const [modifiedDateRange, setModifiedDateRange] = useState([null, null]);
-  const [isModifiedDateChecked, setIsModifiedDateChecked] = useState(false);
+useEffect(() => {
+  const fetchPracticeNames = async () => {
+    const { practice } = await getPractice()
+    setPracticeOptions(practice) // Set practice names as options
+  }
+  fetchPracticeNames()
+}, [])
+  const handleChange = (filterKey, value) => {
+    onFilterChange({ ...filters, [filterKey]: value });
+  };
 
-  const handleReset = () => {
-    setCreatedDateRange([null, null]);
-    setModifiedDateRange([null, null]);
-    setIsCreatedDateChecked(false);
-    setIsModifiedDateChecked(false);
+  const handleCheckboxChange = (filterKey) => {
+    onFilterChange({ ...filters, [filterKey]: !filters[filterKey] });
+  };
+
+  const handleSave = () => {
+    onSave(); // Apply filters when Save is clicked
   };
 
   return (
-    <>
-      {/* Modal */}
-      <CModal visible={isVisible} onClose={onClose} alignment="end" size="md">
-        <CModalHeader>
-        </CModalHeader>
-        <CModalBody>
+    <CModal visible={isVisible} onClose={onClose} alignment="end" size="md">
+      <CModalHeader></CModalHeader>
+      <CModalBody>
         <CRow className="mb-3 d-flex justify-content-between">
-    <CCol>
-      <CModalTitle className="font-weight-bold">Filter</CModalTitle>
-    </CCol>
-    <CCol className="text-end">
-    <span
-        onClick={handleReset}
-        style={{ cursor: 'pointer', color: 'blue' }}
-      >
-        Reset all
-      </span>
-    </CCol>
-  </CRow>
-          {/* User Type */}
-          <CRow className="mb-3">
-            <CCol>
-            <CFormCheck label={<span className="font-weight-bold">User Type</span>} />
-              <CFormSelect aria-label="User Type">
-                <option>Select one</option>
-                {/* Add options here */}
-              </CFormSelect>
-            </CCol>
-          </CRow>
+          <CCol>
+            <CModalTitle className="font-weight-bold">Filter</CModalTitle>
+          </CCol>
+          <CCol className="text-end">
+            <span
+              onClick={() => onFilterChange({ userType: '', isUserTypeChecked: false,practice:'',isPracticeChecked:false })}
+              style={{ cursor: 'pointer', color: 'blue' }}
+            >
+              Reset all
+            </span>
+          </CCol>
+        </CRow>
 
-          {/* Practice and Monitoring Centre */}
-          <CRow className="mb-3">
-            <CCol>
-              <CFormCheck label={<span className="font-weight-bold">Practice</span>} />
-              <CFormSelect aria-label="Practice Select">
-                <option>Select one</option>
-                {/* Add options here */}
-              </CFormSelect>
-            </CCol>
-            <CCol>
-              <CFormCheck label={<span className="font-weight-bold">Monitoring Centre</span>} />
-              <CFormSelect aria-label="Monitoring Centre Select">
-                <option>Select one</option>
-                {/* Add options here */}
-              </CFormSelect>
-            </CCol>
-          </CRow>
+        <CRow className="mb-3">
+  <CCol>
+    <CFormCheck
+      // label={<span className="font-weight-bold">User Type</span>}
+      checked={filters.isUserTypeChecked}
+      onChange={() => handleCheckboxChange('isUserTypeChecked')}
+      style={{ borderColor: 'black' }} 
+    />
+    {/* Only render the label and dropdown side by side when the checkbox is checked */}
+      <CRow className="mb-3">
+        <CCol xs="4"> {/* Set width for the label */}
+          <label className="font-weight-bold">User Type</label>
+        </CCol>
+        <CCol xs="8"> {/* Set width for the dropdown */}
+          <CFormSelect
+            aria-label="User Type"
+            value={filters.userType}
+            onChange={(e) => handleChange('userType', e.target.value)}
+            disabled={!filters.isUserTypeChecked} 
+          >
+            <option value="">Select one</option>
+            {userTypeOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </CFormSelect>
+        </CCol>
+      </CRow>
+  </CCol>
+</CRow>
 
-          {/* Created Date and Modified Date Range Pickers Side by Side */}
-          <CRow className="mb-3">
-            <CCol>
-              <CFormCheck
-                label={<span className="font-weight-bold">Created Date</span>}
-                checked={isCreatedDateChecked}
-                onChange={() => setIsCreatedDateChecked(!isCreatedDateChecked)}
+
+         {/* Practice */}
+         <CRow className="mb-3">
+          <CCol>
+            <CFormCheck
+              label={<span className="font-weight-bold">Practice</span>}
+              checked={filters.isPracticeChecked}
+              onChange={() => handleCheckboxChange('isPracticeChecked')}
+              style={{ borderColor: 'black' }} 
+            />
+              <CFormSelect
+                aria-label="Practice"
+                value={filters.practice}
+                onChange={(e) => handleChange('practice', e.target.value)}
+                disabled={!filters.isPracticeChecked} // Disable when checkbox is not checked
+              >
+                
+                <option value="">Select one</option>
+                {practiceOptions.map((practiceName, index) => (
+              <option key={index} value={practiceName}>
+                {practiceName}
+              </option>
+            ))}
+              </CFormSelect>
+          </CCol>
+        </CRow>
+
+        {/* Created Date Range */}
+        <CRow className="mb-3">
+          <CCol>
+            <CFormCheck
+              label={<span className="font-weight-bold">Created Date</span>}
+              checked={filters.isCreatedDateChecked}
+              onChange={() => handleCheckboxChange('isCreatedDateChecked')}
+              style={{ borderColor: 'black' }} 
+            />
+            {filters.isCreatedDateChecked && (
+              <DateRangePicker
+                dateRange={filters.createdDateRange}
+                setDateRange={(range) => handleChange('createdDateRange', range)}
+                disabled={!filters.isCreatedDateChecked}
               />
-              {isCreatedDateChecked && (
-                <DateRangePicker
-                  dateRange={createdDateRange}
-                  setDateRange={setCreatedDateRange}
-                />
-              )}
-            </CCol>
-            <CCol>
-              <CFormCheck
-                label={<span className="font-weight-bold">Modified Date</span>}
-                checked={isModifiedDateChecked}
-                onChange={() => setIsModifiedDateChecked(!isModifiedDateChecked)}
+             )}
+          </CCol>
+
+          {/* Modified Date Range */}
+          <CCol>
+            <CFormCheck
+              label={<span className="font-weight-bold">Modified Date</span>}
+              checked={filters.isupdatedDateChecked}
+              onChange={() => handleCheckboxChange('isupdatedDateChecked')}
+              style={{ borderColor: 'black' }} 
+            />
+            {filters.isupdatedDateChecked && (
+              <DateRangePicker
+                dateRange={filters.updatedDateRange}
+                setDateRange={(range) => handleChange('updatedDateRange', range)}
               />
-              {isModifiedDateChecked && (
-                <DateRangePicker
-                  dateRange={modifiedDateRange}
-                  setDateRange={setModifiedDateRange}
-                />
-              )}
-            </CCol>
-          </CRow>
-        </CModalBody>
-        <CModalFooter>
-          <CButton color="secondary" onClick={onClose}>
-            Cancel
-          </CButton>
-          <CButton color="primary">Save</CButton>
-        </CModalFooter>
-      </CModal>
-    </>
+            )}
+          </CCol>
+        </CRow>
+      </CModalBody>
+      <CModalFooter>
+        <CButton color="secondary" onClick={onClose}>
+          Cancel
+        </CButton>
+        <CButton color="primary" onClick={handleSave}>Save</CButton>
+      </CModalFooter>
+    </CModal>
   );
 };
 

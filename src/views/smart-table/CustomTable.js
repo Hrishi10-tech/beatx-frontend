@@ -1,39 +1,45 @@
+// src/components/CustomTable.js
 import React, { useEffect, useState } from 'react';
 import { CSmartTable, CFormCheck, CPagination, CPaginationItem } from '@coreui/react-pro';
-import CIcon from '@coreui/icons-react'
+import CIcon from '@coreui/icons-react';
 import { cilInfo } from '@coreui/icons';
 
-const CustomTable = ({ apiFunction, apiQueryParams = {}, apiBodyParams = {}, columns, searchQuery }) => {
+const CustomTable = ({
+    apiFunction,                  // Dynamic API function passed from parent
+    apiQueryParams = {},          // API query parameters (pagination, search query, etc.)
+    apiBodyParams = {},           // API body parameters (if any)
+    columns,                      // Table columns
+    searchQuery,                  // Search query for filtering data
+    pagination = { currentPage: 1, itemsPerPage: 10 },  // Default pagination
+}) => {
     const [data, setData] = useState([]);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(5);
     const [totalItems, setTotalItems] = useState(0);
     const [selectedRows, setSelectedRows] = useState(new Set());
 
     const fetchData = async () => {
         try {
-            const response = await apiFunction({
-                page: currentPage,
-                limit: itemsPerPage,
-                queryParams: { ...apiQueryParams },
-                bodyParams: { ...apiBodyParams },
-            });
-            setData(response);
-            setTotalItems(10);
+            console.log(apiQueryParams)
+            const response = await apiFunction({ ...apiQueryParams, ...pagination, ...apiBodyParams }); // Pass parameters dynamically
+            console.log(response)
+            setData(response.users); // Assuming response has users data
+            setTotalItems(response.totalCount); // Assuming response has total count
         } catch (error) {
             console.error("Failed to fetch data", error);
         }
     };
 
     useEffect(() => {
+        console.log("API Query Params:", apiQueryParams); 
         fetchData();
-    }, [currentPage, itemsPerPage, apiQueryParams, apiBodyParams]);
+    }, [pagination.currentPage,pagination.itemsPerPage,apiQueryParams]); // Re-fetch data when params change
 
-    const totalPages = Math.ceil(totalItems / itemsPerPage);
+    const totalPages = Math.ceil(totalItems / pagination.itemsPerPage);
 
     const handlePageChange = (newPage) => {
         if (newPage >= 1 && newPage <= totalPages) {
-            setCurrentPage(newPage);
+            setSelectedRows(new Set()); // Clear selected rows when changing page
+            pagination.currentPage = newPage;
+            fetchData();
         }
     };
 
@@ -48,21 +54,17 @@ const CustomTable = ({ apiFunction, apiQueryParams = {}, apiBodyParams = {}, col
             return newSelected;
         });
     };
-    console.log(data)
-  // Filter data by search query, checking username, first name, or last name
-  const filteredData = data.filter((item) => {
-    const searchLower = searchQuery.toLowerCase().trim();
-  
-    // Check if search query matches username, firstname, or lastname
-    const checkUsername = item.username && item.username.toLowerCase().includes(searchLower);
-    const checkFirstName = item.firstname && item.firstname.toLowerCase().includes(searchLower);
-    const checkMiddleName = item.middlename && item.middlename.toLowerCase().includes(searchLower);
-    const checkLastName = item.lastname && item.lastname.toLowerCase().includes(searchLower);
-  
-    // Return true if any of the checks match
-    return checkUsername || checkFirstName || checkMiddleName|| checkLastName;
-  });
-  
+
+    // Filter data by search query
+    const filteredData = data.filter((item) => {
+        const searchLower = searchQuery.toLowerCase().trim();
+        return (
+            item.username && item.username.toLowerCase().includes(searchLower) ||
+            item.firstname && item.firstname.toLowerCase().includes(searchLower) ||
+            item.middlename && item.middlename.toLowerCase().includes(searchLower) ||
+            item.lastname && item.lastname.toLowerCase().includes(searchLower)
+        );
+    });
 
     return (
         <div className="table-container">
@@ -73,14 +75,14 @@ const CustomTable = ({ apiFunction, apiQueryParams = {}, apiBodyParams = {}, col
                     select: (item) => (
                         <td>
                             <CFormCheck
-                                checked={selectedRows.has(item.id)} // Assuming each item has a unique 'id'
+                                checked={selectedRows.has(item.id)}
                                 onChange={() => toggleRowSelection(item.id)}
-                                onClick={(e) => e.stopPropagation()} // Prevent event from bubbling up to the row
+                                onClick={(e) => e.stopPropagation()} // Prevent event from bubbling up
                             />
                         </td>
                     ),
                     role: (item) => (
-                        <td style={{ fontWeight: 'bold' }}>{item.role}</td> // Make item bold
+                        <td style={{ fontWeight: 'bold' }}>{item.role}</td> // Example of scoped column
                     ),
                     info: () => (
                         <td>
@@ -89,28 +91,28 @@ const CustomTable = ({ apiFunction, apiQueryParams = {}, apiBodyParams = {}, col
                     ),
                 }}
                 tableProps={{
-                    className: 'csmart-table table-header'
+                    className: 'csmart-table table-header',
                 }}
             />
 
-            {/* Custom pagination layout */}
+            {/* Custom Pagination Layout */}
             <div className="pagination-container d-flex align-items-center justify-content-between mt-3">
                 <div className="pagination-info">
-                    {`${(currentPage - 1) * itemsPerPage + 1} - ${
-                        Math.min(currentPage * itemsPerPage, totalItems)
+                    {`${(pagination.currentPage - 1) * pagination.itemsPerPage + 1} - ${
+                        Math.min(pagination.currentPage * pagination.itemsPerPage, totalItems)
                     } of ${totalItems} items`}
                 </div>
 
                 <CPagination align="end">
                     <CPaginationItem
-                        onClick={() => handlePageChange(currentPage - 1)}
-                        disabled={currentPage === 1}
+                        onClick={() => handlePageChange(pagination.currentPage - 1)}
+                        disabled={pagination.currentPage === 1}
                     >
                         Previous
                     </CPaginationItem>
                     <CPaginationItem
-                        onClick={() => handlePageChange(currentPage + 1)}
-                        disabled={currentPage === totalPages}
+                        onClick={() => handlePageChange(pagination.currentPage + 1)}
+                        disabled={pagination.currentPage === totalPages}
                     >
                         Next
                     </CPaginationItem>
