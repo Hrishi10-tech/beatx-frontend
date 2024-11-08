@@ -5,7 +5,7 @@ const userColumns=[
     {key: 'select', label: '' },
     {key:'role', label:'User role'},
     {key:'firstname',label:'First Name'},
-    {key:'middlename',label:'Middle Name'},
+    // {key:'middlename',label:'Middle Name'},
     {key:'lastname',label:'Last Name'},
     {key:'username',label:'User Name'},
     {key:'contactEmail',label:'Email ID'},

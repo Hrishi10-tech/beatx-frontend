@@ -15,6 +15,18 @@ const Dashboard = () => {
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
   };
+  const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
+  const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
+
+  const handleFilterChange = (updatedFilters) => {
+    setTempFilters(updatedFilters); // Track changes within modal
+  }
+
+  const applyFilters = () => {
+    setFilters(tempFilters); // Apply filters to table
+    setUserFilterModalVisible(false); // Close modal
+  }
+
   return (
     <CCard className="rounded-content-card">
       <CCardBody>
@@ -41,12 +53,19 @@ const Dashboard = () => {
 
       {/* Modal Component */}
       <AddUserModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)} />
-      <UserFilterModal isVisible={UserFiltermodalVisible} onClose={() => setUserFilterModalVisible(false)} />
+       {/* Filter Modal */}
+       <UserFilterModal
+        isVisible={UserFiltermodalVisible}
+        onClose={() => setUserFilterModalVisible(false)}
+        filters={tempFilters}
+        onFilterChange={handleFilterChange}
+        onSave={applyFilters} // Pass onSave for applying filters
+      />
+
           </div>
         </div>
-
         {/* Table */}
-        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} />
+        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters}/>
       </CCardBody>
     </CCard>
   )

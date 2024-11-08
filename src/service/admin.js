@@ -8,20 +8,46 @@ const toPascalCase = (str) => {
         .join(' ');
 };
 
-export const getUsers = async (page,limit) => {
+export const getUsers = async ({currentPage,itemsPerPage,userType,practice,createdDateRange,updatedDateRange}) => {
+   // Check if createdDateRange is a valid array with two elements
+   let createdStartDate = null;
+   let createdEndDate = null;
+   let updatedEndDate=null;
+   let updatedStartDate=null;
+   
+   if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+    createdStartDate = createdDateRange[0] ? createdDateRange[0].toISOString().split('T')[0] : null;
+    createdEndDate = createdDateRange[1] ? createdDateRange[1].toISOString().split('T')[0] : null;
+  }
+
+    
+  if (Array.isArray(updatedDateRange) && updatedDateRange.length === 2) {
+    updatedStartDate = updatedDateRange[0] ? updatedDateRange[0].toISOString().split('T')[0] : null;
+    updatedEndDate = updatedDateRange[1] ? updatedDateRange[1].toISOString().split('T')[0] : null;
+  }
+
       const response = await apiClient.get('/admin/user', { 
-        // params:{page,limit}
-       });
-      return response.data.map(user => ({
-        id:user.id,
-        role:toPascalCase(user.userType) ,
-        firstname: user.firstname,
-        middlename: user.middlename,
-        lastname:user.lastname,
-        username:user.username,
-        contactEmail:user.contactEmail,
-        phone:user.phone,
-        createdAt:user.createdAt,
-        updatedAt:user.updatedAt
-      }))
+        params:{
+          page:currentPage,
+          limit:itemsPerPage,
+          userType,
+          practice,
+          createdStartDate,
+          createdEndDate,
+          updatedEndDate,
+          updatedStartDate
+        }
+       })
+       console.log(response)
+      return {
+        users:response.data.user,
+        totalCount: response.data.total
+      }
+}
+
+export const getPractice = async () => {
+  const response = await apiClient.get('/admin/practice')
+  return {
+    practice: response.data.map((item) => item.name)
+  }
 }
