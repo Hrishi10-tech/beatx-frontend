@@ -23,8 +23,7 @@ COPY --from=builder /usr/src/app/index.html ./index.html
 COPY --from=builder /usr/src/app/.env ./.env
 RUN npm install --only=production
 RUN npm install vite@5.4.10
-
-# RUN cd build && ls -la ./
+RUN npm install serve
 
 EXPOSE 3060
-CMD ["npm", "run", "serve"]
+CMD ["npx", "serve", "-s", "build", "-l", "3060"]
