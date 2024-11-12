@@ -27,8 +27,7 @@ const App = () => {
   const storedTheme = useSelector((state) => state.theme)
 
   const isAuthenticated = !!localStorage.getItem('IdToken');
-  console.log(localStorage.getItem('IdToken'))
-
+ 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href.split('?')[1])
     const theme = urlParams.get('theme') && urlParams.get('theme').match(/^[A-Za-z0-9\s]+/)[0]

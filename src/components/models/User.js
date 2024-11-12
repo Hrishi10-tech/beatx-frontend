@@ -1,137 +1,311 @@
-import React, { useState } from 'react'
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol } from '@coreui/react-pro'
+import React, { useState, useEffect } from 'react'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
 import { cilPlus } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
+import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation} from 'src/service/admin.js'
+import useToast from 'src/utils/toast.js';
+import AddPracticeModal from 'src/components/models/Practice.js'
+import AddMonitoringCenterModal from 'src/components/models/MonitoringCenter.js'
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
 
-const AddUserModal = ({ isVisible, onClose }) => {
+const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const [userType, setUserType] = useState('')
+  const [practiceOptions, setPracticeOptions] = useState([])
+  const [practiceLocationOptions, setPracticeLocationOptions] = useState([])
+  const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
+  const [monitoringCenterLocationOptions, setMonitoringCenterLocationOptions] = useState([])
+  const { showToast, renderToasts } = useToast();
+  const [PracticeModalVisible, setPracticeModalVisible] = useState(false)
+  const [MonitoringCenterModalVisible, setMonitoringCenterModalVisible] = useState(false)
+  const initialFormData={
+    roleId: null,
+    practiceId: null,
+    practiceLocationId: null,
+    username: '',
+    password: '',
+    firstname: '',
+    lastname: '',
+    phone: '',
+    contactEmail: '',
+    countryCode: 'IN', // Default to India
+    dialCode: '+91',
+    monitoringCenterId:null,
+    monitoringCenterLocationsId:null // Default dial code for India
+  }
+  const [formData, setFormData] = useState(initialFormData)
 
-  const handleUserTypeChange = (e) => {
-    setUserType(e.target.value)
+  const fetchPractices = async () => {
+    const response = await getPractice()
+    setPracticeOptions(response.map(practice => ({ label: practice.name, value: practice.id })))
   }
 
+  const fetchMonitoringCenter = async () => {
+    const response = await getMonitoringCenter()
+    setMonitoringCenterOptions(response.map(practice => ({ label: practice.name, value: practice.id })))
+  }
+
+
+  useEffect(() => {
+    fetchPractices()
+    fetchMonitoringCenter()
+  }, [])
+
+  const userTypes = [
+    { label: 'Practice Admin', value: 5 },
+    { label: 'Device Admin', value: 6 },
+    { label: 'Physician', value: 2 },
+    { label: 'Physician Assistant', value: 3 },
+    { label: 'Technician', value: 4 }
+  ]
+
+  const handleUserTypeChange = (e) => {
+    const selectedRole = userTypes.find(type => type.value === parseInt(e.target.value))
+    setUserType(selectedRole?.label || '')
+    setFormData({ ...formData, roleId: e.target.value })
+  }
+
+  const handlePracticeChange = async (e) => {
+    const practiceId = e.target.value
+    setFormData({ ...formData, practiceId })
+
+    if (practiceId) {
+      const response = await getPracticeLocation(practiceId)
+      setPracticeLocationOptions(
+        response.map(location => ({ label: location.name, value: location.id }))
+      )
+    }
+  }
+
+  const handleMonitoringCenterChange = async (e) => {
+    const monitoringCenterId = e.target.value
+    setFormData({ ...formData, monitoringCenterId })
+
+    if (monitoringCenterId) {
+      const response = await getMonitoringCenterLocation(monitoringCenterId)
+      setMonitoringCenterLocationOptions(
+        response.map(location => ({ label: location.name, value: location.id }))
+      )
+    }
+  }
+
+  const handleInputChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value })
+  }
+
+  const validateFields = () => {
+    const requiredFields = ['roleId', 'username', 'password', 'firstname', 'lastname', 'phone', 'contactEmail']
+    for (const field of requiredFields) {
+      if (!formData[field]) {
+        alert(`${field} is required.`)
+        return false
+      }
+    }
+    return true
+  }
+
+  const cleanFormData = (data) => {
+    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
+  };
+
+  const handleSubmit = async () => {
+    if (!validateFields()) return
+
+    try {
+      const cleanedData = cleanFormData(formData);
+      await addUsers(cleanedData)
+      showToast('User created successfully');
+      onUserCreated()  // Notify the parent component
+      onClose()
+      setFormData(initialFormData)
+    } catch (error) {
+      if (error.response && error.response.data) {
+        const errorData = error.response.data;
+
+        if (Array.isArray(errorData.message)) {
+            // Handle validation errors
+            errorData.message.forEach((err) => {
+                showToast(err.message);
+            });
+        } else {
+            // Handle general error messages
+            showToast(errorData.message || 'An error occurred');
+        }
+    } else {
+        // Network or unexpected errors
+        showToast('An unexpected error occurred');
+    }
+}
+    }
+
   return (
-    <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
-      <CModalHeader className="border-0">
-        <h5 className="modal-title">Add New User</h5>
-      </CModalHeader>
-      <CModalBody>
-        <CForm>
-          {/* User Type Field */}
-          <CRow className="mb-3">
-            <CCol>
-              <CFormSelect label="User Type" required onChange={handleUserTypeChange}>
-                <option>Select one</option>
-                <option value="Practice Admin">Practice Admin</option>
-                <option value="Device Admin">Device Admin</option>
-                <option value="Physician">Physician</option>
-                <option value="Physician Assistant">Physician Assistant</option>
-                <option value="Technician">Technician</option>
-              </CFormSelect>
-            </CCol>
-          </CRow>
+    <>
+     {/* <CToaster push={
+        toastVisible && (
+          <CToast autohide={true} delay={3000} visible={true} onClose={() => setToastVisible(false)}>
+            <CToastBody>User created successfully!</CToastBody>
+          </CToast>
+        )
+      } /> */}
+      {renderToasts()}
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
+        <CModalHeader className="border-0">
+          <h5 className="modal-title">Add New User</h5>
+        </CModalHeader>
+        <CModalBody>
+          <CForm>
+            <CRow className="mb-3">
+              <CCol>
+                <CFormLabel> 
+                  User Type<span className="text-danger">*</span>
+                </CFormLabel>
+                <CFormSelect required onChange={handleUserTypeChange}>
+                  <option>Select one</option>
+                  {userTypes.map(type => (
+                    <option key={type.value} value={type.value}>{type.label}</option>
+                  ))}
+                </CFormSelect>
+              </CCol>
+            </CRow>
 
-          {/* Conditionally Render Practice and Practice Locations */}
-          {(userType === 'Practice Admin' || userType === 'Physician' || userType === 'Device Admin' || userType === 'Physician Assistant') && (
-            <>
-              <CRow className="mb-3">
-                <CCol>
-                  <CFormSelect label="Practice" required>
-                    <option>Practice</option>
-                    <option value="practice1">Practice 1</option>
-                    <option value="practice2">Practice 2</option>
-                  </CFormSelect>
-                </CCol>
-                   {/* Centered and Rounded Button */}
-                <CCol xs="auto" className="d-flex align-items-end justify-content-center">
-                  <CButton
-                    className="rounded-circle d-flex align-items-center justify-content-center"
-                    style={{ width: '40px', height: '40px', border: '2px solid black', }}
-                >
-                 <CIcon icon={cilPlus} />
-                 </CButton>
-                </CCol>
-                <CCol>
-                  <CFormSelect label="Practice Locations" required>
-                    <option>Practice Locations</option>
-                    <option value="location1">Location 1</option>
-                    <option value="location2">Location 2</option>
-                  </CFormSelect>
-                </CCol>
-              </CRow>
-            </>
-          )}
+            {(userType === 'Practice Admin' || userType === 'Physician' || userType === 'Physician Assistant') && (
+              <>
+                <CRow className="mb-3">
+                  <CCol>
+                    <CFormLabel>
+                      Practice<span className="text-danger">*</span>
+                    </CFormLabel>
+                    <CFormSelect required onChange={handlePracticeChange}>
+                      <option>Select Practice</option>
+                      {practiceOptions.map(option => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </CFormSelect>
+                  </CCol>
+                  <CCol xs="auto" className="d-flex align-items-end justify-content-center">
+                    <CButton
+                      className="rounded-circle d-flex align-items-center justify-content-center"
+                      style={{ width: '40px', height: '40px', border: '2px solid black' }}
+                      onClick={() => setPracticeModalVisible(true)}
+                    >
+                      <CIcon icon={cilPlus} />
+                    </CButton>
+                  </CCol>
+                  <CCol>
+                    <CFormLabel>
+                      Practice Locations<span className="text-danger">*</span>
+                    </CFormLabel>
+                    <CFormSelect required name="practiceLocationId" onChange={handleInputChange}>
+                      <option>Select Location</option>
+                      {practiceLocationOptions.map(option => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </CFormSelect>
+                  </CCol>
+                </CRow>
+              </>
+            )}
 
-           {(userType === 'Technician') && (
-            <>
-              <CRow className="mb-3">
-                <CCol>
-                  <CFormSelect label="Monitoring Center" required>
-                    <option>Monitoring Center</option>
-                    <option value="practice1">Practice 1</option>
-                    <option value="practice2">Practice 2</option>
-                  </CFormSelect>
-                </CCol>
-                   {/* Centered and Rounded Button */}
-                <CCol xs="auto" className="d-flex align-items-end justify-content-center">
-                  <CButton
-                    className="rounded-circle d-flex align-items-center justify-content-center"
-                    style={{ width: '40px', height: '40px', border: '2px solid black', }}
-                >
-                 <CIcon icon={cilPlus} />
-                 </CButton>
-                </CCol>
-                <CCol>
-                  <CFormSelect label="Monitoring Center Location" required>
-                    <option>Monitoring Center Location</option>
-                    <option value="location1">Location 1</option>
-                    <option value="location2">Location 2</option>
-                  </CFormSelect>
-                </CCol>
-              </CRow>
-            </>
-          )}
+            {(userType === 'Technician') && (
+              <>
+                <CRow className="mb-3">
+                  <CCol>
+                    <CFormLabel>
+                      Monitoring Center<span className="text-danger">*</span>
+                    </CFormLabel>
+                    <CFormSelect required onChange={handleMonitoringCenterChange}>
+                      <option>Select Practice</option>
+                      {monitoringCenterOptions.map(option => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </CFormSelect>
+                  </CCol>
+                  <CCol xs="auto" className="d-flex align-items-end justify-content-center">
+                    <CButton
+                      className="rounded-circle d-flex align-items-center justify-content-center"
+                      style={{ width: '40px', height: '40px', border: '2px solid black' }}
+                      onClick={() => setMonitoringCenterModalVisible(true)}
+                    >
+                       <CIcon icon={cilPlus} />
+                    </CButton>
+                  </CCol>
+                  <CCol>
+                    <CFormLabel>
+                      Monitoring Center Location<span className="text-danger">*</span>
+                    </CFormLabel>
+                    <CFormSelect required name="practiceLocationId" onChange={handleInputChange}>
+                      <option>Select Location</option>
+                      {monitoringCenterLocationOptions.map(option => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </CFormSelect>
+                  </CCol>
+                </CRow>
+              </>
+            )}
 
-          {/* First and Last Name */}
-          <CRow className="mb-3">
-            <CCol>
-              <CFormInput label="First Name" required />
-            </CCol>
-            <CCol>
-              <CFormInput label="Last Name" required />
-            </CCol>
-          </CRow>
+            <CRow className="mb-3">
+              <CCol>
+                <CFormLabel>First Name<span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="firstname" onChange={handleInputChange} />
+              </CCol>
+              <CCol>
+                <CFormLabel>Last Name<span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="lastname" onChange={handleInputChange} />
+              </CCol>
+            </CRow>
 
-          {/* Contact Number and Email ID */}
-          <CRow className="mb-3">
+            <CRow className="mb-3">
             <CCol>
-              <CFormInput label="Contact Number" placeholder="+91" required />
-            </CCol>
-            <CCol>
-              <CFormInput label="Email ID" type="email" required />
-            </CCol>
-          </CRow>
+      <CFormLabel>
+        Contact Number<span className="text-danger">*</span>
+      </CFormLabel>
+      <div style={{ display: 'flex', alignItems: 'center' }}>
+      <PhoneInput
+                 country={'in'} // Default country set to India
+                 name="phone"
+                 value={formData.phone}
+                 onChange={(value) => {
+                    // value is the phone number string from PhoneInput
+                    setFormData({ ...formData, phone: value });
+                  }}
+                 enableSearch={true} // Allows searching for country by name
+                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
+                 countryCodeEditable={false} // Disables editing the dial code
+             />
+            </div>
+    </CCol>
+              <CCol>
+                <CFormLabel>Email ID<span className="text-danger">*</span></CFormLabel>
+                <CFormInput type="email" required name="contactEmail" onChange={handleInputChange} />
+              </CCol>
+            </CRow>
 
-          {/* Username and Password */}
-          <CRow className="mb-3">
-            <CCol>
-              <CFormInput label="User Name" required />
-            </CCol>
-            <CCol>
-              <CFormInput label="Password" type="password" required />
-            </CCol>
-          </CRow>
-        </CForm>
-      </CModalBody>
-      <CModalFooter className="d-flex justify-content-between">
-        <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={onClose}>
-          Cancel
-        </CButton>
-        <CButton color="primary" style={{ width: '150px' }} onClick={() => { /* Add logic for form submission */ }}>
-          Confirm
-        </CButton>
-      </CModalFooter>
-    </CModal>
+            <CRow className="mb-3">
+              <CCol>
+                <CFormLabel>User Name<span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="username" onChange={handleInputChange} />
+              </CCol>
+              <CCol>
+                <CFormLabel>Password<span className="text-danger">*</span></CFormLabel>
+                <CFormInput type="password" required name="password" onChange={handleInputChange} />
+              </CCol>
+            </CRow>
+          </CForm>
+        </CModalBody>
+        <CModalFooter className="d-flex justify-content-between">
+          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={onClose}>
+            Cancel
+          </CButton>
+          <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
+            Confirm
+          </CButton>
+          {/* {renderToasts()} */}
+        </CModalFooter>
+      </CModal>
+      <AddPracticeModal isVisible={PracticeModalVisible} onClose={() => setPracticeModalVisible(false)}   fetchPracticesList={fetchPractices}/>
+      <AddMonitoringCenterModal isVisible={MonitoringCenterModalVisible} onClose={() => setMonitoringCenterModalVisible(false)}/>
+    </>
   )
 }
 

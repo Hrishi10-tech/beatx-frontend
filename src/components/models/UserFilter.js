@@ -26,11 +26,13 @@ const userTypeOptions = [
 
 useEffect(() => {
   const fetchPracticeNames = async () => {
-    const { practice } = await getPractice()
-    setPracticeOptions(practice) // Set practice names as options
+    const practiceData = await getPractice()
+    const practiceOptions = practiceData.map(item => item.name) 
+    setPracticeOptions(practiceOptions)
   }
   fetchPracticeNames()
 }, [])
+
   const handleChange = (filterKey, value) => {
     onFilterChange({ ...filters, [filterKey]: value });
   };

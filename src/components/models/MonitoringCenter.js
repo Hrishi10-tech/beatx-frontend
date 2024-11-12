@@ -1,0 +1,250 @@
+import React, { useState, useEffect } from 'react'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol,CFormLabel } from '@coreui/react-pro'
+import { getMonitoringCenter, addMonitoringCenter } from 'src/service/admin.js'
+import useToast from 'src/utils/toast.js';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
+
+const AddMonitoringCenterModal = ({ isVisible, onClose}) => {
+  const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
+  const { showToast, renderToasts } = useToast();
+  const initialFormData={
+    name:'',
+    phone:'',
+    primaryContactPhone:'',
+    secondaryContactPhone:'',
+    primaryContactName:'',
+    secondaryContactName:'',
+    primaryContactEmail:'',
+    secondaryContactEmail:'',
+    address1:'',
+    address2:'',
+    state:'',
+    city:'',
+    country:'',
+    zipcode:'',
+    monitoringCenterId:null
+  }
+  const [formData, setFormData] = useState(initialFormData)
+
+  const fetchMonitoringCenter = async () => {
+    const response = await getMonitoringCenter()
+    setMonitoringCenterOptions([
+      { label: 'Add Monitoring Center', value: null },
+      ...response.map(monitoring => ({ label: monitoring.name, value: monitoring.id }))
+    ])
+  }
+
+  useEffect(() => {
+    fetchMonitoringCenter()
+  }, [])
+
+
+  const handleInputChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value })
+  }
+
+  const validateFields = () => {
+    const requiredFields = ['name', 'phone', 'primaryContactPhone', 'primaryContactName', 'primaryContactEmail', 'address1', 'state','country','city','zipcode']
+    for (const field of requiredFields) {
+      if (!formData[field]) {
+        alert(`${field} is required.`)
+        return false
+      }
+    }
+    return true
+  }
+
+  const handleSubmit = async () => {
+    if (!validateFields()) return
+
+    try {
+      await addMonitoringCenter(formData)
+      fetchMonitoringCenter()
+      showToast('Monitoring Center created successfully');
+      onClose()
+      setFormData(initialFormData)
+    } catch (error) {
+      if (error.response && error.response.data) {
+        const errorData = error.response.data;
+
+        if (Array.isArray(errorData.message)) {
+            // Handle validation errors
+            errorData.message.forEach((err) => {
+                showToast(err.message);
+            });
+        } else {
+            // Handle general error messages
+            showToast(errorData.message || 'An error occurred');
+        }
+    } else {
+        // Network or unexpected errors
+        showToast('An unexpected error occurred');
+    }
+}
+}
+
+  return (
+    <>
+      {renderToasts()}
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
+        <CModalHeader className="border-0">
+          <h5 className="modal-title">Add New Monitoring Center</h5>
+        </CModalHeader>
+        <CModalBody>
+          <CForm>
+            <CRow className="mb-3">
+              <CCol>
+                <CFormLabel> 
+                  Monitoring Center <span className="text-danger">*</span>
+                </CFormLabel>
+                <CFormSelect required value={formData.monitoringCenterId}   onChange={(e) => {
+        const selectedValue = e.target.value; // Get the selected value from the event
+        setFormData({ ...formData, monitoringCenterId: selectedValue }); // Update the formData
+      }}
+    >
+                      {monitoringCenterOptions.map(option => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </CFormSelect>
+              </CCol>
+            </CRow>
+
+            <CRow className="mb-3">
+              <CCol>
+                <CFormLabel>Name <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="name" onChange={handleInputChange} />
+              </CCol>
+              <CCol>
+              <CFormLabel>
+               Contact Number <span className="text-danger">*</span>
+              </CFormLabel>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+              <PhoneInput
+                 country={'in'} // Default country set to India
+                 name="phone"
+                 value={formData.phone}
+                 onChange={(value) => {
+                    // value is the phone number string from PhoneInput
+                    setFormData({ ...formData, phone: value });
+                  }}
+                 enableSearch={true} // Allows searching for country by name
+                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
+                 countryCodeEditable={false} // Disables editing the dial code
+             />
+            </div>
+            </CCol>
+            </CRow>
+
+            <CRow className="mb-3">
+            <CCol>
+            <CFormLabel>
+              Primary Contact Phone <span className="text-danger">*</span>
+              </CFormLabel>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+              <PhoneInput
+                 country={'in'} // Default country set to India
+                 name="primaryContactPhone"
+                 value={formData.primaryContactPhone}
+                 onChange={(value) => {
+                    // value is the phone number string from PhoneInput
+                    setFormData({ ...formData, primaryContactPhone: value });
+                  }}
+                 enableSearch={true} // Allows searching for country by name
+                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
+                 countryCodeEditable={false} // Disables editing the dial code
+             />
+            </div>
+            </CCol>
+              <CCol>
+              <CFormLabel>
+              Secondary Contact Phone
+              </CFormLabel>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+              <PhoneInput
+                 country={'in'} // Default country set to India
+                 name="secondaryContactPhone"
+                 value={formData.secondaryContactPhone}
+                 onChange={(value) => {
+                    // value is the phone number string from PhoneInput
+                    setFormData({ ...formData, secondaryContactPhone: value });
+                  }}
+                 enableSearch={true} // Allows searching for country by name
+                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
+                 countryCodeEditable={false} // Disables editing the dial code
+             />
+            </div>
+              </CCol>
+            </CRow>
+
+            <CRow className="mb-3">
+            <CCol>
+              <CFormLabel>Primary Contact Name <span className="text-danger">*</span></CFormLabel>
+              <CFormInput  required name="primaryContactName" onChange={handleInputChange} />
+            </CCol>
+              <CCol>
+                <CFormLabel>Secondary Contact Name </CFormLabel>
+                <CFormInput  name="secondaryContactName" onChange={handleInputChange} />
+              </CCol>
+            </CRow>
+
+            <CRow className="mb-3">
+            <CCol>
+              <CFormLabel>Primary Contact Email <span className="text-danger">*</span></CFormLabel>
+              <CFormInput  required name="primaryContactEmail" onChange={handleInputChange} />
+            </CCol>
+              <CCol>
+                <CFormLabel>Secondary Contact Email </CFormLabel>
+                <CFormInput   name="secondaryContactEmail" onChange={handleInputChange} />
+              </CCol>
+            </CRow>
+
+            <CRow className="mb-3">
+            <CCol>
+              <CFormLabel>Address1 <span className="text-danger">*</span></CFormLabel>
+              <CFormInput  required name="address1" onChange={handleInputChange} />
+            </CCol>
+              <CCol>
+                <CFormLabel>Address2 </CFormLabel>
+                <CFormInput   name="address2" onChange={handleInputChange} />
+              </CCol>
+            </CRow>
+
+            <CRow className="mb-3">
+              <CCol>
+                <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="city" onChange={handleInputChange} />
+              </CCol>
+              <CCol>
+                <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="state" onChange={handleInputChange} />
+              </CCol>
+            </CRow>
+
+            <CRow className="mb-3">
+              <CCol>
+                <CFormLabel>Country <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="country" onChange={handleInputChange} />
+              </CCol>
+              <CCol>
+                <CFormLabel>Zip Code <span className="text-danger">*</span></CFormLabel>
+                <CFormInput  required name="zipcode" onChange={handleInputChange} />
+              </CCol>
+            </CRow>
+          </CForm>
+        </CModalBody>
+        <CModalFooter className="d-flex justify-content-between">
+          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={onClose}>
+            Cancel
+          </CButton>
+          <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
+            Confirm
+          </CButton>
+          {/* {renderToasts()} */}
+        </CModalFooter>
+      </CModal>
+    </>
+  )
+}
+
+export default AddMonitoringCenterModal

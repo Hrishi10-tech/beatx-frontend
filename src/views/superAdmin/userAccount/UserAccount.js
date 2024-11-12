@@ -7,11 +7,14 @@ import { cilSearch, cilFilter, cilTrash, cilPlus } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import AddUserModal from 'src/components/models/User.js'
 import UserFilterModal from 'src/components/models/UserFilter.js'
-
+import useToast from 'src/utils/toast.js';
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
   const [UserFiltermodalVisible, setUserFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('');
+  const [refresh, setRefresh] = useState(Date.now());
+  const { renderToasts } = useToast();
+
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
   };
@@ -26,6 +29,12 @@ const Dashboard = () => {
     setFilters(tempFilters); // Apply filters to table
     setUserFilterModalVisible(false); // Close modal
   }
+
+  // Handle when a new user is created
+  const handleUserCreated = () => {
+    setRefresh(Date.now()); // Updating refresh with a unique timestamp
+    // setUserModalVisible(false); // Close the modal after user is created
+};
 
   return (
     <CCard className="rounded-content-card">
@@ -47,25 +56,27 @@ const Dashboard = () => {
             <CButton color="light" className="d-flex align-items-center gap-1" onClick={() => setUserFilterModalVisible(true)}>
               <CIcon icon={cilFilter} /> Filters
             </CButton>
-            <CButton color="primary" className="d-flex align-items-center gap-1" onClick={() => setUserModalVisible(true)}>
+            <CButton color="primary" className="d-flex align-items-center gap-1" onClick={() => setUserModalVisible(true)} >
         <CIcon icon={cilPlus} /> Create
       </CButton>
+      {renderToasts()}
+          </div>
+        </div>
+        {/* Table */}
+        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh}/>
 
+        
       {/* Modal Component */}
-      <AddUserModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)} />
+      <AddUserModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)}   onUserCreated={handleUserCreated}/>
        {/* Filter Modal */}
        <UserFilterModal
         isVisible={UserFiltermodalVisible}
         onClose={() => setUserFilterModalVisible(false)}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
-        onSave={applyFilters} // Pass onSave for applying filters
-      />
+        onSave={applyFilters}
+      />  
 
-          </div>
-        </div>
-        {/* Table */}
-        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters}/>
       </CCardBody>
     </CCard>
   )

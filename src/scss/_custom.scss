@@ -31,3 +31,16 @@
     text-overflow: ellipsis; /* Add ellipsis for overflowed text */
     color: gray;
 }
+
+.toast-top-end {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1050; /* Ensure it appears above other elements */
+    pointer-events: none; 
+}
+
+.icon-black {
+    color: black;
+  }
+  
