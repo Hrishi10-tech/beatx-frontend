@@ -10,7 +10,8 @@ const CustomTable = ({
     columns,
     searchQuery,
     pagination = { currentPage: 1, itemsPerPage: 10 },
-    refresh
+    refresh,
+    scopedColumns={}
 }) => {
     const [data, setData] = useState([]);
     const [totalItems, setTotalItems] = useState(0);
@@ -74,25 +75,7 @@ const CustomTable = ({
             <CSmartTable
                 items={filteredData}
                 columns={columns}
-                scopedColumns={{
-                    select: (item) => (
-                        <td>
-                            <CFormCheck
-                                checked={selectedRows.has(item.id)}
-                                onChange={() => toggleRowSelection(item.id)}
-                                onClick={(e) => e.stopPropagation()}
-                            />
-                        </td>
-                    ),
-                    role: (item) => (
-                        <td style={{ fontWeight: 'bold' }}>{item.role}</td>
-                    ),
-                    info: () => (
-                        <td>
-                            <CIcon icon={cilInfo} size="lg" />
-                        </td>
-                    ),
-                }}
+                scopedColumns={scopedColumns}
                 tableProps={{
                     className: 'csmart-table table-header',
                 }}
