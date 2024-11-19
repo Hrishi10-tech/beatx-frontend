@@ -41,17 +41,17 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     console.log(response)
     setFormData({
         ...formData,
-        id:response.users[0].id||null,
-        role: response.users[0].role || '',
-        username: response.users[0].username || '',
-        firstname: response.users[0].firstname || '',
-        lastname: response.users[0].lastname || '',
-        phone: response.users[0].phone || '',
-        contactEmail: response.users[0].contactEmail || '',
-        practice: response.users[0].practice || '',
-        practiceLocation: response.users[0].practiceLocation || '',
-        monitoringCenter: response.users[0].monitoringCenter || '',
-        monitoringCenterLocation: response.users[0].monitoringCenterLocation || '',
+        id:response.resData[0].id||null,
+        role: response.resData[0].role || '',
+        username: response.resData[0].username || '',
+        firstname: response.resData[0].firstname || '',
+        lastname: response.resData[0].lastname || '',
+        phone: response.resData[0].phone || '',
+        contactEmail: response.resData[0].contactEmail || '',
+        practice: response.resData[0].practice || '',
+        practiceLocation: response.resData[0].practiceLocation || '',
+        monitoringCenter: response.resData[0].monitoringCenter || '',
+        monitoringCenterLocation: response.resData[0].monitoringCenterLocation || '',
       })
     setUserType(response.roleId)  // Set initial role type for conditional rendering
   }

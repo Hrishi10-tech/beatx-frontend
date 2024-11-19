@@ -9,6 +9,7 @@ import AddUserModal from 'src/components/models/User.js'
 import UserFilterModal from 'src/components/models/UserFilter.js'
 import EditUserModal from '../../../components/models/EditUser'
 import useToast from 'src/utils/toast.js';
+import { searchConfig } from '../../../utils/TableFilter'
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
   const [UserFiltermodalVisible, setUserFilterModalVisible] = useState(false)
@@ -23,6 +24,10 @@ const Dashboard = () => {
   };
   const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
   const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
+
+// import keys for fltering
+  const keys=searchConfig?.SuperAdmin;
+ 
 
   const handleFilterChange = (updatedFilters) => {
     setTempFilters(updatedFilters); // Track changes within modal
@@ -57,6 +62,7 @@ const toggleRowSelection = (itemId) => {
   });
 };
 const handleEditUser = (userId) => {
+  console.log(userId)
   setUserIdToEdit(userId)  // Store userId to edit
   setShowEditModal(true)   // Show the modal
 }
@@ -137,7 +143,7 @@ action: (item) => {
         </div>
 
         {/* Table */}
-        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}/>
+        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys} />
 
         
       {/* Modal Component */}
