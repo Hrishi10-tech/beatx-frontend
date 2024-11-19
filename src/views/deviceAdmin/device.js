@@ -17,7 +17,6 @@ import { searchConfig } from '../../utils/TableFilter.js'
 
 import deviceColumns from './_tableColums'
 import CustomTable from '../smart-table/CustomTable.js'
-import AssignedDeviceModal from '../../components/models/device/AssignedDevice.Model.js'
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
@@ -109,11 +108,11 @@ const Dashboard = () => {
                 <AddDeviceModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)}  />
               )
             }
-            {
+            {/* {
               userRole === 'super_admin' && (
                 <AssignedDeviceModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)}  />
               )
-            }
+            } */}
             {/* Filter Modal */}
             {/* <UserFilterModal
         isVisible={UserFiltermodalVisible}
