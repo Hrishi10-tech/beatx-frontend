@@ -28,12 +28,17 @@ const Login = () => {
       localStorage.setItem('id', user.id);
       localStorage.setItem('username', user.username);
       localStorage.setItem('role', role);
+      window.dispatchEvent(new Event('roleChanged'))
+
 
       // Navigate based on role
       const roleRedirects = {
         super_admin: '/superAdmin/userAccount',
+        device_admin: '/device'
     }
-    const redirectPath = roleRedirects[role]||'/login'
+   
+    const redirectPath = roleRedirects[role]||'/login';
+
     navigate(redirectPath)
     } catch (error) {
       if (error.response?.status === 400) {

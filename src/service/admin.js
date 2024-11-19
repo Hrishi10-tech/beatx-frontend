@@ -16,8 +16,7 @@ export const getUsers = async ({currentPage,itemsPerPage,userType,practice,creat
     updatedStartDate = updatedDateRange[0] ? updatedDateRange[0].toISOString().split('T')[0] : null;
     updatedEndDate = updatedDateRange[1] ? updatedDateRange[1].toISOString().split('T')[0] : null;
   }
-console.log(monitoring)
-console.log(practice)
+
       const response = await apiClient.get('/admin/user', { 
         params:{
           page:currentPage,
@@ -33,7 +32,7 @@ console.log(practice)
         }
        })
       return {
-        users:response.data.user,
+        resData:response.data.user,
         totalCount: response.data.total
       }
 }
@@ -142,4 +141,7 @@ export const editUsers = async (payload) => {
     }
   }
 };
+
+
+// 
 
