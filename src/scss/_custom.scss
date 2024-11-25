@@ -43,4 +43,86 @@
 .icon-black {
     color: black;
   }
+  /* Container for the toggle buttons */
+.study-status-toggle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 200px; /* Width for the entire toggle */
+    height: 40px; /* Height for a proper pill shape */
+    border-radius: 50px; /* Fully round corners */
+    overflow: hidden; /* Ensures buttons blend seamlessly */
+    background-color: #f0f0f0; /* Neutral background for the toggle group */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+    border: none; /* No border for the container */
+  }
+  
+  /* Individual toggle buttons */
+  .toggle-btn {
+    flex: 1; /* Equal width for both buttons */
+    text-align: center;
+    line-height: 40px; /* Vertically align text */
+    font-size: 14px;
+    font-weight: bold;
+    border: none; /* No border */
+    outline: none; /* Remove focus outline */
+    background-color: transparent; /* Default background is transparent */
+    color: #333; /* Default text color */
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  
+  /* Active button styling */
+  .toggle-btn.active {
+    background-color: #007bff; /* Fill with blue for Active */
+    color: #ffffff; /* White text for better visibility */
+  }
+  
+  /* Inactive button styling */
+  .toggle-btn.inactive {
+    background-color: #6c757d; /* Fill with grey for Inactive */
+    color: #ffffff; /* White text for better visibility */
+  }
+  
+  /* Button hover effect */
+  .toggle-btn:hover {
+    opacity: 0.9; /* Slight opacity change on hover */
+  }
+  
+  .custom-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .user-info-container {
+    display: flex;
+    flex-direction: column; /* Align icon and username vertically */
+    align-items: center; /* Center items horizontally */
+    justify-content: center; /* Center items vertically */
+    padding: 15px 0; /* Add spacing around the container */
+    background-color: #f8f9fa; /* Optional: Background color */
+    border-bottom: 1px solid #dee2e6; /* Optional: Divider line */
+  }
+  
+  .user-icon {
+    margin-bottom: 10px; /* Space between icon and username */
+  }
+  
+  .username {
+    font-weight: bold;
+    color: #333;
+    font-size: 1rem; /* Adjust font size as needed */
+    text-align: center;
+  }
+
+  .custom-dropdown-menu {
+    min-width: 250px; /* Adjust width as needed */
+  }
+  
+  
   

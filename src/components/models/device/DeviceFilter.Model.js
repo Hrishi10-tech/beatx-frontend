@@ -14,11 +14,12 @@ import {
 } from '@coreui/react-pro'
 import { getDeviceType } from 'src/service/device'
 import DateRangePicker from '../../DateRangePicker'
-const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }) => {
+const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }) => {
 
   const [deviceType,setDeviceType]=useState([])
  
-
+  const [studyStatus, setStudyStatus] = useState('');
+  const [deviceStatus, setDeviceStatus] = useState('');
  
   const handleChange = (filterKey, value) => {
     onFilterChange({ ...filters, [filterKey]: value })
@@ -35,11 +36,22 @@ const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }
   useEffect(() => {
     const fetchDeviceType = async () => {
       const res = await getDeviceType()
-      console.log(res)
       setDeviceType(res?.data)
     }
     fetchDeviceType()
   }, [])
+
+  useEffect(() => {
+    if (deviceStatus) {
+      onFilterChange({ ...filters, deviceStatus })
+    }
+  }, [deviceStatus])
+
+  useEffect(() => {
+    if (studyStatus) {
+      onFilterChange({ ...filters, studyStatus })
+    }
+  }, [studyStatus])
 
   return (
     <CModal visible={isVisible} onClose={onClose} alignment="end" size="md">
@@ -53,10 +65,15 @@ const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }
             <span
               onClick={() =>
                 onFilterChange({
-                  userType: '',
-                  isUserTypeChecked: false,
-                  practice: '',
-                  isPracticeChecked: false,
+                  deviceType: '',
+                  isManufactureDateChecked: false,
+                  manufactureDateRange: [],
+                  isCreatedDateChecked: false,
+                  createdDateRange: [],
+                  servicedueDateChecked: false,
+                  servicedueDateRange: [],
+                  studyStatus: '',
+                  deviceStatus: '',
                 })
               }
               style={{ cursor: 'pointer', color: 'blue' }}
@@ -68,28 +85,30 @@ const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }
 
         <CRow className="mb-3">
           <CCol>
-            {/* Only render the label and dropdown side by side when the checkbox is checked */}
-            <CRow className="mb-3">
-              <CCol xs="4">
-                {' '}
-                {/* Set width for the label */}
-                <label className="font-weight-bold">Device</label>
-              </CCol>
-              <CCol xs="8">
-                {' '}
-                {/* Set width for the dropdown */}
-                <CFormSelect
-                  aria-label="Device Type"
-                  value={filters.deviceType}
-                  onChange={(e) => handleChange('device type', e.target.value)}
-                >
-                  <option value="">Select one</option>
-                  {deviceType.map((option) => (
-                    <option key={option.value} value={option.id}>
+          <CFormCheck
+      // label={<span className="font-weight-bold">User Type</span>}
+      checked={filters.isUserTypeChecked}
+      onChange={() => handleCheckboxChange('isUserTypeChecked')}
+      style={{ borderColor: 'black' }} 
+    />
+        <CRow className="mb-3">
+        <CCol xs="4"> {/* Set width for the label */}
+          <label className="font-weight-bold">Device Type</label>
+        </CCol>
+        <CCol xs="8"> {/* Set width for the dropdown */}
+          <CFormSelect
+          aria-label="Device Type"
+          value={filters.deviceType}
+          onChange={(e) => handleChange('deviceType', e.target.value)}
+            disabled={!filters.isUserTypeChecked} 
+          >
+            <option value="">Select one</option>
+            {deviceType.map((option) => (
+                    <option key={option.value} value={option.name}>
                       {option.name}
                     </option>
                   ))}
-                </CFormSelect>
+          </CFormSelect>        
               </CCol>
             </CRow>
           </CCol>
@@ -100,14 +119,14 @@ const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }
           <CCol>
             <CFormCheck
               label={<span className="font-weight-bold">Manufacture Date</span>}
-              checked={filters.isupdatedDateChecked}
-              onChange={() => handleCheckboxChange('isupdatedDateChecked')}
+              checked={filters.isManufactureDateChecked}
+              onChange={() => handleCheckboxChange('isManufactureDateChecked')}
               style={{ borderColor: 'black' }}
             />
-            {filters.isupdatedDateChecked && (
+            {filters.isManufactureDateChecked && (
               <DateRangePicker
-                dateRange={filters.updatedDateRange}
-                setDateRange={(range) => handleChange('updatedDateRange', range)}
+                dateRange={filters.manufactureDateRange}
+                setDateRange={(range) => handleChange('manufactureDateRange', range)}
               />
             )}
           </CCol>
@@ -142,8 +161,9 @@ const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }
             />
             {filters.servicedueDateChecked && (
               <DateRangePicker
-                dateRange={filters.servicedueDateChecked}
-                setDateRange={(range) => handleChange('servicedueDateChecked', range)}
+                dateRange={filters.servicedueDateRange}
+                setDateRange={(range) => handleChange('servicedueDateRange', range)}
+                disabled={!filters.servicedueDateRange}
               />
             )}
           </CCol>
@@ -152,24 +172,52 @@ const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }
       <CModalFooter>
         {/* Modified Date Range */}
         <CCol>
-          <CFormLabel>Device Status</CFormLabel>
-          <div class="switch-toggle">
-            <input class="switch-toggle-checkbox" type="checkbox" id="pricing-plan-switch"  />
-            <label class="switch-toggle-label" for="pricing-plan-switch">
-              <span>Assigned</span>
-              <span>Un-Assigned</span>
-            </label>
-          </div>
+        <CFormCheck
+              label={<span className="font-weight-bold">Device Status</span>}
+              checked={filters.deviceStatusChecked}
+              onChange={() => handleCheckboxChange('deviceStatusChecked')}
+              style={{ borderColor: 'black' }}
+            />
+            {filters.deviceStatusChecked && (
+              <div className="study-status-toggle">
+              <button
+                className={`toggle-btn ${deviceStatus === 'Assigned - active' ? 'active' : ''}`}
+                onClick={() => setDeviceStatus('Assigned - active')}
+              >
+                Assigned
+              </button>
+              <button
+                className={`toggle-btn ${deviceStatus === 'UnAssigned' ? 'inactive' : ''}`}
+                onClick={() => setDeviceStatus('UnAssigned')}
+              >
+                UnAssigned
+              </button>
+            </div>
+            )}
         </CCol>
         <CCol>
-          <CFormLabel>Study Status</CFormLabel>
-          <div class="switch-toggle">
-            <input class="switch-toggle-checkbox" type="checkbox" id="pricing-plan-switch" />
-            <label class="switch-toggle-label" for="pricing-plan-switch">
-              <span>Active</span>
-              <span>in-Active</span>
-            </label>
-          </div>
+        <CFormCheck
+              label={<span className="font-weight-bold">Study Status</span>}
+              checked={filters.studyStatusChecked}
+              onChange={() => handleCheckboxChange('studyStatusChecked')}
+              style={{ borderColor: 'black' }}
+            />
+            {filters.studyStatusChecked && (
+              <div className="study-status-toggle">
+              <button
+                className={`toggle-btn ${studyStatus === 'active' ? 'active' : ''}`}
+                onClick={() => setStudyStatus('active')}
+              >
+                Active
+              </button>
+              <button
+                className={`toggle-btn ${studyStatus === 'inactive' ? 'inactive' : ''}`}
+                onClick={() => setStudyStatus('inactive')}
+              >
+                In-Active
+              </button>
+            </div>
+            )}
         </CCol>
       </CModalFooter>
       <CModalFooter className="d-flex justify-content-between">
@@ -188,4 +236,4 @@ const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }
   )
 }
 
-export default UserFilterModal
+export default DeviceFilterModal

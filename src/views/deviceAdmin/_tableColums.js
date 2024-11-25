@@ -1,15 +1,21 @@
 
+  const userRole = localStorage.getItem('role') 
 
-const deviceColumns = [
-  
+  let deviceColumns = [
+      { key: 'deviceType', label: 'Device' },
+      { key: 'serialNumber', label: 'Serial Number' },
+      { key: 'macId', label: 'Mac ID' },
+      { key: 'manufactureDt', label: 'Manufacturing Date' },
+      { key: 'serviceDueDt', label: 'Service Due Date' },
+      { key: 'status', label: 'Device Status' },
+      { key:'studyStatus', label:'Study Status'},
+      { key:'practice', label:'Practice'},
+      {key:'monitoringCenter',label:'Monitoring Center'},
+      { key: 'qrCode', label: 'QR Code' }
+    ]
+    // Check if the user role is 'superAdmin' and add the 'Action' column
+if (userRole === 'super_admin') {
+  deviceColumns.push({ key: 'action', label: 'Action' });
+}
 
-    { key: 'DeviceType', label: 'Device Type' ,_style:{fontSize: '14px'}},
-    { key: 'serialNumber', label: 'Serial Number' ,_style:{fontSize: '14px'}},
-    { key: 'macId', label: 'Mac ID',_style:{fontSize: '14px'} },
-    { key: 'manufactureDt', label: 'Manufacturing Date',_style:{fontSize: '14px'} },
-    { key: 'serviceDueDt', label: 'Service Due Date',_style:{fontSize: '14px'} },
-    { key: 'status', label: 'Device Status',_style:{fontSize: '14px'} },
-    { key: 'qrCode', label: 'QR Code',_style:{fontSize: '14px'} },
-  ];
-
-export default deviceColumns
+  export default deviceColumns

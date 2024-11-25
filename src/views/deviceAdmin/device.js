@@ -9,27 +9,33 @@ import {
   CBadge,
 } from '@coreui/react-pro'
 import { getDevices } from 'src/service/device'
-import { cilSearch, cilFilter, cilTrash, cilPlus } from '@coreui/icons'
+import { cilSearch, cilFilter, cilQrCode, cilPlus,cilPencil } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import AddDeviceModal from 'src/components/models/device/Device.Model.js'
-import UserFilterModal from 'src/components/models/device/DeviceFilter.Model.js'
+import DeviceFilterModal from 'src/components/models/device/DeviceFilter.Model.js'
+import AssignDeviceModal from 'src/components/models/device/AssignDevice.js'
+import QrCodeModal from 'src/components/models/QrCode.js'
 import { searchConfig } from '../../utils/TableFilter.js'
 
 import deviceColumns from './_tableColums'
 import CustomTable from '../smart-table/CustomTable.js'
-import AssignedDeviceModal from '../../components/models/device/AssignedDevice.Model.js'
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
   const [refresh, setRefresh] = useState(Date.now())
   const [UserFiltermodalVisible, setUserFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const[DeviceIdToEdit,setDeviceIdToEdit]=useState(null)
+  const[Qrcode,setQrCode]=useState(null)
+  const[showAssignDeviceModal,setShowAssignDeviceModal]=useState(false)
+  const[showQrCodeModel,setShowQrCodeModal]=useState(false)
+
   const handleSearch = (event) => {
     setSearchQuery(event.target.value)
   }
   const userRole = localStorage.getItem('role') 
 
-  const bedge = (status) => {
+  const deviceBadge = (status) => {
     switch (status) {
       case 'Assigned - active':
         return 'success'
@@ -38,13 +44,60 @@ const Dashboard = () => {
     }
   }
 
+  const statusBadge = (status) => {
+    switch (status) {
+      case 'active':
+        return 'success'
+      case 'inactive':
+        return 'danger'
+    }
+  }
+
+
+  const handleAssignDevice = (deviceId) => {
+    setDeviceIdToEdit(deviceId)  // Store userId to edit
+    setShowAssignDeviceModal(true)   // Show the modal
+  }
+
+  const handleQrCode = (qrCode) => {
+    setQrCode(qrCode)  // Store userId to edit
+    setShowQrCodeModal(true)   // Show the modal
+  }
+
   const scopedColumns = {
-    DeviceType: (item) => <td className="fw-bold">{item.DeviceType?.name || 'N/A'}</td>,
+    deviceType: (item) => <td className="fw-bold">{item.deviceType}</td>,
     status: (item) => (
       <td className="fs-6">
-        <CBadge textBgColor={bedge(item.status)}>{item.status}</CBadge>
+        <CBadge textBgColor={deviceBadge(item.status)}>{item.status}</CBadge>
       </td>
     ),
+    studyStatus:(item)=>(
+      <td className="fs-6">
+      <CBadge textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+    </td>
+    ),
+    action: (item) => {
+      return (
+          <td>
+                  <CIcon 
+                    icon={cilPencil}
+                    size="lg"
+                    onClick={() => handleAssignDevice(item.id)}  // Pass only the userId
+                    style={{ cursor: 'pointer' }}
+                   />
+          </td>
+      );
+    },
+    qrCode: (item) => (
+      <td>
+      <CIcon 
+        icon={cilQrCode}
+        size="lg"
+        onClick={() => handleQrCode(item.qrCode)}  // Pass only the userId
+        style={{ cursor: 'pointer' }}
+       />
+</td>
+    )
   }
   const [filters, setFilters] = useState({})
   const [tempFilters, setTempFilters] = useState({})
@@ -59,6 +112,12 @@ const Dashboard = () => {
     setFilters(tempFilters) // Apply filters to table
     setUserFilterModalVisible(false) // Close modal
   }
+
+    // Handle when a new user is created
+    const handleDeviceAssigned = () => {
+      setRefresh(Date.now()); // Updating refresh with a unique timestamp
+      // setUserModalVisible(false); // Close the modal after user is created
+  };
 
   return (
     <CCard className="rounded-content-card">
@@ -92,7 +151,7 @@ const Dashboard = () => {
                 <CIcon icon={cilPlus} /> Add New Device
               </CButton>
             )}
-             {userRole === 'super_admin' && (
+             {/* {userRole === 'super_admin' && (
               <CButton
                 color="primary"
                 className="d-flex align-items-center justify-content-center gap-1 "
@@ -101,7 +160,7 @@ const Dashboard = () => {
               >
                 <CIcon icon={cilPlus} /> Assign
               </CButton>
-            )}
+            )} */}
 
             {/* Modal Component */}
             {
@@ -111,17 +170,28 @@ const Dashboard = () => {
             }
             {
               userRole === 'super_admin' && (
-                <AssignedDeviceModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)}  />
+                <AssignDeviceModal
+                isVisible={showAssignDeviceModal}
+                onClose={() => setShowAssignDeviceModal(false)} // Function to close modal
+                deviceId={DeviceIdToEdit}                  // Pass the userId to the modal
+                onDeviceUpdated={handleDeviceAssigned}      // Optional: handle user update if needed
+              />
+        
               )
             }
             {/* Filter Modal */}
-            {/* <UserFilterModal
+            <DeviceFilterModal
         isVisible={UserFiltermodalVisible}
         onClose={() => setUserFilterModalVisible(false)}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
         onSave={applyFilters} // Pass onSave for applying filters
-      /> */}
+      />
+      <QrCodeModal
+      isVisible={showQrCodeModel}
+      onClose={()=>setShowQrCodeModal(false)}
+      value={Qrcode}
+      />
           </div>
         </div>
         {/* Table */}

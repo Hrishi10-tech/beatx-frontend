@@ -93,7 +93,6 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
   }
 
   const handleMenufactureDateChange = (date) => {
-    console.log(date)
     setmanufactureDate(date)
 
     const dueDate = serviceDueDateCalculate(date)
@@ -104,7 +103,6 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
   const getAllDeviceType = async () => {
     const res = await getDeviceType()
     setDeviceTypes(res?.data)
-    console.log(res)
   }
   useEffect(() => {
     getAllDeviceType()

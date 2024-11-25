@@ -1,16 +1,48 @@
 import { apiClient } from './api'
 
-export const getDevices = async ({ currentPage, itemsPerPage }) => {
-  const response = await apiClient.post('/admin/deviceList', {
+export const getDevices = async ({ currentPage, itemsPerPage,deviceType,manufactureDateRange,studyStatus,deviceStatus,createdDateRange,servicedueDateRange,deviceId }) => {
+  let createdStartDate = null;
+  let createdEndDate = null;
+  let manufactureStartDate=null;
+  let manufactureEndDate=null;
+  let serviceDueStartDate=null
+  let serviceDueEndDate=null;
+  
+  if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+   createdStartDate = createdDateRange[0] ? createdDateRange[0].toISOString().split('T')[0] : null;
+   createdEndDate = createdDateRange[1] ? createdDateRange[1].toISOString().split('T')[0] : null;
+ }
+
+   
+ if (Array.isArray(manufactureDateRange) && manufactureDateRange.length === 2) {
+  manufactureStartDate = manufactureDateRange[0] ? new Date(manufactureDateRange[0]).toISOString().split('T')[0] : null;
+  manufactureEndDate = manufactureDateRange[1] ? new Date(manufactureDateRange[1]).toISOString().split('T')[0] : null;
+}
+
+ if (Array.isArray(servicedueDateRange) && servicedueDateRange.length === 2) {
+  serviceDueStartDate = servicedueDateRange[0] ? new Date(servicedueDateRange[0] ).toISOString().split('T')[0]: null;
+  serviceDueEndDate = servicedueDateRange[1] ? new Date(servicedueDateRange[1]).toISOString().split('T')[0] : null;
+ }
+
+  const response = await apiClient.get('/admin/device/list', {
     params: {
       page: currentPage,
       limit: itemsPerPage,
+      deviceType,
+      createdStartDate,
+      createdEndDate,
+      manufactureStartDate,
+      manufactureEndDate,
+      serviceDueStartDate,
+      serviceDueEndDate,
+      status:deviceStatus,
+      studyStatus,
+      id:deviceId
     },
   })
-  console.log(response.data)
   return {
-    resData: response.data,
-    totalCount: response.data.length,
+    resData: response.data.devices,
+    totalCount: response.data.total,
   }
 }
 
@@ -30,14 +62,11 @@ export const getDeviceType = async () => {
 }
 
 export const assignDevice = async (payload) => {
-  debugger;
     const {id,practiceLocationId,monitoringCenterLocationId}=payload
-    console.log(practiceLocationId,monitoringCenterLocationId,'assigning device');
-  const responce = await apiClient.put('/admin/device/assign',{
+  const response = await apiClient.put(`/admin/device/assign/${payload.id}`,{
     id,
     practiceLocationId,
     monitoringCenterLocationId
   })
-  console.log(responce);
-  return responce
+  return response
 }

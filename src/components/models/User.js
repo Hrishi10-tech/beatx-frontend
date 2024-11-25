@@ -233,7 +233,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                     <CFormLabel>
                       Monitoring Center Location<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormSelect required name="practiceLocationId" onChange={handleInputChange}>
+                    <CFormSelect required name="monitoringCenterLocationId" onChange={handleInputChange}>
                       <option>Select Location</option>
                       {monitoringCenterLocationOptions.map(option => (
                         <option key={option.value} value={option.value}>{option.label}</option>
