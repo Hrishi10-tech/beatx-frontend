@@ -15,7 +15,7 @@ import AddDeviceModal from 'src/components/models/device/Device.Model.js'
 import DeviceFilterModal from 'src/components/models/device/DeviceFilter.Model.js'
 import AssignDeviceModal from 'src/components/models/device/AssignDevice.js'
 import QrCodeModal from 'src/components/models/QrCode.js'
-import { searchConfig } from '../../utils/TableFilter.js'
+import { searchConfig } from '../../utils/tableFilter.js'
 
 import deviceColumns from './_tableColums'
 import CustomTable from '../smart-table/CustomTable.js'
