@@ -118,9 +118,6 @@ export const editUsers = async (payload) => {
     updatedBy: currentUserId,
   };
 
-  console.log('User ID:', userId);
-  console.log('Updated Payload:', updatedPayload);
-
   try {
     const response = await apiClient.put(`/admin/user/${userId}`, updatedPayload);
     return response.data;
@@ -146,9 +143,8 @@ export const deleteUsers = async (ids) => {
   const payload={
     userIds:ids
   }
-  console.log(payload)
   const response = await apiClient.delete('/admin/users', {
-    data: payload, // Correct way to send body for DELETE
-  });
+    data: payload,
+  })
   return response.data
 }

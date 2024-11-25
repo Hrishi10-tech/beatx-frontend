@@ -1,105 +1,55 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  CAvatar,
-  CBadge,
   CDropdown,
   CDropdownDivider,
-  CDropdownHeader,
   CDropdownItem,
   CDropdownMenu,
   CDropdownToggle,
 } from '@coreui/react-pro'
 import {
-  cilBell,
-  cilCreditCard,
-  cilCommentSquare,
-  cilEnvelopeOpen,
-  cilFile,
-  cilLockLocked,
-  cilSettings,
-  cilTask,
   cilUser,
   cilAccountLogout,
+  cilPen
 } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
+import ChangePasswordModal from 'src/components/models/ChangePassword.js'
+const username = localStorage.getItem('username')
 
-import avatar8 from './../../assets/images/avatars/8.jpg'
+const handleLogout = () => {
+  localStorage.clear() // Clear all localStorage data
+  window.location.href = '/' // Redirect to login page
+}
 
 const AppHeaderDropdown = () => {
   const { t } = useTranslation()
+  const [changePasswordModalVisible, setChangePasswordModalVisible] = useState(false)
   return (
     <CDropdown variant="nav-item" alignment="end">
       <CDropdownToggle className="py-0" caret={false}>
-        <CAvatar src={avatar8} size="md" status="success" />
+      <div className="custom-avatar">
+          <CIcon icon={cilUser} size="lg" />
+        </div>
       </CDropdownToggle>
-      <CDropdownMenu className="pt-0">
-        <CDropdownHeader className="bg-body-secondary text-body-secondary fw-semibold rounded-top mb-2">
-          {t('account')}
-        </CDropdownHeader>
-        <CDropdownItem href="#">
-          <CIcon icon={cilBell} className="me-2" />
-          {t('updates')}
-          <CBadge color="info-gradient" className="ms-2">
-            42
-          </CBadge>
-        </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilEnvelopeOpen} className="me-2" />
-          {t('messages')}
-          <CBadge color="success-gradient" className="ms-2">
-            42
-          </CBadge>
-        </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilTask} className="me-2" />
-          {t('tasks')}
-          <CBadge color="danger-gradient" className="ms-2">
-            42
-          </CBadge>
-        </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilCommentSquare} className="me-2" />
-          {t('comments')}
-          <CBadge color="warning-gradient" className="ms-2">
-            42
-          </CBadge>
-        </CDropdownItem>
-        <CDropdownHeader className="bg-body-secondary text-body-secondary fw-semibold my-2">
-          {t('settings')}
-        </CDropdownHeader>
-        <CDropdownItem href="#">
-          <CIcon icon={cilUser} className="me-2" />
-          {t('profile')}
-        </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilSettings} className="me-2" />
-          {t('settings')}
-        </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilCreditCard} className="me-2" />
-          {t('payments')}
-          <CBadge color="secondary-gradient" className="ms-2">
-            42
-          </CBadge>
-        </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilFile} className="me-2" />
-          {t('projects')}
-          <CBadge color="primary-gradient" className="ms-2">
-            42
-          </CBadge>
+      <CDropdownMenu className="pt-0 custom-dropdown-menu">
+      <div className="user-info-container">
+  <div className="user-icon">
+    <CIcon icon={cilUser} size="lg" />
+  </div>
+  <div className="username">{username}</div>
+</div>
+<CDropdownDivider />
+        <CDropdownItem onClick={() => setChangePasswordModalVisible(true)}>
+        <CIcon icon={cilPen} className="me-2" />
+         Change Password
         </CDropdownItem>
         <CDropdownDivider />
-        <CDropdownItem href="#">
-          <CIcon icon={cilLockLocked} className="me-2" />
-          {t('lockAccount')}
-        </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilAccountLogout} className="me-2" />
+        <CDropdownItem href='#'onClick={handleLogout}>
+        <CIcon icon={cilAccountLogout} className="me-2" />
           {t('logout')}
         </CDropdownItem>
       </CDropdownMenu>
+      <ChangePasswordModal isVisible={changePasswordModalVisible} onClose={() => setChangePasswordModalVisible(false)}/>
     </CDropdown>
   )
 }

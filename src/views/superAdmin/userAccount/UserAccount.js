@@ -63,7 +63,6 @@ const toggleRowSelection = (itemId) => {
   });
 };
 const handleEditUser = (userId) => {
-  console.log(userId)
   setUserIdToEdit(userId)  // Store userId to edit
   setShowEditModal(true)   // Show the modal
 }
@@ -123,7 +122,6 @@ const handleDelete = async () => {
 
   // Convert Set of selected IDs to an array
   const idsToDelete = Array.from(selectedRows);
-  console.log(idsToDelete)
 
   try {
     await deleteUsers(idsToDelete); // Call API to delete
@@ -143,7 +141,7 @@ const handleDelete = async () => {
         <div className="d-flex justify-content-between align-items-center mb-4">
           {/* Title */}
           <h2>User Roles</h2>
-
+    
           <div className="d-flex gap-2 align-items-center">
             <CInputGroup style={{ maxWidth: '250px' }}>
               <CInputGroupText>

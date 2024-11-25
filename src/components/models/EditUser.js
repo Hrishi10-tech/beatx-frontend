@@ -36,9 +36,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
   const [formData, setFormData] = useState(initialFormData)
 
   const fetchUserData = async () => {
-    console.log(userId)
     const response = await getUsers({userId})
-    console.log(response)
     setFormData({
         ...formData,
         id:response.resData[0].id||null,
@@ -127,7 +125,6 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
 
     try {
       const cleanedData = cleanFormData(formData);
-      console.log(cleanedData)
       await editUsers(cleanedData)
       showToast('User updated successfully');
       onUserUpdated()  // Notify the parent component
@@ -188,13 +185,13 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
                     <CFormLabel>
                       Practice<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormInput required value={formData.practice} name="username" onChange={handleInputChange} readOnly />
+                    <CFormInput required value={formData.practice} name="practice" onChange={handleInputChange} readOnly />
                   </CCol>
                   <CCol>
                     <CFormLabel>
                       Practice Locations<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormInput required value={formData.practiceLocation} name="username" onChange={handleInputChange} readOnly/>
+                    <CFormInput required value={formData.practiceLocation} name="practiceLocation" onChange={handleInputChange} readOnly/>
                   </CCol>
                 </CRow>
               </>
@@ -207,13 +204,13 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
                     <CFormLabel>
                       Monitoring Center<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormInput required value={formData.monitoringCenter} name="username" onChange={handleInputChange} readOnly/>
+                    <CFormInput required value={formData.monitoringCenter} name="monitoringCenter" onChange={handleInputChange} readOnly/>
                   </CCol>
                   <CCol>
                     <CFormLabel>
                       Monitoring Center Location<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormInput required value={formData.monitoringCenterLocation} name="username" onChange={handleInputChange} readOnly/>
+                    <CFormInput required value={formData.monitoringCenterLocation} name="monitoringCenterLocation" onChange={handleInputChange} readOnly/>
                   </CCol>
                 </CRow>
               </>
