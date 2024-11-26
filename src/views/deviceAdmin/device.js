@@ -93,7 +93,7 @@ const Dashboard = () => {
       <CIcon 
         icon={cilQrCode}
         size="lg"
-        onClick={() => handleQrCode(item.qrCode)}  // Pass only the userId
+        onClick={() => handleQrCode(item.qrCode||'')}  // Pass only the userId
         style={{ cursor: 'pointer' }}
        />
 </td>
