@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { CSmartTable, CFormCheck, CPagination, CPaginationItem, CSpinner } from '@coreui/react-pro'
-import { searchFilter } from '../../utils/TableFilter'
+import { searchFilter } from '../../utils/tableFilter'
 
 const CustomTable = ({
   apiFunction,

@@ -9,7 +9,7 @@ import AddUserModal from 'src/components/models/User.js'
 import UserFilterModal from 'src/components/models/UserFilter.js'
 import EditUserModal from '../../../components/models/EditUser'
 import useToast from 'src/utils/toast.js';
-import { searchConfig } from '../../../utils/TableFilter'
+import { searchConfig } from '../../../utils/tableFilter'
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)

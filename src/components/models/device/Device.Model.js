@@ -12,11 +12,8 @@ import {
   CCol,
   CFormLabel,
 } from '@coreui/react-pro'
-import { cilPlus } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
-import AddDeviceNameModal from './AddDeviceName.modal'
 import { createDevice, getDeviceType } from '../../../service/device'
 
 const AddDeviceModal = ({ isVisible, onClose }) => {
@@ -30,10 +27,10 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
     console.log('no id found')
   }
 
-  const [AddDeviceNameModalVisiable, setAddDeviceNameModalVisiable] = useState(false)
+  // const [AddDeviceNameModalVisiable, setAddDeviceNameModalVisiable] = useState(false)
 
   const [data, setData] = useState({
-    device_name: '',
+    deviceTypeId: null,
     device_serial_no: '',
     model_no: '',
   })
@@ -50,8 +47,9 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
   }
 
   const formdata = {
-    deviceTypeId: data.device_name,
+    deviceTypeId: data.deviceTypeId,
     name: data.device_serial_no,
+    qrCode:data.device_serial_no,
     serialNumber: data.device_serial_no,
     macId: macId,
     modelNumber: data.model_no,
@@ -59,8 +57,6 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
     manufactureDt: manufactureDate,
     createdBy: adminid,
     updatedBy: adminid,
-    created_at: new Date(),
-    updated_at: new Date(),
     status: 'Un-Assigned - In-active',
   }
 
@@ -105,8 +101,15 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
     setDeviceTypes(res?.data)
   }
   useEffect(() => {
-    getAllDeviceType()
-  }, [])
+    if (isVisible) {
+      getAllDeviceType()
+    }
+  }, [isVisible]) 
+
+  const handleDeviceTypeChange = (e) => {
+    const selectedDeviceId = parseInt(e.target.value)
+    setData({ ...data, deviceTypeId: selectedDeviceId }) // Update the correct state
+  }
 
   return (
     <CModal visible={isVisible} onClose={onClose} alignment="center" size="lg">
@@ -118,11 +121,11 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
             className="border py-3 px-2 m-2 rounded"
           />
           <h5 className="modal-title">Add New Device</h5>
-          <AddDeviceNameModal
+          {/* <AddDeviceNameModal
             isVisible={AddDeviceNameModalVisiable}
             onClose={() => setAddDeviceNameModalVisiable(false)}
             updatedData={getAllDeviceType}
-          />
+          /> */}
         </CModalHeader>
         <CModalBody>
           {/* device select field*/}
@@ -133,19 +136,20 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
               </CFormLabel>
             </CCol>
             <CCol xs={7} className="d-flex gap-2">
-              <CFormSelect onChange={handleChange} name="device_name" required>
+              <CFormSelect onChange={handleDeviceTypeChange} name="deviceTypeId" required>
+              <option>Select one</option>
                 {deviceTypes?.map((type) => (
                   <option key={type.id} value={type.id}>
                     {type.name}
                   </option>
                 ))}
               </CFormSelect>
-              <CButton
+              {/* <CButton
                 className="bg-white border border-primary rounded-circle w-30 h-30"
                 onClick={() => setAddDeviceNameModalVisiable(true)}
               >
                 <CIcon icon={cilPlus} />
-              </CButton>
+              </CButton> */}
             </CCol>
           </CRow>
 

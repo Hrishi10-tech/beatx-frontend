@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect,useMemo } from 'react'
 import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
 import { cilPlus } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
@@ -8,6 +8,7 @@ import AddPracticeModal from 'src/components/models/Practice.js'
 import AddMonitoringCenterModal from 'src/components/models/MonitoringCenter.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import Select from 'react-select';
 
 const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const [userType, setUserType] = useState('')
@@ -65,8 +66,9 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     setFormData({ ...formData, roleId: e.target.value })
   }
 
-  const handlePracticeChange = async (e) => {
-    const practiceId = e.target.value
+  const handlePracticeChange = async (selectedOption) => {
+    const practiceId = selectedOption ? selectedOption.value : '';
+    console.log(practiceId)
     setFormData({ ...formData, practiceId })
 
     if (practiceId) {
@@ -77,8 +79,8 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     }
   }
 
-  const handleMonitoringCenterChange = async (e) => {
-    const monitoringCenterId = e.target.value
+  const handleMonitoringCenterChange = async (selectedOption) => {
+    const monitoringCenterId = selectedOption ? selectedOption.value : '';
     setFormData({ ...formData, monitoringCenterId })
 
     if (monitoringCenterId) {
@@ -175,14 +177,19 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                     <CFormLabel>
                       Practice<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormSelect required onChange={handlePracticeChange}>
-                      <option>Select Practice</option>
-                      {practiceOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </CFormSelect>
+                    <Select
+        id="practice-select"
+        options={practiceOptions.map(option => ({
+          value: option.value,
+          label: option.label
+        }))}
+        onChange={handlePracticeChange}
+        placeholder="Select Practice"
+        isSearchable
+        className="mb-3"
+      />
                   </CCol>
-                  <CCol xs="auto" className="d-flex align-items-end justify-content-center">
+                  <CCol xs="auto" className="d-flex align-items-center justify-content-center">
                     <CButton
                       className="rounded-circle d-flex align-items-center justify-content-center"
                       style={{ width: '40px', height: '40px', border: '2px solid black' }}
@@ -195,12 +202,19 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                     <CFormLabel>
                       Practice Locations<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormSelect required name="practiceLocationId" onChange={handleInputChange}>
-                      <option>Select Location</option>
-                      {practiceLocationOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </CFormSelect>
+                    <Select
+        id="practice-location-select"
+        options= {practiceLocationOptions.map(option => ({
+          value: option.value,
+          label: option.label
+        }))}
+        onChange={(selectedOption) => {
+          setFormData({ ...formData, practiceLocationId: selectedOption ? selectedOption.value : '' });
+        }}
+        placeholder="Select Location"
+        isSearchable
+        isDisabled={!formData.practiceId} // Disable until a practice is selected
+      />
                   </CCol>
                 </CRow>
               </>
@@ -213,14 +227,19 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                     <CFormLabel>
                       Monitoring Center<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormSelect required onChange={handleMonitoringCenterChange}>
-                      <option>Select Practice</option>
-                      {monitoringCenterOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </CFormSelect>
+                    <Select
+        id="monitoring-select"
+        options={monitoringCenterOptions.map(option => ({
+          value: option.value,
+          label: option.label
+        }))}
+        onChange={handleMonitoringCenterChange}
+        placeholder="Select Monitoring"
+        isSearchable
+        className="mb-3"
+      />
                   </CCol>
-                  <CCol xs="auto" className="d-flex align-items-end justify-content-center">
+                  <CCol xs="auto" className="d-flex align-items-center justify-content-center">
                     <CButton
                       className="rounded-circle d-flex align-items-center justify-content-center"
                       style={{ width: '40px', height: '40px', border: '2px solid black' }}
@@ -233,12 +252,26 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                     <CFormLabel>
                       Monitoring Center Location<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormSelect required name="monitoringCenterLocationId" onChange={handleInputChange}>
+                    {/* <CFormSelect required name="monitoringCenterLocationId" onChange={handleInputChange}>
                       <option>Select Location</option>
                       {monitoringCenterLocationOptions.map(option => (
                         <option key={option.value} value={option.value}>{option.label}</option>
                       ))}
-                    </CFormSelect>
+                    </CFormSelect> */}
+
+                    <Select
+        id="monitoring-location-select"
+        options= {monitoringCenterLocationOptions.map(option => ({
+          value: option.value,
+          label: option.label
+        }))}
+        onChange={(selectedOption) => {
+          setFormData({ ...formData, monitoringCenterLocationId: selectedOption ? selectedOption.value : '' });
+        }}
+        placeholder="Select Location"
+        isSearchable
+        isDisabled={!formData.monitoringCenterId} // Disable until a monitoring location is selected
+      />
                   </CCol>
                 </CRow>
               </>
