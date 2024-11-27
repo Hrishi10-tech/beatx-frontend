@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
-import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation,editUsers,getUsers} from 'src/service/admin.js'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CRow, CCol, CFormLabel } from '@coreui/react-pro'
+import { getPractice, getPracticeLocation ,getMonitoringCenter,getMonitoringCenterLocation} from 'src/service/admin.js'
 import { getDevices,assignDevice } from '../../../service/device'
 import useToast from 'src/utils/toast.js';
-import 'react-phone-input-2/lib/style.css';
+import Select from 'react-select';
 
 const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
@@ -27,6 +27,10 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated}) => {
         monitoringCenterLocationId:null
   }
   const [formData, setFormData] = useState(initialFormData)
+  const [preselectedValue, setPreselectedValue] = useState(null);
+  const [preselectedPracticeLocationValue, setPreselectedPracticeLocationValue] = useState(null);
+  const [preselectedMonitoringValue, setPreselectedMonitoringValue] = useState(null);
+  const [preselectedMonitoringLocationValue, setPreselectedMonitoringLocationValue] = useState(null);
 
   const fetchDeviceData = async () => {
     const response = await getDevices({deviceId})
@@ -57,19 +61,45 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated}) => {
     setMonitoringCenterOptions(response.map(practice => ({ label: practice.name, value: practice.id })))
   }
 
-  const handlePracticeChange = async (e) => {
-    const practiceId = e.target.value
-    if (practiceId) {
-      const response = await getPracticeLocation(practiceId)
-      setPracticeLocationOptions(
-        response.map(location => ({ label: location.name, value: location.id }))
-      )
-    }
-  }
 
-  const handleMonitoringCenterChange = async (e) => {
-    const monitoringCenterId = e.target.value
-    setFormData({ ...formData, monitoringCenterId })
+  const handlePracticeChange = async (selectedOption) => {
+    if (selectedOption) {
+      const practiceId = selectedOption.value;
+      setPreselectedValue(selectedOption); 
+      setFormData((prev) => ({
+        ...prev,
+        practiceId: selectedOption.value,
+        practice:selectedOption.label
+      }));
+      setPreselectedPracticeLocationValue(null)
+  
+      const response = await getPracticeLocation(practiceId);
+      setPracticeLocationOptions(
+        response.map((location) => ({ label: location.name, value: location.id }))
+      );
+    }
+  };
+
+  const handlePracticeLocationChange = (selectedOption) => {
+    setPreselectedPracticeLocationValue(selectedOption)
+    setFormData((prev) => ({
+      ...prev,
+      practiceLocationId: selectedOption.value,
+      practiceLocation:selectedOption.label
+    }));
+  };
+
+  const handleMonitoringCenterChange = async (selectedOption) => {
+    if (selectedOption) {
+    const monitoringCenterId = selectedOption.value
+    setPreselectedMonitoringValue(selectedOption); 
+    setFormData((prev) => ({
+      ...prev,
+      monitoringCenterId: selectedOption.value,
+      monitoringCenter:selectedOption.label
+    }));
+    setPreselectedMonitoringLocationValue(null)
+
 
     if (monitoringCenterId) {
       const response = await getMonitoringCenterLocation(monitoringCenterId)
@@ -78,20 +108,27 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated}) => {
       )
     }
   }
-  const handleMonitoringCenterLocationChange = (e) => {
-    setFormData({ ...formData, monitoringCenterLocationId: e.target.value });
+  }
+  const handleMonitoringCenterLocationChange = (selectedOption) => {
+    setPreselectedMonitoringLocationValue(selectedOption)
+    setFormData((prev) => ({
+      ...prev,
+      monitoringCenterLocationId: selectedOption.value,
+      monitoringCenterLocation:selectedOption.label
+    }));
   };
-  const handlePracticeLocationChange = (e) => {
-    setFormData({ ...formData, practiceLocationId: e.target.value });
-  };
+ 
 
   useEffect(() => {
-    if (deviceId) {
+    if (isVisible&& deviceId) {
     fetchDeviceData() 
     fetchPractices()
     fetchMonitoringCenter()
+    } else if (!isVisible) {
+      // Reset form when modal is closed
+      resetForm();
     }
-  }, [deviceId])
+  }, [deviceId,isVisible])
 
 
   const handleInputChange = (e) => {
@@ -109,14 +146,15 @@ useEffect(() => {
         practiceOptions
       );
       if (preSelectedPractice && formData.practiceId !== preSelectedPractice.value) {
+        setPreselectedValue(preSelectedPractice); 
         setFormData((prev) => ({
           ...prev,
           practiceId: preSelectedPractice.value,
+          practice:preSelectedPractice.label
         }));
-        handlePracticeChange({ target: { value: preSelectedPractice.value } });
+        handlePracticeChange(preSelectedPractice);
       }
     }
-  
     // Update practiceLocationId if needed
     if (formData.practiceLocation && practiceLocationOptions.length > 0) {
       const preSelectedPracticeLocation = findPreSelectedOption(
@@ -127,13 +165,12 @@ useEffect(() => {
         preSelectedPracticeLocation &&
         formData.practiceLocationId !== preSelectedPracticeLocation.value
       ) {
+        setPreselectedPracticeLocationValue(preSelectedPracticeLocation)
         setFormData((prev) => ({
           ...prev,
           practiceLocationId: preSelectedPracticeLocation.value,
+          practiceLocation:preSelectedPracticeLocation.label
         }));
-        handlePracticeLocationChange({
-          target: { value: preSelectedPracticeLocation.value },
-        });
       }
     }
   
@@ -147,13 +184,12 @@ useEffect(() => {
         preSelectedMonitoringCenter &&
         formData.monitoringCenterId !== preSelectedMonitoringCenter.value
       ) {
+        setPreselectedMonitoringValue(preSelectedMonitoringCenter)
         setFormData((prev) => ({
           ...prev,
           monitoringCenterId: preSelectedMonitoringCenter.value,
         }));
-        handleMonitoringCenterChange({
-          target: { value: preSelectedMonitoringCenter.value },
-        });
+        handleMonitoringCenterChange(preSelectedMonitoringCenter);
       }
     }
   
@@ -171,14 +207,12 @@ useEffect(() => {
         formData.monitoringCenterLocationId !==
           preSelectedMonitoringCenterLocation.value
       ) {
+        setPreselectedMonitoringLocationValue(preSelectedMonitoringCenterLocation)
         setFormData((prev) => ({
           ...prev,
           monitoringCenterLocationId:
             preSelectedMonitoringCenterLocation.value,
         }));
-        handleMonitoringCenterLocationChange({
-          target: { value: preSelectedMonitoringCenterLocation.value },
-        });
       }
     }
   }, [
@@ -189,7 +223,7 @@ useEffect(() => {
     practiceOptions,
     practiceLocationOptions,
     monitoringCenterOptions,
-    monitoringCenterLocationOptions,
+    monitoringCenterLocationOptions
   ])
   
   const cleanFormData = (data) => {
@@ -202,12 +236,15 @@ useEffect(() => {
     setPracticeLocationOptions([]); // Clear practice location options
     setMonitoringCenterOptions([])
     setMonitoringCenterLocationOptions([]); // Clear monitoring center location options
+    setPreselectedValue(null)
+    setPreselectedPracticeLocationValue(null)
+    setPreselectedMonitoringValue(null)
+    setPreselectedMonitoringLocationValue(null)
   }
   const handleModalClose = () => {
     resetForm();
     onClose(); // Ensure the parent component is also notified about the modal close
-  };
-
+  }
   const handleSubmit = async () => {
     try {
       const cleanedData = cleanFormData(formData);
@@ -281,23 +318,25 @@ useEffect(() => {
               <CFormLabel>
                       Practice<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormSelect value={formData.practiceId}required onChange={handlePracticeChange}>
-                      <option>Select Practice</option>
-                      {practiceOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </CFormSelect>
+                    <Select
+    options={practiceOptions}
+    value={preselectedValue||null}
+    onChange={handlePracticeChange}
+    placeholder="Select Practice"
+    isSearchable={true} // Enables search
+  />
               </CCol>
               <CCol>
               <CFormLabel>
                       Practice Location<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormSelect required  value={formData.practiceLocationId} onChange={handlePracticeLocationChange}>
-                      <option>Select Practice Location</option>
-                      {practiceLocationOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </CFormSelect>
+                    <Select
+    options={practiceLocationOptions}
+    value={preselectedPracticeLocationValue||null}
+    onChange={handlePracticeLocationChange}
+    placeholder="Select Location"
+    isSearchable={true} // Enables search
+  />
               </CCol>
             </CRow>
 
@@ -306,23 +345,25 @@ useEffect(() => {
               <CFormLabel>
                       Monitoring Center<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormSelect required  value={formData.monitoringCenterId} onChange={handleMonitoringCenterChange}>
-                      <option>Select Monitoring Center</option>
-                      {monitoringCenterOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </CFormSelect>
+                     <Select
+    options={monitoringCenterOptions}
+    value={preselectedMonitoringValue||null}
+    onChange={handleMonitoringCenterChange}
+    placeholder="Select Monitoring Center"
+    isSearchable={true} // Enables search
+  />
               </CCol>
               <CCol>
               <CFormLabel>
               Monitoring Center Location<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormSelect required  value={formData.monitoringCenterLocationId} onChange={handleMonitoringCenterLocationChange}>
-                      <option>Select Monitoring Center Location</option>
-                      {monitoringCenterLocationOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </CFormSelect>
+                      <Select
+    options={monitoringCenterLocationOptions}
+    value={preselectedMonitoringLocationValue||null}
+    onChange={handleMonitoringCenterLocationChange}
+    placeholder="Select Monitoring Center Location"
+    isSearchable={true} // Enables search
+  />
               </CCol>
             </CRow>
           </CForm>
