@@ -1,0 +1,173 @@
+.ecg--main {
+  width: 100%;
+}
+
+.ecg--right {
+  width: 100%;
+  flex: 1 1;
+}
+
+.ecg--right__top {
+  display: flex;
+  align-items: center;
+  height: 70px;
+  /* background: #767475; */
+  background: #767475;
+  /* padding: 15px 10px 10px 0; */
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.ecg--right__top__controls {
+  display: flex;
+  height: 45px;
+  align-items: center;
+  padding: 0 0 0 15px;
+  background: #fff;
+  width: 100%;
+  border-radius: 10px;
+  /* box-shadow: inset 0px 1px 5px #cadce9, inset 0px 1px 15px #d8eefd; */
+}
+
+.ecg--right__top__controls__main {
+  justify-content: space-between;
+}
+
+.ecg--right__top__controls__left {
+  display: flex;
+  align-items: center;
+  height: 45px;
+}
+
+.controls--pt1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 45px;
+  position: relative;
+}
+
+.controls--pt1 a {
+  display: flex;
+  padding: 5px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+}
+
+.left_controls_tools a img {
+  filter: brightness(0) saturate(100%) invert(78%) sepia(24%) saturate(629%) hue-rotate(172deg) brightness(93%) contrast(97%);
+}
+
+.e-norm {
+  display: inline-block;
+}
+
+.ecg--right__top__controls__right {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 20px 0 0;
+  height: 45px;
+}
+
+.ecg--right__top__controls__right a {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 10px;
+  color: #000 !important;
+}
+
+.controls--pt2 {
+  display: flex;
+  align-items: center;
+  padding: 0 3px 0 10px;
+  gap: 20px;
+}
+
+.controls--pt2__ddl {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 5px 0 5px 5px;
+  border-radius: 3px;
+}
+
+.controls--pt2__ddl:hover {
+  background: #E6E6E6;
+}
+
+.controls--pt2__ddl a {
+  display: flex;
+  align-items: center;
+  color: #000;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.new-tooltip {
+  font-size: 12px !important;
+}
+
+.controls--pt2__ddl__drop {
+  position: absolute;
+  background: #fff;
+  min-width: 170px;
+  left: 0px;
+  top: 33px;
+  box-shadow: 0 0 3px 0px #c9cfda;
+  border-radius: 3px;
+  padding: 10px 0;
+  max-height: 600px;
+  overflow: auto;
+  z-index: 501;
+}
+
+.controls--pt2__ddl__drop a {
+  display: flex;
+  padding: 0 8px;
+  align-items: center;
+  height: 35px;
+  color: #616161;
+  font-size: 14px;
+}
+
+.controls--pt2__ddl__drop a:hover {
+  background: #E6E6E6;
+}
+
+
+
+
+/* previos css */
+
+.clinic-details {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    /* background: linear-gradient(180deg, #ebf7ff 25%, #d3eeff 100%); */
+    /* background: linear-gradient(180deg, #ebf7ff 25%, #d7f0ff 100%); */
+    background: linear-gradient(180deg, #E6E6E6 25%, #E6E6E6 100%);
+    padding: 0 10px 10px;
+    height: 40px;
+    gap: 15px;
+  }
+
+  .cl-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .cl-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .MainSVGContainer {
+    /* background: linear-gradient(180deg, #E6E6E6 25%, #E6E6E6 100%); */
+  }

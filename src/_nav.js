@@ -21,6 +21,7 @@ import {
 } from '@coreui/icons'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react-pro'
 import { Translation } from 'react-i18next'
+import { Activity } from 'lucide-react'
 const userRole = localStorage.getItem('role');
 const superAdminNav = [
   {
@@ -30,9 +31,24 @@ const superAdminNav = [
     icon: <CIcon icon={cilUser} customClassName="nav-icon" />
   }
 ];
+const technicianNav = [
+ 
+  {
+    component: CNavItem,
+    name: 'MCT',
+    to: '/technician/mct',
+    icon: <Activity customClassName="nav-icon" style={{ marginRight: '12px' }} />
+  },
+  {
+    component: CNavItem,
+    name: 'Holter',
+    to: '/technician/holter',
+    icon: <Activity customClassName="nav-icon" style={{ marginRight: '12px' }} />
+  },
+];
 
 const _nav = [
-  ...(userRole === 'super_admin' ? superAdminNav : []),
+  ...(userRole === 'super_admin' ? superAdminNav : userRole === 'technician' ? technicianNav : []),
   // {
   //   component: CNavItem,
   //   name:'User Account',

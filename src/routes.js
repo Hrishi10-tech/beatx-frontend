@@ -1,10 +1,14 @@
 import React from 'react'
 import { Translation } from 'react-i18next'
+import EcgList from './views/technician/mct/EcgList'
+import EcgGraph from './views/technician/mct/EcgGraph'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const SuperAdmin = React.lazy(() => import('./views/superAdmin/userAccount/UserAccount'))
 const Colors = React.lazy(() => import('./views/theme/colors/Colors'))
 const Typography = React.lazy(() => import('./views/theme/typography/Typography'))
+const TechnicianHolter = React.lazy(() => import('./views/technician/holter/holterPatientList'))
+const Technicianmct = React.lazy(() => import('./views/technician/mct/mctPatientList'))
 
 // Base
 const Accordion = React.lazy(() => import('./views/base/accordion/Accordion'))
@@ -77,6 +81,26 @@ const routes = [
     path: '/superAdmin/userAccount',
     name: 'User Account',
     element: SuperAdmin,
+  },
+  {
+    path: '/technician/holter',
+    name: 'Holter',
+    element: TechnicianHolter,
+  },
+  {
+    path: '/technician/mct',
+    name: 'MCT',
+    element: Technicianmct,
+  },
+  {
+    path: '/technician/mct/view',
+    name: 'MCT',
+    element: EcgList,
+  },
+  {
+    path: '/technician/mct/view/graph',
+    name: 'MCT',
+    element: EcgGraph,
   },
   {
     path: '/theme',
