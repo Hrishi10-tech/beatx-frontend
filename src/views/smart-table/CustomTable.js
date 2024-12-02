@@ -59,7 +59,7 @@ const CustomTable = ({
         });
     };
 
-    const filteredData = data.filter((item) => {
+    const filteredData = data?.filter((item) => {
         const searchLower = searchQuery.toLowerCase().trim();
         return (
             item.username && item.username.toLowerCase().includes(searchLower) ||
