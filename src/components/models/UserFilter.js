@@ -12,9 +12,10 @@ import {
   CCol,
 } from '@coreui/react-pro';
 import DateRangePicker from '../DateRangePicker';
-import { getPractice } from 'src/service/admin.js'
+import { getPractice ,getMonitoringCenter} from 'src/service/admin.js'
 const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange,onSave }) => {
   const [practiceOptions, setPracticeOptions] = useState([])
+  const [monitoringOptions, setMonitoringOptions] = useState([])
 
 const userTypeOptions = [
   { label: 'Device Admin', value: 'device_admin' },
@@ -24,13 +25,20 @@ const userTypeOptions = [
   {label:'Technician',value:'technician'}
 ];
 
+
+const fetchPracticeNames = async () => {
+  const practiceData = await getPractice()
+  const practiceOptions = practiceData.map(item => item.name) 
+  setPracticeOptions(practiceOptions)
+}
+
+const fetchMonitoringCenter = async () => {
+  const response = await getMonitoringCenter()
+  setMonitoringOptions(response.map(item => item.name))
+}
 useEffect(() => {
-  const fetchPracticeNames = async () => {
-    const practiceData = await getPractice()
-    const practiceOptions = practiceData.map(item => item.name) 
-    setPracticeOptions(practiceOptions)
-  }
   fetchPracticeNames()
+  fetchMonitoringCenter()
 }, [])
 
   const handleChange = (filterKey, value) => {
@@ -55,7 +63,7 @@ useEffect(() => {
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() => onFilterChange({ userType: '', isUserTypeChecked: false,practice:'',isPracticeChecked:false })}
+              onClick={() => onFilterChange({ userType: '', isUserTypeChecked: false,practice:'',monitoring:'',isPracticeChecked:false ,isMonitoringChecked:false})}
               style={{ cursor: 'pointer', color: 'blue' }}
             >
               Reset all
@@ -116,6 +124,27 @@ useEffect(() => {
                 {practiceOptions.map((practiceName, index) => (
               <option key={index} value={practiceName}>
                 {practiceName}
+              </option>
+            ))}
+              </CFormSelect>
+          </CCol>
+          <CCol>
+            <CFormCheck
+              label={<span className="font-weight-bold">Monitoring Center</span>}
+              checked={filters.isMonitoringChecked}
+              onChange={() => handleCheckboxChange('isMonitoringChecked')}
+              style={{ borderColor: 'black' }} 
+            />
+              <CFormSelect
+                aria-label="Monitoring Center"
+                value={filters.monitoring}
+                onChange={(e) => handleChange('monitoring', e.target.value)}
+                disabled={!filters.isMonitoringChecked} // Disable when checkbox is not checked
+              >
+                <option value="">Select one</option>
+                {monitoringOptions.map((monitoringName, index) => (
+              <option key={index} value={monitoringName}>
+                {monitoringName}
               </option>
             ))}
               </CFormSelect>

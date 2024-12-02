@@ -4,7 +4,7 @@ import { getMCTPatients } from '../../../service/technician'
 import patientColumns from './_tableColumns'
 import { cilSearch, cilFilter, } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
-import PatientFilterModal from '../../../components/models/PatientFilter'
+import PatientFilterModal from '../../../components/models/TechnicianPatientFilter'
 import useToast from 'src/utils/toast.js';
 import CustomTable from '../mct-smart-table/CustomTable'
 

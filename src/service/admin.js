@@ -1,6 +1,6 @@
 import { apiClient } from "./api";
 
-export const getUsers = async ({currentPage,itemsPerPage,userType,practice,createdDateRange,updatedDateRange}) => {
+export const getUsers = async ({currentPage,itemsPerPage,userType,practice,createdDateRange,updatedDateRange,userId,monitoring}) => {
    let createdStartDate = null;
    let createdEndDate = null;
    let updatedEndDate=null;
@@ -26,11 +26,13 @@ export const getUsers = async ({currentPage,itemsPerPage,userType,practice,creat
           createdStartDate,
           createdEndDate,
           updatedEndDate,
-          updatedStartDate
+          updatedStartDate,
+          userId,
+          monitoring
         }
        })
       return {
-        users:response.data.user,
+        resData:response.data.user,
         totalCount: response.data.total
       }
 }
@@ -95,6 +97,54 @@ export const getMonitoringCenterLocation = async (monitoringCenterId) => {
     params:{
       monitoringCenterId
     }
+  })
+  return response.data
+}
+
+export const editUsers = async (payload) => {
+  const currentUserId = localStorage.getItem('id');
+  const userId = payload.id; // Assuming `id` is part of the payload
+
+  // Ensure that payload contains an ID
+  if (!userId) {
+    throw new Error("User ID is required to edit user");
+  }
+
+  const updatedPayload = {
+    firstname: payload.firstname,
+    lastname: payload.lastname,
+    phone: payload.phone,
+    contactEmail: payload.contactEmail,
+    updatedBy: currentUserId,
+  };
+
+  try {
+    const response = await apiClient.put(`/admin/user/${userId}`, updatedPayload);
+    return response.data;
+  } catch (error) {
+    // Check if the error is an Axios error or a network error
+    if (error.response) {
+      // The request was made, and the server responded with an error
+      console.error("API Error:", error.response.data);
+      throw new Error(`Error: ${error.response.data.message || 'Failed to update user'}`);
+    } else if (error.request) {
+      // The request was made but no response was received
+      console.error("Network Error:", error.request);
+      throw new Error("Network error: Failed to reach the server");
+    } else {
+      // Something happened while setting up the request
+      console.error("Unknown Error:", error.message);
+      throw new Error(`Unexpected error: ${error.message}`);
+    }
+  }
+};
+
+export const deleteUsers = async (ids) => {
+  const payload={
+    userIds:ids
+  }
+  const response = await apiClient.delete('/admin/users', {
+    data: payload,
   })
   return response.data
 }

@@ -4,6 +4,7 @@ import { getMonitoringCenter, addMonitoringCenter } from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import Select from 'react-select';
 
 const AddMonitoringCenterModal = ({ isVisible, onClose}) => {
   const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
@@ -98,15 +99,18 @@ const AddMonitoringCenterModal = ({ isVisible, onClose}) => {
                 <CFormLabel> 
                   Monitoring Center <span className="text-danger">*</span>
                 </CFormLabel>
-                <CFormSelect required value={formData.monitoringCenterId}   onChange={(e) => {
-        const selectedValue = e.target.value; // Get the selected value from the event
-        setFormData({ ...formData, monitoringCenterId: selectedValue }); // Update the formData
-      }}
-    >
-                      {monitoringCenterOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </CFormSelect>
+                    <Select
+        id="add-monitoring-select"
+        options= {monitoringCenterOptions.map(option => ({
+          value: option.value,
+          label: option.label
+        }))}
+        onChange={(selectedOption) => {
+          setFormData({ ...formData, monitoringCenterId: selectedOption ? selectedOption.value : '' });
+        }}
+        placeholder="Select Location"
+        isSearchable
+      />
               </CCol>
             </CRow>
 

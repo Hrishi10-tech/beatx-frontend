@@ -1,0 +1,87 @@
+import React, { useState } from 'react'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
+import { changePassword} from '../../service/login'
+import useToast from 'src/utils/toast.js';
+import 'react-phone-input-2/lib/style.css';
+
+const ChangePasswordModal = ({ isVisible, onClose }) => {
+  const { showToast, renderToasts } = useToast();
+  const initialFormData={
+   password:''
+  }
+  const [formData, setFormData] = useState(initialFormData)
+
+
+  const handleInputChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value })
+  }
+
+
+  const cleanFormData = (data) => {
+    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
+  };
+
+  const handleSubmit = async () => {
+    // if (!validateFields()) return
+
+    try {
+      const cleanedData = cleanFormData(formData)
+      await changePassword(cleanedData)
+      showToast('Password updated successfully')
+      onClose()
+      setFormData(initialFormData)
+    } catch (error) {
+      if (error.response && error.response.data) {
+        const errorData = error.response.data;
+
+        if (Array.isArray(errorData.message)) {
+            // Handle validation errors
+            errorData.message.forEach((err) => {
+                showToast(err.message);
+            });
+        } else {
+            // Handle general error messages
+            showToast(errorData.message || 'An error occurred');
+        }
+    } else {
+        // Network or unexpected errors
+        showToast('An unexpected error occurred');
+    }
+}
+    }
+    const resetForm = () => {
+        setFormData(initialFormData);  // Reset form data to initial values
+      }
+
+  return (
+    <>
+      {renderToasts()}
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
+        <CModalHeader className="border-0">
+          <h5 className="modal-title">Change Password</h5>
+        </CModalHeader>
+        <CModalBody>
+          <CForm>
+            <CRow className="mb-3">
+            <CCol>
+                <CFormLabel>New Password<span className="text-danger">*</span></CFormLabel>
+                <CFormInput required value={formData.password} name="password" onChange={handleInputChange} />
+              </CCol>
+            </CRow>
+          </CForm>
+        </CModalBody>
+        <CModalFooter className="d-flex justify-content-between">
+          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={() => { onClose(); resetForm(); }}>
+            Cancel
+          </CButton>
+          <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
+            Confirm
+          </CButton>
+          {/* {renderToasts()} */}
+        </CModalFooter>
+      </CModal>
+    </>
+  ) 
+}
+
+export default ChangePasswordModal

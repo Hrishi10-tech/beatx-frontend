@@ -15,6 +15,10 @@ const userColumns=[
     { 
         key: 'info', 
         label: 'Info'
+    },
+    {
+        key:'action',
+        label:'Action'
     }
 ]
 
