@@ -165,6 +165,7 @@ function EcgGraph() {
       .filter((val) => val.trim() !== '')
       .map(Number)
     setEcgArr(processedArray)
+    console.log('processed arr', processedArray)
     const pairValue = processedArray.map((y, index) => [index / sample_rate, y])
 
     // Initial rendering: Divide data into 6 chunks
@@ -203,6 +204,7 @@ function EcgGraph() {
     d3.selectAll('.annotationTools').remove()
     d3.selectAll('.annoationLabels').remove()
     d3.selectAll(".savedCalipers").remove();
+    d3.selectAll(".rythmSelection").remove();
   }
   function getSVGx(x) {
     return x - svgLeftRef.current
@@ -215,9 +217,11 @@ function EcgGraph() {
   const CurrentTool = {
     Pointer: 1,
     Caliper: 2,
-    TagTool: 3,
-    StripTool: 4,
-    AnnotationTool: 5,
+    StripTool: 3,
+    // TagTool: 4,
+    invertTool: 4,
+    // AnnotationTool: 5,
+    gridTool: 5,
     SplitBox: 6,
   }
 
@@ -331,7 +335,7 @@ function EcgGraph() {
         .attr('marker-end', 'url(#greyarrowhead)')
     }
 
-    if (episodeEndTime.current < GraphStartTimeRef.current + interval * LineCountRef.current) {
+    if(episodeEndTime.current<(GraphStartTimeRef.current+(interval*LineCountRef.current))){
       // Make the End Line
       svg
         .append('line')
@@ -393,11 +397,11 @@ function EcgGraph() {
       if (episodeStartTime.current > x) {
         w = w - rythmStartX
       }
-      console.log(
-        episodeStartTime.current,
-        episodeEndTime.current,
-        'episodeStartTime.current,episodeEndTime.current',
-      )
+      // console.log(
+      //   episodeStartTime.current,
+      //   episodeEndTime.current,
+      //   'episodeStartTime.current,episodeEndTime.current',
+      // )
 
       const startindexvalue = Math.ceil(episodeStartTime.current * sample_rate)
       const endindexvalue = Math.ceil(episodeEndTime.current * sample_rate)
@@ -405,7 +409,7 @@ function EcgGraph() {
       if(selectedEcgValues.length>0){
         setMdnEcgValues(selectedEcgValues)
       }
-      // console.log('selectedecgvalues', selectedEcgValues)
+      console.log('selectedecgvalues', selectedEcgValues)
 
       if (
         (episodeStartTime.current > x && episodeStartTime.current < y) ||
@@ -719,6 +723,16 @@ function EcgGraph() {
         }
       }
     }
+    if(currentControlRef.current === CurrentTool.Pointer && evtDragStarted){
+      let timeInSeconds = findTimeForMainMouseCoordinates(e.pageX, e.pageY);
+      let convertedTime = Utility.ConvertSecondsIntoTimeFormat(timeInSeconds);
+      if(evtDragMode==='start'){
+        setEvtStartTime(convertedTime);
+      }else{
+        setEvtEndTime(convertedTime);
+      }
+      mouseDownOnEvent(getSVGx(e.pageX), getSVGy(e.pageY), evtDragMode);
+    }
   }
 
   function changeCurrentControl(newValue) {
@@ -768,6 +782,11 @@ function EcgGraph() {
 
   function HorizontalCaliperTool() {
     handleAnnotationOpen(false)
+    if (currentControl !== CurrentTool.Caliper) {
+      changeCurrentControl(CurrentTool.Caliper)
+    } else {
+      changeCurrentControl(CurrentTool.Pointer)
+    }
   }
 
   function StripTool() {
@@ -801,12 +820,22 @@ function EcgGraph() {
     } else {
       setInvertGraph(0);
     }
+    if (currentControl !== CurrentTool.invertTool) {
+      changeCurrentControl(CurrentTool.invertTool)
+    } else {
+      changeCurrentControl(CurrentTool.Pointer)
+    }
   }
   function ShowHideGrid() {
     if (showGrid === 1) {
       setShowGrid(0);
     } else {
       setShowGrid(1);
+    }
+    if (currentControl !== CurrentTool.gridTool) {
+      changeCurrentControl(CurrentTool.gridTool)
+    } else {
+      changeCurrentControl(CurrentTool.Pointer)
     }
   }
 
@@ -910,13 +939,13 @@ function EcgGraph() {
     console.log('Rhythm Annotation Data:', data);
     // setRhythmAnnotationData(data);
     const findings = [];
-  if (data.selectedCheckbox) findings.push(data.selectedCheckbox);
-  if (data.selectedReportOption) findings.push(data.selectedReportOption);
+    if (data.selectedCheckbox) findings.push(data.selectedCheckbox);
+    if (data.selectedReportOption) findings.push(data.selectedReportOption);
 
-  setRhythmAnnotationData({ 
-    ...data, 
-    findings, // Add findings array to the rhythm annotation data
-  });
+    setRhythmAnnotationData({ 
+      ...data, 
+      findings, // Add findings array to the rhythm annotation data
+    });
   };
   const saveMDN = async () => {
     const mdnDatas = {
@@ -934,6 +963,7 @@ function EcgGraph() {
     console.log('hai mdn',mdnDatas)
     try {
       const response = await postMDN({ mdnData: mdnDatas });
+      clearTempStuff()
       console.log("response", response);
     } catch (error) {
       console.error("Error while saving MDN:", error.response?.data || error.message);
@@ -960,6 +990,9 @@ function EcgGraph() {
                   data-tooltip-content="Pointer Tool"
                   data-tooltip-place="bottom"
                   onClick={() => EcgGraphClick()}
+                  className={`${
+                    currentControl === 1 ? "active_tool control--open1" : ""
+                  }`}
                 >
                   <Tooltip className="new-tooltip" id="caliper-tooltip" />
                   <img src="/images/Vector.svg" alt="cross" className="e-norm" />
@@ -969,6 +1002,9 @@ function EcgGraph() {
                   data-tooltip-content="Horizontal Caliper Tool"
                   data-tooltip-place="bottom"
                   onClick={() => HorizontalCaliperTool()}
+                  className={`${
+                    currentControl === 2 ? "active_tool control--open1" : ""
+                  }`}
                 >
                   <Tooltip className="new-tooltip" id="caliper-tooltip" />
                   <img src="/images/e2.svg" alt="cross" className="e-norm" />
@@ -978,6 +1014,9 @@ function EcgGraph() {
                   data-tooltip-content="MD-Notification"
                   data-tooltip-place="bottom"
                   onClick={() => StripTool()}
+                  className={`${
+                    currentControl === 3 ? "active_tool control--open1" : ""
+                  }`}
                 >
                   <Tooltip className="new-tooltip" id="caliper-tooltip" />
                   <img src="/images/md.svg" alt="cross" className="e-norm" />
@@ -987,6 +1026,9 @@ function EcgGraph() {
                   data-tooltip-content="Invert graph"
                   data-tooltip-place="bottom"
                   onClick={() => EcgInvert()}
+                  className={`${
+                    currentControl === 4 ? "active_tool control--open1" : ""
+                  }`}
                 >
                   <Tooltip className="new-tooltip" id="caliper-tooltip" />
                   <img src="/images/e5.svg" alt="cross" className="e-norm" />
@@ -996,6 +1038,9 @@ function EcgGraph() {
                   data-tooltip-content="Show/Hide Grid"
                   data-tooltip-place="bottom"
                   onClick={() => ShowHideGrid()}
+                  className={`${
+                    currentControl === 5 ? "active_tool control--open1" : ""
+                  }`}
                 >
                   <Tooltip className="new-tooltip" id="caliper-tooltip" />
                   <img src="/images/Grid.svg" alt="cross" className="e-norm" />

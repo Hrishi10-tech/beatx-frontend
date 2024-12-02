@@ -59,6 +59,14 @@
   filter: brightness(0) saturate(100%) invert(78%) sepia(24%) saturate(629%) hue-rotate(172deg) brightness(93%) contrast(97%);
 }
 
+.controls--pt1 a.active_tool svg {
+  color: #000;
+}
+
+.controls--pt1 a.active_tool img {
+  filter: invert(0);
+}
+
 .e-norm {
   display: inline-block;
 }
