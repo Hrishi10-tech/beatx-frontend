@@ -490,4 +490,20 @@ export const getUserNav = (userRole) => [
         },
       ]
     : []),
+    ...(userRole === 'practice_admin'
+      ? [
+          {
+            component: CNavItem,
+            name: 'Patients',
+            to:  '/practice/patients',
+            icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
+          },
+          {
+            component: CNavItem,
+            name: 'Devices',
+            to:  '/practice/devices',
+            icon: <CIcon icon={cilLayers} customClassName="nav-icon" />,
+          },
+        ]
+      : []),
 ]

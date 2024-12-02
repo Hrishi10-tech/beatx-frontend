@@ -29,8 +29,7 @@ const CustomTable = ({
         itemsPerPage,
         ...apiBodyParams,
       })
-     
-
+      
       setData(response.resData)
       setTotalItems(response.totalCount)
     } catch (error) {

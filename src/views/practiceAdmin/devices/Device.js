@@ -1,0 +1,129 @@
+import React, { useState } from 'react'
+import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput,CBadge} from '@coreui/react-pro'
+import CustomTable from 'src/views/smart-table/CustomTable.js'
+import { getDevices } from 'src/service/practice.js'
+import deviceColumns from './_tableColumns'
+import { cilSearch, cilFilter,cilQrCode } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
+import PracticeDeviceFilterModal from 'src/components/models/PracticeDeviceFilter.js'
+import useToast from 'src/utils/toast.js';
+import { searchConfig } from '../../../utils/tableFilter'
+import QrCodeModal from 'src/components/models/QrCode.js'
+
+const Dashboard = () => {
+  const [PracticeDeviceFiltermodalVisible, setPracticeDeviceFilterModalVisible] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('');
+  const {showToast, renderToasts } = useToast();
+  const[Qrcode,setQrCode]=useState(null)
+  const[showQrCodeModel,setShowQrCodeModal]=useState(false)
+  const handleSearch = (event) => {
+    setSearchQuery(event.target.value);
+  };
+  const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
+  const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
+
+// import keys for fltering
+  const keys=searchConfig?.DeviceAdmin;
+ 
+  const handleFilterChange = (updatedFilters) => {
+    setTempFilters(updatedFilters); // Track changes within modal
+  }
+
+  const applyFilters = () => {
+    setFilters(tempFilters); // Apply filters to table
+    setPracticeDeviceFilterModalVisible(false); // Close modal
+  }
+  const deviceBadge = (status) => {
+    switch (status) {
+      case 'Assigned - active':
+        return 'success'
+      case 'Un-Assigned - In-active':
+        return 'danger'
+    }
+  }
+
+  const statusBadge = (status) => {
+    switch (status) {
+      case 'active':
+        return 'success'
+      case 'inactive':
+        return 'danger'
+    }
+  }
+
+  const handleQrCode = (qrCode) => {
+    setQrCode(qrCode)  // Store userId to edit
+    setShowQrCodeModal(true)   // Show the modal
+  }
+
+const scopedColumns={
+    device: (item) => <td className="fw-bold">{item.device}</td>,
+    status: (item) => (
+        <td className="fs-6">
+          <CBadge textBgColor={deviceBadge(item.status)}>{item.status}</CBadge>
+        </td>
+      ),
+      studyStatus:(item)=>(
+        <td className="fs-6">
+        <CBadge textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+      </td>
+      ),
+      qrCode: (item) => (
+        <td>
+        <CIcon 
+          icon={cilQrCode}
+          size="lg"
+          onClick={() => handleQrCode(item.qrCode||'')}  // Pass only the userId
+          style={{ cursor: 'pointer' }}
+         />
+  </td>
+      )
+}
+
+  return (
+    <CCard className="rounded-content-card">
+      <CCardBody>
+        <div className="d-flex justify-content-between align-items-center mb-4">
+          {/* Title */}
+          <h2>Devices</h2>
+    
+          <div className="d-flex gap-2 align-items-center">
+            <CInputGroup style={{ maxWidth: '250px' }}>
+              <CInputGroupText>
+                <CIcon icon={cilSearch} />
+              </CInputGroupText>
+              <CFormInput placeholder="Search" value={searchQuery} onChange={handleSearch}/>
+            </CInputGroup>
+            <CButton color="light" className="d-flex align-items-center gap-1"  onClick={() => {
+    setPracticeDeviceFilterModalVisible(true);
+  }}>   
+              <CIcon icon={cilFilter} /> Filters
+            </CButton>
+      {renderToasts()}
+          </div>
+        </div>
+
+        <QrCodeModal
+      isVisible={showQrCodeModel}
+      onClose={()=>setShowQrCodeModal(false)}
+      value={Qrcode}
+      />
+
+        {/* Table */}
+        <CustomTable apiFunction={getDevices} columns={deviceColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} />
+
+       {/* Filter Modal */}
+       <PracticeDeviceFilterModal
+        isVisible={PracticeDeviceFiltermodalVisible}
+        onClose={() => setPracticeDeviceFilterModalVisible(false)}
+        filters={tempFilters}
+        onFilterChange={handleFilterChange}
+        onSave={applyFilters}
+      />  
+
+      </CCardBody>
+    </CCard>
+  )
+}
+
+export default Dashboard
