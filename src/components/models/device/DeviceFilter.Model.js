@@ -187,8 +187,8 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
                 Assigned
               </button>
               <button
-                className={`toggle-btn ${deviceStatus === 'UnAssigned' ? 'inactive' : ''}`}
-                onClick={() => setDeviceStatus('UnAssigned')}
+                className={`toggle-btn ${deviceStatus === 'Un-Assigned - In-active' ? 'inactive' : ''}`}
+                onClick={() => setDeviceStatus('Un-Assigned - In-active')}
               >
                 UnAssigned
               </button>

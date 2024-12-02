@@ -4,7 +4,8 @@ import { Translation } from 'react-i18next'
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const SuperAdmin = React.lazy(() => import('./views/superAdmin/userAccount/UserAccount'));
 const DeviceAdmin=React.lazy(() => import('./views/deviceAdmin/device'));
-
+const PracticeAdmin = React.lazy(() => import('./views/practiceAdmin/patients/Patient'));
+const Device = React.lazy(() => import('./views/practiceAdmin/devices/Device'));
 const Colors = React.lazy(() => import('./views/theme/colors/Colors'))
 const Typography = React.lazy(() => import('./views/theme/typography/Typography'))
 
@@ -86,6 +87,16 @@ const routes = [
     name:'Devices',
     element:DeviceAdmin,
 
+  },
+  {
+    path: '/practice/patients',
+    name: 'Patients',
+    element: PracticeAdmin,
+  },
+  {
+    path: '/practice/devices',
+    name: 'Devices',
+    element: Device,
   },
   {
     path: '/theme',

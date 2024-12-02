@@ -1,0 +1,205 @@
+import React ,{useState,useEffect} from 'react';
+import {
+  CModal,
+  CModalHeader,
+  CModalTitle,
+  CModalBody,
+  CModalFooter,
+  CButton,
+  CFormSelect,
+  CFormCheck,
+  CRow,
+  CCol,
+  CFormLabel
+} from '@coreui/react-pro';
+import DateRangePicker from '../DateRangePicker';
+import { getDeviceType } from 'src/service/device'
+const PracticeDeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange,onSave }) => {
+  const [deviceType,setDeviceType]=useState([])
+  const [studyStatus, setStudyStatus] = useState('');
+  const [deviceStatus, setDeviceStatus] = useState('');
+
+
+const fetchDeviceType = async () => {
+    const res = await getDeviceType()
+    setDeviceType(res?.data)
+  }
+
+useEffect(() => {
+    if(isVisible){
+  fetchDeviceType()
+    }
+}, [isVisible])
+
+useEffect(() => {
+    if (deviceStatus) {
+      onFilterChange({ ...filters, deviceStatus })
+    }
+  }, [deviceStatus])
+
+  useEffect(() => {
+    if (studyStatus) {
+      onFilterChange({ ...filters, studyStatus })
+    }
+  }, [studyStatus])
+
+  const handleChange = (filterKey, value) => {
+    onFilterChange({ ...filters, [filterKey]: value });
+  };
+
+  const handleCheckboxChange = (filterKey) => {
+    onFilterChange({ ...filters, [filterKey]: !filters[filterKey] });
+  };
+
+  const handleSave = () => {
+    onSave(); // Apply filters when Save is clicked
+  }
+
+  return (
+    <CModal visible={isVisible} onClose={onClose} alignment="end" size="md">
+      <CModalHeader></CModalHeader>
+      <CModalBody>
+        <CRow className="mb-3 d-flex justify-content-between">
+          <CCol>
+            <CModalTitle className="font-weight-bold">Filter</CModalTitle>
+          </CCol>
+          <CCol className="text-end">
+            <span
+              onClick={() => {onFilterChange({ deviceType: '', isDeviceTypeChecked: false,isStudyTypeChecked:false,studyType:'',deviceStatusChecked:false,studyStatusChecked:false,deviceStatus:'',studyStatus:'',isServiceDueDateChecked:false,isManufactureDateChecked:false})
+              setDeviceStatus('')
+              setStudyStatus('')
+            }}
+              style={{ cursor: 'pointer', color: 'blue' }}
+            >
+              Reset all
+            </span>
+          </CCol>
+        </CRow>
+
+        <CRow className="mb-3">
+              <CCol>
+                <CFormLabel> 
+                  Device Type
+                </CFormLabel>
+                <CFormSelect
+            aria-label="Device Type"
+            value={filters.deviceType}
+            onChange={(e) => handleChange('deviceType', e.target.value)}
+          >
+            <option value="">Select one</option>
+            {deviceType.map((option) => (
+              <option key={option.name} value={option.name}>
+                {option.name}
+              </option>
+            ))}
+          </CFormSelect>
+              </CCol>
+            </CRow>
+
+
+
+         {/* Manufacture Date Range */}
+         <CRow className="mb-3">
+          <CCol>
+            <CFormCheck
+              label={<span className="font-weight-bold">Manufacture Date</span>}
+              checked={filters.isManufactureDateChecked}
+              onChange={() => handleCheckboxChange('isManufactureDateChecked')}
+              style={{ borderColor: 'black' }} 
+            />
+            {filters.isManufactureDateChecked && (
+              <DateRangePicker
+                dateRange={filters.manufactureDateRange}
+                setDateRange={(range) => handleChange('manufactureDateRange', range)}
+                disabled={!filters.isManufactureDateChecked}
+              />
+             )}
+          </CCol>
+
+          {/* Service Due Date Range */}
+          <CCol>
+            <CFormCheck
+              label={<span className="font-weight-bold">Service Due Date</span>}
+              checked={filters.isServiceDueDateChecked}
+              onChange={() => handleCheckboxChange('isServiceDueDateChecked')}
+              style={{ borderColor: 'black' }} 
+            />
+            {filters.isServiceDueDateChecked && (
+              <DateRangePicker
+                dateRange={filters.serviceDueDateRange}
+                setDateRange={(range) => handleChange('serviceDueDateRange', range)}
+              />
+            )}
+          </CCol>
+        </CRow>
+
+         {/* Created Date Range */}
+ <CRow className="mb-3">
+          <CCol>
+            <CFormCheck
+              label={<span className="font-weight-bold">Created Date</span>}
+              checked={filters.isCreatedDateChecked}
+              onChange={() => handleCheckboxChange('isCreatedDateChecked')}
+              style={{ borderColor: 'black' }} 
+            />
+            {filters.isCreatedDateChecked && (
+              <DateRangePicker
+                dateRange={filters.createdDateRange}
+                setDateRange={(range) => handleChange('createdDateRange', range)}
+                disabled={!filters.isCreatedDateChecked}
+              />
+             )}
+          </CCol>
+        </CRow>
+
+
+  <CRow className="mb-3">
+  <CCol>
+            <span className="font-weight-bold">Device Status</span>
+              <div className="study-status-toggle">
+              <button
+                className={`toggle-btn ${deviceStatus === 'Assigned - active' ? 'active' : ''}`}
+                onClick={() => setDeviceStatus('Assigned - active')}
+              >
+                Assigned
+              </button>
+              <button
+                className={`toggle-btn ${deviceStatus === 'Un-Assigned - In-active' ? 'inactive' : ''}`}
+                onClick={() => setDeviceStatus('Un-Assigned - In-active')}
+              >
+                UnAssigned
+              </button>
+            </div>
+        </CCol>
+        <CCol>
+            <span className="font-weight-bold">Study Status</span>
+              <div className="study-status-toggle">
+              <button
+                className={`toggle-btn ${studyStatus === 'active' ? 'active' : ''}`}
+                onClick={() => setStudyStatus('active')}
+              >
+                Active
+              </button>
+              <button
+                className={`toggle-btn ${studyStatus === 'inactive' ? 'inactive' : ''}`}
+                onClick={() => setStudyStatus('inactive')}
+              >
+                In-Active
+              </button>
+            </div>
+        </CCol>
+        </CRow>
+
+       
+      </CModalBody>
+      <CModalFooter>
+        <CButton color="secondary" onClick={onClose}>
+          Cancel
+        </CButton>
+        <CButton color="primary" onClick={handleSave}>Save</CButton>
+      </CModalFooter>
+    </CModal>
+  )
+}
+
+export default PracticeDeviceFilterModal;

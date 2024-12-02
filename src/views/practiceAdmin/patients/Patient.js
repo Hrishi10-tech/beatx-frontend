@@ -1,0 +1,102 @@
+import React, { useState } from 'react'
+import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput,CBadge} from '@coreui/react-pro'
+import CustomTable from 'src/views/smart-table/CustomTable.js'
+import { getPatients } from 'src/service/practice.js'
+import patientColumns from './_tableColumns'
+import { cilSearch, cilFilter } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
+import PatientFilterModal from 'src/components/models/PatientFilter.js'
+import useToast from 'src/utils/toast.js';
+import { searchConfig } from '../../../utils/tableFilter'
+
+const Dashboard = () => {
+  const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('');
+  const {showToast, renderToasts } = useToast();
+  const handleSearch = (event) => {
+    setSearchQuery(event.target.value);
+  };
+  const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
+  const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
+
+// import keys for fltering
+  const keys=searchConfig?.PracticeAdmin;
+ 
+  const handleFilterChange = (updatedFilters) => {
+    setTempFilters(updatedFilters); // Track changes within modal
+  }
+
+  const applyFilters = () => {
+    setFilters(tempFilters); // Apply filters to table
+    setPatientFilterModalVisible(false); // Close modal
+  }
+  const deviceBadge = (status) => {
+    switch (status) {
+      case 'Assigned - active':
+        return 'success'
+      case 'Un-Assigned - In-active':
+        return 'danger'
+    }
+  }
+
+  const statusBadge = (status) => {
+    switch (status) {
+      case 'active':
+        return 'success'
+      case 'inactive':
+        return 'danger'
+    }
+  }
+
+const scopedColumns={
+    deviceStatus: (item) => (
+        <td className="fs-6">
+          <CBadge textBgColor={deviceBadge(item.deviceStatus)}>{item.deviceStatus}</CBadge>
+        </td>
+      ),
+      studyStatus:(item)=>(
+        <td className="fs-6">
+        <CBadge textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+      </td>
+      )
+}
+
+  return (
+    <CCard className="rounded-content-card">
+      <CCardBody>
+        <div className="d-flex justify-content-between align-items-center mb-4">
+          {/* Title */}
+          <h2>Patients</h2>
+    
+          <div className="d-flex gap-2 align-items-center">
+            <CInputGroup style={{ maxWidth: '250px' }}>
+              <CInputGroupText>
+                <CIcon icon={cilSearch} />
+              </CInputGroupText>
+              <CFormInput placeholder="Search" value={searchQuery} onChange={handleSearch}/>
+            </CInputGroup>
+            <CButton color="light" className="d-flex align-items-center gap-1" onClick={() => setPatientFilterModalVisible(true)}>
+              <CIcon icon={cilFilter} /> Filters
+            </CButton>
+      {renderToasts()}
+          </div>
+        </div>
+
+        {/* Table */}
+        <CustomTable apiFunction={getPatients} columns={patientColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} />
+
+       {/* Filter Modal */}
+       <PatientFilterModal
+        isVisible={PatientFiltermodalVisible}
+        onClose={() => setPatientFilterModalVisible(false)}
+        filters={tempFilters}
+        onFilterChange={handleFilterChange}
+        onSave={applyFilters}
+      />  
+
+      </CCardBody>
+    </CCard>
+  )
+}
+
+export default Dashboard

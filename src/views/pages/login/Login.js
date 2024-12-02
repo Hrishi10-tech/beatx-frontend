@@ -34,7 +34,8 @@ const Login = () => {
       // Navigate based on role
       const roleRedirects = {
         super_admin: '/superAdmin/userAccount',
-        device_admin: '/device'
+        device_admin: '/device',
+        practice_admin: '/practice/patients'
     }
    
     const redirectPath = roleRedirects[role]||'/login';

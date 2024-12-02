@@ -68,7 +68,6 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
 
   const handlePracticeChange = async (selectedOption) => {
     const practiceId = selectedOption ? selectedOption.value : '';
-    console.log(practiceId)
     setFormData({ ...formData, practiceId })
 
     if (practiceId) {
