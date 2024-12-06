@@ -56,11 +56,16 @@ const AddMonitoringCenterModal = ({ isVisible, onClose}) => {
     return true
   }
 
+  const cleanFormData = (data) => {
+    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
+  }
+  
   const handleSubmit = async () => {
     if (!validateFields()) return
 
     try {
-      await addMonitoringCenter(formData)
+      const cleanedData = cleanFormData(formData);
+      await addMonitoringCenter(cleanedData)
       fetchMonitoringCenter()
       showToast('Monitoring Center created successfully');
       onClose()
