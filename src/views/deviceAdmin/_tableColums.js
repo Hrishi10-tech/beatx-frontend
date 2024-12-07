@@ -14,8 +14,8 @@
       { key: 'qrCode', label: 'QR Code' }
     ]
     // Check if the user role is 'superAdmin' and add the 'Action' column
-if (userRole === 'super_admin') {
-  deviceColumns.push({ key: 'action', label: 'Action' });
-}
-
+    if (userRole === 'super_admin') {
+      deviceColumns.unshift({ key: 'select', label: '' }); // Add 'select' column at the beginning
+      deviceColumns.push({ key: 'action', label: 'Action' }); // Add 'action' column at the end
+    }
   export default deviceColumns

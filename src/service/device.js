@@ -1,6 +1,6 @@
 import { apiClient } from './api'
 
-export const getDevices = async ({ currentPage, itemsPerPage,deviceType,manufactureDateRange,studyStatus,deviceStatus,createdDateRange,servicedueDateRange,deviceId }) => {
+export const getDevices = async ({ currentPage, itemsPerPage,deviceType,manufactureDateRange,studyStatus,deviceStatus,createdDateRange,servicedueDateRange,deviceId ,searchName}) => {
   let createdStartDate = null;
   let createdEndDate = null;
   let manufactureStartDate=null;
@@ -37,7 +37,8 @@ export const getDevices = async ({ currentPage, itemsPerPage,deviceType,manufact
       serviceDueEndDate,
       status:deviceStatus,
       studyStatus,
-      id:deviceId
+      id:deviceId,
+      searchName
     },
   })
   return {
@@ -69,4 +70,14 @@ export const assignDevice = async (payload) => {
     monitoringCenterLocationId
   })
   return response
+}
+
+export const deleteDevices = async (ids) => {
+  const payload={
+    deviceIds:ids
+  }
+  const response = await apiClient.delete('/admin/device', {
+    data: payload,
+  })
+  return response.data
 }

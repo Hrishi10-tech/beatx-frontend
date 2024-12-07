@@ -7,18 +7,20 @@ import {
   CInputGroupText,
   CFormInput,
   CBadge,
+  CFormCheck
 } from '@coreui/react-pro'
-import { getDevices } from 'src/service/device'
-import { cilSearch, cilFilter, cilQrCode, cilPlus,cilPencil } from '@coreui/icons'
+import { getDevices ,deleteDevices} from 'src/service/device'
+import { cilSearch, cilFilter, cilQrCode, cilPlus,cilPencil,cilTrash } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import AddDeviceModal from 'src/components/models/device/Device.Model.js'
 import DeviceFilterModal from 'src/components/models/device/DeviceFilter.Model.js'
 import AssignDeviceModal from 'src/components/models/device/AssignDevice.js'
 import QrCodeModal from 'src/components/models/QrCode.js'
 import { searchConfig } from '../../utils/tableFilter.js'
-
+import DeleteModal from 'src/components/models/Delete.js'
 import deviceColumns from './_tableColums'
 import CustomTable from '../smart-table/CustomTable.js'
+import useToast from 'src/utils/toast.js';
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
@@ -29,10 +31,21 @@ const Dashboard = () => {
   const[Qrcode,setQrCode]=useState(null)
   const[showAssignDeviceModal,setShowAssignDeviceModal]=useState(false)
   const[showQrCodeModel,setShowQrCodeModal]=useState(false)
-
+  const [selectedRows, setSelectedRows] = useState(new Set());
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false)
+  const {showToast, renderToasts } = useToast();
   const handleSearch = (event) => {
-    setSearchQuery(event.target.value)
-  }
+    const value = event.target.value
+    setSearchQuery(value)
+
+    // Dynamically update filters with searchName
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      searchName: value, // Add the searchName field
+    }));
+
+    setRefresh(!refresh); // Trigger table refresh if needed
+  };
   const userRole = localStorage.getItem('role') 
 
   const deviceBadge = (status) => {
@@ -63,8 +76,27 @@ const Dashboard = () => {
     setQrCode(qrCode)  // Store userId to edit
     setShowQrCodeModal(true)   // Show the modal
   }
-
+  const toggleRowSelection = (itemId) => {
+    setSelectedRows((prevSelected) => {
+        const newSelected = new Set(prevSelected);
+        if (newSelected.has(itemId)) {
+            newSelected.delete(itemId);
+        } else {
+            newSelected.add(itemId);
+        }
+        return newSelected;
+    })
+  }
   const scopedColumns = {
+    select: (item) => (
+      <td>
+          <CFormCheck
+              checked={selectedRows.has(item.id)}
+              onChange={() => toggleRowSelection(item.id)}
+              onClick={(e) => e.stopPropagation()}
+          />
+      </td>
+  ),
     deviceType: (item) => <td className="fw-bold">{item.deviceType}</td>,
     status: (item) => (
       <td className="fs-6">
@@ -99,6 +131,36 @@ const Dashboard = () => {
 </td>
     )
   }
+  
+const handleDelete = () => {
+  if (selectedRows.size === 0) {
+    showToast('No rows selected for deletion.');
+    return;
+  }
+  setDeleteModalVisible(true); // Open the modal
+};
+
+const confirmDelete = async () => {
+
+  // Convert Set of selected IDs to an array
+  const idsToDelete = Array.from(selectedRows);
+
+  try {
+    await deleteDevices(idsToDelete)
+    showToast('Selected devices deleted successfully.');
+    setRefresh(Date.now()); // Refresh the table
+    setSelectedRows(new Set()); // Clear selected rows
+  } catch (error) {
+    console.error('Error deleting devices:', error);
+    showToast('Failed to delete selected devices.');
+  } finally {
+    setDeleteModalVisible(false)
+  }
+}
+const cancelDelete = () => {
+  setDeleteModalVisible(false)
+}
+
   const [filters, setFilters] = useState({})
   const [tempFilters, setTempFilters] = useState({})
   // import keys for fltering
@@ -120,6 +182,8 @@ const Dashboard = () => {
   };
 
   return (
+    <>
+      {renderToasts()}
     <CCard className="rounded-content-card">
       <CCardBody>
         <div className="d-flex justify-content-between align-items-center mb-4">
@@ -133,12 +197,19 @@ const Dashboard = () => {
               </CInputGroupText>
               <CFormInput placeholder="Search" value={searchQuery} onChange={handleSearch} />
             </CInputGroup>
-
+            {userRole === 'super_admin' && (
+            <CButton color="light"  className="d-flex align-items-center gap-1" onClick={handleDelete}>
+              <CIcon icon={cilTrash} /> Delete
+            </CButton>
+              )}
             <CButton
               color="light"
               className="d-flex align-items-center gap-1"
-              onClick={() => setUserFilterModalVisible(true)}
-            >
+              onClick={() => {
+                setTempFilters(filters); // Initialize tempFilters with current filters
+                setUserFilterModalVisible(true); // Open the modal
+              }}>
+            
               <CIcon icon={cilFilter} /> Filters
             </CButton>
             {userRole === 'device_admin' && (
@@ -182,10 +253,17 @@ const Dashboard = () => {
             {/* Filter Modal */}
             <DeviceFilterModal
         isVisible={UserFiltermodalVisible}
-        onClose={() => setUserFilterModalVisible(false)}
+        onClose={() => {
+          setTempFilters({})
+          setUserFilterModalVisible(false)
+          applyFilters({})
+        }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
-        onSave={applyFilters} // Pass onSave for applying filters
+        onSave={() => {
+          applyFilters(tempFilters); // Save and apply the selected filters
+          setUserFilterModalVisible(false); // Close the modal after saving
+        }}
       />
       <QrCodeModal
       isVisible={showQrCodeModel}
@@ -204,8 +282,16 @@ const Dashboard = () => {
           scopedColumns={scopedColumns}
           keys={keys}
         />
+              <DeleteModal
+        isVisible={deleteModalVisible}
+        onClose={cancelDelete}
+        confirmDelete={confirmDelete}
+        cancelDelete={cancelDelete}
+        text='Are you sure you want to delete the selected devices?'
+      />
       </CCardBody>
     </CCard>
+    </>
   )
 }
 

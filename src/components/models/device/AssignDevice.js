@@ -4,6 +4,7 @@ import { getPractice, getPracticeLocation ,getMonitoringCenter,getMonitoringCent
 import { getDevices,assignDevice } from '../../../service/device'
 import useToast from 'src/utils/toast.js';
 import Select from 'react-select';
+import EditModel from 'src/components/models/Edit.js'
 
 const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
@@ -11,6 +12,7 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated}) => {
   const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
   const [monitoringCenterLocationOptions, setMonitoringCenterLocationOptions] = useState([])
   const { showToast, renderToasts } = useToast();
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const initialFormData={
         deviceType:  '',
         serialNumber: '',
@@ -245,7 +247,13 @@ useEffect(() => {
     resetForm();
     onClose(); // Ensure the parent component is also notified about the modal close
   }
+
   const handleSubmit = async () => {
+    // Open confirmation modal
+    setIsModalVisible(true);
+  };
+
+  const confirmEdit = async () => {
     try {
       const cleanedData = cleanFormData(formData);
       await assignDevice(cleanedData)
@@ -253,6 +261,7 @@ useEffect(() => {
       onDeviceUpdated()  // Notify the parent component
       onClose()
      resetForm()
+     setIsModalVisible(false); 
     } catch (error) {
       if (error.response && error.response.data) {
         const errorData = error.response.data;
@@ -272,6 +281,11 @@ useEffect(() => {
     }
 }
     }
+
+    const cancelEdit = () => {
+      setIsModalVisible(false); // Close modal on cancel
+    };
+  
 
 
   return (
@@ -377,6 +391,13 @@ useEffect(() => {
           </CButton>
         </CModalFooter>
       </CModal>
+      <EditModel
+        isVisible={isModalVisible}
+        onClose={cancelEdit}
+        confirmEdit={confirmEdit}
+        cancelEdit={cancelEdit}
+        text='Are you sure you want to edit the device details?'
+      />
     </>
   )
 }

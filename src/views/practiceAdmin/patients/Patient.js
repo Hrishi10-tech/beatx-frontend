@@ -14,7 +14,16 @@ const Dashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const {showToast, renderToasts } = useToast();
   const handleSearch = (event) => {
-    setSearchQuery(event.target.value);
+    const value = event.target.value
+    setSearchQuery(value)
+
+    // Dynamically update filters with searchName
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      searchName: value, // Add the searchName field
+    }));
+
+    setRefresh(!refresh); // Trigger table refresh if needed
   };
   const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
   const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
@@ -75,7 +84,10 @@ const scopedColumns={
               </CInputGroupText>
               <CFormInput placeholder="Search" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
-            <CButton color="light" className="d-flex align-items-center gap-1" onClick={() => setPatientFilterModalVisible(true)}>
+            <CButton color="light" className="d-flex align-items-center gap-1" onClick={() => {
+                setTempFilters(filters); // Initialize tempFilters with current filters
+                setPatientFilterModalVisible(true); // Open the modal
+              }}>
               <CIcon icon={cilFilter} /> Filters
             </CButton>
       {renderToasts()}
@@ -88,10 +100,18 @@ const scopedColumns={
        {/* Filter Modal */}
        <PatientFilterModal
         isVisible={PatientFiltermodalVisible}
-        onClose={() => setPatientFilterModalVisible(false)}
+        // onClose={() => setPatientFilterModalVisible(false)}
+        onClose={() => {
+          setTempFilters({})
+          setPatientFilterModalVisible(false)
+          applyFilters({})
+        }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
-        onSave={applyFilters}
+        onSave={() => {
+          applyFilters(tempFilters); // Save and apply the selected filters
+          setPatientFilterModalVisible(false); // Close the modal after saving
+        }}
       />  
 
       </CCardBody>
