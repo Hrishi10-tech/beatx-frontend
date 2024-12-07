@@ -1,6 +1,6 @@
 import { apiClient } from "./api";
 
-export const getUsers = async ({currentPage,itemsPerPage,userType,practice,createdDateRange,updatedDateRange,userId,monitoring}) => {
+export const getUsers = async ({currentPage,itemsPerPage,userType,practice,createdDateRange,updatedDateRange,userId,monitoring,searchName}) => {
    let createdStartDate = null;
    let createdEndDate = null;
    let updatedEndDate=null;
@@ -28,7 +28,8 @@ export const getUsers = async ({currentPage,itemsPerPage,userType,practice,creat
           updatedEndDate,
           updatedStartDate,
           userId,
-          monitoring
+          monitoring,
+          searchName
         }
        })
       return {

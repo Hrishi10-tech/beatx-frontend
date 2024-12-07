@@ -1,6 +1,6 @@
 import { apiClient } from "./api";
 
-export const getPatients = async ({currentPage,itemsPerPage,studyType,studyStatus,deviceType,deviceStatus,createdDateRange,updatedDateRange}) => {
+export const getPatients = async ({currentPage,itemsPerPage,studyType,studyStatus,deviceType,deviceStatus,createdDateRange,updatedDateRange,searchName}) => {
    let createdStartDate = null;
    let createdEndDate = null;
    let updatedEndDate=null;
@@ -28,7 +28,8 @@ export const getPatients = async ({currentPage,itemsPerPage,studyType,studyStatu
           ...(createdStartDate && { createdStartDate }),
           ...(createdEndDate && { createdEndDate }),
           ...(updatedEndDate && { updatedEndDate }),
-          ...(updatedStartDate && { updatedStartDate })
+          ...(updatedStartDate && { updatedStartDate }),
+          searchName
         }
        })
       return {
@@ -38,7 +39,7 @@ export const getPatients = async ({currentPage,itemsPerPage,studyType,studyStatu
 }
 
 
-export const getDevices = async ({currentPage,itemsPerPage,studyStatus,deviceType,deviceStatus,createdDateRange,manufactureDateRange,serviceDueDateRange}) => {
+export const getDevices = async ({currentPage,itemsPerPage,studyStatus,deviceType,deviceStatus,createdDateRange,manufactureDateRange,serviceDueDateRange,searchName}) => {
     let createdStartDate = null
     let createdEndDate = null
     let manufactureDtStartDate=null
@@ -70,6 +71,7 @@ export const getDevices = async ({currentPage,itemsPerPage,studyStatus,deviceTyp
            studyStatus,
            deviceType,
            deviceStatus,
+           searchName,
            ...(createdStartDate && { createdStartDate }),
            ...(createdEndDate && { createdEndDate }),
            ...(manufactureDtStartDate && { manufactureDtStartDate }),

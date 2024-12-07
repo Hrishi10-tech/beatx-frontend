@@ -4,20 +4,13 @@ import { cilPlus } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation,editUsers,getUsers} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
-import AddPracticeModal from 'src/components/models/Practice.js'
+import EditModel from 'src/components/models/Edit.js'
 import AddMonitoringCenterModal from 'src/components/models/MonitoringCenter.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 
 const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
-  const [userType, setUserType] = useState('')
-  const [practiceOptions, setPracticeOptions] = useState([])
-  const [practiceLocationOptions, setPracticeLocationOptions] = useState([])
-  const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
-  const [monitoringCenterLocationOptions, setMonitoringCenterLocationOptions] = useState([])
   const { showToast, renderToasts } = useToast();
-  const [PracticeModalVisible, setPracticeModalVisible] = useState(false)
-  const [MonitoringCenterModalVisible, setMonitoringCenterModalVisible] = useState(false)
   const initialFormData={
     username: '',
     password: '',
@@ -34,6 +27,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     monitoringCenterLocation: ''
   }
   const [formData, setFormData] = useState(initialFormData)
+  const [isModalVisible, setIsModalVisible] = useState(false);
 
   const fetchUserData = async () => {
     const response = await getUsers({userId})
@@ -58,58 +52,12 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     if (userId) fetchUserData()
   }, [userId])
 
-//   const userTypes = [
-//     { label: 'Practice Admin', value: 5 },
-//     { label: 'Device Admin', value: 6 },
-//     { label: 'Physician', value: 2 },
-//     { label: 'Physician Assistant', value: 3 },
-//     { label: 'Technician', value: 4 }
-//   ]
-
-//   const handleUserTypeChange = (e) => {
-//     const selectedRole = userTypes.find(type => type.value === parseInt(e.target.value))
-//     setUserType(selectedRole?.label || '')
-//     setFormData({ ...formData, roleId: e.target.value })
-//   }
-
-//   const handlePracticeChange = async (e) => {
-//     const practiceId = e.target.value
-//     setFormData({ ...formData, practiceId })
-
-//     if (practiceId) {
-//       const response = await getPracticeLocation(practiceId)
-//       setPracticeLocationOptions(
-//         response.map(location => ({ label: location.name, value: location.id }))
-//       )
-//     }
-//   }
-
-//   const handleMonitoringCenterChange = async (e) => {
-//     const monitoringCenterId = e.target.value
-//     setFormData({ ...formData, monitoringCenterId })
-
-//     if (monitoringCenterId) {
-//       const response = await getMonitoringCenterLocation(monitoringCenterId)
-//       setMonitoringCenterLocationOptions(
-//         response.map(location => ({ label: location.name, value: location.id }))
-//       )
-//     }
-//   }
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
-//   const validateFields = () => {
-//     const requiredFields = ['roleId', 'username', 'password', 'firstname', 'lastname', 'phone', 'contactEmail']
-//     for (const field of requiredFields) {
-//       if (!formData[field]) {
-//         alert(`${field} is required.`)
-//         return false
-//       }
-//     }
-//     return true
-//   }
+
 
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
@@ -121,6 +69,11 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
       .replace(/\b\w/g, (char) => char.toUpperCase()); // Capitalize the first letter of each word
   };
   const handleSubmit = async () => {
+    // Open confirmation modal
+    setIsModalVisible(true);
+  };
+
+  const confirmEdit = async () => {
     // if (!validateFields()) return
 
     try {
@@ -130,6 +83,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
       onUserUpdated()  // Notify the parent component
       onClose()
       setFormData(initialFormData)
+      setIsModalVisible(false); 
     } catch (error) {
       if (error.response && error.response.data) {
         const errorData = error.response.data;
@@ -138,7 +92,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
             // Handle validation errors
             errorData.message.forEach((err) => {
                 showToast(err.message);
-            });
+            })
         } else {
             // Handle general error messages
             showToast(errorData.message || 'An error occurred');
@@ -149,23 +103,22 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     }
 }
     }
+
+
+  const cancelEdit = () => {
+    setIsModalVisible(false); // Close modal on cancel
+  };
+
     const resetForm = () => {
         setFormData(initialFormData);  // Reset form data to initial values
       }
 
   return (
     <>
-     {/* <CToaster push={
-        toastVisible && (
-          <CToast autohide={true} delay={3000} visible={true} onClose={() => setToastVisible(false)}>
-            <CToastBody>User created successfully!</CToastBody>
-          </CToast>
-        )
-      } /> */}
       {renderToasts()}
       <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
         <CModalHeader className="border-0">
-          <h5 className="modal-title">Add New User</h5>
+          <h5 className="modal-title">Edit User</h5>
         </CModalHeader>
         <CModalBody>
           <CForm>
@@ -249,7 +202,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     </CCol>
               <CCol>
                 <CFormLabel>Email ID<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="email" required name="contactEmail" onChange={handleInputChange} />
+                <CFormInput type="email" required value={formData.contactEmail} name="contactEmail" onChange={handleInputChange} />
               </CCol>
             </CRow>
 
@@ -258,10 +211,6 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
                 <CFormLabel>User Name<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required value={formData.username} name="username" onChange={handleInputChange} />
               </CCol>
-              {/* <CCol>
-                <CFormLabel>Password<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="password" required name="password" onChange={handleInputChange} />
-              </CCol> */}
             </CRow>
           </CForm>
         </CModalBody>
@@ -273,8 +222,17 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
             Confirm
           </CButton>
           {/* {renderToasts()} */}
+         
         </CModalFooter>
       </CModal>
+
+      <EditModel
+        isVisible={isModalVisible}
+        onClose={cancelEdit}
+        confirmEdit={confirmEdit}
+        cancelEdit={cancelEdit}
+        text='Are you sure you want to edit the user details?'
+      />
     </>
   )
 }

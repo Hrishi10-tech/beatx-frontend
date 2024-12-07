@@ -17,7 +17,16 @@ const Dashboard = () => {
   const[Qrcode,setQrCode]=useState(null)
   const[showQrCodeModel,setShowQrCodeModal]=useState(false)
   const handleSearch = (event) => {
-    setSearchQuery(event.target.value);
+    const value = event.target.value
+    setSearchQuery(value)
+
+    // Dynamically update filters with searchName
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      searchName: value, // Add the searchName field
+    }));
+
+    setRefresh(!refresh); // Trigger table refresh if needed
   };
   const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
   const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
@@ -95,8 +104,9 @@ const scopedColumns={
               <CFormInput placeholder="Search" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             <CButton color="light" className="d-flex align-items-center gap-1"  onClick={() => {
-    setPracticeDeviceFilterModalVisible(true);
-  }}>   
+                setTempFilters(filters); // Initialize tempFilters with current filters
+                setPracticeDeviceFilterModalVisible(true); // Open the modal
+              }}>
               <CIcon icon={cilFilter} /> Filters
             </CButton>
       {renderToasts()}
@@ -115,10 +125,17 @@ const scopedColumns={
        {/* Filter Modal */}
        <PracticeDeviceFilterModal
         isVisible={PracticeDeviceFiltermodalVisible}
-        onClose={() => setPracticeDeviceFilterModalVisible(false)}
+        onClose={() => {
+          setTempFilters({})
+          setPracticeDeviceFilterModalVisible(false)
+          applyFilters({})
+        }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
-        onSave={applyFilters}
+        onSave={() => {
+          applyFilters(tempFilters); // Save and apply the selected filters
+          setPracticeDeviceFilterModalVisible(false); // Close the modal after saving
+        }}
       />  
 
       </CCardBody>
