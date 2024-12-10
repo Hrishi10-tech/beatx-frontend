@@ -28,7 +28,7 @@ const Dashboard = () => {
   };
   const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
   const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
-console.log(localStorage.getItem('role'))
+console.log(sessionStorage.getItem('role'))
 // import keys for fltering
   const keys=searchConfig?.PracticeAdmin;
  

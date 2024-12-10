@@ -46,7 +46,7 @@ const Dashboard = () => {
 
     setRefresh(!refresh); // Trigger table refresh if needed
   };
-  const userRole = localStorage.getItem('role') 
+  const userRole = sessionStorage.getItem('role') 
 
   const deviceBadge = (status) => {
     switch (status) {

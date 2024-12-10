@@ -26,7 +26,7 @@ const App = () => {
   )
   const storedTheme = useSelector((state) => state.theme)
 
-  const isAuthenticated = !!localStorage.getItem('IdToken');
+  const isAuthenticated = !!sessionStorage.getItem('IdToken');
  
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href.split('?')[1])

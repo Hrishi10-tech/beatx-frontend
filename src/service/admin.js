@@ -54,7 +54,7 @@ export const getPracticeLocation = async (practiceId) => {
 
 
 export const addUsers = async (payload) => {
-  const currentUserId = localStorage.getItem('id')
+  const currentUserId = sessionStorage.getItem('id')
   const updatedPayload = {
     ...payload,
     createdBy: currentUserId, 
@@ -65,7 +65,7 @@ export const addUsers = async (payload) => {
 }
 
 export const addPractice = async (payload) => {
-  const currentUserId = localStorage.getItem('id');  
+  const currentUserId = sessionStorage.getItem('id');  
 
   const updatedPayload = {
     ...payload,
@@ -78,7 +78,7 @@ export const addPractice = async (payload) => {
 }
 
 export const addMonitoringCenter = async (payload) => {
-  const currentUserId = localStorage.getItem('id')
+  const currentUserId = sessionStorage.getItem('id')
   const updatedPayload = {
     ...payload,
     createdBy: currentUserId, 
@@ -103,7 +103,7 @@ export const getMonitoringCenterLocation = async (monitoringCenterId) => {
 }
 
 export const editUsers = async (payload) => {
-  const currentUserId = localStorage.getItem('id');
+  const currentUserId = sessionStorage.getItem('id');
   const userId = payload.id; // Assuming `id` is part of the payload
 
   // Ensure that payload contains an ID
