@@ -14,4 +14,4 @@ export const apiClient = axios.create({
       }),
   },
   paramsSerializer: params => qs.stringify(params, { arrayFormat: "repeat" }), // Use 'repeat' format
-});
+})
