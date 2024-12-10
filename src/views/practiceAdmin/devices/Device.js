@@ -16,6 +16,7 @@ const Dashboard = () => {
   const {showToast, renderToasts } = useToast();
   const[Qrcode,setQrCode]=useState(null)
   const[showQrCodeModel,setShowQrCodeModal]=useState(false)
+  const [refresh, setRefresh] = useState(Date.now());
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -120,7 +121,7 @@ const scopedColumns={
       />
 
         {/* Table */}
-        <CustomTable apiFunction={getDevices} columns={deviceColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} />
+        <CustomTable apiFunction={getDevices} columns={deviceColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} refresh={refresh} />
 
        {/* Filter Modal */}
        <PracticeDeviceFilterModal

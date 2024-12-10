@@ -13,6 +13,7 @@ const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('');
   const {showToast, renderToasts } = useToast();
+  const [refresh, setRefresh] = useState(Date.now());
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -27,7 +28,7 @@ const Dashboard = () => {
   };
   const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
   const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
-
+console.log(localStorage.getItem('role'))
 // import keys for fltering
   const keys=searchConfig?.PracticeAdmin;
  
@@ -95,7 +96,7 @@ const scopedColumns={
         </div>
 
         {/* Table */}
-        <CustomTable apiFunction={getPatients} columns={patientColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} />
+        <CustomTable apiFunction={getPatients} columns={patientColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} refresh={refresh} />
 
        {/* Filter Modal */}
        <PatientFilterModal

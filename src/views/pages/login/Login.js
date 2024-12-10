@@ -1,4 +1,4 @@
-import React, { useState } from 'react'; 
+import React, { useState,useEffect,useCallback } from 'react'; 
 import { CButton, CCol, CContainer, CForm, CFormInput, CRow } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react'
 import { cilLockLocked,cilLockUnlocked,cilCheckCircle} from '@coreui/icons'
@@ -17,33 +17,28 @@ const Login = () => {
   const [password, setPassword] = useState(''); // State for password value
   const [username, setUsername] = useState(''); // State for email value
   const [isUsernameValid, setIsUsernameValid] = useState(false);
-
+  const [role, setRole] = useState(localStorage.getItem('role'));
+  const [loading, setLoading] = useState(false); 
   const handleLogin = async (e) => {
-    e.preventDefault(); // Prevent the default form submission behavior
+    e.preventDefault();
+    setLoading(true); // Set loading true before starting login process
     try {
       const data = await login(username, password);
-      // Store user information in localStorage
       const { IdToken, user, role } = data;
+
+      // Store data in localStorage
       localStorage.setItem('IdToken', IdToken);
       localStorage.setItem('id', user.id);
       localStorage.setItem('username', user.username);
       localStorage.setItem('role', role);
-      window.dispatchEvent(new Event('roleChanged'))
 
-
-      // Navigate based on role
-      const roleRedirects = {
-        super_admin: '/superAdmin/userAccount',
-        device_admin: '/device',
-        practice_admin: '/practice/patients'
-    }
-   
-    const redirectPath = roleRedirects[role]||'/login';
-
-    navigate(redirectPath)
+      // Set role state to trigger navigation
+      setRole(role);
+      window.location.reload();
     } catch (error) {
+      setLoading(false); // Stop loading
       if (error.response?.status === 400) {
-        setToastMessage('Invalid Credentails. Please try again.');
+        setToastMessage('Invalid Credentials. Please try again.');
         setToastVisible(true);
       } else {
         setToastMessage('An error occurred during login. Please try again.');
@@ -51,6 +46,24 @@ const Login = () => {
       }
     }
   };
+  const redirectToRolePage = useCallback(() => {
+    if (role) {
+      const roleRedirects = {
+        super_admin: '/superAdmin/userAccount',
+        device_admin: '/device',
+        practice_admin: '/practice/patients',
+      };
+      const redirectPath = roleRedirects[role] || '/login';
+      navigate(redirectPath, { replace: true });
+    }
+  }, [role, navigate]);
+
+  useEffect(() => {
+    if (role && !loading) {
+      redirectToRolePage();
+    }
+  }, [role, loading, redirectToRolePage]); // Ensure useEffect runs only once after role is set
+
     // Email validation regex
     const validateUsername = (username) => {
       const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Basic email format regex

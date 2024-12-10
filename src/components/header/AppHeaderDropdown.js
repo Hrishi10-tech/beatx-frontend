@@ -18,7 +18,8 @@ const username = localStorage.getItem('username')
 
 const handleLogout = () => {
   localStorage.clear() // Clear all localStorage data
-  window.location.href = '/' // Redirect to login page
+  console.log(localStorage.getItem('role'));  // Should return null after clear
+  window.location.reload();
 }
 
 const AppHeaderDropdown = () => {
