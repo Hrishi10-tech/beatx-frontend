@@ -24,7 +24,7 @@ i18n
       loadPath: './locales/{{lng}}/{{ns}}.json',
     },
     detection: {
-      order: ['querystring', 'cookie', 'localStorage', 'sessionStorage'],
+      order: ['querystring', 'cookie', 'sessionStorage', 'sessionStorage'],
     },
     fallbackLng: 'en',
     interpolation: {

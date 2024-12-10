@@ -1,5 +1,5 @@
 
-  const userRole = localStorage.getItem('role') 
+  const userRole = sessionStorage.getItem('role') 
 
   let deviceColumns = [
       { key: 'deviceType', label: 'Device' },

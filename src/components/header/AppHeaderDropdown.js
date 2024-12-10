@@ -14,11 +14,11 @@ import {
 } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import ChangePasswordModal from 'src/components/models/ChangePassword.js'
-const username = localStorage.getItem('username')
+const username = sessionStorage.getItem('username')
 
 const handleLogout = () => {
-  localStorage.clear() // Clear all localStorage data
-  console.log(localStorage.getItem('role'));  // Should return null after clear
+  sessionStorage.clear() // Clear all sessionStorage data
+  console.log(sessionStorage.getItem('role'));  // Should return null after clear
   window.location.reload();
 }
 

@@ -22,7 +22,7 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
   const [deviceTypes, setDeviceTypes] = useState([])
   const [macId, setMacId] = useState('')
 
-  const adminid = localStorage.getItem('id')
+  const adminid = sessionStorage.getItem('id')
   if (!adminid) {
     console.log('no id found')
   }

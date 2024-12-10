@@ -17,7 +17,7 @@ const AppSidebar = () => {
   const dispatch = useDispatch()
   const unfoldable = useSelector((state) => state.sidebarUnfoldable)
   const sidebarShow = useSelector((state) => state.sidebarShow)
-  // const [userRole, setUserRole] = useState(localStorage.getItem('role'))
+  // const [userRole, setUserRole] = useState(sessionStorage.getItem('role'))
 
 
   // useEffect(() => {
@@ -59,7 +59,7 @@ const AppSidebar = () => {
           onClick={() => dispatch({ type: 'set', sidebarUnfoldable: !unfoldable })}
         /> */}
       </CSidebarHeader>
-      <AppSidebarNav items={getUserNav(localStorage.getItem('role'))} />
+      <AppSidebarNav items={getUserNav(sessionStorage.getItem('role'))} />
     </CSidebar>
   )
 }

@@ -17,7 +17,7 @@ const Login = () => {
   const [password, setPassword] = useState(''); // State for password value
   const [username, setUsername] = useState(''); // State for email value
   const [isUsernameValid, setIsUsernameValid] = useState(false);
-  const [role, setRole] = useState(localStorage.getItem('role'));
+  const [role, setRole] = useState(sessionStorage.getItem('role'));
   const [loading, setLoading] = useState(false); 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -26,11 +26,11 @@ const Login = () => {
       const data = await login(username, password);
       const { IdToken, user, role } = data;
 
-      // Store data in localStorage
-      localStorage.setItem('IdToken', IdToken);
-      localStorage.setItem('id', user.id);
-      localStorage.setItem('username', user.username);
-      localStorage.setItem('role', role);
+      // Store data in sessionStorage
+      sessionStorage.setItem('IdToken', IdToken);
+      sessionStorage.setItem('id', user.id);
+      sessionStorage.setItem('username', user.username);
+      sessionStorage.setItem('role', role);
 
       // Set role state to trigger navigation
       setRole(role);
