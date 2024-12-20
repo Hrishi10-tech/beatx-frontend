@@ -117,6 +117,7 @@ export const editUsers = async (payload) => {
     phone: payload.phone,
     contactEmail: payload.contactEmail,
     updatedBy: currentUserId,
+    username:payload.username
   };
 
   try {
