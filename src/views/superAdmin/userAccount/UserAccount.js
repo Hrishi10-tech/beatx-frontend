@@ -8,6 +8,7 @@ import CIcon from '@coreui/icons-react'
 import AddUserModal from 'src/components/models/User.js'
 import UserFilterModal from 'src/components/models/UserFilter.js'
 import EditUserModal from '../../../components/models/EditUser'
+import DeleteModal from '../../../components/models/Delete'
 import useToast from 'src/utils/toast.js';
 import { searchConfig } from '../../../utils/tableFilter'
 
@@ -20,8 +21,18 @@ const Dashboard = () => {
   const {showToast, renderToasts } = useToast();
   const[UserIdToEdit,setUserIdToEdit]=useState(null)
   const[ShowEditModal,setShowEditModal]=useState(false)
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false)
   const handleSearch = (event) => {
-    setSearchQuery(event.target.value);
+    const value = event.target.value
+    setSearchQuery(value)
+
+    // Dynamically update filters with searchName
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      searchName: value, // Add the searchName field
+    }));
+
+    setRefresh(!refresh); // Trigger table refresh if needed
   };
   const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
   const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
@@ -49,7 +60,7 @@ const Dashboard = () => {
  const handleUserUpdated = () => {
   setRefresh(Date.now()); // Updating refresh with a unique timestamp
   // setUserModalVisible(false); // Close the modal after user is created
-};
+}
 
 const toggleRowSelection = (itemId) => {
   setSelectedRows((prevSelected) => {
@@ -60,8 +71,8 @@ const toggleRowSelection = (itemId) => {
           newSelected.add(itemId);
       }
       return newSelected;
-  });
-};
+  })
+}
 const handleEditUser = (userId) => {
   setUserIdToEdit(userId)  // Store userId to edit
   setShowEditModal(true)   // Show the modal
@@ -114,11 +125,16 @@ action: (item) => {
   );
 },
 }
-const handleDelete = async () => {
+
+const handleDelete = () => {
   if (selectedRows.size === 0) {
     showToast('No rows selected for deletion.');
     return;
   }
+  setDeleteModalVisible(true); // Open the modal
+};
+
+const confirmDelete = async () => {
 
   // Convert Set of selected IDs to an array
   const idsToDelete = Array.from(selectedRows);
@@ -131,8 +147,14 @@ const handleDelete = async () => {
   } catch (error) {
     console.error('Error deleting users:', error);
     showToast('Failed to delete selected users.');
+  } finally {
+    setDeleteModalVisible(false); // Close the modal
   }
-};
+}
+const cancelDelete = () => {
+  setDeleteModalVisible(false); // Close the modal
+}
+
 
 
   return (
@@ -152,7 +174,10 @@ const handleDelete = async () => {
             <CButton color="light"  className="d-flex align-items-center gap-1" onClick={handleDelete}>
               <CIcon icon={cilTrash} /> Delete
             </CButton>
-            <CButton color="light" className="d-flex align-items-center gap-1" onClick={() => setUserFilterModalVisible(true)}>
+            <CButton color="light" className="d-flex align-items-center gap-1"   onClick={() => {
+    setTempFilters(filters); // Initialize tempFilters with current filters
+    setUserFilterModalVisible(true); // Open the modal
+  }}>
               <CIcon icon={cilFilter} /> Filters
             </CButton>
             <CButton color="primary" className="d-flex align-items-center gap-1" onClick={() => setUserModalVisible(true)} >
@@ -171,16 +196,30 @@ const handleDelete = async () => {
        {/* Filter Modal */}
        <UserFilterModal
         isVisible={UserFiltermodalVisible}
-        onClose={() => setUserFilterModalVisible(false)}
+        onClose={() => {
+          setTempFilters({})
+          setUserFilterModalVisible(false)
+          applyFilters({})
+        }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
-        onSave={applyFilters}
+        onSave={() => {
+          applyFilters(tempFilters); // Save and apply the selected filters
+          setUserFilterModalVisible(false); // Close the modal after saving
+        }}
       />  
       <EditUserModal
         isVisible={ShowEditModal}
         onClose={() => setShowEditModal(false)} // Function to close modal
         userId={UserIdToEdit}                  // Pass the userId to the modal
         onUserUpdated={handleUserUpdated}      // Optional: handle user update if needed
+      />
+        <DeleteModal
+        isVisible={deleteModalVisible}
+        onClose={cancelDelete}
+        confirmDelete={confirmDelete}
+        cancelDelete={cancelDelete}
+        text='Are you sure you want to delete the selected users?'
       />
 
       </CCardBody>

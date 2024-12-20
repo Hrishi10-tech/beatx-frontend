@@ -32,7 +32,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     countryCode: 'IN', // Default to India
     dialCode: '+91',
     monitoringCenterId:null,
-    monitoringCenterLocationsId:null // Default dial code for India
+    monitoringCenterLocationId:null // Default dial code for India
   }
   const [formData, setFormData] = useState(initialFormData)
 
@@ -62,8 +62,8 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
 
   const handleUserTypeChange = (e) => {
     const selectedRole = userTypes.find(type => type.value === parseInt(e.target.value))
-    setUserType(selectedRole?.label || '')
-    setFormData({ ...formData, roleId: e.target.value })
+    setUserType(selectedRole?.label || null)
+    setFormData({ ...formData, roleId: parseInt(e.target.value) })
   }
 
   const handlePracticeChange = async (selectedOption) => {
@@ -107,8 +107,8 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
 
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
-  };
-
+  }
+  
   const handleSubmit = async () => {
     if (!validateFields()) return
 

@@ -9,9 +9,9 @@ export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     "content-type": "application/json",
-    ...(typeof window !== "undefined" && localStorage.getItem("IdToken") && {
-        Authorization: `Bearer ${localStorage.getItem("IdToken")}`,
+    ...(typeof window !== "undefined" && sessionStorage.getItem("IdToken") && {
+        Authorization: `Bearer ${sessionStorage.getItem("IdToken")}`,
       }),
   },
   paramsSerializer: params => qs.stringify(params, { arrayFormat: "repeat" }), // Use 'repeat' format
-});
+})
