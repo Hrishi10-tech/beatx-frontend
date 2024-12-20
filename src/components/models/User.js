@@ -90,10 +90,23 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     }
   }
 
+  // const handleInputChange = (e) => {
+  //   setFormData({ ...formData, [e.target.name]: e.target.value })
+  // }
+
   const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
+    const { name, value } = e.target;
+    
+    if (name === 'username') {
+      setFormData({ ...formData, username: value, contactEmail: value }); // Sync email with username
+    } else if (name === 'contactEmail') {
+      setFormData({ ...formData, contactEmail: value, username: value }); // Sync username with email
+    } else {
+      setFormData({ ...formData, [name]: value }); // For other fields, just update as usual
+    }
   }
 
+  
   const validateFields = () => {
     const requiredFields = ['roleId', 'username', 'password', 'firstname', 'lastname', 'phone', 'contactEmail']
     for (const field of requiredFields) {
@@ -309,14 +322,14 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     </CCol>
               <CCol>
                 <CFormLabel>Email ID<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="email" required name="contactEmail" onChange={handleInputChange} />
+                <CFormInput type="email" required name="contactEmail" onChange={handleInputChange} value={formData.contactEmail}  />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
               <CCol>
                 <CFormLabel>User Name<span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="username" onChange={handleInputChange} />
+                <CFormInput required name="username" onChange={handleInputChange} value={formData.username} readOnly/>
               </CCol>
               <CCol>
                 <CFormLabel>Password<span className="text-danger">*</span></CFormLabel>

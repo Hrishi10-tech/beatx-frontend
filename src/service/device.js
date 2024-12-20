@@ -63,9 +63,9 @@ export const getDeviceType = async () => {
 }
 
 export const assignDevice = async (payload) => {
-    const {id,practiceLocationId,monitoringCenterLocationId}=payload
-  const response = await apiClient.put(`/admin/device/assign/${payload.id}`,{
-    id,
+    const {deviceIds,practiceLocationId,monitoringCenterLocationId}=payload
+  const response = await apiClient.put(`/admin/devices/assign`,{
+    deviceIds,
     practiceLocationId,
     monitoringCenterLocationId
   })
