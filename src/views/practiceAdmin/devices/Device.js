@@ -102,10 +102,10 @@ const scopedColumns={
               <CInputGroupText>
                 <CIcon icon={cilSearch} />
               </CInputGroupText>
-              <CFormInput placeholder="Search" value={searchQuery} onChange={handleSearch}/>
+              <CFormInput placeholder="Search Device" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             <CButton color="light" className="d-flex align-items-center gap-1"  onClick={() => {
-                setTempFilters(filters); // Initialize tempFilters with current filters
+                setTempFilters({}); // Initialize tempFilters with current filters
                 setPracticeDeviceFilterModalVisible(true); // Open the modal
               }}>
               <CIcon icon={cilFilter} /> Filters
