@@ -52,6 +52,7 @@ const Login = () => {
         super_admin: '/superAdmin/userAccount',
         device_admin: '/device',
         practice_admin: '/practice/patients',
+        technician: '/technician/mct',
       };
       const redirectPath = roleRedirects[role] || '/login';
       navigate(redirectPath, { replace: true });

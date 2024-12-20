@@ -5,7 +5,7 @@ import CIcon from '@coreui/icons-react'
 import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation,editUsers,getUsers} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import EditModel from 'src/components/models/Edit.js'
-import AddMonitoringCenterModal from 'src/components/models/MonitoringCenter.js'
+import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 
