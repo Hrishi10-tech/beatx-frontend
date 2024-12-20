@@ -53,11 +53,34 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
   }, [userId])
 
 
+  // const handleInputChange = (e) => {
+  //   setFormData({ ...formData, [e.target.name]: e.target.value })
+  // }
   const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
-  }
-
-
+    const { name, value } = e.target;
+  
+    if (name === 'contactEmail') {
+      setFormData(prevFormData => {
+        const updatedData = {
+          ...prevFormData,
+          contactEmail: value,  // Update email
+          username: value,      // Sync username with email
+        };
+        console.log("Updated FormData (Email Change):", updatedData); // Debugging log
+        return updatedData;
+      });
+    } else {
+      setFormData(prevFormData => {
+        const updatedData = {
+          ...prevFormData,
+          [name]: value,  // Update the changed field
+        };
+        console.log("Updated FormData (Other Field):", updatedData); // Debugging log
+        return updatedData;
+      });
+    }
+  };
+  console.log(formData)
 
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
@@ -77,7 +100,9 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     // if (!validateFields()) return
 
     try {
+      console.log('formData',formData)
       const cleanedData = cleanFormData(formData);
+      console.log('cleanedData',cleanedData)
       await editUsers(cleanedData)
       showToast('User updated successfully');
       onUserUpdated()  // Notify the parent component
@@ -107,6 +132,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
 
   const cancelEdit = () => {
     setIsModalVisible(false); // Close modal on cancel
+    setFormData(initialFormData);
   };
 
     const resetForm = () => {
@@ -209,7 +235,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
             <CRow className="mb-3">
               <CCol>
                 <CFormLabel>User Name<span className="text-danger">*</span></CFormLabel>
-                <CFormInput required value={formData.username} name="username" onChange={handleInputChange} />
+                <CFormInput required value={formData.username} name="username" onChange={handleInputChange} readOnly />
               </CCol>
             </CRow>
           </CForm>

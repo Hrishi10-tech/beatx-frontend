@@ -6,7 +6,7 @@ import useToast from 'src/utils/toast.js';
 import Select from 'react-select';
 import EditModel from 'src/components/models/Edit.js'
 
-const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated}) => {
+const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global,deviceSerialNumbers}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
   const [practiceLocationOptions, setPracticeLocationOptions] = useState([])
   const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
@@ -26,7 +26,8 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated}) => {
         practiceId:null,
         practiceLocationId:null,
         monitoringCenterId:null,
-        monitoringCenterLocationId:null
+        monitoringCenterLocationId:null,
+        deviceIds: [],
   }
   const [formData, setFormData] = useState(initialFormData)
   const [preselectedValue, setPreselectedValue] = useState(null);
@@ -51,7 +52,8 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated}) => {
         practiceId:null,
         practiceLocationId:null,
         monitoringCenterId:null,
-        monitoringCenterLocationId:null
+        monitoringCenterLocationId:null,
+        deviceIds: Array.isArray(deviceId) ? deviceId : [deviceId], 
       })
   }
   const fetchPractices = async () => {
@@ -285,8 +287,6 @@ useEffect(() => {
     const cancelEdit = () => {
       setIsModalVisible(false); // Close modal on cancel
     };
-  
-
 
   return (
     <>
@@ -297,6 +297,8 @@ useEffect(() => {
         </CModalHeader>
         <CModalBody>
           <CForm>
+          {!global && (
+          <>
                 <CRow className="mb-3">
                   <CCol>
                     <CFormLabel>
@@ -326,6 +328,8 @@ useEffect(() => {
                     <CFormInput required value={formData.status} name="status" onChange={handleInputChange} readOnly/>
                   </CCol>
                 </CRow>
+                </>
+                )}
 
             <CRow className="mb-3">
               <CCol>
@@ -396,7 +400,7 @@ useEffect(() => {
         onClose={cancelEdit}
         confirmEdit={confirmEdit}
         cancelEdit={cancelEdit}
-        text='Are you sure you want to edit the device details?'
+        text={`Are you sure you want to edit the device(s) with serial number(s): ${deviceSerialNumbers.join(', ')}?`}
       />
     </>
   )

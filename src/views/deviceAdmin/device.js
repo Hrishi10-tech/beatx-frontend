@@ -34,6 +34,8 @@ const Dashboard = () => {
   const [selectedRows, setSelectedRows] = useState(new Set());
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
   const {showToast, renderToasts } = useToast();
+  const [global,setGlobal]=useState(false)
+  const[deviceSerialNumbers,setDeviceSerialNumbers]=useState([])
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -67,10 +69,83 @@ const Dashboard = () => {
   }
 
 
-  const handleAssignDevice = (deviceId) => {
-    setDeviceIdToEdit(deviceId)  // Store userId to edit
-    setShowAssignDeviceModal(true)   // Show the modal
+ // Function to handle device assignment
+const handleAssignDevice =async (deviceIds,isGlobal) => {
+  const devices = Array.isArray(deviceIds) ? deviceIds : [deviceIds];
+  // Assuming you have the necessary filters and parameters
+  const filters = {
+    currentPage: 1, // Example page
+    itemsPerPage: 10, // Example items per page
+    deviceType: '', // Replace with actual device type
+    manufactureDateRange: null, // Example date range
+    studyStatus: '', // Example status
+    deviceStatus: '', // Example status
+    createdDateRange: null, // Example date range
+    servicedueDateRange: null, // Example date range
+    deviceId: null, // Passing deviceId here (assuming this is an array of device IDs)
+    searchName: '' // Example search name
+  };
+
+  // Fetch the devices with all parameters
+  const devicesData = await Promise.all(devices.map(async (id) => {
+    const device = await getDevices(filters); // Pass all the parameters
+    return device.resData.find(d => d.id === id);  // Find the device by id in the response
+  }));  
+
+ if(isGlobal){
+  if (selectedRows.size === 0) {
+    showToast('No rows selected for Device Assign.');
+    return;
   }
+  // Filter invalid devices
+  const invalidDevices = devicesData.filter((item) => {
+    if (item) {
+      // Replace "-" with an empty value (null or empty string)
+      const practice = item.practice === "-" ? null : item.practice;
+      const monitoringCenter = item.monitoringCenter === "-" ? null : item.monitoringCenter;
+
+      if (practice || monitoringCenter) {
+        return true; // This device is invalid
+      }
+    }
+    return false; // This device is valid
+  });
+
+if (invalidDevices.length > 0) {
+    showToast('Devices with Practice or Monitoring Center data cannot be assigned.');
+    return;
+}
+ }
+
+// Extract the serial numbers of devices that are going to be edited
+let deviceSerialNumber = [];
+
+if (isGlobal) {
+ // For bulk assignment, extract serial numbers from all devices
+ devicesData.forEach(item => {
+  if (item) {
+    deviceSerialNumber.push(item.serialNumber); // Add serial number to the array
+  }
+});
+  setGlobal(true); // Set global to true for bulk assignment
+  setDeviceIdToEdit(devices); // Store device IDs to edit
+} else {
+  devicesData.forEach(item => {
+    if (item) {
+      deviceSerialNumber.push(item.serialNumber); // Add serial number to the array
+    }
+  });
+  setGlobal(false); // Set global to false for single assignment
+  setDeviceIdToEdit(devices); // Store a single device ID to edit
+}
+
+// Pass the serial numbers of the devices to the modal
+setShowAssignDeviceModal(true); // Show the modal
+setDeviceSerialNumbers(deviceSerialNumber); // Set serial numbers for the modal
+
+// Reset the selected rows after the assignment is done
+setSelectedRows(new Set()); // This will unselect all rows
+};
 
   const handleQrCode = (qrCode) => {
     setQrCode(qrCode)  // Store userId to edit
@@ -114,7 +189,7 @@ const Dashboard = () => {
                   <CIcon 
                     icon={cilPencil}
                     size="lg"
-                    onClick={() => handleAssignDevice(item.id)}  // Pass only the userId
+                    onClick={() => handleAssignDevice(item.id,false)}  // Pass only the userId
                     style={{ cursor: 'pointer' }}
                    />
           </td>
@@ -132,7 +207,37 @@ const Dashboard = () => {
     )
   }
   
-const handleDelete = () => {
+const handleDelete = async() => {
+  let deviceSerialNumber = [];
+  // Convert Set of selected IDs to an array
+  const idsToDelete = Array.from(selectedRows);
+  const filters = {
+    currentPage: 1, // Example page
+    itemsPerPage: 10, // Example items per page
+    deviceType: '', // Replace with actual device type
+    manufactureDateRange: null, // Example date range
+    studyStatus: '', // Example status
+    deviceStatus: '', // Example status
+    createdDateRange: null, // Example date range
+    servicedueDateRange: null, // Example date range
+    searchName: '' // Example search name
+  };
+
+  // Fetch the devices with all parameters
+  const devicesData = await Promise.all(idsToDelete.map(async (id) => {
+    const device = await getDevices(filters); // Pass all the parameters
+    console.log(device)
+    return device.resData.find(d => d.id === id);  // Find the device by id in the response
+  }));  
+console.log(devicesData)
+  devicesData.forEach(item => {
+    if (item) {
+      console.log(item)
+      deviceSerialNumber.push(item.serialNumber); // Add serial number to the array
+    }
+  });
+  setDeviceSerialNumbers(deviceSerialNumber); // Set serial numbers for the modal
+
   if (selectedRows.size === 0) {
     showToast('No rows selected for deletion.');
     return;
@@ -141,10 +246,11 @@ const handleDelete = () => {
 };
 
 const confirmDelete = async () => {
-
+let deviceSerialNumber
   // Convert Set of selected IDs to an array
   const idsToDelete = Array.from(selectedRows);
-
+  // Assuming you have the necessary filters and parameters
+ 
   try {
     await deleteDevices(idsToDelete)
     showToast('Selected devices deleted successfully.');
@@ -222,16 +328,16 @@ const cancelDelete = () => {
                 <CIcon icon={cilPlus} /> Add New Device
               </CButton>
             )}
-             {/* {userRole === 'super_admin' && (
+             {userRole === 'super_admin' && (
               <CButton
                 color="primary"
                 className="d-flex align-items-center justify-content-center gap-1 "
                 style={{ width: '180px' }}
-                onClick={() => setUserModalVisible(true)}
+                onClick={() => handleAssignDevice(Array.from(selectedRows),true)} // Pass selected rows as an array
               >
                 <CIcon icon={cilPlus} /> Assign
               </CButton>
-            )} */}
+            )}
 
             {/* Modal Component */}
             {
@@ -246,6 +352,8 @@ const cancelDelete = () => {
                 onClose={() => setShowAssignDeviceModal(false)} // Function to close modal
                 deviceId={DeviceIdToEdit}                  // Pass the userId to the modal
                 onDeviceUpdated={handleDeviceAssigned}      // Optional: handle user update if needed
+                global={global}
+                deviceSerialNumbers={deviceSerialNumbers}
               />
         
               )
@@ -287,7 +395,7 @@ const cancelDelete = () => {
         onClose={cancelDelete}
         confirmDelete={confirmDelete}
         cancelDelete={cancelDelete}
-        text='Are you sure you want to delete the selected devices?'
+        text={`Are you sure you want to delete the selected devices: ${deviceSerialNumbers.join(', ')}?`}
       />
       </CCardBody>
     </CCard>
