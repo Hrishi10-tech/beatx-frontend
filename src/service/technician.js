@@ -1,41 +1,61 @@
-import { apiClient } from "./api"
+import { apiClient } from './api'
 
-export const getMCTPatients = async ({currentPage,itemsPerPage,device,practice,monitoringStatus,reportStatus}) => {
-    const response = await apiClient.get('/technician/patientMCT', { 
-        params:{
-          page:currentPage,
-          limit:itemsPerPage,
-          device,
-          practice,
-          monitoringStatus,
-          reportStatus,
-        }
-       })
-       console.log('mct patient response', response.data.patient)
-       console.log('count response', response.data.total)
-      return {
-        patients:response.data.patient,
-        totalCount: response.data.total
-      }
+export const getMCTPatients = async ({
+  currentPage,
+  itemsPerPage,
+  device,
+  practice,
+  monitoringStatus,
+  reportStatus,
+}) => {
+  const response = await apiClient.get('/technician/patientMCT', {
+    params: {
+      page: currentPage,
+      limit: itemsPerPage,
+      device,
+      practice,
+      monitoringStatus,
+      reportStatus,
+    },
+  })
+  console.log('mct patient response', response.data.patient)
+  console.log('count response', response.data.total)
+  return {
+    patients: response.data.patient,
+    totalCount: response.data.total,
+  }
 }
 
-export const getHolterPatients = async ({currentPage,itemsPerPage,device,practice,monitoringStatus,reportStatus}) => {
-    const response = await apiClient.get('/technician/patientHolter', { 
-        params:{
-          page:currentPage,
-          limit:itemsPerPage,
-          device,
-          practice,
-          monitoringStatus,
-          reportStatus,
-        }
-       })
-       console.log('holter patient response', response.data.patient)
-       console.log('count response', response.data.total)
-      return {
-        patients:response.data.patient,
-        totalCount: response.data.total
-      }
+export const getMCTPatientsByid = async (patientId) => {
+  const response = await apiClient.get(`/technician/patientMCT/${patientId}`)
+  console.log(response)
+  return response
+}
+
+export const getHolterPatients = async ({
+  currentPage,
+  itemsPerPage,
+  device,
+  practice,
+  monitoringStatus,
+  reportStatus,
+}) => {
+  const response = await apiClient.get('/technician/patientHolter', {
+    params: {
+      page: currentPage,
+      limit: itemsPerPage,
+      device,
+      practice,
+      monitoringStatus,
+      reportStatus,
+    },
+  })
+  console.log('holter patient response', response.data.patient)
+  console.log('count response', response.data.total)
+  return {
+    patients: response.data.patient,
+    totalCount: response.data.total,
+  }
 }
 
 // export const getECGList = async({patientId, physicianId, filter, studyType}) => {
@@ -62,36 +82,80 @@ export const getHolterPatients = async ({currentPage,itemsPerPage,device,practic
 // }
 
 // for static data
-export const getECGList = async({patientId, physicianId, filter, studyType}) => {
-  patientId = 5
-  physicianId = 3
-  const response = await apiClient.post(
-    `/technician/ECGList/${patientId}/${physicianId}`,
-    {
-        filter: "2023-12-27",
-        studyType: studyType,
-    }
-  );
+export const getECGList = async ({ patientId, physicianId, filter, studyType, studyId }) => {
+  patientId =1
+  physicianId = 6
+  const response = await apiClient.post(`/technician/ECGList/${patientId}/${physicianId}`, {
+    filter: '2024-12-06',
+    studyType: studyType,
+    studyId: 4,
+  })
   return response
 }
 
-export const getECGFile = async({ecgPath, patientId, physicianId}) => {
-  patientId = 5
-  physicianId = 3
-  const response = await apiClient.post(
-    `/technician/ECGFile/${patientId}/${physicianId}`,
-    {
-      fileName: ecgPath
-    }
-  );
+export const getECGFile = async ({ index, patientId, physicianId }) => {
+
+  patientId = 1
+  physicianId = 6
+  const response = await apiClient.post(`/technician/ECGFile/${patientId}/${physicianId}`, {
+    fileName: index,
+  })
+
   return response
 }
 
-export const postMDN = async({mdnData}) => {
+export const postMDN = async ({ mdnData }) => {
   console.log('mdn data', mdnData)
-  const resonse = await apiClient.post(
-    '/technician/MDNotificationCritical',
-    mdnData
-  );
+  const resonse = await apiClient.post('/technician/MDNotificationCritical', mdnData)
   return resonse
+}
+
+export const uploadReport = async ({ reportData }) => {
+  if (!reportData) {
+    console.error('No report data provided.')
+    return
+  }
+  console.log('report data from upload', reportData)
+  const response = await apiClient.post(`/technician/report`, reportData)
+  return response
+}
+
+export const downloadEcgData = async ({ reportData }) => {
+  const { patientId, physicianId, studyId, reportId } = reportData
+  if (!reportData) {
+    console.error('No report data provided.')
+    return
+  }
+  console.log('report data from download', reportData)
+  const response = await apiClient.get(`/technician/reportFile/${physicianId}/${patientId}/${studyId}/${reportId}`)
+
+  
+  return response
+}
+export const getStudyId = async (patientId, date) => {
+  try {
+    const response = await apiClient.get('/technician/getStudy', {
+      params: {
+        patientId: patientId,
+        startDt1: date,
+      },
+    })
+    return response
+  } catch (error) {
+    console.log('error', error)
+    return error
+  }
+}
+
+export const calculateBpm = async ({ ecgData }) => {
+  try {
+    const response = await apiClient.post('https://processor.corewhitemarketing.com/pqrst', {
+      ecg_data: ecgData,
+      sampling_rate: 250,
+    })
+    return response
+  } catch (error) {
+    console.log('error', error)
+    return error
+  }
 }

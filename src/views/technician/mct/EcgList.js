@@ -1,106 +1,164 @@
 import { Divide } from 'lucide-react'
-import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput, CCardHeader, CTable, CTableHead, CTableBody, CTableRow, CTableDataCell, CContainer } from '@coreui/react-pro'
-import axios from 'axios';
+import { useState } from 'react'
+import {
+  CCard,
+  CCardBody,
+  CButton,
+  CCardHeader,
+  CTable,
+  CTableHead,
+  CTableBody,
+  CTableRow,
+  CTableDataCell,
+  CContainer,
+} from '@coreui/react-pro'
+import axios from 'axios'
 import React from 'react'
-import EcgGraph from './EcgGraph'
-import { format } from 'date-fns'; 
+import { format } from 'date-fns'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { getECGFile } from '../../../service/technician';
+import { getECGFile } from '../../../service/technician'
 
-
-
-
+import useEcgValue from '../../../hooks/useEcgValue'
+import { formatTimestamp } from '../../../utils/Utility'
 
 const EcgList = () => {
-    const user = localStorage.getItem("username");
-    const navigate = useNavigate();
-    const location = useLocation();
-    // const { EcgList = [], patientId, physicianid } = location.state || {};
-    const { EcgList = [], patientData } = location.state || {};
-    const patientId = patientData.patientId;
-    const physicianId = patientData.physicianId;
-    console.log('patientdataaaa', patientData)
-    // console.log('patientid, physicianId and ecglist', patientId, physicianId, EcgList);
+  const user = localStorage.getItem('username')
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { EcgList = [], patientData } = location.state || {}
+  const patientId = patientData.patientId
+  const physicianId = patientData.physicianId
 
-    // Function to extract and format the timestamp from the file path
-    const formatTimestamp = (path) => {  
-      const parts = path.split('/');
-      const filename = parts[parts.length - 1];     
-      const timestampPart = filename.split('-').slice(0, 6); 
-      const [year, month, day, hour, minute, second] = timestampPart.map(Number); 
-      const dateObj = new Date(year, month - 1, day, hour, minute, second); 
-      return format(dateObj, 'yyyy/MM/dd HH:mm:ss');
-    };
+  // Function to extract and format the timestamp from the file path
 
-    const fetchS3File = async (signedUrl) => {
-      try {
-        const response = await axios.get(signedUrl, { responseType: 'text' });
-        // console.log('File Content:', response);
-        return response;
-      } catch (error) {
-        console.error('Error fetching S3 file:', error);
-        throw error;
-      }
-    };
+  const fetchS3File = async (signedUrl) => {
+    try {
+      const response = await axios.get(signedUrl, { responseType: 'text' })
+      // console.log('File Content:', response);
+      return response
+    } catch (error) {
+      console.error('Error fetching S3 file:', error)
+      throw error
+    }
+  }
+  // fetching ecg file url
+  const fetchEcgFileData = async (index, patientId) => {
+    const response = await getECGFile({ index, patientId, physicianId })
+    if (!response.data) throw new Error(`No data in response for index ${index}`)
+    const fileContent = await fetchS3File(response.data.url)
+    const ecgValues = fileContent.data
+    if (!ecgValues) throw new Error(`Failed to fetch ECG values for index ${index}`)
 
-    const fetchEcgValues = async (ecgPath, patientId) => {
-      try {
-          const response = await getECGFile({ ecgPath, patientId, physicianId });
-          const data = response.data.url;
-          // console.log('response from ecgvalues', data);
-          if(response.data) {
-            const fileContent = await fetchS3File(data)
-            // console.log("filecontenttt",fileContent.data)
-            const ecgValues = fileContent.data
-            if(fileContent.data) {
-              navigate(`/technician/mct/view/graph`, {
+    return ecgValues
+  }
+  // fetching Ecg Value and redirect to graph page
+  const fetchEcgValues = async (index, patientId) => {
+    const { addEcgValue, getEcgValue } = useEcgValue();
+
+    // Define the batch size and calculate range
+    const batchSize = 4; // Number of items to fetch in one go
+    const startIndex = Math.max(0, index); // Ensure it doesn't go below 0
+    const endIndex = Math.min(index + batchSize, EcgList.length); // Ensure it doesn't exceed array length
+
+    try {
+        // Prepare cache keys for the selected range
+        const cacheKeys = EcgList.slice(startIndex, endIndex).map((ecg, offsetIndex) =>
+            `${ecg}`
+        );
+        console.log(cacheKeys)
+
+        // Fetch cached values
+        const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)));
+
+        // Check if all values are cached
+        if (cachedValues.every((value) => value !== null)) {
+            console.log("Using cached ECG values");
+            navigate(`/technician/mct/view/graph`, {
                 state: {
-                  ecgValues,
-                  patientData,
-                }
-              })
-            }
-          }
-      } catch (error) {
-          console.error('Error fetching ECG values:', error);
-      }
-  };
+                    ecgValues: cachedValues,
+                    patientData,
+                    cacheKeys,
+                    EcgList
+                    
+                },
+            });
+            return;
+        }
 
-    return (
-        <CCard className="rounded-content-card">
-            <CCardHeader>
-                <h5>{user}</h5>
-            </CCardHeader>
-            <CCardBody>
-                <CContainer className="w-50">
-                    <CTable striped>
-                        <CTableBody>
-                            {EcgList.map((ecgPath, index) => (
-                                <CTableRow key={index}>
-                                    <CTableDataCell className="text-center">
-                                      <span style={{ marginRight: '14px' }}>
-                                          {`${formatTimestamp(ecgPath)} ecg.txt`}
-                                      </span>
-                                        <CButton
-                                            color="secondary"
-                                            shape="rounded-pill"
-                                            onClick={() =>
-                                              fetchEcgValues(ecgPath, patientId)
-                                              // navigate('/technician/mct/view/graph')
-                                            }
-                                        >
-                                            View
-                                        </CButton>
-                                    </CTableDataCell>
-                                </CTableRow>
-                            ))}
-                        </CTableBody>
-                    </CTable>
-                </CContainer>
-            </CCardBody>
-        </CCard>
-    );
+        // Fetch missing data from backend
+        const fetchPromises = cacheKeys.map((key, offsetIndex) => {
+            if (!cachedValues[offsetIndex]) {                                 
+                const currentIndex = startIndex + offsetIndex;
+                if (currentIndex < EcgList.length) {
+                    return fetchEcgFileData(EcgList[currentIndex], patientId);
+                }
+            }
+            return null;
+        });
+
+        const fetchedData = await Promise.all(
+            fetchPromises.map((promise) => (promise ? promise : Promise.resolve(null)))
+        );
+
+        // Cache the fetched data
+        fetchedData.forEach(async (data, offsetIndex) => {
+            if (data) {
+                await addEcgValue(cacheKeys[offsetIndex], data);
+            }
+        });
+
+        // Combine cached and fetched data
+        const finalData = fetchedData.map((data, index) => data || cachedValues[index]);
+
+        // Navigate to the graph view
+        navigate(`/technician/mct/view/graph`, {
+            state: {
+                ecgValues: finalData,
+                patientData,
+                cacheKeys,
+            },
+        });
+    } catch (error) {
+        console.error("Error fetching ECG values:", error);
+    }
 };
 
+
+
+  return (
+    <CCard className="rounded-content-card">
+      <CCardHeader>
+        <h5>{user}</h5>
+      </CCardHeader>
+      <CCardBody>
+        <CContainer className="w-50">
+          <CTable striped>
+            <CTableBody>
+              {EcgList.map((ecgPath, index) => (
+                <CTableRow key={index}>
+                  <CTableDataCell className="text-center">
+                    <span style={{ marginRight: '14px' }}>
+                      {`${formatTimestamp(ecgPath)} ecg.txt`}
+                    </span>
+                    <CButton
+                      color="secondary"
+                      shape="rounded-pill"
+                      onClick={
+                        () => fetchEcgValues(index, patientId)
+                        // navigate('/technician/mct/view/graph')
+                      }
+                    >
+                      View
+                    </CButton>
+                  </CTableDataCell>
+                </CTableRow>
+              ))}
+            </CTableBody>
+          </CTable>
+        </CContainer>
+      </CCardBody>
+    </CCard>
+  )
+}
 
 export default EcgList

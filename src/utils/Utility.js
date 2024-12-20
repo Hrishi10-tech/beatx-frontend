@@ -1,3 +1,6 @@
+import { format } from 'date-fns'
+
+
 export function ConvertSecondsIntoTimeFormat(Seconds) {
     var DisplayTime = "";
     var TimeDistance = Seconds * 1000; // Convert to ms
@@ -48,3 +51,14 @@ export function ConvertSecondsIntoTimeFormat(Seconds) {
   
     return age;
   };
+
+  // format time with date 
+
+  export const formatTimestamp = (path) => {
+    const parts = path.split('/')
+    const filename = parts[parts.length - 1]
+    const timestampPart = filename.split('-').slice(0, 6)
+    const [year, month, day, hour, minute, second] = timestampPart.map(Number)
+    const dateObj = new Date(year, month - 1, day, hour, minute, second)
+    return format(dateObj, 'yyyy/MM/dd HH:mm:ss')
+  }

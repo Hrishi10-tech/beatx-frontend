@@ -10,7 +10,7 @@ import {
   CRow,
   CCol,
 } from '@coreui/react-pro';
-import DateRangePicker from '../DateRangePicker';
+import DateRangePicker from '../../DateRangePicker';
 
 const PatientFilterModal = ({ isVisible, onClose }) => {
   // States for Created Date range and toggle options

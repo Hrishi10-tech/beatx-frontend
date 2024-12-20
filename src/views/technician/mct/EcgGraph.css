@@ -16,6 +16,9 @@
   /* padding: 15px 10px 10px 0; */
   padding-left: 10px;
   padding-right: 10px;
+  position:sticky;
+  top:60px;
+  z-index: 9;
 }
 
 .ecg--right__top__controls {
@@ -162,6 +165,9 @@
     padding: 0 10px 10px;
     height: 40px;
     gap: 15px;
+    position:sticky;
+    top:130px;
+    z-index: 1;
   }
 
   .cl-left {

@@ -1,13 +1,38 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import * as d3 from 'd3'
 import './EcgGraph.css'
 import { useLocation } from 'react-router-dom'
 import { FaCaretDown } from 'react-icons/fa'
 import { Tooltip } from 'react-tooltip'
-import NotificationCriteria from '../../../components/models/NotificationCriteria'
-import { postMDN } from '../../../service/technician'
-const MdNotification = React.lazy(() => import('../../../components/models/MdNotification'))
+import NotificationCriteria from '../../../components/models/technician/NotificationCriteria'
+import { calculateBpm, postMDN } from '../../../service/technician'
+import useToast from 'src/utils/toast.js'
+import { addDataToDB } from '../../../utils/indexDB'
+import getEcgFileData from '../../../hooks/useEcgs3'
+import { start } from '@popperjs/core'
+
+const MdNotification = React.lazy(
+  () => import('../../../components/models/technician/MdNotification'),
+)
+
 function EcgGraph() {
+  const location = useLocation()
+
+  const { ecgValues, patientData, cacheKeys, EcgList } = location.state || {}
+
+  const startIndexecgs = EcgList.indexOf(cacheKeys[cacheKeys.length - 1]);
+  
+
+  const patientId = patientData.patientId
+  const physicianId = patientData.physicianId
+
+  const [startIndexecg, setStartIndexecg] = useState(startIndexecgs) // Current start index for ECG data
+  const [ecgData, setEcgData] = useState(ecgValues)
+  
+
+  console.log(ecgData);
+
+  const { showToast, renderToasts } = useToast()
   const [IndexedDataSet, setIndexedDataSet] = useState([])
   const [chunkValues, setChunkValues] = useState([])
   const [globalW, setglobalW] = useState(window.innerWidth)
@@ -22,7 +47,7 @@ function EcgGraph() {
   const [SelectedmmsValue, setSelectedmmsValue] = useState('15mm/s')
   const [SelectedmmvValue, setmmvSelectedmmvValue] = useState('10mm/mV')
   const mmmvArr = [10, 15, 20]
-  const mmsArr = [15, 20, 25, 35, 50]
+  const mmsArr = [15, 20, 25, 35]
   const [DropDown, setDropDown] = useState({
     MV: false,
     MS: false,
@@ -49,10 +74,15 @@ function EcgGraph() {
   const [selectedAnnotationIndex, setSelectedAnnotationIndex] = useState(-1)
   const [LineCount, setLineCount] = useState(6)
   const [intervalSplitView, setintervalSplitView] = useState(10)
-  const [invertGraph, setInvertGraph] = useState(0)
+  const [invertGraph, setInvertGraph] = useState(1)
   const [GraphStartTime, setGraphStartTime] = useState(0)
   const [ecgArr, setEcgArr] = useState()
   const [mdnEcgValues, setMdnEcgValues] = useState([])
+  const [processBpm, setProcessBpm] = useState([])
+  const [startSecond, onsetSecond] = useState(null)
+  const [endSecond, offsetSecond] = useState(null)
+  const [averageBpm, setAverageBpm] = useState(null)
+
   const GraphStartTimeRef = useRef(null)
   GraphStartTimeRef.current = GraphStartTime
   const LineCountRef = useRef(null)
@@ -104,8 +134,7 @@ function EcgGraph() {
   dimensionsDoneRef.current = dimensionsDone
 
   const handleModalClose = () => {
-    if(showRhythmPopup===true){
-      console.log(showRhythmPopup)
+    if (showRhythmPopup === true) {
       setShowRhythmPopup(false)
     }
   }
@@ -114,12 +143,11 @@ function EcgGraph() {
   const svgScrollTopRef = useRef(null)
   svgScrollTopRef.current = svgScrollTop
 
-  const location = useLocation()
   const globalWRef = useRef(null)
   globalWRef.current = globalW
   const heightOfRow = 129
   const sample_rate = 250
-  const { ecgValues, patientData } = location.state || {}
+
   const mmToPx = (mm, dpi = 96) => mm * (dpi / 25.4)
 
   function getAndUpdateInterval(width, splitVisible, localMMSValue) {
@@ -159,52 +187,177 @@ function EcgGraph() {
     return returnObj
   }
 
-  const decodeData = () => {
-    const processedArray = ecgValues
-      .split(/[\s,]+/)
-      .filter((val) => val.trim() !== '')
-      .map(Number)
-    setEcgArr(processedArray)
-    console.log('processed arr', processedArray)
-    const pairValue = processedArray.map((y, index) => [index / sample_rate, y])
+  // const decodeData = async () => {
+  //   const processEcgValue = (ecgValue) => {
+  //     // Process individual ECG value set
+  //     const processedArray = ecgValue
+  //       .split(/[\s,]+/)
+  //       .filter((val) => val.trim() !== '')
+  //       .map(Number)
 
-    // Initial rendering: Divide data into 6 chunks
+  //     const pairValue = processedArray.map((y, index) => [index / sample_rate, y])
+
+  //     // Chunk size based on interval (speed)
+  //     const one_sec = mmToPx(mmsValue)
+  //     const localInterval = globalW / one_sec
+  //     const chunkSize = localInterval * sample_rate
+  //     const newChunks = []
+
+  //     for (let i = 0; i < Math.ceil(pairValue.length / chunkSize); i++) {
+  //       const chunk = pairValue.slice(i * chunkSize, (i + 1) * chunkSize)
+  //       newChunks.push(chunk)
+  //     }
+
+  //     return { processedArray, pairValue, chunks: newChunks, interval: localInterval }
+  //   }
+
+  //   // Process first ECG value (always exists)
+  //   const result1 = processEcgValue(localEcgValue[0])
+
+  //   // If there's a second ECG value, process it; otherwise, skip
+  //   const result2 = ecgValues[1] ? processEcgValue(ecgValues[1]) : null
+
+  //   try {
+  //     await addDataToDB(cacheKeys[0], ecgValues[0])
+  //     if (result2) {
+  //       await addDataToDB(cacheKeys[1], ecgValues[1])
+  //     }
+  //   } catch (error) {
+  //     console.error('Error adding data to IndexedDB:', error);
+
+  //   }
+
+  //   // Update state for the first value set
+  //   setEcgArr([result1.processedArray, result2 ? result2.processedArray : []])
+  //   setChunkValues([result1.chunks, result2 ? result2.chunks : []])
+  //   setIndexedDataSet([result1.pairValue, result2 ? result2.pairValue : []])
+
+  //   // Adjust SVG height dynamically for each value set
+  //   const totalHeight =
+  //     (result1.chunks.length + (result2 ? result2.chunks.length : 0)) * heightOfRow
+  //   setH(totalHeight)
+
+  // }
+  const decodeData = () => {
+    // Combine and process all ecgValues
+    const combinedProcessedArray = ecgData?.flatMap((values) =>
+      values
+        .split(/[\s,]+/)
+        .filter((val) => val.trim() !== '')
+        .map(Number),
+    )
+
+    // Set combined ECG array
+    setEcgArr(combinedProcessedArray)
+
+    // Pair values for graphing
+    const pairValue = combinedProcessedArray.map((y, index) => [index / sample_rate, y])
+
+    // Initial rendering: Divide data into chunks
     const one_sec = mmToPx(mmsValue)
-    const localinterval = globalW / one_sec
-    console.log('localinterval', localinterval, 'mmsValue', mmsValue)
-    setinterval(localinterval)
+    const localInterval = globalW / one_sec
+    setinterval(localInterval)
+
     // Chunk size based on interval (speed)
-    const chunkSize = localinterval * sample_rate
-    console.log(chunkSize, 'chunk size')
+    const chunkSize = localInterval * sample_rate
     const newChunks = []
     for (let i = 0; i < Math.ceil(pairValue.length / chunkSize); i++) {
       const chunk = pairValue.slice(i * chunkSize, (i + 1) * chunkSize)
       newChunks.push(chunk)
     }
-    console.log(newChunks)
+
+    // Update state with processed data
     setChunkValues(newChunks)
     setIndexedDataSet(pairValue)
     setH(newChunks.length * heightOfRow) // Adjust SVG height dynamically
   }
 
+  const handleScroll = async () => {
+    const svgElement = document.getElementById('mainSVG');
+    console.log('scrollHeight:', svgElement.scrollHeight);
+console.log('clientHeight:', svgElement.clientHeight);
+  
+    // Check if user has scrolled to the bottom
+    if (svgElement.scrollTop + svgElement.clientHeight >= svgElement.scrollHeight - 50) {
+      await fetchNextData();
+    }
+  };
+  
+  const fetchNextData = async () => {
+    try {
+      console.log({ startIndexecg }, 'before');
+  
+      // Use the current state value safely inside the updater function
+      setStartIndexecg((prevIndex) => {
+        const newIndex = prevIndex + 1; // Increment index
+        console.log({ newIndex }, 'inside updater');
+        
+        // Fetch the data with the updated index
+        fetchEcgData(newIndex);
+        return newIndex; // Return the updated state
+      });
+    } catch (error) {
+      console.error('Failed to fetch data:', error);
+    }
+  };
+  
+  const fetchEcgData = async (index) => {
+    try {
+      const res = await getEcgFileData([EcgList[index]], patientId, physicianId);
+      setEcgData((prevData) => [...prevData, ...res].flat());
+      console.log(res);
+    } catch (error) {
+      console.error('Failed to fetch ECG data:', error);
+    }
+  };
+  
+  useEffect(() => {
+    const svgElement = document.getElementById('mainSVG');
+
+    if (!svgElement) return;
+
+  
+    // Debounce the scroll handler
+    const debouncedHandleScroll = debounce(handleScroll, 200);
+  
+    // Attach the scroll event listener to the svgElement
+    svgElement.addEventListener('scroll', debouncedHandleScroll);
+  
+    // Cleanup to remove the listener from the svgElement
+    return () => {
+      svgElement.removeEventListener('scroll', debouncedHandleScroll);
+    };
+  }, []);
+  
+
+  const debounce = (func, delay) => {
+    let timer
+    return (...args) => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        func(...args)
+      }, delay)
+    }
+  }
+
   // mdn selection
 
   function resetVariables() {
-    setSelectedMeasurementIndex(-1);
-    setSelectedAnnotationIndex(-1);
-    clearTempStuff();
+    setSelectedMeasurementIndex(-1)
+    setSelectedAnnotationIndex(-1)
+    clearTempStuff()
   }
 
   function clearTempStuff() {
     setclickRectStart(-1)
     d3.selectAll('.clickRect').remove()
     setclickPointerStart(-1)
-    d3.selectAll(".clickPointerRect").remove();
+    d3.selectAll('.clickPointerRect').remove()
     d3.selectAll('.rythmMarkers').remove()
     d3.selectAll('.annotationTools').remove()
     d3.selectAll('.annoationLabels').remove()
-    d3.selectAll(".savedCalipers").remove();
-    d3.selectAll(".rythmSelection").remove();
+    d3.selectAll('.savedCalipers').remove()
+    d3.selectAll('.rythmSelection').remove()
   }
   function getSVGx(x) {
     return x - svgLeftRef.current
@@ -233,9 +386,9 @@ function EcgGraph() {
     }
   }
 
-  function mouseDownOnRhythmStrip(x, y) {
+  async function mouseDownOnRhythmStrip(x, y) {
     setSelectedAnnotationIndex(-1)
-    resetVariables();
+    resetVariables()
 
     d3.selectAll('.rythmMarkers').remove()
     d3.selectAll('.rythmSelection').remove()
@@ -261,10 +414,11 @@ function EcgGraph() {
       .attr('d', 'M0,-4L12,0L0,4')
       .attr('fill', 'grey')
 
-    // if (!episodeStarted.current) {
     // Start a new record
     episodeStarted.current = true
-    let lx = x - 3 * (globalW / intervalRef.current)
+    // let lx = x - 3 * (globalW / intervalRef.current);
+    let lx = x < 6 * (globalW / intervalRef.current) ? 1 : x - 3 * (globalW / intervalRef.current)
+
     episodeStartTime.current = timeDifferenceFixedY(0, 0, lx, y) + GraphStartTimeRef.current
     let zone = getZoneFromY(y)
     if (lx < 0) {
@@ -279,8 +433,14 @@ function EcgGraph() {
     // Start a new record
     rythmStarted = false
     episodeStarted.current = false
-    console.log(GraphStartTimeRef.current, x, y, 'GraphStartTimeRef.current,x,y')
-    let rx = x + 3 * (globalW / intervalRef.current)
+    // let rx = x + 3 * (globalW / intervalRef.current)
+    let rx = lx + 6 * (globalW / intervalRef.current)
+
+    if (x < 6 * (globalW / intervalRef.current)) {
+      rx = 6 * (globalW / intervalRef.current)
+      rythmStartX = 0 // adjust rythmStartX to 0
+    }
+
     episodeEndTime.current = timeDifferenceFixedY(0, 0, rx, y) + GraphStartTimeRef.current
     let zoneY = getZoneFromY(y)
     if (rx > globalW) {
@@ -296,7 +456,6 @@ function EcgGraph() {
     rythmStartX = episodeStartX.current
     rythmStartY =
       Math.floor((episodeStartTime.current - GraphStartTimeRef.current) / interval) * heightOfRow
-    console.log('rthmx rthmy', rythmEndX, rythmEndY)
 
     if (episodeStartTime.current > GraphStartTimeRef.current) {
       // Make the Start Line
@@ -335,7 +494,7 @@ function EcgGraph() {
         .attr('marker-end', 'url(#greyarrowhead)')
     }
 
-    if(episodeEndTime.current<(GraphStartTimeRef.current+(interval*LineCountRef.current))){
+    if (episodeEndTime.current < GraphStartTimeRef.current + interval * LineCountRef.current) {
       // Make the End Line
       svg
         .append('line')
@@ -385,7 +544,6 @@ function EcgGraph() {
       let ry = li * heightOfRow
       let x = GraphStartTimeRef.current + li * interval
       let y = GraphStartTimeRef.current + (li + 1) * interval
-      console.log('Initial rythmStartX:', rythmStartX, 'Calculated rx:', rx)
 
       if (x > episodeStartTime.current) {
         rx = 0
@@ -397,24 +555,40 @@ function EcgGraph() {
       if (episodeStartTime.current > x) {
         w = w - rythmStartX
       }
-      // console.log(
-      //   episodeStartTime.current,
-      //   episodeEndTime.current,
-      //   'episodeStartTime.current,episodeEndTime.current',
-      // )
 
       const startindexvalue = Math.ceil(episodeStartTime.current * sample_rate)
       const endindexvalue = Math.ceil(episodeEndTime.current * sample_rate)
+
+      const selectedStartSecond = startindexvalue / sample_rate
+      const selectedEndSecond = endindexvalue / sample_rate
+      onsetSecond(selectedStartSecond)
+      offsetSecond(selectedEndSecond)
+
+      const startSecond = Math.max(selectedStartSecond - 2, 0)
+      const endSecond = Math.min(startSecond + 10, ecgArr.length / sample_rate)
+
+      const startIndex = Math.floor(startSecond * sample_rate)
+      const endIndex = Math.ceil(endSecond * sample_rate)
+      const ecgValueForBpm = ecgArr?.slice(startIndex, endIndex + 1)
+
+      if (Array.isArray(ecgValueForBpm) && ecgValueForBpm.length > 0) {
+        setProcessBpm(ecgValueForBpm)
+      }
+
       const selectedEcgValues = ecgArr?.slice(startindexvalue, endindexvalue)
-      if(selectedEcgValues.length>0){
+
+      if (selectedEcgValues.length > 0) {
         setMdnEcgValues(selectedEcgValues)
       }
-      console.log('selectedecgvalues', selectedEcgValues)
 
       if (
-        (episodeStartTime.current > x && episodeStartTime.current < y) ||
+        (episodeStartTime.current >= x && episodeStartTime.current < y) ||
         (episodeStartTime.current < x && episodeEndTime.current > x)
       ) {
+        //   if (
+        //     (episodeStartTime.current >= lx && episodeStartTime.current < rx) ||
+        //     (episodeStartTime.current < lx && episodeEndTime.current > lx)
+        // ){
         svg
           .append('rect')
           .attr('class', 'rythmSelection')
@@ -428,6 +602,43 @@ function EcgGraph() {
     }
     // }
   }
+
+  useEffect(() => {
+    if (processBpm && processBpm.length > 0) {
+      const bpmValue = async () => {
+        try {
+          const res = await calculateBpm({ ecgData: processBpm })
+          const rawData = res.data.toString()
+          const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, 'null')
+          const parseData = JSON.parse(sanitizedData)
+
+          const data = parseData.beats.flatMap((beats) => {
+            return beats.blips
+              .filter((b) => {
+                return (
+                  ['R'].includes(b.type) &&
+                  b.top.x / sample_rate + startSecond >= startSecond &&
+                  b.top.x / sample_rate + startSecond <= endSecond
+                )
+              })
+              .map((blips) => {
+                return {
+                  ...blips,
+                  bpm: beats.bpm,
+                }
+              })
+          })
+          const averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length
+          setAverageBpm(averageBpm)
+        } catch (error) {
+          console.error('Error calculating BPM:', error)
+        }
+      }
+
+      bpmValue()
+    }
+  }, [processBpm])
+
   function mouseDownOnEvent(x, y, mode) {
     setSelectedAnnotationIndex(-1)
     resetVariables()
@@ -450,6 +661,7 @@ function EcgGraph() {
       let zone = getZoneFromY(y)
       rythmStartY = zone * heightOfRow
       episodeStartY.current = rythmStartY
+
       if (episodeEndTime.current > 0 && episodeEndTime.current < episodeStartTime.current) {
         toast.error('Invalid selection. Start time should be lesser than End time.')
         return false
@@ -647,7 +859,6 @@ function EcgGraph() {
       }
       // END TEST
     } else if (currentControlRef.current === CurrentTool.Caliper) {
-      //     console.log('start drag - horizontal cliper');
       handleHorizontalCaliper(true, getSVGx(e.pageX), getSVGy(e.pageY), false)
     } else if (currentControlRef.current === CurrentTool.StripTool) {
       stripSelection = true
@@ -665,17 +876,16 @@ function EcgGraph() {
           clearTimeout(clickTimer)
           clicks = 0
           let timeInSeconds =
-          timeDifferenceFixedY(0, 0, getSVGx(e.pageX), getYatTopOfZone(getSVGy(e.pageY))) +
-          GraphStartTimeRef.current;
+            timeDifferenceFixedY(0, 0, getSVGx(e.pageX), getYatTopOfZone(getSVGy(e.pageY))) +
+            GraphStartTimeRef.current
           if (
             timeInSeconds >= episodeStartTime.current &&
             timeInSeconds <= episodeEndTime.current
           ) {
-            // console.log("checking time",timeInSeconds, episodeStartTime.current, episodeEndTime.current)
-            // handleModalClose()
-            setTimeout(()=>{
+            setTimeout(() => {
               setShowRhythmPopup(true)
-            },300);
+              // bpmValue();
+            }, 300)
           }
           stripSelection = false
         }
@@ -723,15 +933,15 @@ function EcgGraph() {
         }
       }
     }
-    if(currentControlRef.current === CurrentTool.Pointer && evtDragStarted){
-      let timeInSeconds = findTimeForMainMouseCoordinates(e.pageX, e.pageY);
-      let convertedTime = Utility.ConvertSecondsIntoTimeFormat(timeInSeconds);
-      if(evtDragMode==='start'){
-        setEvtStartTime(convertedTime);
-      }else{
-        setEvtEndTime(convertedTime);
+    if (currentControlRef.current === CurrentTool.Pointer && evtDragStarted) {
+      let timeInSeconds = findTimeForMainMouseCoordinates(e.pageX, e.pageY)
+      let convertedTime = Utility.ConvertSecondsIntoTimeFormat(timeInSeconds)
+      if (evtDragMode === 'start') {
+        setEvtStartTime(convertedTime)
+      } else {
+        setEvtEndTime(convertedTime)
       }
-      mouseDownOnEvent(getSVGx(e.pageX), getSVGy(e.pageY), evtDragMode);
+      mouseDownOnEvent(getSVGx(e.pageX), getSVGy(e.pageY), evtDragMode)
     }
   }
 
@@ -750,7 +960,6 @@ function EcgGraph() {
   }
 
   function timeDifferenceFixedY(startX, startY, endX, endY) {
-    //  console.log('startx : ' + startX + ', startY : ' + startY + ', endX : ' + endX + ', endY: ' + endY);
     if (startY === endY) {
       let pixelDifference = endX - startX
       return (pixelDifference / globalW) * interval
@@ -764,7 +973,7 @@ function EcgGraph() {
   }
 
   function EcgGraphClick() {
-    changeCurrentControl(CurrentTool.Pointer);
+    changeCurrentControl(CurrentTool.Pointer)
     handleAnnotationOpen(false)
   }
 
@@ -816,9 +1025,9 @@ function EcgGraph() {
 
   function EcgInvert() {
     if (invertGraph === 0) {
-      setInvertGraph(1);
+      setInvertGraph(1)
     } else {
-      setInvertGraph(0);
+      setInvertGraph(0)
     }
     if (currentControl !== CurrentTool.invertTool) {
       changeCurrentControl(CurrentTool.invertTool)
@@ -828,9 +1037,9 @@ function EcgGraph() {
   }
   function ShowHideGrid() {
     if (showGrid === 1) {
-      setShowGrid(0);
+      setShowGrid(0)
     } else {
-      setShowGrid(1);
+      setShowGrid(1)
     }
     if (currentControl !== CurrentTool.gridTool) {
       changeCurrentControl(CurrentTool.gridTool)
@@ -841,9 +1050,9 @@ function EcgGraph() {
 
   useEffect(() => {
     setMainDimensions()
-    if (ecgValues) {
-      decodeData()
-    }
+
+    decodeData()
+
     const handleResize = () => {
       setMainDimensions()
     }
@@ -851,7 +1060,7 @@ function EcgGraph() {
     return () => {
       window.removeEventListener('resize', handleResize)
     }
-  }, [mmsValue, interval, ecgValues])
+  }, [mmsValue, interval])
 
   useEffect(() => {
     const svg = d3
@@ -869,6 +1078,66 @@ function EcgGraph() {
       .scaleLinear()
       .domain([-30000 / mmvValue, 30000 / mmvValue])
       .range([heightOfRow, 0])
+    // chunkValues.forEach((chunkSet, setIndex) => {
+    //   if (chunkSet && chunkSet.length > 0) {
+    //     chunkSet.forEach((chunk, i) => {
+    //       if (chunk && chunk.length > 0) {
+    //         // Local xScale for the current chunk
+    //         const chunkStartTime = chunk[0][0]
+    //         const chunkEndTime = chunk[chunk.length - 1][0]
+    //         const localXScale = d3
+    //           .scaleLinear()
+    //           .domain([chunkStartTime, chunkStartTime + interval])
+    //           .range([0, globalW])
+
+    //         // Line generator for the chunk
+    //         const lineGenerator = d3
+    //           .line()
+    //           .x((d) => localXScale(d[0]))
+    //           .y((d) => yScale(invertGraph === 0 ? d[1] : -d[1]))
+    //           .curve(d3.curveLinear)
+
+    //         // Calculate vertical offset: base height for the set + offset per chunk
+    //         // If only one value in chunkSet, the set height and offset can be handled properly
+    //         const paddingBetweenSets = 10
+    //         const verticalOffset =
+    //           setIndex *
+    //             (chunkValues.length > 1
+    //               ? chunkSet.length * heightOfRow + paddingBetweenSets
+    //               : heightOfRow + paddingBetweenSets) +
+    //           heightOfRow * i
+
+    //         // Append path for each chunk
+    //         svg
+    //           .append('path')
+    //           .data([chunk])
+    //           .join('path')
+    //           .attr('class', `mainViewLine line-set-${setIndex}-chunk-${i}`)
+    //           .attr('d', lineGenerator)
+    //           .attr('transform', `translate(0, ${verticalOffset})`) // Adjust vertical position
+    //           .attr('fill', 'none')
+    //           .attr('stroke', getEcgColor) // Ensure color is unique per set if needed
+
+    //         // svg
+    //         //   .append('line')
+    //         //   .attr('x1', 10)
+    //         //   .attr('x2', 10)
+    //         //   .attr('y1', 20)
+    //         //   .attr('y2', h - 10)
+    //         //   .attr('stroke', '#000')
+    //         //   .attr('stroke-width', 1)
+    //         // svg
+    //         //   .append('text')
+    //         //   .attr('text-anchor', 'middle')
+    //         //   .attr('x', 10)
+    //         //   .attr('y', verticalOffset - 5)
+    //         //   .attr('fill', '#000')
+    //         //   .attr('font-size', '14px')
+    //         //   .text(10)
+    //       }
+    //     })
+    //   }
+    // })
     chunkValues.forEach((chunk, i) => {
       if (chunk && chunk.length > 0) {
         // Local xScale for the current chunk
@@ -876,24 +1145,51 @@ function EcgGraph() {
         const chunkEndTime = chunk[chunk.length - 1][0]
         const localXScale = d3
           .scaleLinear()
-          .domain([chunkStartTime, chunkStartTime + interval]) // Scale to the chunk's time range
-          .range([0, globalW]) // Map to the full width of the graph
+          .domain([chunkStartTime, chunkStartTime + interval])
+          .range([0, globalW])
         const lineGenerator = d3
           .line()
           .x((d) => localXScale(d[0]))
           .y((d) => yScale(invertGraph === 0 ? d[1] : -d[1]))
           .curve(d3.curveLinear)
+
+        const paddingBetweenSets = 10
+        const verticalOffset =
+          i *
+            (chunkValues.length > 1
+              ? chunk.length * heightOfRow + paddingBetweenSets
+              : heightOfRow + paddingBetweenSets) +
+          heightOfRow * i
+
         svg
           .append('path')
           .data([chunk])
           .join('path')
-          .attr('class', `mainViewLine line-${i}`)
+          .attr('class', ` mainViewLine line-${i}`)
           .attr('d', lineGenerator)
           .attr('transform', `translate(0, ${heightOfRow * i})`)
           .attr('fill', 'none')
           .attr('stroke', getEcgColor)
+
+        svg
+          .append('line')
+          .attr('x1', 10)
+          .attr('x2', 10)
+          .attr('y1', 20)
+          .attr('y2', h - 10)
+          .attr('stroke', '#000')
+          .attr('stroke-width', 1)
+        svg
+          .append('text')
+          .attr('text-anchor', 'middle')
+          .attr('x', 10)
+          .attr('y', verticalOffset - 5)
+          .attr('fill', '#000')
+          .attr('font-size', '14px')
+          .text(10)
       }
     })
+
     if (showGrid === 1) {
       svg
         .append('defs')
@@ -917,7 +1213,9 @@ function EcgGraph() {
         .attr('height', h)
         .attr('fill', 'url(#mainGrid-pattern)')
     }
-  }, [chunkValues, globalW, mmvValue, mmsValue, interval,invertGraph,showGrid])
+  }, [chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid])
+  // chunkValues
+
   const ShowHideDropDown = (...args) => {
     setDropDown({
       MV: args[0],
@@ -931,42 +1229,42 @@ function EcgGraph() {
   const ChangeAmplitude = () => ShowHideDropDown(false, false, false, false, false, false)
   const ChangeSpeed = () => ShowHideDropDown(false, false, false, false, false, false)
 
-  
-
   const [NotificationCriteriaVisible, setNotificationCriteriaVisible] = useState(false)
-  const [rhythmAnnotationData, setRhythmAnnotationData] = useState({});
-  const handleRhythmSubmit = (data) => {
-    console.log('Rhythm Annotation Data:', data);
-    // setRhythmAnnotationData(data);
-    const findings = [];
-    if (data.selectedCheckbox) findings.push(data.selectedCheckbox);
-    if (data.selectedReportOption) findings.push(data.selectedReportOption);
+  const [rhythmAnnotationData, setRhythmAnnotationData] = useState({})
+  const handleRhythmSubmit = async (data) => {
+    const findings = []
+    if (data.selectedCheckbox) findings.push(data.selectedCheckbox)
+    if (data.selectedReportOption) findings.push(data.selectedReportOption)
 
-    setRhythmAnnotationData({ 
-      ...data, 
+    setRhythmAnnotationData({
+      ...data,
       findings, // Add findings array to the rhythm annotation data
-    });
-  };
+    })
+  }
+
   const saveMDN = async () => {
     const mdnDatas = {
       patientId: patientData.patientId,
       data: {
-        ecg: mdnEcgValues.join(' ') 
+        ecg: mdnEcgValues.join(' '),
+        bpm: averageBpm,
       },
-      preliminaryFindings: rhythmAnnotationData.otherText, 
-      // reportType: patientData.reportType, 
-      reportType: 'Onset', 
+      preliminaryFindings: rhythmAnnotationData.otherText,
+      // reportType: patientData.reportType,
+      reportType: 'Onset',
       startDate: patientData.selectedDate,
       endDate: patientData.selectedDate,
       findings: rhythmAnnotationData.findings, // Use findings array
-    };
-    console.log('hai mdn',mdnDatas)
+    }
+
     try {
-      const response = await postMDN({ mdnData: mdnDatas });
+      const response = await postMDN({ mdnData: mdnDatas })
       clearTempStuff()
-      console.log("response", response);
+      if (response.ok) {
+        showToast('MDN send successfully')
+      }
     } catch (error) {
-      console.error("Error while saving MDN:", error.response?.data || error.message);
+      console.error('Error while saving MDN:', error.response?.data || error.message)
     }
   }
   useEffect(() => {
@@ -977,202 +1275,187 @@ function EcgGraph() {
     setNotificationCriteriaVisible(true)
   }
 
- 
   return (
-    <div className="ecg--main">
-      <div className="ecg--right">
-        <div className="ecg--right__top">
-          <div className="ecg--right__top__controls ecg--right__top__controls__main">
-            <div className="ecg--right__top__controls__left">
-              <div className="controls--pt1 left_controls_tools">
-                <a
-                  data-tooltip-id="caliper-tooltip"
-                  data-tooltip-content="Pointer Tool"
-                  data-tooltip-place="bottom"
-                  onClick={() => EcgGraphClick()}
-                  className={`${
-                    currentControl === 1 ? "active_tool control--open1" : ""
-                  }`}
-                >
-                  <Tooltip className="new-tooltip" id="caliper-tooltip" />
-                  <img src="/images/Vector.svg" alt="cross" className="e-norm" />
-                </a>
-                <a
-                  data-tooltip-id="caliper-tooltip"
-                  data-tooltip-content="Horizontal Caliper Tool"
-                  data-tooltip-place="bottom"
-                  onClick={() => HorizontalCaliperTool()}
-                  className={`${
-                    currentControl === 2 ? "active_tool control--open1" : ""
-                  }`}
-                >
-                  <Tooltip className="new-tooltip" id="caliper-tooltip" />
-                  <img src="/images/e2.svg" alt="cross" className="e-norm" />
-                </a>
-                <a
-                  data-tooltip-id="caliper-tooltip"
-                  data-tooltip-content="MD-Notification"
-                  data-tooltip-place="bottom"
-                  onClick={() => StripTool()}
-                  className={`${
-                    currentControl === 3 ? "active_tool control--open1" : ""
-                  }`}
-                >
-                  <Tooltip className="new-tooltip" id="caliper-tooltip" />
-                  <img src="/images/md.svg" alt="cross" className="e-norm" />
-                </a>
-                <a
-                  data-tooltip-id="caliper-tooltip"
-                  data-tooltip-content="Invert graph"
-                  data-tooltip-place="bottom"
-                  onClick={() => EcgInvert()}
-                  className={`${
-                    currentControl === 4 ? "active_tool control--open1" : ""
-                  }`}
-                >
-                  <Tooltip className="new-tooltip" id="caliper-tooltip" />
-                  <img src="/images/e5.svg" alt="cross" className="e-norm" />
-                </a>
-                <a
-                  data-tooltip-id="caliper-tooltip"
-                  data-tooltip-content="Show/Hide Grid"
-                  data-tooltip-place="bottom"
-                  onClick={() => ShowHideGrid()}
-                  className={`${
-                    currentControl === 5 ? "active_tool control--open1" : ""
-                  }`}
-                >
-                  <Tooltip className="new-tooltip" id="caliper-tooltip" />
-                  <img src="/images/Grid.svg" alt="cross" className="e-norm" />
-                </a>
-                <a
-                  data-tooltip-id="caliper-tooltip"
-                  data-tooltip-content="Notification Criteria"
-                  data-tooltip-place="bottom"
-                  onClick={() => setNotificationCriteriaVisible(!NotificationCriteriaVisible)}
-                >
-                  <Tooltip className="new-tooltip" id="caliper-tooltip" />
-                  <img src="/images/n-criteria.svg" alt="cross" className="e-norm" />
-                </a>
+    <>
+      {renderToasts()}
+      <div className="ecg--main">
+        <div className="ecg--right">
+          <div className="ecg--right__top">
+            <div className="ecg--right__top__controls ecg--right__top__controls__main">
+              <div className="ecg--right__top__controls__left">
+                <div className="controls--pt1 left_controls_tools">
+                  <a
+                    data-tooltip-id="caliper-tooltip"
+                    data-tooltip-content="Pointer Tool"
+                    data-tooltip-place="bottom"
+                    onClick={() => EcgGraphClick()}
+                    className={`${currentControl === 1 ? 'active_tool control--open1' : ''}`}
+                  >
+                    <Tooltip className="new-tooltip" id="caliper-tooltip" />
+                    <img src="/images/Vector.svg" alt="cross" className="e-norm" />
+                  </a>
+                  <a
+                    data-tooltip-id="caliper-tooltip"
+                    data-tooltip-content="Horizontal Caliper Tool"
+                    data-tooltip-place="bottom"
+                    onClick={() => HorizontalCaliperTool()}
+                    className={`${currentControl === 2 ? 'active_tool control--open1' : ''}`}
+                  >
+                    <Tooltip className="new-tooltip" id="caliper-tooltip" />
+                    <img src="/images/e2.svg" alt="cross" className="e-norm" />
+                  </a>
+                  <a
+                    data-tooltip-id="caliper-tooltip"
+                    data-tooltip-content="MD-Notification"
+                    data-tooltip-place="bottom"
+                    onClick={() => StripTool()}
+                    className={`${currentControl === 3 ? 'active_tool control--open1' : ''}`}
+                  >
+                    <Tooltip className="new-tooltip" id="caliper-tooltip" />
+                    <img src="/images/md.svg" alt="cross" className="e-norm" />
+                  </a>
+                  <a
+                    data-tooltip-id="caliper-tooltip"
+                    data-tooltip-content="Invert graph"
+                    data-tooltip-place="bottom"
+                    onClick={() => EcgInvert()}
+                    className={`${currentControl === 4 ? 'active_tool control--open1' : ''}`}
+                  >
+                    <Tooltip className="new-tooltip" id="caliper-tooltip" />
+                    <img src="/images/e5.svg" alt="cross" className="e-norm" />
+                  </a>
+                  <a
+                    data-tooltip-id="caliper-tooltip"
+                    data-tooltip-content="Show/Hide Grid"
+                    data-tooltip-place="bottom"
+                    onClick={() => ShowHideGrid()}
+                    className={`${currentControl === 5 ? 'active_tool control--open1' : ''}`}
+                  >
+                    <Tooltip className="new-tooltip" id="caliper-tooltip" />
+                    <img src="/images/Grid.svg" alt="cross" className="e-norm" />
+                  </a>
+                  <a
+                    data-tooltip-id="caliper-tooltip"
+                    data-tooltip-content="Notification Criteria"
+                    data-tooltip-place="bottom"
+                    onClick={() => setNotificationCriteriaVisible(!NotificationCriteriaVisible)}
+                  >
+                    <Tooltip className="new-tooltip" id="caliper-tooltip" />
+                    <img src="/images/n-criteria.svg" alt="cross" className="e-norm" />
+                  </a>
+                </div>
               </div>
-            </div>
-            <div className="ecg--right__top__controls__right">
-              <div className="controls--pt2">
-                {/* Gain */}
-                <div className="controls--pt2__ddl">
-                  <Tooltip className="new-tooltip" id="gain-tooltip" />
-                  <a
-                    data-tooltip-id="gain-tooltip"
-                    data-tooltip-content="Gain"
-                    data-tooltip-place="bottom"
-                    onClick={() =>
-                      ShowHideDropDown(!DropDown.MV, false, false, false, false, false)
-                    }
-                  >
-                    <span>Gain({SelectedmmvValue})</span>
-                    <FaCaretDown />
-                  </a>
-                  {DropDown.MV && (
-                    <div className="controls--pt2__ddl__drop custom--scroll">
-                      {mmmvArr.map((e) => {
-                        return (
-                          <a
-                            onClick={() => {
-                              setmmvValue(e)
-                              setmmvSelectedmmvValue(e + 'mm/mV')
-                              ChangeAmplitude()
-                            }}
-                          >
-                            {e} mm/mV
-                          </a>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
-                {/* speed */}
-                <div className="controls--pt2__ddl">
-                  <Tooltip className="new-tooltip" id="speed-tooltip" />
-                  <a
-                    data-tooltip-id="speed-tooltip"
-                    data-tooltip-content="Speed"
-                    data-tooltip-place="bottom"
-                    onClick={() =>
-                      ShowHideDropDown(false, !DropDown.MS, false, false, false, false)
-                    }
-                  >
-                    <span>Speed({SelectedmmsValue})</span>
-                    <FaCaretDown />
-                  </a>
-                  {DropDown.MS && (
-                    <div className="controls--pt2__ddl__drop custom--scroll">
-                      {mmsArr.map((e) => {
-                        return (
-                          <a
-                            onClick={() => {
-                              setmmsValue(e)
-                              setSelectedmmsValue(e + 'mm/s')
-                              ChangeSpeed()
-                            }}
-                          >
-                            {e} mm/s
-                          </a>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
-                <div className="controls--pt2__ddl">
-                  <a>
-                    <span>Channel</span>
-                    <FaCaretDown />
-                  </a>
+              <div className="ecg--right__top__controls__right">
+                <div className="controls--pt2">
+                  {/* Gain */}
+                  <div className="controls--pt2__ddl">
+                    <Tooltip className="new-tooltip" id="gain-tooltip" />
+                    <a
+                      data-tooltip-id="gain-tooltip"
+                      data-tooltip-content="Gain"
+                      data-tooltip-place="bottom"
+                      onClick={() =>
+                        ShowHideDropDown(!DropDown.MV, false, false, false, false, false)
+                      }
+                    >
+                      <span>Gain({SelectedmmvValue})</span>
+                      <FaCaretDown />
+                    </a>
+                    {DropDown.MV && (
+                      <div className="controls--pt2__ddl__drop custom--scroll">
+                        {mmmvArr.map((e) => {
+                          return (
+                            <a
+                              onClick={() => {
+                                setmmvValue(e)
+                                setmmvSelectedmmvValue(e + 'mm/mV')
+                                ChangeAmplitude()
+                              }}
+                            >
+                              {e} mm/mV
+                            </a>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  {/* speed */}
+                  <div className="controls--pt2__ddl">
+                    <Tooltip className="new-tooltip" id="speed-tooltip" />
+                    <a
+                      data-tooltip-id="speed-tooltip"
+                      data-tooltip-content="Speed"
+                      data-tooltip-place="bottom"
+                      onClick={() =>
+                        ShowHideDropDown(false, !DropDown.MS, false, false, false, false)
+                      }
+                    >
+                      <span>Speed({SelectedmmsValue})</span>
+                      <FaCaretDown />
+                    </a>
+                    {DropDown.MS && (
+                      <div className="controls--pt2__ddl__drop custom--scroll">
+                        {mmsArr.map((e) => {
+                          return (
+                            <a
+                              onClick={() => {
+                                setmmsValue(e)
+                                setSelectedmmsValue(e + 'mm/s')
+                                ChangeSpeed()
+                              }}
+                            >
+                              {e} mm/s
+                            </a>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  <div className="controls--pt2__ddl">
+                    <a>
+                      <span>Channel</span>
+                      <FaCaretDown />
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-        <div className="clinic-details">
-          <div className="cl-left"></div>
+          <div className="clinic-details">
+            <div className="cl-left"></div>
 
-          <div className="cl-right">
-            <div className="info-detail">
-              <span className="c-name">Clinic Name :</span>
-              <span className="c-text pntxt">Trinity Health</span>
-            </div>
-            <div className="info-detail">
-              <span className="c-name">Physician Name :</span>
-              <span className="c-text">Dr.Cooper</span>
+            <div className="cl-right">
+              <div className="info-detail">
+                <span className="c-name">Clinic Name :</span>
+                <span className="c-text pntxt">Trinity Health</span>
+              </div>
+              <div className="info-detail">
+                <span className="c-name">Physician Name :</span>
+                <span className="c-text">Dr.Cooper</span>
+              </div>
             </div>
           </div>
+          <div
+            className="MainSVGContainer"
+            id="MainSVGContainer"
+           
+          >
+            <svg id="mainSVG" ref={svgRef} style={{ width: '100%',overflow:'scroll' }} />
+          </div>
         </div>
-        <div
-          className="MainSVGContainer"
-          id="MainSVGContainer"
-          style={{
-            height: '700px',
-            position: 'relative',
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            // paddingLeft: '20px'
-          }}
-        >
-          <svg id="mainSVG" ref={svgRef} style={{ width: '100%' }} />
-        </div>
+        {/* {showRhythmPopup&&( */}
+        <MdNotification
+          isVisible={showRhythmPopup}
+          onClose={handleModalClose}
+          onSubmit={handleRhythmSubmit}
+        />
+        {/* )} */}
+        <NotificationCriteria
+          isVisible={NotificationCriteriaVisible}
+          onClose={() => setNotificationCriteriaVisible(false)}
+        />
       </div>
-{/* {showRhythmPopup&&( */}
-      <MdNotification 
-        isVisible={showRhythmPopup} 
-        onClose={handleModalClose} 
-        onSubmit={handleRhythmSubmit}
-      />
-{/* )} */}
-      <NotificationCriteria
-        isVisible={NotificationCriteriaVisible}
-        onClose={() => setNotificationCriteriaVisible(false)}
-        
-      />
-    </div>
+    </>
   )
 }
 export default EcgGraph
