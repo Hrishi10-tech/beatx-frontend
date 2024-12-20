@@ -169,13 +169,13 @@ const cancelDelete = () => {
               <CInputGroupText>
                 <CIcon icon={cilSearch} />
               </CInputGroupText>
-              <CFormInput placeholder="Search" value={searchQuery} onChange={handleSearch}/>
+              <CFormInput placeholder="Search Name" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             <CButton color="light"  className="d-flex align-items-center gap-1" onClick={handleDelete}>
               <CIcon icon={cilTrash} /> Delete
             </CButton>
             <CButton color="light" className="d-flex align-items-center gap-1"   onClick={() => {
-    setTempFilters(filters); // Initialize tempFilters with current filters
+    setTempFilters({}); // Initialize tempFilters with current filters
     setUserFilterModalVisible(true); // Open the modal
   }}>
               <CIcon icon={cilFilter} /> Filters

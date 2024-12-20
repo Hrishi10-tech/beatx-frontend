@@ -23,7 +23,11 @@ const ChangePasswordModal = ({ isVisible, onClose }) => {
 
   const handleSubmit = async () => {
     // if (!validateFields()) return
-
+    // Validate if the passwords match
+    if (formData.password !== formData.confirmPassword) {
+      showToast('Passwords do not match!');
+      return;
+    }
     try {
       const cleanedData = cleanFormData(formData)
       await changePassword(cleanedData)
@@ -65,7 +69,25 @@ const ChangePasswordModal = ({ isVisible, onClose }) => {
             <CRow className="mb-3">
             <CCol>
                 <CFormLabel>New Password<span className="text-danger">*</span></CFormLabel>
-                <CFormInput required value={formData.password} name="password" onChange={handleInputChange} />
+                <CFormInput 
+                  required 
+                  value={formData.password} 
+                  name="password" 
+                  onChange={handleInputChange} 
+                  type="password"  // Ensure it's a password field
+                />
+              </CCol>
+            </CRow>
+            <CRow className="mb-3">
+              <CCol>
+                <CFormLabel>Confirm Password<span className="text-danger">*</span></CFormLabel>
+                <CFormInput 
+                  required 
+                  value={formData.confirmPassword} 
+                  name="confirmPassword" 
+                  onChange={handleInputChange} 
+                  type="password"  // Ensure it's a password field
+                />
               </CCol>
             </CRow>
           </CForm>
