@@ -54,6 +54,8 @@ const Dashboard = () => {
     switch (status) {
       case 'Assigned - active':
         return 'success'
+        case 'Assigned':
+        return 'success'
       case 'Un-Assigned - In-active':
         return 'danger'
     }
