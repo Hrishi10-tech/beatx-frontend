@@ -28,6 +28,13 @@ const ChangePasswordModal = ({ isVisible, onClose }) => {
       showToast('Passwords do not match!');
       return;
     }
+     // Password validation
+  const passwordRegex = /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>])[A-Za-z0-9!@#$%^&*(),.?":{}|<>]{8,20}$/;
+  if (!passwordRegex.test(formData.password)) {
+    showToast("Password must be at least 8 characters long, include 1 uppercase letter, 1 number, and 1 special character.");
+    return false;
+  }
+    
     try {
       const cleanedData = cleanFormData(formData)
       await changePassword(cleanedData)
