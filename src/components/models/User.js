@@ -115,8 +115,15 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         return false
       }
     }
-    return true
+      // Password validation
+  const passwordRegex = /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>])[A-Za-z0-9!@#$%^&*(),.?":{}|<>]{8,20}$/;
+  if (!passwordRegex.test(formData.password)) {
+    showToast("Password must be at least 8 characters long, include 1 uppercase letter, 1 number, and 1 special character.");
+    return false;
   }
+
+  return true; // All fields and password validation passed
+}
 
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
@@ -333,7 +340,8 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
               </CCol>
               <CCol>
                 <CFormLabel>Password<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="password" required name="password" onChange={handleInputChange} />
+                <CFormInput type="password" required name="password"
+                 onChange={handleInputChange} />
               </CCol>
             </CRow>
           </CForm>
