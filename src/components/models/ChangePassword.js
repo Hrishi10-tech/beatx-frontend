@@ -7,7 +7,8 @@ import 'react-phone-input-2/lib/style.css';
 const ChangePasswordModal = ({ isVisible, onClose }) => {
   const { showToast, renderToasts } = useToast();
   const initialFormData={
-   password:''
+    newPassword:'',
+    currentPassword:''
   }
   const [formData, setFormData] = useState(initialFormData)
 
@@ -24,13 +25,13 @@ const ChangePasswordModal = ({ isVisible, onClose }) => {
   const handleSubmit = async () => {
     // if (!validateFields()) return
     // Validate if the passwords match
-    if (formData.password !== formData.confirmPassword) {
+    if (formData.newPassword !== formData.confirmPassword) {
       showToast('Passwords do not match!');
       return;
     }
      // Password validation
   const passwordRegex = /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>])[A-Za-z0-9!@#$%^&*(),.?":{}|<>]{8,20}$/;
-  if (!passwordRegex.test(formData.password)) {
+  if (!passwordRegex.test(formData.newPassword)) {
     showToast("Password must be at least 8 characters long, include 1 uppercase letter, 1 number, and 1 special character.");
     return false;
   }
@@ -73,13 +74,25 @@ const ChangePasswordModal = ({ isVisible, onClose }) => {
         </CModalHeader>
         <CModalBody>
           <CForm>
+          <CRow className="mb-3">
+            <CCol>
+                <CFormLabel>Current Password<span className="text-danger">*</span></CFormLabel>
+                <CFormInput 
+                  required 
+                  value={formData.currentPassword} 
+                  name="currentPassword" 
+                  onChange={handleInputChange} 
+                  type="password"  // Ensure it's a password field
+                />
+              </CCol>
+            </CRow>
             <CRow className="mb-3">
             <CCol>
                 <CFormLabel>New Password<span className="text-danger">*</span></CFormLabel>
                 <CFormInput 
                   required 
-                  value={formData.password} 
-                  name="password" 
+                  value={formData.newPassword} 
+                  name="newPassword" 
                   onChange={handleInputChange} 
                   type="password"  // Ensure it's a password field
                 />

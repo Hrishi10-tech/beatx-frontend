@@ -158,8 +158,8 @@ useEffect(() => {
             <span className="font-weight-bold">Device Status</span>
               <div className="study-status-toggle">
               <button
-                className={`toggle-btn ${deviceStatus === 'Assigned - active' ? 'active' : ''}`}
-                onClick={() => setDeviceStatus('Assigned - active')}
+                className={`toggle-btn ${deviceStatus === 'Assigned - Active' ? 'active' : ''}`}
+                onClick={() => setDeviceStatus('Assigned - Active')}
               >
                 Assigned
               </button>

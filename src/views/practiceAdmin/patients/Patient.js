@@ -8,6 +8,7 @@ import CIcon from '@coreui/icons-react'
 import PatientFilterModal from 'src/components/models/PatientFilter.js'
 import useToast from 'src/utils/toast.js';
 import { searchConfig } from '../../../utils/tableFilter'
+import _ from 'lodash';
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
@@ -42,7 +43,7 @@ console.log(sessionStorage.getItem('role'))
   }
   const deviceBadge = (status) => {
     switch (status) {
-      case 'Assigned - active':
+      case 'Assigned - Active':
         return 'success'
       case 'Un-Assigned - In-active':
         return 'danger'
@@ -59,6 +60,31 @@ console.log(sessionStorage.getItem('role'))
   }
 
 const scopedColumns={
+  name: (item) => (
+    <td className="fs-6">
+      {_.startCase(item.name.toLowerCase())}
+    </td>
+  ),
+  physicainAssistantName: (item) => (
+    <td className="fs-6">
+      {_.startCase(item.physicainAssistantName.toLowerCase())}
+    </td>
+  ),
+  physicianName: (item) => (
+    <td className="fs-6">
+      {_.startCase(item.physicianName.toLowerCase())}
+    </td>
+  ),
+  createdBy: (item) => (
+    <td className="fs-6">
+      {_.startCase(item.createdBy.toLowerCase())}
+    </td>
+  ),
+  modifiedBy: (item) => (
+    <td className="fs-6">
+      {_.startCase(item.modifiedBy.toLowerCase())}
+    </td>
+  ),
     deviceStatus: (item) => (
         <td className="fs-6">
           <CBadge textBgColor={deviceBadge(item.deviceStatus)}>{item.deviceStatus}</CBadge>

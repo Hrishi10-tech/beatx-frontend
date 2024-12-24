@@ -5,7 +5,7 @@ export const login = async (username,password) => {
       return response.data;
 }
 
-export const changePassword=async(password)=>{
-      const response=await apiClient.put('/auth/reset-password',password)
+export const changePassword=async(data)=>{
+      const response=await apiClient.put('/auth/reset-password',data)
       return response.data
 }

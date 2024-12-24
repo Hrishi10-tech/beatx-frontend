@@ -43,7 +43,7 @@ import {
 } from './header/index'
 
 import AppPageTitle from './AppPageTitle'
-
+import _ from 'lodash';
 const AppHeader = () => {
   const headerRef = useRef()
   const { colorMode, setColorMode } = useColorModes('coreui-pro-react-admin-template-theme-modern')
@@ -59,7 +59,7 @@ const AppHeader = () => {
         headerRef.current.classList.toggle('shadow-sm', document.documentElement.scrollTop > 0)
     })
   }, [])
-
+  const userRole = sessionStorage.getItem('role') 
   return (
     <CHeader position="sticky"  style={{ backgroundColor: 'var(--cui-tertiary-bg)', border: 'none' }} className="mb-4 p-0" ref={headerRef}>
       <CContainer className="px-4" fluid>
@@ -73,7 +73,8 @@ const AppHeader = () => {
                 <CIcon icon={cilMobileLandscape} size="lg" />
             </CHeaderToggler>
             <CHeaderNav className="d-none d-md-flex ms-2" size="sm">
-                <AppPageTitle />
+                {/* <AppPageTitle /> */}
+                <div className="fs-4 fw-semibold">{_.startCase(userRole.toLowerCase())}</div>
             </CHeaderNav>
         </div>
         {/* <CHeaderNav className="d-none d-md-flex ms-auto">
