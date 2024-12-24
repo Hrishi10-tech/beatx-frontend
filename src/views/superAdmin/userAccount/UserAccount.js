@@ -11,6 +11,7 @@ import EditUserModal from '../../../components/models/EditUser'
 import DeleteModal from '../../../components/models/Delete'
 import useToast from 'src/utils/toast.js';
 import { searchConfig } from '../../../utils/tableFilter'
+import _ from 'lodash';
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
@@ -79,6 +80,16 @@ const handleEditUser = (userId) => {
 }
 
 const scopedColumns={
+  firstname: (item) => (
+      <td className="fs-6">
+        {_.startCase(item.firstname.toLowerCase())}
+      </td>
+    ),
+    lastname: (item) => (
+      <td className="fs-6">
+        {_.startCase(item.lastname.toLowerCase())}
+      </td>
+    ),
   select: (item) => (
       <td>
           <CFormCheck

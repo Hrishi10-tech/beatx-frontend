@@ -9,6 +9,7 @@ import PracticeDeviceFilterModal from 'src/components/models/PracticeDeviceFilte
 import useToast from 'src/utils/toast.js';
 import { searchConfig } from '../../../utils/tableFilter'
 import QrCodeModal from 'src/components/models/QrCode.js'
+import _ from 'lodash';
 
 const Dashboard = () => {
   const [PracticeDeviceFiltermodalVisible, setPracticeDeviceFilterModalVisible] = useState(false)
@@ -45,7 +46,7 @@ const Dashboard = () => {
   }
   const deviceBadge = (status) => {
     switch (status) {
-      case 'Assigned - active':
+      case 'Assigned - Active':
         return 'success'
       case 'Un-Assigned - In-active':
         return 'danger'
@@ -67,6 +68,16 @@ const Dashboard = () => {
   }
 
 const scopedColumns={
+    physicainAssistantName: (item) => (
+      <td className="fs-6">
+        {_.startCase(item.physicainAssistantName.toLowerCase())}
+      </td>
+    ),
+    physicianName: (item) => (
+      <td className="fs-6">
+        {_.startCase(item.physicianName.toLowerCase())}
+      </td>
+    ),
     device: (item) => <td className="fw-bold">{item.device}</td>,
     status: (item) => (
         <td className="fs-6">

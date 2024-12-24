@@ -21,6 +21,7 @@ import DeleteModal from 'src/components/models/Delete.js'
 import deviceColumns from './_tableColums'
 import CustomTable from '../smart-table/CustomTable.js'
 import useToast from 'src/utils/toast.js';
+import _ from 'lodash';
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
@@ -52,7 +53,7 @@ const Dashboard = () => {
 
   const deviceBadge = (status) => {
     switch (status) {
-      case 'Assigned - active':
+      case 'Assigned - Active':
         return 'success'
         case 'Assigned':
         return 'success'
@@ -165,6 +166,16 @@ setSelectedRows(new Set()); // This will unselect all rows
     })
   }
   const scopedColumns = {
+    practice: (item) => (
+        <td className="fs-6">
+          {_.startCase(item.practice.toLowerCase())}
+        </td>
+      ),
+      monitoringCenter: (item) => (
+        <td className="fs-6">
+          {_.startCase(item.monitoringCenter.toLowerCase())}
+        </td>
+      ),
     select: (item) => (
       <td>
           <CFormCheck

@@ -181,8 +181,8 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
             {filters.deviceStatusChecked && (
               <div className="study-status-toggle">
               <button
-                className={`toggle-btn ${deviceStatus === 'Assigned - active' ? 'active' : ''}`}
-                onClick={() => setDeviceStatus('Assigned - active')}
+                className={`toggle-btn ${deviceStatus === 'Assigned - Active' ? 'active' : ''}`}
+                onClick={() => setDeviceStatus('Assigned - Active')}
               >
                 Assigned
               </button>
