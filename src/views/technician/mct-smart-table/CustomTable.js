@@ -7,7 +7,7 @@ import { cilInfo } from '@coreui/icons';
 import { Download } from 'lucide-react';
 import axios from "axios";
 import { apiClient } from '../../../service/api';
-import { redirect, useNavigate } from 'react-router-dom';
+import { redirect, useLocation, useNavigate } from 'react-router-dom';
 import EcgDatePicker from '../../../components/models/DatePicker';
 import { downloadEcgData, getECGList, uploadReport } from '../../../service/technician';
 import useToast from 'src/utils/toast.js';
@@ -19,6 +19,7 @@ const CustomTable = ({
     apiBodyParams = {},
     columns,
     searchQuery,
+    monitoringStatus,
     pagination = { currentPage: 1, itemsPerPage: 10 },
     refresh
 }) => {
@@ -34,8 +35,12 @@ const CustomTable = ({
     const [fileAction, setFileAction] = useState(null);
     const { showToast, renderToasts } = useToast();
     const [studyId,setStudyId]= useState(null);
+    const [uploadFile,setUploadFile]= useState(false);
    
     const navigate=useNavigate()
+    const location = useLocation();
+    const mctPatients = ['/technician/mct'];
+    const isMctPatient = mctPatients.includes(location.pathname);
 
     const fetchData = async () => {
         try {
@@ -43,10 +48,18 @@ const CustomTable = ({
                 ...apiQueryParams,
                 currentPage,
                 itemsPerPage,
+                monitoringStatus,
                 ...apiBodyParams,
             });
             console.log('mct in customtable', response.patients)
-            setData(response.patients);
+            if(isMctPatient) {
+              const filteredPatients = response.patients.filter(patient => 
+                patient.monitoringStatus === monitoringStatus
+            )
+            setData(filteredPatients);
+            } else {
+              setData(response.patients);
+            }
             setTotalItems(response.totalCount);
         } catch (error) {
             console.error("Failed to fetch data", error);
@@ -55,7 +68,7 @@ const CustomTable = ({
 
     useEffect(() => {
         fetchData();
-    }, [currentPage, itemsPerPage, refresh, apiQueryParams]);
+    }, [currentPage, itemsPerPage, refresh, apiQueryParams, monitoringStatus]);
 
     const totalPages = Math.ceil(totalItems / itemsPerPage);
     const handlePageChange = (newPage) => {
@@ -148,6 +161,7 @@ const CustomTable = ({
     
             if (response.ok) {
                 console.log("File successfully uploaded to S3!");
+                updatePatientReportStatus(patientData.studyId, 'done');
                 showToast('Report uploaded successfully');
             } else {
                 console.error("Failed to upload file to S3:", response.statusText);
@@ -157,32 +171,48 @@ const CustomTable = ({
         }
     };
 
-    const createFileUpload = async() => {
-        if(reportFile && patientData) {
-            if (fileAction === 'upload') {
-                const reportData = {
-                  // patientId: patientData.patientId,
-                  // physicianId: patientData.physicianId,
-                  // studyId: patientData.studyId,
-                  patientId: 2,
-                  physicianId: 11,
-                  studyId: 10,
-                  reportType: 'Final',
-                }
-            
-                const preSignedResponse = await uploadReport({ reportData });
-                const preSignedUrl = preSignedResponse.data.url;
-            
-                if(!preSignedUrl) {
-                    showToast('Patient study not found');
-                    return;
-                }
-                await uploadFileToS3(reportFile, preSignedUrl);
-            } else if (fileAction === 'update') {
-                console.log('Updating the report...');
-            }
+    const updatePatientReportStatus = (studyId, status) => {
+      setData((prevPatients) =>
+        prevPatients.map((patient) =>
+          patient.studyId === studyId ? { ...patient, reportStatus: status } : patient
+        )
+      );
+    };
+
+    const createFileUpload = async () => {
+      if (reportFile && patientData) {
+        try {
+          if (fileAction === 'upload') {
+            const reportData = {
+              patientId: patientData.patientId,
+              physicianId: patientData.physicianId,
+              studyId: patientData.studyId,
+              reportType: 'Final',
+            };
+    
+            const preSignedResponse = await uploadReport({ reportData });
+            const preSignedUrl = preSignedResponse.data.url;
+    
+            if (!preSignedUrl) {
+              showToast('Patient study not found');
+              return;
+            }   
+            await uploadFileToS3(reportFile, preSignedUrl);
+          } else if (fileAction === 'update') {
+            console.log('Updating the report...');
+          }
+        } catch (error) {
+          console.error('Error while uploading report:', error);
+          if (error.response && error.response.data && error.response.data.message) {
+            showToast(error.response.data.message);
+          } else {
+            showToast('An unexpected error occurred while uploading the report');
+          }
         }
-    }
+      } else {
+        showToast('Please select a file and ensure patient data is loaded.');
+      }
+    };
 
     useEffect(() => {
         if (reportFile && patientData) {
@@ -248,7 +278,7 @@ const CustomTable = ({
         {renderToasts()}
         <div className="table-container">
           <CSmartTable
-            items={filteredData}
+            items={data}
             columns={columns}
             scopedColumns={{
               fullname: (item) => (
@@ -314,6 +344,11 @@ const CustomTable = ({
                   )}
                 </td>
               ),
+              studyId: (item) => (
+                <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
+                  {item.studyId}
+                </td>
+              ),
               ecgData: (item) => (
                 <td style={{ textAlign: 'center' }}>
                   <CButton color="" variant="outline" onClick={() => viewEcgData(item)}>
@@ -340,7 +375,6 @@ const CustomTable = ({
               ),
               reportUpload: (item) => (
                 <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-                  {console.log('upload now', item)}
                   {item.reportUpload === 'upload' ? (
                     <CBadge
                       // color="secondary"
@@ -396,6 +430,9 @@ const CustomTable = ({
             setSelectedDate={setSelectedDate}
             patientId={patientData?.patientId}
             setStudyId={setStudyId}
+            uploadFile={uploadFile}
+            setUploadFile={setUploadFile}
+           
           />
 
           <div className="pagination-container d-flex align-items-center justify-content-between mt-3">

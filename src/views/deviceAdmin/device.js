@@ -7,10 +7,10 @@ import {
   CInputGroupText,
   CFormInput,
   CBadge,
-  CFormCheck
+  CFormCheck,
 } from '@coreui/react-pro'
-import { getDevices ,deleteDevices} from 'src/service/device'
-import { cilSearch, cilFilter, cilQrCode, cilPlus,cilPencil,cilTrash } from '@coreui/icons'
+import { getDevices, deleteDevices } from 'src/service/device'
+import { cilSearch, cilFilter, cilQrCode, cilPlus, cilPencil, cilTrash } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import AddDeviceModal from 'src/components/models/device/Device.Model.js'
 import DeviceFilterModal from 'src/components/models/device/DeviceFilter.Model.js'
@@ -28,11 +28,11 @@ const Dashboard = () => {
   const [refresh, setRefresh] = useState(Date.now())
   const [UserFiltermodalVisible, setUserFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const[DeviceIdToEdit,setDeviceIdToEdit]=useState(null)
-  const[Qrcode,setQrCode]=useState(null)
-  const[showAssignDeviceModal,setShowAssignDeviceModal]=useState(false)
-  const[showQrCodeModel,setShowQrCodeModal]=useState(false)
-  const [selectedRows, setSelectedRows] = useState(new Set());
+  const [DeviceIdToEdit, setDeviceIdToEdit] = useState(null)
+  const [Qrcode, setQrCode] = useState(null)
+  const [showAssignDeviceModal, setShowAssignDeviceModal] = useState(false)
+  const [showQrCodeModel, setShowQrCodeModal] = useState(false)
+  const [selectedRows, setSelectedRows] = useState(new Set())
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
   const {showToast, renderToasts } = useToast();
   const [global,setGlobal]=useState(false)
@@ -45,11 +45,11 @@ const Dashboard = () => {
     setFilters((prevFilters) => ({
       ...prevFilters,
       searchName: value, // Add the searchName field
-    }));
+    }))
 
-    setRefresh(!refresh); // Trigger table refresh if needed
-  };
-  const userRole = sessionStorage.getItem('role') 
+    setRefresh(!refresh) // Trigger table refresh if needed
+  }
+  const userRole = sessionStorage.getItem('role')
 
   const deviceBadge = (status) => {
     switch (status) {
@@ -70,7 +70,6 @@ const Dashboard = () => {
         return 'danger'
     }
   }
-
 
  // Function to handle device assignment
 const handleAssignDevice =async (deviceIds,isGlobal) => {
@@ -151,18 +150,18 @@ setSelectedRows(new Set()); // This will unselect all rows
 };
 
   const handleQrCode = (qrCode) => {
-    setQrCode(qrCode)  // Store userId to edit
-    setShowQrCodeModal(true)   // Show the modal
+    setQrCode(qrCode) // Store userId to edit
+    setShowQrCodeModal(true) // Show the modal
   }
   const toggleRowSelection = (itemId) => {
     setSelectedRows((prevSelected) => {
-        const newSelected = new Set(prevSelected);
-        if (newSelected.has(itemId)) {
-            newSelected.delete(itemId);
-        } else {
-            newSelected.add(itemId);
-        }
-        return newSelected;
+      const newSelected = new Set(prevSelected)
+      if (newSelected.has(itemId)) {
+        newSelected.delete(itemId)
+      } else {
+        newSelected.add(itemId)
+      }
+      return newSelected
     })
   }
   const scopedColumns = {
@@ -178,23 +177,23 @@ setSelectedRows(new Set()); // This will unselect all rows
       ),
     select: (item) => (
       <td>
-          <CFormCheck
-              checked={selectedRows.has(item.id)}
-              onChange={() => toggleRowSelection(item.id)}
-              onClick={(e) => e.stopPropagation()}
-          />
+        <CFormCheck
+          checked={selectedRows.has(item.id)}
+          onChange={() => toggleRowSelection(item.id)}
+          onClick={(e) => e.stopPropagation()}
+        />
       </td>
-  ),
+    ),
     deviceType: (item) => <td className="fw-bold">{item.deviceType}</td>,
     status: (item) => (
       <td className="fs-6">
         <CBadge textBgColor={deviceBadge(item.status)}>{item.status}</CBadge>
       </td>
     ),
-    studyStatus:(item)=>(
+    studyStatus: (item) => (
       <td className="fs-6">
-      <CBadge textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
-    </td>
+        <CBadge textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+      </td>
     ),
     action: (item) => {
       return (
@@ -210,14 +209,14 @@ setSelectedRows(new Set()); // This will unselect all rows
     },
     qrCode: (item) => (
       <td>
-      <CIcon 
-        icon={cilQrCode}
-        size="lg"
-        onClick={() => handleQrCode(item.qrCode||'')}  // Pass only the userId
-        style={{ cursor: 'pointer' }}
-       />
-</td>
-    )
+        <CIcon
+          icon={cilQrCode}
+          size="lg"
+          onClick={() => handleQrCode(item.qrCode || '')} // Pass only the userId
+          style={{ cursor: 'pointer' }}
+        />
+      </td>
+    ),
   }
   
 const handleDelete = async() => {
@@ -294,20 +293,20 @@ const cancelDelete = () => {
     setUserFilterModalVisible(false) // Close modal
   }
 
-    // Handle when a new user is created
-    const handleDeviceAssigned = () => {
-      setRefresh(Date.now()); // Updating refresh with a unique timestamp
-      // setUserModalVisible(false); // Close the modal after user is created
-  };
+  // Handle when a new user is created
+  const handleDeviceAssigned = () => {
+    setRefresh(Date.now()) // Updating refresh with a unique timestamp
+    // setUserModalVisible(false); // Close the modal after user is created
+  }
 
   return (
     <>
       {renderToasts()}
-    <CCard className="rounded-content-card">
-      <CCardBody>
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          {/* Title */}
-          <h2>Devices</h2>
+      <CCard className="rounded-content-card">
+        <CCardBody>
+          <div className="d-flex justify-content-between align-items-center mb-4">
+            {/* Title */}
+            <h2>Devices</h2>
 
           <div className="d-flex gap-2 align-items-center">
             <CInputGroup style={{ maxWidth: '250px' }}>
@@ -352,14 +351,14 @@ const cancelDelete = () => {
               </CButton>
             )}
 
-            {/* Modal Component */}
-            {
-              userRole === 'device_admin' && (
-                <AddDeviceModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)}  />
-              )
-            }
-            {
-              userRole === 'super_admin' && (
+              {/* Modal Component */}
+              {userRole === 'device_admin' && (
+                <AddDeviceModal
+                  isVisible={UsermodalVisible}
+                  onClose={() => setUserModalVisible(false)}
+                />
+              )}
+              {userRole === 'super_admin' && (
                 <AssignDeviceModal
                 isVisible={showAssignDeviceModal}
                 onClose={() => setShowAssignDeviceModal(false)} // Function to close modal

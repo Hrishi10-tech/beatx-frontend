@@ -56,9 +56,10 @@ const EcgList = () => {
     const { addEcgValue, getEcgValue } = useEcgValue();
 
     // Define the batch size and calculate range
-    const batchSize = 4; // Number of items to fetch in one go
-    const startIndex = Math.max(0, index); // Ensure it doesn't go below 0
-    const endIndex = Math.min(index + batchSize, EcgList.length); // Ensure it doesn't exceed array length
+    const batchSize = 3; 
+    
+    const startIndex = Math.max(0, index); 
+    const endIndex = Math.min(index + batchSize, EcgList.length);
 
     try {
         // Prepare cache keys for the selected range
@@ -116,6 +117,7 @@ const EcgList = () => {
                 ecgValues: finalData,
                 patientData,
                 cacheKeys,
+                EcgList
             },
         });
     } catch (error) {

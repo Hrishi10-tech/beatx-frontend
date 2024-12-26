@@ -9,7 +9,8 @@ import { calculateBpm, postMDN } from '../../../service/technician'
 import useToast from 'src/utils/toast.js'
 import { addDataToDB } from '../../../utils/indexDB'
 import getEcgFileData from '../../../hooks/useEcgs3'
-import { start } from '@popperjs/core'
+import useEcgValue from '../../../hooks/useEcgValue'
+import { Loader } from 'lucide-react'
 
 const MdNotification = React.lazy(
   () => import('../../../components/models/technician/MdNotification'),
@@ -20,17 +21,17 @@ function EcgGraph() {
 
   const { ecgValues, patientData, cacheKeys, EcgList } = location.state || {}
 
-  const startIndexecgs = EcgList.indexOf(cacheKeys[cacheKeys.length - 1]);
-  
+
+  const startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
+  console.log({ startIndexecgs })
 
   const patientId = patientData.patientId
   const physicianId = patientData.physicianId
-
+  const [isLoading, setIsLoading] = useState(false);
   const [startIndexecg, setStartIndexecg] = useState(startIndexecgs) // Current start index for ECG data
   const [ecgData, setEcgData] = useState(ecgValues)
-  
 
-  console.log(ecgData);
+  const [chunkTimes, setChunkTimes] = useState([])
 
   const { showToast, renderToasts } = useToast()
   const [IndexedDataSet, setIndexedDataSet] = useState([])
@@ -42,9 +43,9 @@ function EcgGraph() {
   intervalRef.current = interval
   const [getEcgColor, setEcgColor] = useState('green')
   const [showGrid, setShowGrid] = useState(1)
-  const [mmsValue, setmmsValue] = useState(15)
+  const [mmsValue, setmmsValue] = useState(20)
   const [mmvValue, setmmvValue] = useState(10)
-  const [SelectedmmsValue, setSelectedmmsValue] = useState('15mm/s')
+  const [SelectedmmsValue, setSelectedmmsValue] = useState('20mm/s')
   const [SelectedmmvValue, setmmvSelectedmmvValue] = useState('10mm/mV')
   const mmmvArr = [10, 15, 20]
   const mmsArr = [15, 20, 25, 35]
@@ -246,7 +247,21 @@ function EcgGraph() {
         .filter((val) => val.trim() !== '')
         .map(Number),
     )
-
+    const fileChunkSize = 15000;
+    const chunkTimes = [];
+    let chunkStartIndex = 0;
+    
+    while (chunkStartIndex < combinedProcessedArray.length) {
+      const chunkEndIndex = Math.min(chunkStartIndex + fileChunkSize, combinedProcessedArray.length);
+      const chunkStartTime = chunkStartIndex / sample_rate; // Assuming `sample_rate` defines time per value
+      const chunkEndTime = chunkEndIndex / sample_rate;
+    
+      chunkTimes.push({ start: chunkStartTime, end: chunkEndTime });
+      chunkStartIndex = chunkEndIndex;
+    }
+    
+    setChunkTimes(chunkTimes);
+    
     // Set combined ECG array
     setEcgArr(combinedProcessedArray)
 
@@ -272,63 +287,64 @@ function EcgGraph() {
     setH(newChunks.length * heightOfRow) // Adjust SVG height dynamically
   }
 
-  const handleScroll = async () => {
-    const svgElement = document.getElementById('mainSVG');
-    console.log('scrollHeight:', svgElement.scrollHeight);
-console.log('clientHeight:', svgElement.clientHeight);
-  
-    // Check if user has scrolled to the bottom
-    if (svgElement.scrollTop + svgElement.clientHeight >= svgElement.scrollHeight - 50) {
+  async function handleScroll() {
+    if (window.scrollY && !isLoading) {
+      setIsLoading(true); // Show loader
       await fetchNextData();
+      setIsLoading(false); // Hide loader
     }
-  };
-  
+  }
+
   const fetchNextData = async () => {
     try {
-      console.log({ startIndexecg }, 'before');
-  
+
       // Use the current state value safely inside the updater function
       setStartIndexecg((prevIndex) => {
-        const newIndex = prevIndex + 1; // Increment index
-        console.log({ newIndex }, 'inside updater');
-        
+        const newIndex = prevIndex + 1 // Increment index
+
         // Fetch the data with the updated index
-        fetchEcgData(newIndex);
-        return newIndex; // Return the updated state
-      });
+        if (newIndex > EcgList.length) return
+        fetchEcgData(newIndex)
+        return newIndex // Return the updated state
+      })
     } catch (error) {
-      console.error('Failed to fetch data:', error);
+      console.error('Failed to fetch data:', error)
     }
-  };
-  
+  }
+
   const fetchEcgData = async (index) => {
+    const { addEcgValue, getEcgValue } = useEcgValue()
+
     try {
-      const res = await getEcgFileData([EcgList[index]], patientId, physicianId);
-      setEcgData((prevData) => [...prevData, ...res].flat());
-      console.log(res);
+      const res = await getEcgFileData([EcgList[index]], patientId, physicianId)
+      await addEcgValue(EcgList[index], res.join(' '))
+      // debugger
+
+      setEcgData((prevData) => [...prevData, ...res].flat())
     } catch (error) {
-      console.error('Failed to fetch ECG data:', error);
+      console.error('Failed to fetch ECG data:', error)
     }
-  };
-  
+  }
+
   useEffect(() => {
-    const svgElement = document.getElementById('mainSVG');
+    const svgElement = document.getElementById('mainSVG')
 
-    if (!svgElement) return;
+    if (!svgElement) return
 
-  
     // Debounce the scroll handler
-    const debouncedHandleScroll = debounce(handleScroll, 200);
-  
+    const debouncedHandleScroll = debounce(handleScroll, 200)
+
     // Attach the scroll event listener to the svgElement
-    svgElement.addEventListener('scroll', debouncedHandleScroll);
-  
+    window.addEventListener('scroll', debouncedHandleScroll)
+
     // Cleanup to remove the listener from the svgElement
     return () => {
-      svgElement.removeEventListener('scroll', debouncedHandleScroll);
-    };
-  }, []);
-  
+      window.removeEventListener('scroll', debouncedHandleScroll)
+    }
+  }, [])
+  useEffect(() => {
+    window.scrollTo(0, 50)
+  }, [])
 
   const debounce = (func, delay) => {
     let timer
@@ -1050,8 +1066,9 @@ console.log('clientHeight:', svgElement.clientHeight);
 
   useEffect(() => {
     setMainDimensions()
-
-    decodeData()
+    if (ecgData) {
+      decodeData()
+    }
 
     const handleResize = () => {
       setMainDimensions()
@@ -1060,7 +1077,7 @@ console.log('clientHeight:', svgElement.clientHeight);
     return () => {
       window.removeEventListener('resize', handleResize)
     }
-  }, [mmsValue, interval])
+  }, [mmsValue, interval, ecgData])
 
   useEffect(() => {
     const svg = d3
@@ -1083,11 +1100,11 @@ console.log('clientHeight:', svgElement.clientHeight);
     //     chunkSet.forEach((chunk, i) => {
     //       if (chunk && chunk.length > 0) {
     //         // Local xScale for the current chunk
-    //         const chunkStartTime = chunk[0][0]
+    //         const startTime = chunk[0][0]
     //         const chunkEndTime = chunk[chunk.length - 1][0]
     //         const localXScale = d3
     //           .scaleLinear()
-    //           .domain([chunkStartTime, chunkStartTime + interval])
+    //           .domain([startTime, startTime + interval])
     //           .range([0, globalW])
 
     //         // Line generator for the chunk
@@ -1141,11 +1158,11 @@ console.log('clientHeight:', svgElement.clientHeight);
     chunkValues.forEach((chunk, i) => {
       if (chunk && chunk.length > 0) {
         // Local xScale for the current chunk
-        const chunkStartTime = chunk[0][0]
+        const startTime = chunk[0][0]
         const chunkEndTime = chunk[chunk.length - 1][0]
         const localXScale = d3
           .scaleLinear()
-          .domain([chunkStartTime, chunkStartTime + interval])
+          .domain([startTime, startTime + interval])
           .range([0, globalW])
         const lineGenerator = d3
           .line()
@@ -1170,25 +1187,62 @@ console.log('clientHeight:', svgElement.clientHeight);
           .attr('transform', `translate(0, ${heightOfRow * i})`)
           .attr('fill', 'none')
           .attr('stroke', getEcgColor)
-
-        svg
-          .append('line')
-          .attr('x1', 10)
-          .attr('x2', 10)
-          .attr('y1', 20)
-          .attr('y2', h - 10)
-          .attr('stroke', '#000')
-          .attr('stroke-width', 1)
-        svg
-          .append('text')
-          .attr('text-anchor', 'middle')
-          .attr('x', 10)
-          .attr('y', verticalOffset - 5)
-          .attr('fill', '#000')
-          .attr('font-size', '14px')
-          .text(10)
       }
     })
+
+    // chunkTimes.forEach((val, index) => {
+    //   const { start, end } = val;
+    
+    //   // Calculate scaled X positions
+    //   const startX = start; // Use globalXScale
+    //   const endX = end ;     // Use globalXScale
+    // console.group({startX, endX})
+    //   // Dynamic y2 value based on total height
+    //   const totalHeight = heightOfRow;
+    
+    //   // Append vertical dashed line for start time
+    //   svg
+    //     .append('line')
+    //     .attr('x1', 0)
+    //     .attr('x2', startX)
+    //     .attr('y1', 0)
+    //     .attr('y2', totalHeight)
+    //     .attr('stroke', 'red')
+    //     .attr('stroke-width', 1)
+    //     .attr('stroke-dasharray', '5,5');
+    
+    //   // Append text label for the start time
+    //   svg
+    //     .append('text')
+    //     .attr('text-anchor', 'middle')
+    //     .attr('x', startX)
+    //     .attr('y', 10) // Place label above the line
+    //     .attr('fill', 'red')
+    //     .attr('font-size', '12px')
+    //     .text(`Start: ${start.toFixed(2)}s`);
+    
+    //   // Append vertical dashed line for end time
+    //   svg
+    //     .append('line')
+    //     .attr('x1', endX)
+    //     .attr('x2', endX)
+    //     .attr('y1', 0)
+    //     .attr('y2', totalHeight)
+    //     .attr('stroke', 'red')
+    //     .attr('stroke-width', 1)
+    //     .attr('stroke-dasharray', '5,5');
+    
+    //   // Append text label for the end time
+    //   svg
+    //     .append('text')
+    //     .attr('text-anchor', 'middle')
+    //     .attr('x', endX)
+    //     .attr('y', 10) // Place label above the line
+    //     .attr('fill', 'red')
+    //     .attr('font-size', '12px')
+    //     .text(`End: ${end.toFixed(2)}s`);
+    // });
+    
 
     if (showGrid === 1) {
       svg
@@ -1278,6 +1332,7 @@ console.log('clientHeight:', svgElement.clientHeight);
   return (
     <>
       {renderToasts()}
+      {isLoading && <p style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}>Loading...</p>}
       <div className="ecg--main">
         <div className="ecg--right">
           <div className="ecg--right__top">
@@ -1435,12 +1490,8 @@ console.log('clientHeight:', svgElement.clientHeight);
               </div>
             </div>
           </div>
-          <div
-            className="MainSVGContainer"
-            id="MainSVGContainer"
-           
-          >
-            <svg id="mainSVG" ref={svgRef} style={{ width: '100%',overflow:'scroll' }} />
+          <div className="MainSVGContainer" id="MainSVGContainer">
+            <svg id="mainSVG" ref={svgRef} style={{ width: '100%', overflow: 'scroll' }} />
           </div>
         </div>
         {/* {showRhythmPopup&&( */}

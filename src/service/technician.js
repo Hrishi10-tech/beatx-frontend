@@ -84,11 +84,14 @@ export const getHolterPatients = async ({
 // for static data
 export const getECGList = async ({ patientId, physicianId, filter, studyType, studyId }) => {
   patientId =1
-  physicianId = 6
+  physicianId = 7
   const response = await apiClient.post(`/technician/ECGList/${patientId}/${physicianId}`, {
-    filter: '2024-12-06',
+    filter: '2024-12-23',
     studyType: studyType,
-    studyId: 4,
+    studyId: 1,
+    // filter: filter,
+    // studyType: studyType,
+    // studyId: studyId,
   })
   return response
 }
@@ -96,7 +99,7 @@ export const getECGList = async ({ patientId, physicianId, filter, studyType, st
 export const getECGFile = async ({ index, patientId, physicianId }) => {
 
   patientId = 1
-  physicianId = 6
+  physicianId = 4
   const response = await apiClient.post(`/technician/ECGFile/${patientId}/${physicianId}`, {
     fileName: index,
   })
@@ -116,7 +119,7 @@ export const uploadReport = async ({ reportData }) => {
     return
   }
   console.log('report data from upload', reportData)
-  const response = await apiClient.post(`/technician/report`, reportData)
+  const response = await apiClient.post(`/technician/uploadReport`, reportData)
   return response
 }
 
@@ -128,8 +131,6 @@ export const downloadEcgData = async ({ reportData }) => {
   }
   console.log('report data from download', reportData)
   const response = await apiClient.get(`/technician/reportFile/${physicianId}/${patientId}/${studyId}/${reportId}`)
-
-  
   return response
 }
 export const getStudyId = async (patientId, date) => {

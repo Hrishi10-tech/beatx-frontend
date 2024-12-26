@@ -12,6 +12,7 @@ const patientColumns=[
     {key:'reportStatus',label:'Report Status'},
     {key:'startDate',label:'Start Date'},
     {key:'endDate',label:'End Date'},
+    {key:'studyId',label:'Study ID'},
     {key:'ecgData',label:'ECG Data'},
     {key:'reportUpload',label:'Report'},
 ]
