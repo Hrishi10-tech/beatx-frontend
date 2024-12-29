@@ -1,0 +1,156 @@
+import React, { useState } from 'react'
+import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput,CFormCheck ,CTooltip} from '@coreui/react-pro'
+import CustomTable from 'src/views/smart-table/CustomTable.js'
+import { getUsers,getPracticeList,getPractice,getMonitoringCenter ,getMonitoringCenterList} from 'src/service/admin.js'
+import monitoringCenterColumns from './_tableColumns'
+import { cilSearch, cilFilter, cilTrash, cilPlus,cilInfo,cilPencil } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
+import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
+import UserFilterModal from 'src/components/models/UserFilter.js'
+import EditMonitoringCenterModal from '../../../components/models/technician/EditMonitoringCenter'
+import DeleteModal from '../../../components/models/Delete'
+import useToast from 'src/utils/toast.js';
+import { searchConfig } from '../../../utils/tableFilter'
+import _ from 'lodash';
+
+const Dashboard = () => {
+  const [UsermodalVisible, setUserModalVisible] = useState(false)
+  const [MonitoringCenterModalVisible, setMonitoringCenterModalVisible] = useState(false)
+  const [UserFiltermodalVisible, setUserFilterModalVisible] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('');
+  const [refresh, setRefresh] = useState(Date.now());
+  const [selectedRows, setSelectedRows] = useState(new Set());
+  const {showToast, renderToasts } = useToast();
+  const[UserIdToEdit,setUserIdToEdit]=useState(null)
+  const[ShowEditModal,setShowEditModal]=useState(false)
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false)
+  const handleSearch = (event) => {
+    const value = event.target.value
+    setSearchQuery(value)
+
+    // Dynamically update filters with searchName
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      searchName: value, // Add the searchName field
+    }));
+
+    setRefresh(!refresh); // Trigger table refresh if needed
+  };
+  const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
+  const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
+
+// import keys for fltering
+  const keys=searchConfig?.SuperAdmin;
+ 
+ const fetchPractices = async () => {
+    const response = await getMonitoringCenter()
+    setPracticeOptions(response.map(practice => ({ label: practice.name, value: practice.id })))
+  }
+
+  const handleFilterChange = (updatedFilters) => {
+    setTempFilters(updatedFilters); // Track changes within modal
+  }
+
+  const applyFilters = () => {
+    setFilters(tempFilters); // Apply filters to table
+    setUserFilterModalVisible(false); // Close modal
+  }
+
+  // Handle when a new user is created
+  const handleMonitoringCenterCreated = () => {
+    setRefresh(Date.now()); // Updating refresh with a unique timestamp
+    // setUserModalVisible(false); // Close the modal after user is created
+};
+
+ // Handle when a new user is created
+ const handleUserUpdated = () => {
+  setRefresh(Date.now()); // Updating refresh with a unique timestamp
+  // setUserModalVisible(false); // Close the modal after user is created
+}
+
+const handleEditUser = (userId) => {
+  setUserIdToEdit(userId)  // Store userId to edit
+  setShowEditModal(true)   // Show the modal
+}
+
+const scopedColumns={
+    deviceCounts: (item) => {
+        const { deviceCounts } = item; // Object containing counts for devices
+        const subColumns = [
+          { key: 'iBeat Lite', label: 'iBeat Lite' },
+          { key: 'iBeat Pro', label: 'iBeat Pro' },
+          { key: 'iBeat Plus', label: 'iBeat Plus' },
+        ];
+      
+        return (
+          <td style={{ textAlign: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-around' }}>
+              {subColumns.map((col) => (
+                <span key={col.key}>
+                  {deviceCounts?.[col.key] || 0}
+                </span>
+              ))}
+            </div>
+          </td>
+        );
+      },
+action: (item) => {
+  return (
+      <td>
+              <CIcon 
+                icon={cilPencil}
+                size="lg"
+                onClick={() => handleEditUser(item.monitoringCenterLocationId)}  // Pass only the userId
+                style={{ cursor: 'pointer' }}
+               />
+      </td>
+  );
+}
+}
+  return (
+    <CCard className="rounded-content-card">
+      <CCardBody>
+        <div className="d-flex justify-content-between align-items-center mb-4">
+          {/* Title */}
+          <h2>Monitoring Center</h2>
+    
+          <div className="d-flex gap-2 align-items-center">
+            <CInputGroup style={{ maxWidth: '250px' }}>
+              <CInputGroupText>
+                <CIcon icon={cilSearch} />
+              </CInputGroupText>
+              <CFormInput placeholder="Search Name" value={searchQuery} onChange={handleSearch}/>
+            </CInputGroup>
+            <CButton color="light" className="d-flex align-items-center gap-1"
+//                onClick={() => {
+//     setTempFilters({}); // Initialize tempFilters with current filters
+//     setUserFilterModalVisible(true); // Open the modal
+//   }}
+  >
+              <CIcon icon={cilFilter} /> Filters
+            </CButton>
+            <CButton color="primary" className="d-flex align-items-center gap-1" onClick={() => setMonitoringCenterModalVisible(true)} >
+        <CIcon icon={cilPlus} /> Create
+      </CButton>
+      {renderToasts()}
+          </div>
+        </div>
+
+        {/* Table */}
+        <CustomTable apiFunction={getMonitoringCenterList} columns={monitoringCenterColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys} />
+
+        <EditMonitoringCenterModal
+        isVisible={ShowEditModal}
+        onClose={() => setShowEditModal(false)} // Function to close modal
+        monitoringCenterLocationId={UserIdToEdit}                  // Pass the userId to the modal
+        onMonitoringCenterUpdated={handleUserUpdated}      // Optional: handle user update if needed
+      />
+      {/* Modal Component */}
+<AddMonitoringCenterModal isVisible={MonitoringCenterModalVisible} onClose={() => setMonitoringCenterModalVisible(false)} onMonitoringCenterCreated={handleMonitoringCenterCreated}/>
+
+      </CCardBody>
+    </CCard>
+  )
+}
+
+export default Dashboard

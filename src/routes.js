@@ -5,6 +5,8 @@ import EcgGraph from './views/technician/mct/EcgGraph'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const SuperAdmin = React.lazy(() => import('./views/superAdmin/userAccount/UserAccount'));
+const Practice = React.lazy(() => import('./views/superAdmin/practice/Practice'));
+const MonitoringCenter = React.lazy(() => import('./views/superAdmin/MonitoringCenter/MonitoringCenter'));
 const DeviceAdmin=React.lazy(() => import('./views/deviceAdmin/device'));
 const PracticeAdmin = React.lazy(() => import('./views/practiceAdmin/patients/Patient'));
 const Device = React.lazy(() => import('./views/practiceAdmin/devices/Device'));
@@ -85,7 +87,16 @@ const routes = [
     name: 'User Account',
     element: SuperAdmin,
   },
-
+  {
+    path: '/superAdmin/Practice',
+    name: 'Practice',
+    element: Practice,
+  },
+  {
+    path: '/superAdmin/MonitoringCenter',
+    name: 'MonitoringCenter',
+    element: MonitoringCenter,
+  },
   {
     path:'/device',
     name:'Devices',

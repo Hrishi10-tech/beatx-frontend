@@ -129,6 +129,10 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
   }
   
+  const resetForm = () => {
+    setFormData(initialFormData);  // Reset form data to initial values
+  }
+
   const handleSubmit = async () => {
     if (!validateFields()) return
 
@@ -208,7 +212,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         className="mb-3"
       />
                   </CCol>
-                  <CCol xs="auto" className="d-flex align-items-center justify-content-center">
+                  {/* <CCol xs="auto" className="d-flex align-items-center justify-content-center">
                     <CButton
                       className="rounded-circle d-flex align-items-center justify-content-center"
                       style={{ width: '40px', height: '40px', border: '2px solid black' }}
@@ -216,7 +220,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                     >
                       <CIcon icon={cilPlus} />
                     </CButton>
-                  </CCol>
+                  </CCol> */}
                   <CCol>
                     <CFormLabel>
                       Practice Locations<span className="text-danger">*</span>
@@ -258,7 +262,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         className="mb-3"
       />
                   </CCol>
-                  <CCol xs="auto" className="d-flex align-items-center justify-content-center">
+                  {/* <CCol xs="auto" className="d-flex align-items-center justify-content-center">
                     <CButton
                       className="rounded-circle d-flex align-items-center justify-content-center"
                       style={{ width: '40px', height: '40px', border: '2px solid black' }}
@@ -266,7 +270,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                     >
                        <CIcon icon={cilPlus} />
                     </CButton>
-                  </CCol>
+                  </CCol> */}
                   <CCol>
                     <CFormLabel>
                       Monitoring Center Location<span className="text-danger">*</span>
@@ -347,7 +351,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
           </CForm>
         </CModalBody>
         <CModalFooter className="d-flex justify-content-between">
-          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={onClose}>
+          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={() => { onClose(); resetForm(); }}>
             Cancel
           </CButton>
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
@@ -356,8 +360,8 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
           {/* {renderToasts()} */}
         </CModalFooter>
       </CModal>
-      <AddPracticeModal isVisible={PracticeModalVisible} onClose={() => setPracticeModalVisible(false)}   fetchPracticesList={fetchPractices}/>
-      <AddMonitoringCenterModal isVisible={MonitoringCenterModalVisible} onClose={() => setMonitoringCenterModalVisible(false)}/>
+      {/* <AddPracticeModal isVisible={PracticeModalVisible} onClose={() => setPracticeModalVisible(false)}   fetchPracticesList={fetchPractices}/>
+      <AddMonitoringCenterModal isVisible={MonitoringCenterModalVisible} onClose={() => setMonitoringCenterModalVisible(false)}/> */}
     </>
   )
 }

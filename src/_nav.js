@@ -479,9 +479,27 @@ export const getUserNav = (userRole) => [
           to: '/superAdmin/userAccount',
           icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
         },
+        {
+          component: CNavItem,
+          name: 'Device',
+          to: '/device',
+          icon: <CIcon icon={cilLayers} customClassName="nav-icon" />,
+        },
+        {
+          component: CNavItem,
+          name: 'Practice',
+          to: '/superAdmin/Practice',
+          icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
+        },
+        {
+          component: CNavItem,
+          name: 'MonitoringCenter',
+          to: '/superAdmin/MonitoringCenter',
+          icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
+        }
       ]
     : []),
-  ...(userRole === 'device_admin' || userRole === 'super_admin'
+  ...(userRole === 'device_admin'
     ? [
         {
           component: CNavItem,
