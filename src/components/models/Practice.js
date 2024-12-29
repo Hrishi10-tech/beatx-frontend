@@ -6,7 +6,7 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
 
-const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList}) => {
+const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCreated}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
   const { showToast, renderToasts } = useToast();
   const initialFormData={
@@ -67,6 +67,7 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList}) => {
       await addPractice(cleanedData)
       fetchPracticesList()
       fetchPractices()
+      onPracticeCreated()
       showToast('Practice created successfully');
       onClose()
       setFormData(initialFormData)

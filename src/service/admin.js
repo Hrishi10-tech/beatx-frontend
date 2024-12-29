@@ -150,3 +150,78 @@ export const deleteUsers = async (ids) => {
   })
   return response.data
 }
+
+export const getPracticeList = async ({currentPage,itemsPerPage,practiceLocationId,searchName}) => {
+  const response = await apiClient.get('/admin/practice/list', { 
+    params:{
+      page:currentPage,
+      limit:itemsPerPage,
+      practiceLocationId,
+      searchName
+    }
+   })
+  console.log(response.data)
+  return {
+    resData:response.data.response,
+    totalCount: response.data.TotalCount
+  }
+}
+
+export const editPracticeLocation = async (payload) => {
+  const currentUserId = sessionStorage.getItem('id');
+  const updatedPayload = {
+    practiceId:payload.practiceId,
+    practiceLocationId:payload.practiceLocationId,
+    practiceName:payload.practiceName,
+    practiceLocationName: payload.practiceLocationName,
+    emailId: payload.emailId,
+    primaryContactPhone: payload.primaryContactPhone,
+    primaryContactName:payload.primaryContactName,
+    address1: payload.address1,
+    pincode: payload.pincode,
+    country: payload.country,
+    state: payload.state,
+    city: payload.city,
+    updatedBy: currentUserId
+  }
+  const response = await apiClient.put('/admin/practice-location/edit', updatedPayload);
+  return response
+}
+
+
+export const getMonitoringCenterList = async ({currentPage,itemsPerPage,monitoringCenterLocationId,searchName}) => {
+  const response = await apiClient.get('/admin/monitoring-center/list', { 
+    params:{
+      page:currentPage,
+      limit:itemsPerPage,
+      monitoringCenterLocationId,
+      searchName
+    }
+   })
+  console.log(response.data)
+  return {
+    resData:response.data.response,
+    totalCount: response.data.TotalCount
+  }
+}
+
+export const editMonitoringCenterLocation = async (payload) => {
+  const currentUserId = sessionStorage.getItem('id');
+  const updatedPayload = {
+    monitoringCenterId:payload.monitoringCenterId,
+    monitoringCenterLocationId:payload.monitoringCenterLocationId,
+    monitoringCenterName:payload.monitoringCenterName,
+    monitoringCenterLocationName: payload.monitoringCenterLocationName,
+    emailId: payload.emailId,
+    primaryContactPhone: payload.primaryContactPhone,
+    primaryContactName:payload.primaryContactName,
+    address1: payload.address1,
+    pincode: payload.pincode,
+    country: payload.country,
+    state: payload.state,
+    city: payload.city,
+    updatedBy: currentUserId
+  }
+  const response = await apiClient.put('/admin/monitoring-center-location/edit', updatedPayload);
+  return response
+}

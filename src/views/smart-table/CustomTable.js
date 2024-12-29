@@ -29,7 +29,7 @@ const CustomTable = ({
         itemsPerPage,
         ...apiBodyParams,
       })
-      
+      console.log(response)
       setData(response.resData)
       setTotalItems(response.totalCount)
     } catch (error) {
@@ -63,7 +63,25 @@ const CustomTable = ({
   }
 
   const filteredData = searchFilter(data, searchQuery, keys)
-
+ // Add subColumns to the main header
+  const updatedColumns = columns.map(col => {
+    if (col.subColumns) {
+      return {
+        ...col,
+        label: (
+          <>
+            {col.label}
+            <div  style={{ fontSize: '12px', fontWeight: 'bold', display: 'flex', flexDirection: 'row', gap: '10px' }}>
+              {col.subColumns.map(subCol => (
+                <span key={subCol.key}>{subCol.label}</span>
+              ))}
+            </div>
+          </>
+        ),
+      };
+    }
+    return col;
+  });
   return (
   <>  
   <div className="table-container">
@@ -71,7 +89,7 @@ const CustomTable = ({
       
 <CSmartTable
   items={filteredData}
-  columns={columns}
+  columns={updatedColumns}
   scopedColumns={scopedColumns}
   tableProps={{
     className: 'csmart-table table-header',
