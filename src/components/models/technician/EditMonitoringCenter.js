@@ -10,7 +10,6 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 
 const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocationId,onMonitoringCenterUpdated}) => {
-  console.log(monitoringCenterLocationId)
   const { showToast, renderToasts } = useToast();
   const initialFormData={
     monitoringCenterName:'',
@@ -93,9 +92,7 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
     }
 
     try {
-      console.log('formData',formData)
       const cleanedData = cleanFormData(formData);
-      console.log('cleanedData',cleanedData)
       await editMonitoringCenterLocation(cleanedData)
       showToast('Monitoring Center Location updated successfully');
       onMonitoringCenterUpdated()  // Notify the parent component
@@ -103,7 +100,6 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
       setFormData(initialFormData)
       setIsModalVisible(false); 
     } catch (error) {
-      console.log(error)
       if (error.response && error.response.data) {
         const errorData = error.response.data;
 

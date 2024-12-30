@@ -66,7 +66,6 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
           contactEmail: value,  // Update email
           username: value,      // Sync username with email
         };
-        console.log("Updated FormData (Email Change):", updatedData); // Debugging log
         return updatedData;
       });
     } else {
@@ -75,12 +74,10 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
           ...prevFormData,
           [name]: value,  // Update the changed field
         };
-        console.log("Updated FormData (Other Field):", updatedData); // Debugging log
         return updatedData;
       });
     }
   };
-  console.log(formData)
 
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
@@ -100,9 +97,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     // if (!validateFields()) return
 
     try {
-      console.log('formData',formData)
       const cleanedData = cleanFormData(formData);
-      console.log('cleanedData',cleanedData)
       await editUsers(cleanedData)
       showToast('User updated successfully');
       onUserUpdated()  // Notify the parent component

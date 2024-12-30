@@ -29,7 +29,6 @@ const CustomTable = ({
         itemsPerPage,
         ...apiBodyParams,
       })
-      console.log(response)
       setData(response.resData)
       setTotalItems(response.totalCount)
     } catch (error) {
@@ -88,7 +87,7 @@ const CustomTable = ({
 
       
 <CSmartTable
-  items={filteredData}
+  items={data}
   columns={updatedColumns}
   scopedColumns={scopedColumns}
   tableProps={{

@@ -10,7 +10,6 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 
 const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUpdated}) => {
-  console.log(practiceLocationId)
   const { showToast, renderToasts } = useToast();
   const initialFormData={
     practiceName:'',
@@ -31,8 +30,6 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
 
   const fetchUserData = async () => {
     const response = await getPracticeList({practiceLocationId})
-    console.log(response)
-    console.log(response.resData[0].name)
     setFormData({
         ...formData,
         practiceName: response.resData[0].practiceName||'',
@@ -62,8 +59,6 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
   
-  console.log(formData)
-
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
   };
@@ -97,9 +92,7 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
   }
 
     try {
-      console.log('formData',formData)
       const cleanedData = cleanFormData(formData);
-      console.log('cleanedData',cleanedData)
       await editPracticeLocation(cleanedData)
       showToast('Practice Location updated successfully');
       onPracticeUpdated()  // Notify the parent component
@@ -107,7 +100,6 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
       setFormData(initialFormData)
       setIsModalVisible(false); 
     } catch (error) {
-      console.log(error)
       if (error.response && error.response.data) {
         const errorData = error.response.data;
 
