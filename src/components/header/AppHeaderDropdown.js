@@ -18,7 +18,6 @@ const username = sessionStorage.getItem('username')
 
 const handleLogout = () => {
   sessionStorage.clear() // Clear all sessionStorage data
-  console.log(sessionStorage.getItem('role'));  // Should return null after clear
   window.location.reload();
 }
 

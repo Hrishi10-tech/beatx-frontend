@@ -13,7 +13,6 @@ const CustomTable = ({
   refresh,
   scopedColumns = {},
 }) => {
-  console.log(refresh)
   const [data, setData] = useState([])
   const [totalItems, setTotalItems] = useState(0)
   const [selectedRows, setSelectedRows] = useState(new Set())
@@ -30,7 +29,6 @@ const CustomTable = ({
         itemsPerPage,
         ...apiBodyParams,
       })
-      console.log(response)
       setData(response.resData)
       setTotalItems(response.totalCount)
     } catch (error) {
