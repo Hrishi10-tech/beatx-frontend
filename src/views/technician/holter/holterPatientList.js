@@ -30,8 +30,9 @@ const Dashboard = () => {
   }
 
   return (
+    <>
     <CCard className="rounded-content-card">
-      <CCardBody>
+      <CCardBody className="animated-content">
         <div className="d-flex justify-content-between align-items-center mb-4">
           {/* Title */}
           <h2>MCT</h2>
@@ -63,6 +64,7 @@ const Dashboard = () => {
 
       </CCardBody>
     </CCard>
+    </>
   )
 }
 

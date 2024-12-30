@@ -23,6 +23,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-align: center;
 }
 
 .table-header th {
@@ -30,6 +31,7 @@
     overflow: hidden;    /* Hide overflow */
     text-overflow: ellipsis; /* Add ellipsis for overflowed text */
     color: gray;
+    text-align: center;
 }
 
 .toast-top-end {
@@ -123,6 +125,40 @@
   .custom-dropdown-menu {
     min-width: 250px; /* Adjust width as needed */
   }
+  
+  // table data loading animation
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .csmart-table tbody tr td {
+    animation: fadeIn 0.5s ease-in-out forwards;
+    opacity: 0;
+  }
+  
+  .table-containernew {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  
+  /* Staggered animation delays for rows */
+  .csmart-table tbody tr:nth-child(1) td { animation-delay: 0.1s; }
+  .csmart-table tbody tr:nth-child(2) td { animation-delay: 0.15s; }
+  .csmart-table tbody tr:nth-child(3) td { animation-delay: 0.2s; }
+  .csmart-table tbody tr:nth-child(4) td { animation-delay: 0.25s; }
+  .csmart-table tbody tr:nth-child(5) td { animation-delay: 0.3s; }
+  .csmart-table tbody tr:nth-child(6) td { animation-delay: 0.35s; }
+  .csmart-table tbody tr:nth-child(7) td { animation-delay: 0.4s; }
+  .csmart-table tbody tr:nth-child(8) td { animation-delay: 0.45s; }
+  .csmart-table tbody tr:nth-child(9) td { animation-delay: 0.5s; }
+  .csmart-table tbody tr:nth-child(10) td { animation-delay: 0.55s; }
   
   
   

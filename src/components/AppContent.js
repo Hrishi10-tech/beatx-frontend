@@ -35,7 +35,7 @@ const AppContent = () => {
           </Routes>
         </Suspense>
       ) : (
-        <CContainer lg className="px-4">
+        <CContainer fluid className="px-4">
           {/* <AppPageTitle /> */}
           <Suspense fallback={<CSpinner color="primary" />}>
             <Routes>

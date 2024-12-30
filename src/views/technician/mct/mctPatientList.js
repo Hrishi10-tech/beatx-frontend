@@ -66,7 +66,7 @@ const Dashboard = () => {
   
   const selectedStyle = {
     ...optionStyle,
-    backgroundColor: '#007bff',
+    backgroundColor: '#3399FF',
     color: '#fff',
     borderRadius: '20px',
     transition: 'background-color 0.3s, color 0.3s',
@@ -76,12 +76,13 @@ const Dashboard = () => {
     ...optionStyle,
     backgroundColor: '#F2F4F7',
     // color: '#98A0B4',
-    color: '#007bff',
+    color: '#3399FF',
   };
 
   return (
+    <>
     <CCard className="rounded-content-card">
-      <CCardBody>
+      <CCardBody className="animated-content">
         <div className="d-flex justify-content-between align-items-center mb-4">
           {/* Title */}
           <h2>MCT</h2>
@@ -132,6 +133,7 @@ const Dashboard = () => {
 
       </CCardBody>
     </CCard>
+    </>
   )
 }
 

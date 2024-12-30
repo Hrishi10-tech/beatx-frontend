@@ -15,7 +15,7 @@ const patientColumns=[
     {key:'studyId',label:'Study ID'},
     {key:'ecgData',label:'ECG Data'},
     {key:'action',label:'Action'},
-    {key:'reportUpload',label:'report'},
+    {key:'reportUpload',label:'Report'},
 ]
 
 export default patientColumns

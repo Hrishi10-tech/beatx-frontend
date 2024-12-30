@@ -12,6 +12,7 @@ import EcgDatePicker from '../../../components/models/DatePicker';
 import { downloadEcgData, getECGList, uploadReport } from '../../../service/technician';
 import useToast from 'src/utils/toast.js';
 import { calculateAge } from '../../../utils/Utility';
+import './CustomTable.css';
 
 const CustomTable = ({
     apiFunction,
@@ -31,6 +32,7 @@ const CustomTable = ({
     const [filteredDate, setFilteredDate] = useState(null);
     const [selectedDate, setSelectedDate] = useState(null);
     const [patientData, setPatientData] = useState(null);
+    const [ecgListPage, setEcgListPage] = useState(null);
     const [reportFile, setReportFile] = useState(null);
     const [fileAction, setFileAction] = useState(null);
     const { showToast, renderToasts } = useToast();
@@ -41,6 +43,8 @@ const CustomTable = ({
     const location = useLocation();
     const mctPatients = ['/technician/mct'];
     const isMctPatient = mctPatients.includes(location.pathname);
+
+    const [key, setKey] = useState(0);
 
     const fetchData = async () => {
         try {
@@ -57,8 +61,10 @@ const CustomTable = ({
                 patient.monitoringStatus === monitoringStatus
             )
             setData(filteredPatients);
+            setKey(prev => prev + 1);
             } else {
               setData(response.patients);
+              setKey(prev => prev + 1);
             }
             setTotalItems(response.totalCount);
         } catch (error) {
@@ -72,7 +78,6 @@ const CustomTable = ({
 
     const totalPages = Math.ceil(totalItems / itemsPerPage);
     const handlePageChange = (newPage) => {
-        console.log("newpage and total",newPage, totalPages)
         if (newPage >= 1 && newPage <= totalPages) {
             setCurrentPage(newPage);
         }
@@ -105,7 +110,8 @@ const CustomTable = ({
         const endDate = item.endDate;
         setPatientData(patientDatas);
         setFilteredDate({ startDate, endDate });
-        setDatePickerVisible(true);
+        // setDatePickerVisible(true);
+        setEcgListPage('ecgList');
     };
 
     const formatSelectedDate = (date) => {
@@ -120,16 +126,22 @@ const CustomTable = ({
       };
 
     const fetchECGList = async ()=> {
-        const formattedDate = formatSelectedDate(selectedDate);
-        patientData.selectedDate = formattedDate; 
+        // const formattedDate = formatSelectedDate(selectedDate);
+        // patientData.selectedDate = formattedDate; 
+        // const response = await getECGList({
+        //     studyId: studyId,
+        //     patientId: patientData.patientId,
+        //     physicianId: patientData.physicianId,
+        //     filter: selectedDate.toISOString().split('T')[0],
+        //     studyType: patientData.studyType,
+        // });
         const response = await getECGList({
-            studyId: studyId,
-            patientId: patientData.patientId,
-            physicianId: patientData.physicianId,
-            filter: selectedDate.toISOString().split('T')[0],
-            studyType: patientData.studyType,
+          studyId: patientData.studyId,
+          patientId: patientData.patientId,
+          physicianId: patientData.physicianId,
+          filter: patientData.startDate,
+          studyType: patientData.studyType,
         });
-
 
         if (response.data && Array.isArray(response.data) && response.data.length > 0) {
             navigate('/technician/mct/view', {
@@ -139,15 +151,20 @@ const CustomTable = ({
               },
             });
         } else {
-            showToast('No data found for the selected date.');
+            showToast('No data found for the selected study.');
         }
     }
     
+    // useEffect(() => {
+    //     if(selectedDate) {
+    //         fetchECGList()
+    //     }
+    // }, [selectedDate])
     useEffect(() => {
-        if(selectedDate) {
+        if(ecgListPage && patientData) {
             fetchECGList()
         }
-    }, [selectedDate])
+    }, [ecgListPage && patientData])
 
     const uploadFileToS3 = async (file, presignedUrl) => {
         try {
@@ -237,22 +254,17 @@ const CustomTable = ({
     const handleFileSelect = (event) => {
         const file = event.target.files[0];
         if (file) {
-            console.log('Selected file:', file);
             setReportFile(file)
         }
     };
 
     const viewEcgData = async (item) => {
+      try {
         const patientDatas = await processPatientData(item)
         setPatientData(patientDatas)
         const reportData = {
-            // patientId: patientDatas.patientId,
-            // physicianId: patientDatas.physicianId,
-            // studyId: patientDatas.studyId,
-            patientId: 1,
-            physicianId: 4,
-            studyId: 1,
-            reportId: 2,
+            patientId: patientDatas.patientId,
+            studyId: patientDatas.studyId,
           }
       
           const preSignedResponse = await downloadEcgData({ reportData });
@@ -260,9 +272,17 @@ const CustomTable = ({
           window.open(preSignedUrl, '_blank');
       
           if(!preSignedUrl) {
-              showToast('Patient study not found');
+              showToast('Patient study not found for downloading report');
               return;
           }
+      } catch (error) {
+        console.error('Error while downloading report:', error);
+        if (error.response && error.response.data && error.response.data.message) {
+          showToast(error.response.data.message);
+        } else {
+          showToast('An unexpected error occurred while downloading the report');
+        }
+      }
     }
 
     const filteredData = data?.filter((item) => {
@@ -276,10 +296,12 @@ const CustomTable = ({
     return (
       <>
         {renderToasts()}
-        <div className="table-container">
+        <div className="table-containernew">
           <CSmartTable
-            items={data}
+            key={key}
+            items={filteredData}
             columns={columns}
+            
             scopedColumns={{
               fullname: (item) => (
                 <td>
@@ -350,12 +372,26 @@ const CustomTable = ({
                 </td>
               ),
               ecgData: (item) => (
-                <td style={{ textAlign: 'center' }}>
-                  <CButton color="" variant="outline" onClick={() => viewEcgData(item)}>
+                <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
+                  {/* <CButton color="" variant="outline" onClick={() => viewEcgData(item)}>
                     <Download />
-                  </CButton>
+                  </CButton> */}
+                  <button className="Btn" onClick={() => viewEcgData(item)}>
+                    <svg
+                      class="svgIcon"
+                      viewBox="0 0 384 512"
+                      height="1em"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M169.4 470.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 370.8 224 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 306.7L54.6 265.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"
+                      ></path>
+                    </svg>
+                    <span class="icon2"></span>
+                  </button>
                 </td>
               ),
+
               action: (item) => (
                 <td style={{ textAlign: 'center' }}>
                   {item.studyType === 'MCT' && (
@@ -434,8 +470,8 @@ const CustomTable = ({
             setUploadFile={setUploadFile}
            
           />
-
-          <div className="pagination-container d-flex align-items-center justify-content-between mt-3">
+       
+        <div className="pagination-container d-flex align-items-center justify-content-between mt-3">
             <div className="pagination-info">
               {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
                 currentPage * itemsPerPage,
@@ -457,7 +493,7 @@ const CustomTable = ({
                 Next
               </CPaginationItem>
             </CPagination>
-          </div>
+        </div>
         </div>
       </>
     )

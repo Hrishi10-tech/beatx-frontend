@@ -303,7 +303,7 @@ const cancelDelete = () => {
     <>
       {renderToasts()}
       <CCard className="rounded-content-card">
-        <CCardBody>
+        <CCardBody className="animated-content">
           <div className="d-flex justify-content-between align-items-center mb-4">
             {/* Title */}
             <h2>Devices</h2>
