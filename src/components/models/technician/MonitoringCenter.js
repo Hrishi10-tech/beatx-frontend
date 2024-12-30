@@ -24,14 +24,16 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
     city:'',
     country:'',
     zipcode:'',
-    monitoringCenterId:null
+    monitoringCenterId:null,
+    monitoringCenterName:'',
+    isAddingMonitoringCenter:false
   }
   const [formData, setFormData] = useState(initialFormData)
 
   const fetchMonitoringCenter = async () => {
     const response = await getMonitoringCenter()
     setMonitoringCenterOptions([
-      { label: 'Add Monitoring Center', value: null },
+      { label: 'Add Monitoring Center', value: 'addMonitoringCenter' },
       ...response.map(monitoring => ({ label: monitoring.name, value: monitoring.id }))
     ])
   }
@@ -111,15 +113,43 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
           value: option.value,
           label: option.label
         }))}
+        // onChange={(selectedOption) => {
+        //   setFormData({ ...formData, monitoringCenterId: selectedOption ? selectedOption.value : '' });
+        // }}
         onChange={(selectedOption) => {
-          setFormData({ ...formData, monitoringCenterId: selectedOption ? selectedOption.value : '' });
+          if (selectedOption.value === 'addMonitoringCenter') {
+            setFormData({ ...formData, monitoringCenterId: null, isAddingMonitoringCenter: true });
+          } else {
+            setFormData({ ...formData, monitoringCenterId: selectedOption.value, isAddingMonitoringCenter: false });
+          }
         }}
         placeholder="Select Location"
         isSearchable
       />
               </CCol>
             </CRow>
-
+ {formData.isAddingMonitoringCenter && (
+            <CRow className="mb-3">
+              <CCol>
+                <CFormLabel>
+                  Enter Monitoring Center Name <span className="text-danger">*</span>
+                </CFormLabel>
+                <CFormInput
+                  required
+                  name="monitoringCenterName"
+                  value={formData.monitoringCenterName || ''}
+                  onChange={(e) =>
+                    setFormData({ ...formData, monitoringCenterName: e.target.value })
+                  }
+                  placeholder="Enter New Monitoring Center Name"
+                />
+              </CCol>
+            </CRow>
+          )}
+<hr style={{ border: '1px solid #ccc', margin: '20px 0' }} />
+<CFormLabel className="c-form-label"> 
+                  Location
+                </CFormLabel>
             <CRow className="mb-3">
               <CCol>
                 <CFormLabel>Name <span className="text-danger">*</span></CFormLabel>

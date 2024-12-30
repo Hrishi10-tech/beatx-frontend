@@ -24,14 +24,16 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
     city:'',
     country:'',
     zipcode:'',
-    practiceId:null
+    practiceId:null,
+    practiceName:'',
+    isAddingPractice:false
   }
   const [formData, setFormData] = useState(initialFormData)
 
   const fetchPractices = async () => {
     const response = await getPractice()
     setPracticeOptions([
-      { label: 'Add Practice', value: null },
+      { label: 'Add Practice', value: 'addPractice' },
       ...response.map(practice => ({ label: practice.name, value: practice.id }))
     ])
   }
@@ -102,7 +104,7 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
           <CForm>
             <CRow className="mb-3">
               <CCol>
-                <CFormLabel> 
+                <CFormLabel className="c-form-label"> 
                   Practice <span className="text-danger">*</span>
                 </CFormLabel>
                     <Select
@@ -112,17 +114,42 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
           label: option.label
         }))}
         onChange={(selectedOption) => {
-          setFormData({ ...formData, practiceId: selectedOption ? selectedOption.value : '' });
+          if (selectedOption.value === 'addPractice') {
+            setFormData({ ...formData, practiceId: null, isAddingPractice: true });
+          } else {
+            setFormData({ ...formData, practiceId: selectedOption.value, isAddingPractice: false });
+          }
         }}
         placeholder="Select Location"
         isSearchable
       />
               </CCol>
             </CRow>
-
+            {formData.isAddingPractice && (
             <CRow className="mb-3">
               <CCol>
-                <CFormLabel>Name <span className="text-danger">*</span></CFormLabel>
+                <CFormLabel>
+                  Enter Practice Name <span className="text-danger">*</span>
+                </CFormLabel>
+                <CFormInput
+                  required
+                  name="practiceName"
+                  value={formData.practiceName || ''}
+                  onChange={(e) =>
+                    setFormData({ ...formData, practiceName: e.target.value })
+                  }
+                  placeholder="Enter new practice name"
+                />
+              </CCol>
+            </CRow>
+          )}
+<hr style={{ border: '1px solid #ccc', margin: '20px 0' }} />
+<CFormLabel className="c-form-label"> 
+                  Location
+                </CFormLabel>
+            <CRow className="mb-3">
+              <CCol>
+                <CFormLabel>Location Name <span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="name" onChange={handleInputChange} />
               </CCol>
               <CCol>
