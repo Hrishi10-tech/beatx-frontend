@@ -6,7 +6,7 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
 
-const AddMonitoringCenterModal = ({ isVisible, onClose}) => {
+const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated}) => {
   const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
   const { showToast, renderToasts } = useToast();
   const initialFormData={
@@ -68,6 +68,7 @@ const AddMonitoringCenterModal = ({ isVisible, onClose}) => {
       await addMonitoringCenter(cleanedData)
       fetchMonitoringCenter()
       showToast('Monitoring Center created successfully');
+      onMonitoringCenterCreated()
       onClose()
       setFormData(initialFormData)
     } catch (error) {
