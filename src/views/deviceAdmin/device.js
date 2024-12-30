@@ -47,7 +47,7 @@ const Dashboard = () => {
       searchName: value, // Add the searchName field
     }));
 
-    setRefresh(!refresh); // Trigger table refresh if needed
+    setRefresh(Date.now());// Trigger table refresh if needed
   };
   const userRole = sessionStorage.getItem('role') 
 

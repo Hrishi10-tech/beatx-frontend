@@ -13,6 +13,7 @@ const CustomTable = ({
   refresh,
   scopedColumns = {},
 }) => {
+  console.log(refresh)
   const [data, setData] = useState([])
   const [totalItems, setTotalItems] = useState(0)
   const [selectedRows, setSelectedRows] = useState(new Set())
@@ -88,7 +89,7 @@ const CustomTable = ({
 
       
 <CSmartTable
-  items={filteredData}
+  items={data}
   columns={updatedColumns}
   scopedColumns={scopedColumns}
   tableProps={{

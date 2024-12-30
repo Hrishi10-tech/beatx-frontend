@@ -25,7 +25,7 @@ const Dashboard = () => {
       searchName: value, // Add the searchName field
     }));
 
-    setRefresh(!refresh); // Trigger table refresh if needed
+    setRefresh(Date.now());// Trigger table refresh if needed
   };
   const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
   const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
