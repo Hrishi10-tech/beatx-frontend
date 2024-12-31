@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput, CRow, CCol, } from '@coreui/react-pro'
 import { getMCTPatients } from '../../../service/technician'
 import patientColumns from './_tableColumns'
@@ -13,21 +13,23 @@ const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('');
   const [monitoringStatus, setMonitoringStatus] = useState('ongoing');
+  const [pageView, setPageView] = useState('MCT')
   const { renderToasts } = useToast();
 
   const handleSearch = (event) => {
     setSearchQuery(event.target.value);
   };
-  const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
-  const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
+  const [filters, setFilters] = useState({}); 
+  const [tempFilters, setTempFilters] = useState({}); 
 
   const handleFilterChange = (updatedFilters) => {
-    setTempFilters(updatedFilters); // Track changes within modal
+    console.log('handleFilterChange ', updatedFilters)
+    setTempFilters(updatedFilters); 
   }
 
   const applyFilters = () => {
-    setFilters(tempFilters); // Apply filters to table
-    setPatientFilterModalVisible(false); // Close modal
+    setFilters(tempFilters); 
+    setPatientFilterModalVisible(false); 
   }
 
   const headingStyle = {
@@ -96,7 +98,7 @@ const Dashboard = () => {
             </CInputGroup>
 
             <div className="d-flex align-items-center">
-              <span style={headingStyle}>Monitoring Status <FaArrowRight /></span>
+              {/* <span style={headingStyle}>Monitoring Status <FaArrowRight /></span> */}
               <div style={toggleContainerStyle}>
                 <div
                   style={monitoringStatus === 'ongoing' ? selectedStyle : unselectedStyle}
@@ -129,6 +131,7 @@ const Dashboard = () => {
         filters={tempFilters}
         onFilterChange={handleFilterChange}
         onSave={applyFilters}
+        pageView={pageView}
       />  
 
       </CCardBody>

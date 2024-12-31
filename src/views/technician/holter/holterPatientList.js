@@ -12,6 +12,7 @@ import CustomTable from '../mct-smart-table/CustomTable'
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('');
+  const [pageView, setPageView] = useState('HOLTER')
   const { renderToasts } = useToast();
 
   const handleSearch = (event) => {
@@ -60,6 +61,7 @@ const Dashboard = () => {
         filters={tempFilters}
         onFilterChange={handleFilterChange}
         onSave={applyFilters}
+        viewPage={pageView}
       />  
 
       </CCardBody>

@@ -32,7 +32,7 @@ const EcgList = () => {
   const physicianId = patientData.physicianId
 
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10; 
+  const itemsPerPage = 30; 
   const totalItems = EcgList.length;
   const totalPages = Math.ceil(EcgList.length / itemsPerPage);
 
@@ -134,6 +134,11 @@ const EcgList = () => {
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
+  
+  const thirdIndex = Math.ceil(paginatedEcgList.length / 3);
+  const leftColumn = paginatedEcgList.slice(0, thirdIndex);
+  const middleColumn = paginatedEcgList.slice(thirdIndex, 2 * thirdIndex);
+  const rightColumn = paginatedEcgList.slice(2 * thirdIndex);
 
   // Handle page change
   const handlePageChange = (newPage) => {
@@ -148,10 +153,10 @@ const EcgList = () => {
         <h5>{user}</h5>
       </CCardHeader>
       <CCardBody className="animated-content">
-        <CContainer className="w-50">
+        <CContainer className="w-full">
           <CTable striped>
             <CTableBody>
-              {paginatedEcgList.map((ecgPath, index) => (
+              {/* {paginatedEcgList.map((ecgPath, index) => (
                 <CTableRow key={index}>
                   <CTableDataCell className="text-center">
                     <span style={{ marginRight: '14px' }}>
@@ -169,7 +174,39 @@ const EcgList = () => {
                     </CButton>
                   </CTableDataCell>
                 </CTableRow>
-              ))}
+              ))} */}
+
+              <CTableRow>
+                {[leftColumn, middleColumn, rightColumn].map((column, colIndex) => (
+                  <CTableDataCell
+                    key={colIndex}
+                    className="text-left"
+                    style={{ verticalAlign: 'top', width: '33.33%', padding: '10px' }}
+                  >
+                    {column.map((ecgPath, index) => (
+                      <div
+                        key={index}
+                        className="d-flex justify-content-between align-items-center mb-2"
+                        style={{
+                          backgroundColor: index % 2 === 0 ? '#f9f9f9' : '#ffffff',
+                          padding: '10px',
+                          borderRadius: '5px',
+                        }}
+                      >
+                        <span>{`${formatTimestamp(ecgPath)} ecg.txt`}</span>
+                        <CButton
+                          color="secondary"
+                          shape="rounded-pill"
+                          onClick={() => fetchEcgValues(index + colIndex * thirdIndex, patientId)}
+                        >
+                          View
+                        </CButton>
+                      </div>
+                    ))}
+                  </CTableDataCell>
+                ))}
+              </CTableRow>
+
             </CTableBody>
           </CTable>
         </CContainer>

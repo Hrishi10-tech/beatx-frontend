@@ -3,7 +3,7 @@ import { apiClient } from './api'
 export const getMCTPatients = async ({
   currentPage,
   itemsPerPage,
-  device,
+  deviceType,
   practice,
   monitoringStatus,
   reportStatus,
@@ -12,9 +12,9 @@ export const getMCTPatients = async ({
     params: {
       page: currentPage,
       limit: itemsPerPage,
-      device,
-      practice,
       monitoringStatus,
+      deviceType,
+      practice,
       reportStatus,
     },
   })
@@ -151,6 +151,16 @@ export const calculateBpm = async ({ ecgData }) => {
       ecg_data: ecgData,
       sampling_rate: 250,
     })
+    return response
+  } catch (error) {
+    console.log('error', error)
+    return error
+  }
+}
+
+export const getPatientFilterDatas = async () => {
+  try {
+    const response = await apiClient.get('/technician/getPatientFilterDatas')
     return response
   } catch (error) {
     console.log('error', error)
