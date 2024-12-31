@@ -47,9 +47,9 @@ const Dashboard = () => {
       searchName: value, // Add the searchName field
     }))
 
-    setRefresh(!refresh) // Trigger table refresh if needed
-  }
-  const userRole = sessionStorage.getItem('role')
+    setRefresh(Date.now());// Trigger table refresh if needed
+  };
+  const userRole = sessionStorage.getItem('role') 
 
   const deviceBadge = (status) => {
     switch (status) {
@@ -238,13 +238,10 @@ const handleDelete = async() => {
   // Fetch the devices with all parameters
   const devicesData = await Promise.all(idsToDelete.map(async (id) => {
     const device = await getDevices(filters); // Pass all the parameters
-    console.log(device)
     return device.resData.find(d => d.id === id);  // Find the device by id in the response
   }));  
-console.log(devicesData)
   devicesData.forEach(item => {
     if (item) {
-      console.log(item)
       deviceSerialNumber.push(item.serialNumber); // Add serial number to the array
     }
   });

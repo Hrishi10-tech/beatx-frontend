@@ -125,6 +125,10 @@
   .custom-dropdown-menu {
     min-width: 250px; /* Adjust width as needed */
   }
+
+  .c-form-label {
+    font-weight: bold;
+  }
   
   // table data loading animation
   @keyframes fadeIn {
@@ -159,6 +163,8 @@
   .csmart-table tbody tr:nth-child(8) td { animation-delay: 0.45s; }
   .csmart-table tbody tr:nth-child(9) td { animation-delay: 0.5s; }
   .csmart-table tbody tr:nth-child(10) td { animation-delay: 0.55s; }
+  
+  
   
   
   
