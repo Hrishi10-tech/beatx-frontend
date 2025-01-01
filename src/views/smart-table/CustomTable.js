@@ -90,12 +90,11 @@ const CustomTable = ({
     return col;
   });
 
-  // Animation Variants
+  // Row Animation Variants
   const rowVariants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      y: 0,
       transition: {
         duration: 0.5, // Duration for each row animation
         ease: 'easeInOut',
@@ -111,6 +110,9 @@ const CustomTable = ({
           _props: {
             component: motion.tr, // Use motion.tr for row animation
             variants: rowVariants,
+            initial: "hidden",
+            animate: "visible",
+            exit: "hidden"
           },
         }))}
         columns={updatedColumns}
