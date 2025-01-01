@@ -151,11 +151,11 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
                   Location
                 </CFormLabel>
             <CRow className="mb-3">
-              <CCol>
-                <CFormLabel>Name <span className="text-danger">*</span></CFormLabel>
+              <CCol xs={6} style={{ paddingRight: '10' }}>
+                <CFormLabel> Location Name <span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="name" onChange={handleInputChange} />
               </CCol>
-              <CCol>
+              <CCol  xs={6} style={{ paddingLeft: '0' }}>
               <CFormLabel>
                Contact Number <span className="text-danger">*</span>
               </CFormLabel>
@@ -171,13 +171,18 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
                  enableSearch={true} // Allows searching for country by name
                  preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
+                 className="PhoneInput"
              />
             </div>
             </CCol>
             </CRow>
 
             <CRow className="mb-3">
-            <CCol>
+            <CCol xs={6} style={{ paddingRight: '10' }}>
+              <CFormLabel>Primary Contact Name <span className="text-danger">*</span></CFormLabel>
+              <CFormInput  required name="primaryContactName" onChange={handleInputChange} />
+            </CCol>
+            <CCol xs={6}  style={{ paddingLeft: '0' }}>
             <CFormLabel>
               Primary Contact Phone <span className="text-danger">*</span>
               </CFormLabel>
@@ -193,10 +198,19 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
                  enableSearch={true} // Allows searching for country by name
                  preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
+                 className="PhoneInput"
              />
             </div>
             </CCol>
-              <CCol>
+            </CRow>
+
+            <CRow className="mb-3">
+          
+              <CCol xs={6} style={{ paddingRight: '10' }}>
+                <CFormLabel>Secondary Contact Name </CFormLabel>
+                <CFormInput  name="secondaryContactName" onChange={handleInputChange} />
+              </CCol>
+              <CCol xs={6} style={{ paddingLeft: '0' }}>
               <CFormLabel>
               Secondary Contact Phone
               </CFormLabel>
@@ -212,61 +226,51 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
                  enableSearch={true} // Allows searching for country by name
                  preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
+                 className="PhoneInput"
              />
             </div>
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-            <CCol>
-              <CFormLabel>Primary Contact Name <span className="text-danger">*</span></CFormLabel>
-              <CFormInput  required name="primaryContactName" onChange={handleInputChange} />
-            </CCol>
-              <CCol>
-                <CFormLabel>Secondary Contact Name </CFormLabel>
-                <CFormInput  name="secondaryContactName" onChange={handleInputChange} />
-              </CCol>
-            </CRow>
-
-            <CRow className="mb-3">
-            <CCol>
+            <CCol style={{ paddingRight: '10' }}>
               <CFormLabel>Primary Contact Email <span className="text-danger">*</span></CFormLabel>
               <CFormInput  required name="primaryContactEmail" onChange={handleInputChange} />
             </CCol>
-              <CCol>
+              <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>Secondary Contact Email </CFormLabel>
                 <CFormInput   name="secondaryContactEmail" onChange={handleInputChange} />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-            <CCol>
+            <CCol style={{ paddingRight: '10' }}>
               <CFormLabel>Address1 <span className="text-danger">*</span></CFormLabel>
               <CFormInput  required name="address1" onChange={handleInputChange} />
             </CCol>
-              <CCol>
+              <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>Address2 </CFormLabel>
                 <CFormInput   name="address2" onChange={handleInputChange} />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-              <CCol>
+              <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="city" onChange={handleInputChange} />
               </CCol>
-              <CCol>
+              <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="state" onChange={handleInputChange} />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-              <CCol>
+              <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>Country <span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="country" onChange={handleInputChange} />
               </CCol>
-              <CCol>
+              <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>Zip Code <span className="text-danger">*</span></CFormLabel>
                 <CFormInput  required name="zipcode" onChange={handleInputChange} />
               </CCol>
