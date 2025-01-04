@@ -187,13 +187,15 @@ setSelectedRows(new Set()); // This will unselect all rows
   ),
     deviceType: (item) => <td className="fw-bold">{item.deviceType}</td>,
     status: (item) => (
-      <td className="fs-6">
-        <CBadge textBgColor={deviceBadge(item.status)}>{item.status}</CBadge>
+      <td className="fs-6 ">
+        <CBadge className="fw-normal" textBgColor={deviceBadge(item.status)}>
+          {item.status}
+        </CBadge>
       </td>
-    ),
+    ),    
     studyStatus:(item)=>(
       <td className="fs-6">
-      <CBadge textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+      <CBadge  className="fw-normal" textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
     </td>
     ),
     action: (item) => {
@@ -225,20 +227,20 @@ const handleDelete = async() => {
   // Convert Set of selected IDs to an array
   const idsToDelete = Array.from(selectedRows);
   const filters = {
-    currentPage: 1, // Example page
-    itemsPerPage: 10, // Example items per page
-    deviceType: '', // Replace with actual device type
-    manufactureDateRange: null, // Example date range
-    studyStatus: '', // Example status
-    deviceStatus: '', // Example status
-    createdDateRange: null, // Example date range
-    servicedueDateRange: null, // Example date range
-    searchName: '' // Example search name
+    currentPage: 1, 
+    itemsPerPage: 10, 
+    deviceType: '', 
+    manufactureDateRange: null, 
+    studyStatus: '', 
+    deviceStatus: '', 
+    createdDateRange: null, 
+    servicedueDateRange: null, 
+    searchName: ''
   };
 
   // Fetch the devices with all parameters
   const devicesData = await Promise.all(idsToDelete.map(async (id) => {
-    const device = await getDevices(filters); // Pass all the parameters
+    const device = await getDevices(filters); 
     return device.resData.find(d => d.id === id);  // Find the device by id in the response
   }));  
   devicesData.forEach(item => {
@@ -300,11 +302,11 @@ const cancelDelete = () => {
   return (
     <>
       {renderToasts()}
-    <CCard className="rounded-content-card">
-      <CCardBody>
-        <div className="d-flex justify-content-between align-items-center mb-4">
+   <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
+           <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
+        <div className="d-flex justify-content-between align-items-center mb-3">
           {/* Title */}
-          <h2>Devices</h2>
+          <h4>Devices</h4>
 
           <div className="d-flex gap-2 align-items-center">
             <CInputGroup style={{ maxWidth: '250px' }}>
@@ -341,7 +343,7 @@ const cancelDelete = () => {
              {userRole === 'super_admin' && (
               <CButton
                 color="primary"
-                className="d-flex align-items-center justify-content-center gap-1 "
+                className="d-flex align-items-center justify-content-center gap-1 text-white"
                 style={{ width: '180px' }}
                 onClick={() => handleAssignDevice(Array.from(selectedRows),true)} // Pass selected rows as an array
               >
@@ -399,6 +401,7 @@ const cancelDelete = () => {
           refresh={refresh}
           scopedColumns={scopedColumns}
           keys={keys}
+          nonSortableColumns={['select','qrCode','action']}
         />
               <DeleteModal
         isVisible={deleteModalVisible}

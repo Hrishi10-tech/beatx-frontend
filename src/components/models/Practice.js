@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react'
 import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
-import { getPractice, addPractice } from 'src/service/admin.js'
+import { getPractice, addPractice ,getCountries} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
+import { getZipCodeDetails } from '../../service/admin';
 
 const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCreated}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
+  const[countriesOptions,setCountriesOptions]=useState([])
   const { showToast, renderToasts } = useToast();
   const initialFormData={
     name:'',
@@ -23,11 +25,13 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
     state:'',
     city:'',
     country:'',
-    zipcode:'',
+    zipcode:null,
     practiceId:null,
     practiceName:'',
-    isAddingPractice:false
+    isAddingPractice:false,
+    isoCode:''
   }
+
   const [formData, setFormData] = useState(initialFormData)
 
   const fetchPractices = async () => {
@@ -38,8 +42,37 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
     ])
   }
 
+  const fetchCountries = async () => {
+    const response = await getCountries()
+    setCountriesOptions([
+      ...response.map(practice => ({ label: practice.name, value: practice.name ,isoCode:practice.isoCode}))
+    ])
+  }
+
+  const handleZipChange = async () => {
+    const { isoCode, zipcode } = formData;
+
+    if (country && zipcode && isoCode) {
+      try {
+        const response = await getZipCodeDetails(zipcode,isoCode)
+        const { state, city } = response;
+        setFormData((prev) => ({ ...prev, state, city }));
+      } catch (error) {
+      // Check if the error response has a message and show it as a toast
+      if (error.response && error.response.data && error.response.data.message) {
+        showToast(error.response.data.message); // Show error message from response
+      } else {
+        toast.error('An error occurred while fetching location details.');
+      }
+        setFormData((prev) => ({ ...prev, state: '', city: '',zipcode:null }));
+      }
+    }
+  };
+
+
   useEffect(() => {
     fetchPractices()
+    fetchCountries()
   }, [])
 
 
@@ -96,7 +129,7 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
   return (
     <>
       {renderToasts()}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New Practice</h5>
         </CModalHeader>
@@ -122,6 +155,14 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
         }}
         placeholder="Select Location"
         isSearchable
+        getOptionLabel={(e) => (
+          // Check if the label is 'Add Practice' and apply custom styling
+          e.value === 'addPractice' ? (
+            <strong>{e.label}</strong>  // Make 'Add Practice' bold
+          ) : (
+            e.label
+          )
+        )}
       />
               </CCol>
             </CRow>
@@ -254,25 +295,45 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
 
             <CRow className="mb-3">
               <CCol style={{ paddingRight: '10' }}>
-                <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="city" onChange={handleInputChange} />
+                {/* <CFormLabel>Country <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="country" onChange={handleInputChange} /> */}
+
+                <CFormLabel> 
+                Country <span className="text-danger">*</span>
+                </CFormLabel>
+                    <Select
+        id="country"
+        options= {countriesOptions.map(option => ({
+          value: option.value,
+          label: option.label,
+          isoCode:option.isoCode
+        }))}
+        onChange={(selectedOption) => {
+            setFormData({ ...formData, country: selectedOption.value, isoCode: selectedOption.isoCode });
+        }}
+        placeholder="Select Location"
+        isSearchable
+      />
+
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
-                <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="state" onChange={handleInputChange} />
+                <CFormLabel>Zip Code <span className="text-danger">*</span></CFormLabel>
+                <CFormInput  required name="zipcode" onChange={handleInputChange} onBlur={handleZipChange}  />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
               <CCol style={{ paddingRight: '10' }}>
-                <CFormLabel>Country <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="country" onChange={handleInputChange} />
+                <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="city" onChange={handleInputChange} value={formData.city} key={formData.city}/>
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
-                <CFormLabel>Zip Code <span className="text-danger">*</span></CFormLabel>
-                <CFormInput  required name="zipcode" onChange={handleInputChange} />
+                <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="state" onChange={handleInputChange} value={formData.state} key={formData.state} />
               </CCol>
             </CRow>
+
+           
           </CForm>
         </CModalBody>
         <CModalFooter className="d-flex justify-content-between">

@@ -223,3 +223,13 @@ export const editMonitoringCenterLocation = async (payload) => {
   const response = await apiClient.put('/admin/monitoring-center-location/edit', updatedPayload);
   return response
 }
+
+export const getZipCodeDetails = async (zipCode,countryCode) => {
+  const response = await apiClient.get(`/doctor/zip-code-details/${zipCode}/${countryCode}`)
+  return response.data
+}
+
+export const getCountries = async () => {
+  const response = await apiClient.get(`/doctor/countries`)
+  return response.data
+}

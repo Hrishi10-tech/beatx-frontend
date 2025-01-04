@@ -56,20 +56,31 @@ body {
 }
 
 .sidebar-nav .nav-link {
-  color: black; // Default nav link text color
-  background-color: white; // Default background color
-  transition: color 0.15s, background-color 0.15s;
-  
+  display: flex;
+  align-items: center; /* Align icon and text vertically */
+  gap: 0.5rem; /* Add spacing between icon and text */
+  color: black; /* Default text color */
+  background-color: white; /* Default background color */
+  border-radius: 1.5rem !important; 
+  transition: color 0.15s, background-color 0.15s; /* Smooth transition */
+  border: 2px solid #3399FF; // Add a blue border
+  margin-bottom: 10px;
   .nav-icon {
     color: black; // Default icon color
     transition: color 0.15s;
   }
 }
 
+.nav-icon svg {
+  stroke-width: 1.5; /* Adjust for desired thickness */
+}
+
 .sidebar-nav .nav-link:hover {
   color: white;
   background-color:#3399FF; // Blue background on hover
-  
+  border-radius: 1.5rem; 
+  border: 2px solid #3399FF; // Add a blue border
+  margin-bottom: 10px;
   .nav-icon {
     color: white; // Icon color on hover
   }
@@ -78,11 +89,13 @@ body {
 .sidebar-nav .nav-link.active {
   color: white !important; // White text color when active
   background-color:#3399FF !important; // Blue background when active
-  
+  border-radius: 1.5rem !important; 
+  margin-bottom: 10px;
   .nav-icon {
     color: white !important; // White icon color when active
   }
 }
+
 
 .rounded-content-card {
   border-radius: 17px; /* Extra rounded corners */
@@ -97,9 +110,11 @@ body {
 }
 
 .rounded-sidebar-card {
-  border-radius: 20px; /* Adjust for desired roundness */
+  border-radius: 50px; /* Adjust for desired roundness */
   overflow: hidden; /* Ensure content stays within rounded edges */
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Optional shadow for depth */
+  margin-top: 20px;
+  margin-bottom: 20px;
 }
 
 
