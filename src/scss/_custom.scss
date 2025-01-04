@@ -7,22 +7,55 @@
 
   .table-container {
     max-width: 100%;
-    overflow-x: auto;
-    margin-bottom: 1rem;
+  overflow-x: auto; /* Only horizontal scrolling is allowed */
+  overflow-y: hidden;
+  margin-bottom: 50px; /* Add space for pagination controls */
+}
+.pagination-container {
+  position: fixed; /* Fix the pagination to the bottom */
+  bottom: 0; /* Position at the bottom of the viewport */
+  left: auto;
+  width: 78%; /* Make the pagination container full width */ /* Optional: add background to the pagination container */
+  padding: 10px 20px; /* Optional: padding for spacing */
+  // padding-top: 5px;
+  z-index: 9999; /* Make sure the pagination is always on top */
+}
+.CPagination {
+  display: flex;
+  justify-content: flex-end;
 }
 
+
+// /* Hide the scrollbar */
+// .table-container::-webkit-scrollbar {
+//   width: 0px;
+//   height: 0px;
+// }
+
+// /* Optional: For smooth scrolling */
+// .table-container {
+//   -ms-overflow-style: none; /* For Internet Explorer */
+//   scrollbar-width: none; /* For Firefox */
+// }
+
 .csmart-table thead th {
-    width: 150px; /* Set your desired width for columns */
+  height: 35px; /* Reduce header height */
+  padding: 9.5px 13px; /* Adjust padding for a smaller header */
+  font-size: 14px; /* Optional: Reduce font size */
+  text-align: center; /* Optional: Center text */
 }
 
 .csmart-table tbody tr {
-    height: 50px; /* Set your desired height for rows */
+    height: 35px; /* Set your desired height for rows */
 }
 
 .csmart-table tbody td {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    padding: 9.5px 13px; /* Adjust padding for shorter rows */
+    font-size: 14px; /* Optional: Reduce font size for smaller text */
+    text-align: center; /* Optional: Center text */
 }
 
 .table-header th {
@@ -30,6 +63,7 @@
     overflow: hidden;    /* Hide overflow */
     text-overflow: ellipsis; /* Add ellipsis for overflowed text */
     color: gray;
+    background-color:	#F5F5F5
 }
 
 .toast-top-end {

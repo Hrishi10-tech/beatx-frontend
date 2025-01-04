@@ -135,7 +135,7 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
   return (
     <>
       {renderToasts()}
-      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md">
+      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md"  backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Edit User</h5>
         </CModalHeader>

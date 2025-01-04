@@ -4,7 +4,7 @@
     const EditModal = ({ isVisible, onClose, confirmEdit, cancelEdit,text }) => {
     return (
         <>
-        <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
+        <CModal visible={isVisible} onClose={onClose} alignment="center" size="md"  backdrop="static">
         <CModalHeader>Confirm Edit</CModalHeader>
             <CModalBody>
            {text}

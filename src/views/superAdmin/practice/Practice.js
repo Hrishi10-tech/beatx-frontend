@@ -12,6 +12,7 @@ import DeleteModal from '../../../components/models/Delete'
 import useToast from 'src/utils/toast.js';
 import { searchConfig } from '../../../utils/tableFilter'
 import _ from 'lodash';
+import moment from 'moment';
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
@@ -105,14 +106,22 @@ action: (item) => {
                />
       </td>
   );
+},
+createdDate: (item) => {
+  const formattedDate = moment(item.createdDate).format('MM/DD/YYYY HH:mm:ss');
+  return <td>{formattedDate}</td>;
+},
+updatedDate: (item) => {
+  const formattedDate = moment(item.updatedDate).format('MM/DD/YYYY HH:mm:ss');
+  return <td>{formattedDate}</td>;
 }
 }
   return (
-    <CCard className="rounded-content-card">
-      <CCardBody>
-        <div className="d-flex justify-content-between align-items-center mb-4">
+      <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
+         <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
+        <div className="d-flex justify-content-between align-items-center mb-3">
           {/* Title */}
-          <h2>Practice</h2>
+          <h4>Practice</h4>
     
           <div className="d-flex gap-2 align-items-center">
             <CInputGroup style={{ maxWidth: '250px' }}>
@@ -129,7 +138,7 @@ action: (item) => {
   >
               <CIcon icon={cilFilter} /> Filters
             </CButton>
-            <CButton color="primary" className="d-flex align-items-center gap-1" onClick={() => setPracticeModalVisible(true)} >
+            <CButton color="primary" className="d-flex align-items-center gap-1 text-white" onClick={() => setPracticeModalVisible(true)} >
         <CIcon icon={cilPlus} /> Create
       </CButton>
       {renderToasts()}
@@ -137,7 +146,7 @@ action: (item) => {
         </div>
 
         {/* Table */}
-        <CustomTable apiFunction={getPracticeList} columns={practiceColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys} />
+        <CustomTable apiFunction={getPracticeList} columns={practiceColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys}  nonSortableColumns={[ 'action']} />
 
         <EditPracticeModal
         isVisible={ShowEditModal}

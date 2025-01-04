@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol,CFormLabel } from '@coreui/react-pro'
-import { getMonitoringCenter, addMonitoringCenter } from 'src/service/admin.js'
+import { getMonitoringCenter, addMonitoringCenter,getCountries,getZipCodeDetails } from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
@@ -9,6 +9,7 @@ import Select from 'react-select';
 const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated}) => {
   const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
   const { showToast, renderToasts } = useToast();
+    const[countriesOptions,setCountriesOptions]=useState([])
   const initialFormData={
     name:'',
     phone:'',
@@ -23,10 +24,11 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
     state:'',
     city:'',
     country:'',
-    zipcode:'',
+    zipcode:null,
     monitoringCenterId:null,
     monitoringCenterName:'',
-    isAddingMonitoringCenter:false
+    isAddingMonitoringCenter:false,
+    isoCode:''
   }
   const [formData, setFormData] = useState(initialFormData)
 
@@ -38,14 +40,43 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
     ])
   }
 
+  const fetchCountries = async () => {
+      const response = await getCountries()
+      setCountriesOptions([
+        ...response.map(practice => ({ label: practice.name, value: practice.name ,isoCode:practice.isoCode}))
+      ])
+    }
+    
+
   useEffect(() => {
     fetchMonitoringCenter()
+    fetchCountries()
   }, [])
 
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
+
+   const handleZipChange = async () => {
+      const { isoCode, zipcode } = formData;
+  
+      if (country && zipcode && isoCode) {
+        try {
+          const response = await getZipCodeDetails(zipcode,isoCode)
+          const { state, city } = response;
+          setFormData((prev) => ({ ...prev, state, city }));
+        } catch (error) {
+        // Check if the error response has a message and show it as a toast
+        if (error.response && error.response.data && error.response.data.message) {
+          showToast(error.response.data.message); // Show error message from response
+        } else {
+          toast.error('An error occurred while fetching location details.');
+        }
+          setFormData((prev) => ({ ...prev, state: '', city: '',zipcode:null }));
+        }
+      }
+    };
 
   const validateFields = () => {
     const requiredFields = ['name', 'phone', 'primaryContactPhone', 'primaryContactName', 'primaryContactEmail', 'address1', 'state','country','city','zipcode']
@@ -125,6 +156,14 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
         }}
         placeholder="Select Location"
         isSearchable
+        getOptionLabel={(e) => (
+          // Check if the label is 'Add Practice' and apply custom styling
+          e.value === 'addMonitoringCenter' ? (
+            <strong>{e.label}</strong>  // Make 'Add Practice' bold
+          ) : (
+            e.label
+          )
+        )}
       />
               </CCol>
             </CRow>
@@ -256,25 +295,47 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
 
             <CRow className="mb-3">
               <CCol style={{ paddingRight: '10' }}>
-                <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="city" onChange={handleInputChange} />
+                {/* <CFormLabel>Country <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="country" onChange={handleInputChange} /> */}
+
+                <CFormLabel> 
+                Country <span className="text-danger">*</span>
+                </CFormLabel>
+                    <Select
+        id="country"
+        options= {countriesOptions.map(option => ({
+          value: option.value,
+          label: option.label,
+          isoCode:option.isoCode
+        }))}
+        onChange={(selectedOption) => {
+            setFormData({ ...formData, country: selectedOption.value, isoCode: selectedOption.isoCode });
+        }}
+        placeholder="Select Location"
+        isSearchable
+      />
+
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
-                <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="state" onChange={handleInputChange} />
+                <CFormLabel>Zip Code <span className="text-danger">*</span></CFormLabel>
+                <CFormInput  required name="zipcode" onChange={handleInputChange} onBlur={handleZipChange}   />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
               <CCol style={{ paddingRight: '10' }}>
-                <CFormLabel>Country <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="country" onChange={handleInputChange} />
+                <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="city" onChange={handleInputChange} value={formData.city} key={formData.city}/>
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
-                <CFormLabel>Zip Code <span className="text-danger">*</span></CFormLabel>
-                <CFormInput  required name="zipcode" onChange={handleInputChange} />
+                <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="state" onChange={handleInputChange} value={formData.state} key={formData.state} />
               </CCol>
             </CRow>
+
+           
+
+            
           </CForm>
         </CModalBody>
         <CModalFooter className="d-flex justify-content-between">
