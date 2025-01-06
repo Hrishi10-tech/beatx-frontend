@@ -64,7 +64,7 @@ useEffect(() => {
           <CCol className="text-end">
             <span
               onClick={() => onFilterChange({ userType: '', isUserTypeChecked: false,practice:'',monitoring:'',isPracticeChecked:false ,isMonitoringChecked:false})}
-              style={{ cursor: 'pointer', color: 'blue' }}
+              style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
             </span>
