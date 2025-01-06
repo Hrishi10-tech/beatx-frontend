@@ -76,7 +76,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
                   deviceStatus: '',
                 })
               }
-              style={{ cursor: 'pointer', color: 'blue' }}
+              style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
             </span>

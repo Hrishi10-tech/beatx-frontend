@@ -63,7 +63,7 @@ body {
   background-color: white; /* Default background color */
   border-radius: 1.5rem !important; 
   transition: color 0.15s, background-color 0.15s; /* Smooth transition */
-  border: 2px solid #3399FF; // Add a blue border
+  border: 2px solid #407bff; // Add a blue border
   margin-bottom: 10px;
   .nav-icon {
     color: black; // Default icon color
@@ -77,9 +77,9 @@ body {
 
 .sidebar-nav .nav-link:hover {
   color: white;
-  background-color:#3399FF; // Blue background on hover
+  background-color:#407bff; // Blue background on hover
   border-radius: 1.5rem; 
-  border: 2px solid #3399FF; // Add a blue border
+  border: 2px solid #407bff; // Add a blue border
   margin-bottom: 10px;
   .nav-icon {
     color: white; // Icon color on hover
@@ -88,7 +88,7 @@ body {
 
 .sidebar-nav .nav-link.active {
   color: white !important; // White text color when active
-  background-color:#3399FF !important; // Blue background when active
+  background-color:#407bff !important; // Blue background when active
   border-radius: 1.5rem !important; 
   margin-bottom: 10px;
   .nav-icon {

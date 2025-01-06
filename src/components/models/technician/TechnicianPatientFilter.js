@@ -83,7 +83,7 @@ const PatientFilterModal = ({ isVisible, onClose }) => {
               <CModalTitle style={{ fontWeight: 600 }}>Filter</CModalTitle>
             </CCol>
             <CCol className="text-end">
-              <span onClick={handleReset} style={{ cursor: 'pointer', color: 'blue' }}>
+              <span onClick={handleReset} style={{ cursor: 'pointer', color: '#407bff' }}>
                 Reset all
               </span>
             </CCol>

@@ -333,7 +333,7 @@ const cancelDelete = () => {
             {userRole === 'device_admin' && (
               <CButton
                 color="primary"
-                className="d-flex align-items-center justify-content-center gap-1 "
+                className="d-flex align-items-center justify-content-center gap-1 text-white"
                 style={{ width: '180px' }}
                 onClick={() => setUserModalVisible(true)}
               >
