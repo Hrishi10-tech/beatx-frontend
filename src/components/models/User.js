@@ -10,6 +10,7 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
 import { cilLockLocked,cilLockUnlocked,cilCheckCircle} from '@coreui/icons'
+import CreateModel from 'src/components/models/Create.js'
 
 const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const [userType, setUserType] = useState('')
@@ -21,6 +22,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
    const [passwordVisible, setPasswordVisible] = useState(false);
   const [PracticeModalVisible, setPracticeModalVisible] = useState(false)
   const [MonitoringCenterModalVisible, setMonitoringCenterModalVisible] = useState(false)
+   const [isModalVisible, setIsModalVisible] = useState(false);
   const initialFormData={
     roleId: null,
     practiceId: null,
@@ -110,10 +112,18 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
 
   
   const validateFields = () => {
-    const requiredFields = ['roleId', 'username', 'password', 'firstname', 'lastname', 'phone', 'contactEmail']
-    for (const field of requiredFields) {
+    const requiredFields = [
+      { field: 'roleId', displayName: 'User Type' },
+      { field: 'username', displayName: 'Username' },
+      { field: 'password', displayName: 'Password' },
+      { field: 'firstname', displayName: 'First Name' },
+      { field: 'lastname', displayName: 'Last Name' },
+      { field: 'phone', displayName: 'Phone' },
+      { field: 'contactEmail', displayName: 'Contact Email' },
+    ]
+    for (const { field, displayName } of requiredFields) {
       if (!formData[field]) {
-        alert(`${field} is required.`)
+        alert(`${displayName} is required.`)
         return false
       }
     }
@@ -134,17 +144,29 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const resetForm = () => {
     setFormData(initialFormData);  // Reset form data to initial values
   }
+  const cancelCreate = () => {
+    setIsModalVisible(false); // Close modal on cancel
+    // setFormData(initialFormData);
+  };
 
   const handleSubmit = async () => {
     if (!validateFields()) return
+    // Open confirmation modal
+    setIsModalVisible(true);
+  };
+
+  const confirmCreate = async () => {
+    if (!validateFields()) return
 
     try {
+      console.log(formData)
       const cleanedData = cleanFormData(formData);
       await addUsers(cleanedData)
       showToast('User created successfully');
       onUserCreated()  // Notify the parent component
       onClose()
       setFormData(initialFormData)
+      setIsModalVisible(false); 
     } catch (error) {
       if (error.response && error.response.data) {
         const errorData = error.response.data;
@@ -386,6 +408,13 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
       </CModal>
       {/* <AddPracticeModal isVisible={PracticeModalVisible} onClose={() => setPracticeModalVisible(false)}   fetchPracticesList={fetchPractices}/>
       <AddMonitoringCenterModal isVisible={MonitoringCenterModalVisible} onClose={() => setMonitoringCenterModalVisible(false)}/> */}
+      <CreateModel
+              isVisible={isModalVisible}
+              onClose={cancelCreate}
+              confirmCreate={confirmCreate}
+              cancelCreate={cancelCreate}
+              text='Are you sure you want to create the user?'
+            />
     </>
   )
 }

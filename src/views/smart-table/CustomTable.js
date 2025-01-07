@@ -151,8 +151,10 @@ const CustomTable = ({
       },
     },
   };
+  console.log(data)
 
   return (
+    <div className="table-wrapper">
     <div className="table-container">
       <CSmartTable
         items={data.slice(0, rowsToShow).map((item) => ({
@@ -171,36 +173,38 @@ const CustomTable = ({
           className: 'csmart-table table-header',
         }}
       />
-
-      <div className="pagination-container">
-        <CRow>
-          <CCol>
-            <div className="pagination-info">
-              {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
-                currentPage * itemsPerPage,
-                totalItems
-              )} of ${totalItems} items`}
-            </div>
-          </CCol>
-          <CCol>
-            <CPagination align="end">
-              <CPaginationItem
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-              >
-                Previous
-              </CPaginationItem>
-              <CPaginationItem
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-              >
-                Next
-              </CPaginationItem>
-            </CPagination>
-          </CCol>
-        </CRow>
-      </div>
     </div>
+  
+    {/* Pagination container */}
+    <div className="pagination-container">
+      <CRow className="pagination-row">
+        <CCol>
+          <div className="pagination-info">
+            {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
+              currentPage * itemsPerPage,
+              totalItems
+            )} of ${totalItems} items`}
+          </div>
+        </CCol>
+        <CCol className="pagination-buttons">
+          <CPagination align="end">
+            <CPaginationItem
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </CPaginationItem>
+            <CPaginationItem
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </CPaginationItem>
+          </CPagination>
+        </CCol>
+      </CRow>
+    </div>
+  </div>  
   );
 };
 

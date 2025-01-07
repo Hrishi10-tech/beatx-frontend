@@ -6,7 +6,7 @@ import practiceColumns from './_tableColumns'
 import { cilSearch, cilFilter, cilTrash, cilPlus,cilInfo,cilPencil } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import AddPracticeModal from 'src/components/models/Practice.js'
-import UserFilterModal from 'src/components/models/UserFilter.js'
+import PracticeFilterModal from 'src/components/models/PracticeFilter.js'
 import EditPracticeModal from '../../../components/models/EditPractice'
 import DeleteModal from '../../../components/models/Delete'
 import useToast from 'src/utils/toast.js';
@@ -17,7 +17,7 @@ import moment from 'moment';
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
   const [PracticeModalVisible, setPracticeModalVisible] = useState(false)
-  const [UserFiltermodalVisible, setUserFilterModalVisible] = useState(false)
+  const [practiceFiltermodalVisible, setPracticeFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('');
   const [refresh, setRefresh] = useState(Date.now());
   const [selectedRows, setSelectedRows] = useState(new Set());
@@ -54,7 +54,7 @@ const Dashboard = () => {
 
   const applyFilters = () => {
     setFilters(tempFilters); // Apply filters to table
-    setUserFilterModalVisible(false); // Close modal
+    setPracticeFilterModalVisible(false); // Close modal
   }
 
   // Handle when a new user is created
@@ -131,10 +131,10 @@ updatedDate: (item) => {
               <CFormInput placeholder="Search Name" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             <CButton color="light" className="d-flex align-items-center gap-1"
-//                onClick={() => {
-//     setTempFilters({}); // Initialize tempFilters with current filters
-//     setUserFilterModalVisible(true); // Open the modal
-//   }}
+               onClick={() => {
+    setTempFilters({}); // Initialize tempFilters with current filters
+    setPracticeFilterModalVisible(true); // Open the modal
+  }}
   >
               <CIcon icon={cilFilter} /> Filters
             </CButton>
@@ -157,6 +157,22 @@ updatedDate: (item) => {
       {/* Modal Component */}
 <AddPracticeModal isVisible={PracticeModalVisible} onClose={() => setPracticeModalVisible(false)}   fetchPracticesList={fetchPractices} onPracticeCreated={handlePracticeCreated}/>
 
+ {/* Filter Modal */}
+       <PracticeFilterModal
+        isVisible={practiceFiltermodalVisible}
+        // onClose={() => setPatientFilterModalVisible(false)}
+        onClose={() => {
+          setTempFilters({})
+          setPracticeFilterModalVisible(false)
+          applyFilters({})
+        }}
+        filters={tempFilters}
+        onFilterChange={handleFilterChange}
+        onSave={() => {
+          applyFilters(tempFilters); // Save and apply the selected filters
+          setPracticeFilterModalVisible(false); // Close the modal after saving
+        }}
+      />  
       </CCardBody>
     </CCard>
   )

@@ -4,26 +4,49 @@
     right: 20px;  /* Adjust this value to move it further from the right */
     z-index: 1050;  /* Ensure it sits above other elements */
   }
-
+  .table-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+  
   .table-container {
     max-width: 100%;
-  overflow-x: auto; /* Only horizontal scrolling is allowed */
-  overflow-y: hidden;
-  margin-bottom: 50px; /* Add space for pagination controls */
-}
-.pagination-container {
-  position: fixed; /* Fix the pagination to the bottom */
-  bottom: 0; /* Position at the bottom of the viewport */
-  left: auto;
-  width: 78%; /* Make the pagination container full width */ /* Optional: add background to the pagination container */
-  padding: 10px 20px; /* Optional: padding for spacing */
-  // padding-top: 5px;
-  z-index: 9999; /* Make sure the pagination is always on top */
-}
-.CPagination {
-  display: flex;
-  justify-content: flex-end;
-}
+    overflow-x: auto; /* Allow only horizontal scrolling */
+    overflow-y: hidden; /* Allow vertical scrolling */
+    margin-bottom: 10px; /* Space between table and pagination */
+    max-height: 480px; /* Limit the height for scrolling */
+  }
+  
+  .pagination-container {
+    width: 100%; /* Full width for pagination */
+    padding: 10px 20px; /* Padding for spacing */
+    // margin-top: 10px; /* Space between table and pagination */
+    display: flex;
+    justify-content: space-between; /* Space out the left and right sections */
+    z-index: 9999; /* Ensure the pagination is above other elements */
+  }
+  
+  .pagination-row {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+  
+  .pagination-info {
+    text-align: left; /* Align pagination info to the left */
+  }
+  
+  .pagination-buttons {
+    text-align: right; /* Align Previous/Next buttons to the right */
+  }
+  
+  .CPagination {
+    display: flex;
+    justify-content: flex-end; /* Align pagination buttons to the right */
+  }
+  
 
 
 // /* Hide the scrollbar */
@@ -40,7 +63,7 @@
 
 .csmart-table thead th {
   height: 35px; /* Reduce header height */
-  padding: 9.5px 13px; /* Adjust padding for a smaller header */
+  padding: 9px 13px; /* Adjust padding for a smaller header */
   font-size: 14px; /* Optional: Reduce font size */
   text-align: center; /* Optional: Center text */
 }
@@ -53,7 +76,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    padding: 9.5px 13px; /* Adjust padding for shorter rows */
+    padding: 9px 13px; /* Adjust padding for shorter rows */
     font-size: 14px; /* Optional: Reduce font size for smaller text */
     text-align: center; /* Optional: Center text */
 }

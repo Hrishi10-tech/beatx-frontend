@@ -41,7 +41,7 @@ const AppSidebar = () => {
         boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)', // Optional: add a box shadow
         // margin: '10px', // Add 10px margin on all sides
         borderRadius:'20px',
-        position: 'fixed',
+        // position: 'fixed',
         top: '10px', // Adjust for top margin
         left: '10px', // Adjust for left margin
         right: '10px', // Adjust for right margin

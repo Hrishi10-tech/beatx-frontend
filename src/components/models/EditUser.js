@@ -127,7 +127,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
 
   const cancelEdit = () => {
     setIsModalVisible(false); // Close modal on cancel
-    setFormData(initialFormData);
+    // setFormData(initialFormData);
   };
 
     const resetForm = () => {
@@ -237,7 +237,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
           </CForm>
         </CModalBody>
         <CModalFooter className="d-flex justify-content-between">
-          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={() => { onClose(); resetForm(); }}>
+          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={() => { onClose(); }}>
             Cancel
           </CButton>
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
