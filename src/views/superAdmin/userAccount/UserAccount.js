@@ -12,6 +12,8 @@ import DeleteModal from '../../../components/models/Delete'
 import useToast from 'src/utils/toast.js';
 import { searchConfig } from '../../../utils/tableFilter'
 import _ from 'lodash';
+import moment from 'moment';
+import { Info} from 'lucide-react'
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
@@ -115,10 +117,10 @@ const scopedColumns={
         <td>
             {tooltipContent ? (
                 <CTooltip content={<span dangerouslySetInnerHTML={{ __html: tooltipContent }} />} >
-                    <CIcon icon={cilInfo} size="lg" />
+                    <Info size={20} strokeWidth={1.5} style={{marginRight:'12px'}}/>
                 </CTooltip>
             ) : (
-                <CIcon icon={cilInfo} size="lg" />
+                <Info size={20} strokeWidth={1.5} style={{marginRight:'12px'}}/>
             )}
         </td>
     );
@@ -135,6 +137,16 @@ action: (item) => {
       </td>
   );
 },
+
+createdAt: (item) => {
+  const formattedDate = moment(item.createdAt).format('MM/DD/YYYY HH:mm:ss');
+  return <td>{formattedDate}</td>;
+},
+updatedAt: (item) => {
+  const formattedDate = moment(item.updatedAt).format('MM/DD/YYYY HH:mm:ss');
+  return <td>{formattedDate}</td>;
+}
+
 }
 
 const handleDelete = () => {
@@ -169,11 +181,11 @@ const cancelDelete = () => {
 
 
   return (
-    <CCard className="rounded-content-card">
-      <CCardBody className="animated-content">
-        <div className="d-flex justify-content-between align-items-center mb-4">
+    <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
+      <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
+        <div className="d-flex justify-content-between align-items-center mb-3">
           {/* Title */}
-          <h2>User Roles</h2>
+          <h4>User Roles</h4>
     
           <div className="d-flex gap-2 align-items-center">
             <CInputGroup style={{ maxWidth: '250px' }}>
@@ -191,7 +203,7 @@ const cancelDelete = () => {
   }}>
               <CIcon icon={cilFilter} /> Filters
             </CButton>
-            <CButton color="primary" className="d-flex align-items-center gap-1" onClick={() => setUserModalVisible(true)} >
+            <CButton color="primary" className="d-flex align-items-center gap-1 text-white" onClick={() => setUserModalVisible(true)} >
         <CIcon icon={cilPlus} /> Create
       </CButton>
       {renderToasts()}
@@ -199,7 +211,7 @@ const cancelDelete = () => {
         </div>
 
         {/* Table */}
-        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys} />
+        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys} nonSortableColumns={['select', 'action','info']} />
 
         
       {/* Modal Component */}

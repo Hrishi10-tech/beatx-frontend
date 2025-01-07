@@ -22,7 +22,7 @@ import {
 } from '@coreui/icons'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react-pro'
 import { Translation } from 'react-i18next'
-import { Activity } from 'lucide-react'
+import { Activity,UserCog,Hospital,HeartPulse } from 'lucide-react'
 
 // const superAdminNav = [
 //   {
@@ -477,7 +477,7 @@ export const getUserNav = (userRole) => [
           component: CNavItem,
           name: 'User Account',
           to: '/superAdmin/userAccount',
-          icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
+          icon:<UserCog size={20} strokeWidth={1.5} style={{marginRight:'12px'}}/>,
         },
         {
           component: CNavItem,
@@ -489,13 +489,13 @@ export const getUserNav = (userRole) => [
           component: CNavItem,
           name: 'Practice',
           to: '/superAdmin/Practice',
-          icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
+          icon: <Hospital size={20} strokeWidth={1.5} style={{marginRight:'12px'}}/>
         },
         {
           component: CNavItem,
           name: 'MonitoringCenter',
           to: '/superAdmin/MonitoringCenter',
-          icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
+          icon: <HeartPulse size={20} strokeWidth={1.5} style={{marginRight:'12px'}} />,
         }
       ]
     : []),

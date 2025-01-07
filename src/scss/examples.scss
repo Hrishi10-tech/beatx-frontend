@@ -85,7 +85,7 @@ $enable-deprecation-messages: false !default;
       margin: 1rem -1rem -1rem;
     }
 
-    @include media-breakpoint-up(sm) {
+    // @include media-breakpoint-up(sm) {
       .fixed-top,
       .sticky-top {
         margin: -1.5rem -1.5rem 1rem;
@@ -93,7 +93,7 @@ $enable-deprecation-messages: false !default;
       .fixed-bottom {
         margin: 1rem -1.5rem -1.5rem;
       }
-    }
+    // }
 
     // Pagination
     .pagination {

@@ -291,7 +291,7 @@ useEffect(() => {
   return (
     <>
       {renderToasts()}
-      <CModal visible={isVisible} onClose={handleModalClose} alignment="center" size="md">
+      <CModal visible={isVisible} onClose={handleModalClose} alignment="center" size="md"  backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Assign Device</h5>
         </CModalHeader>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect,useMemo } from 'react'
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel,CInputGroupText,CInputGroup } from '@coreui/react-pro'
 import { cilPlus } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation} from 'src/service/admin.js'
@@ -9,6 +9,8 @@ import AddMonitoringCenterModal from 'src/components/models/technician/Monitorin
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
+import { cilLockLocked,cilLockUnlocked,cilCheckCircle} from '@coreui/icons'
+import CreateModel from 'src/components/models/Create.js'
 
 const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const [userType, setUserType] = useState('')
@@ -17,8 +19,10 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
   const [monitoringCenterLocationOptions, setMonitoringCenterLocationOptions] = useState([])
   const { showToast, renderToasts } = useToast();
+   const [passwordVisible, setPasswordVisible] = useState(false);
   const [PracticeModalVisible, setPracticeModalVisible] = useState(false)
   const [MonitoringCenterModalVisible, setMonitoringCenterModalVisible] = useState(false)
+   const [isModalVisible, setIsModalVisible] = useState(false);
   const initialFormData={
     roleId: null,
     practiceId: null,
@@ -108,10 +112,18 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
 
   
   const validateFields = () => {
-    const requiredFields = ['roleId', 'username', 'password', 'firstname', 'lastname', 'phone', 'contactEmail']
-    for (const field of requiredFields) {
+    const requiredFields = [
+      { field: 'roleId', displayName: 'User Type' },
+      { field: 'username', displayName: 'Username' },
+      { field: 'password', displayName: 'Password' },
+      { field: 'firstname', displayName: 'First Name' },
+      { field: 'lastname', displayName: 'Last Name' },
+      { field: 'phone', displayName: 'Phone' },
+      { field: 'contactEmail', displayName: 'Contact Email' },
+    ]
+    for (const { field, displayName } of requiredFields) {
       if (!formData[field]) {
-        alert(`${field} is required.`)
+        alert(`${displayName} is required.`)
         return false
       }
     }
@@ -132,17 +144,29 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const resetForm = () => {
     setFormData(initialFormData);  // Reset form data to initial values
   }
+  const cancelCreate = () => {
+    setIsModalVisible(false); // Close modal on cancel
+    // setFormData(initialFormData);
+  };
 
   const handleSubmit = async () => {
     if (!validateFields()) return
+    // Open confirmation modal
+    setIsModalVisible(true);
+  };
+
+  const confirmCreate = async () => {
+    if (!validateFields()) return
 
     try {
+      console.log(formData)
       const cleanedData = cleanFormData(formData);
       await addUsers(cleanedData)
       showToast('User created successfully');
       onUserCreated()  // Notify the parent component
       onClose()
       setFormData(initialFormData)
+      setIsModalVisible(false); 
     } catch (error) {
       if (error.response && error.response.data) {
         const errorData = error.response.data;
@@ -173,7 +197,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         )
       } /> */}
       {renderToasts()}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New User</h5>
         </CModalHeader>
@@ -196,7 +220,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
             {(userType === 'Practice Admin' || userType === 'Physician' || userType === 'Physician Assistant') && (
               <>
                 <CRow className="mb-3">
-                  <CCol>
+                  <CCol style={{ paddingRight: '10' }}>
                     <CFormLabel>
                       Practice<span className="text-danger">*</span>
                     </CFormLabel>
@@ -221,7 +245,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                       <CIcon icon={cilPlus} />
                     </CButton>
                   </CCol> */}
-                  <CCol>
+                  <CCol style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                       Practice Locations<span className="text-danger">*</span>
                     </CFormLabel>
@@ -246,7 +270,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
             {(userType === 'Technician') && (
               <>
                 <CRow className="mb-3">
-                  <CCol>
+                  <CCol style={{ paddingRight: '10' }}>
                     <CFormLabel>
                       Monitoring Center<span className="text-danger">*</span>
                     </CFormLabel>
@@ -271,7 +295,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                        <CIcon icon={cilPlus} />
                     </CButton>
                   </CCol> */}
-                  <CCol>
+                  <CCol style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                       Monitoring Center Location<span className="text-danger">*</span>
                     </CFormLabel>
@@ -301,24 +325,24 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
             )}
 
             <CRow className="mb-3">
-              <CCol>
+              <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>First Name<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="firstname" onChange={handleInputChange} />
               </CCol>
-              <CCol>
+              <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>Last Name<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="lastname" onChange={handleInputChange} />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-            <CCol>
+            <CCol xs={6} style={{ paddingRight: '10' }}>
       <CFormLabel>
         Contact Number<span className="text-danger">*</span>
       </CFormLabel>
       <div style={{ display: 'flex', alignItems: 'center' }}>
       <PhoneInput
-                 country={'in'} // Default country set to India
+                //  country={'in'} // Default country set to India
                  name="phone"
                  value={formData.phone}
                  onChange={(value) => {
@@ -328,24 +352,46 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                  enableSearch={true} // Allows searching for country by name
                  preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
+                 className="PhoneInput"
              />
             </div>
     </CCol>
-              <CCol>
+              <CCol  xs={6} style={{ paddingLeft: '0' }}>
                 <CFormLabel>Email ID<span className="text-danger">*</span></CFormLabel>
                 <CFormInput type="email" required name="contactEmail" onChange={handleInputChange} value={formData.contactEmail}  />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-              <CCol>
+              <CCol  xs={6} style={{ paddingRight: '10' }}>
                 <CFormLabel>User Name<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="username" onChange={handleInputChange} value={formData.username} readOnly/>
               </CCol>
-              <CCol>
+              <CCol xs={6} style={{ paddingLeft: '0' }}>
                 <CFormLabel>Password<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="password" required name="password"
-                 onChange={handleInputChange} />
+                {/* <CFormInput type="password" required name="password"
+                 onChange={handleInputChange} /> */}
+                               <CInputGroup>
+    <CFormInput
+      type={passwordVisible ? "text" : "password"} // Toggle between text and password
+      placeholder="Password"
+      id="password"
+      name='password'
+      value={formData.password}
+      onChange={handleInputChange} // Update password state
+    />
+    <CInputGroupText
+      onClick={() => setPasswordVisible(prev => !prev)} // Toggle visibility state
+      style={{ cursor: 'pointer' }}
+    >
+      {passwordVisible ? (
+        <CIcon icon={cilLockUnlocked} /> // Change to an unlocked lock icon
+      ) : (
+        <CIcon icon={cilLockLocked} /> // Change to a locked lock icon
+      )}
+    </CInputGroupText>
+  </CInputGroup>
+                          
               </CCol>
             </CRow>
           </CForm>
@@ -362,6 +408,13 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
       </CModal>
       {/* <AddPracticeModal isVisible={PracticeModalVisible} onClose={() => setPracticeModalVisible(false)}   fetchPracticesList={fetchPractices}/>
       <AddMonitoringCenterModal isVisible={MonitoringCenterModalVisible} onClose={() => setMonitoringCenterModalVisible(false)}/> */}
+      <CreateModel
+              isVisible={isModalVisible}
+              onClose={cancelCreate}
+              confirmCreate={confirmCreate}
+              cancelCreate={cancelCreate}
+              text='Are you sure you want to create the user?'
+            />
     </>
   )
 }

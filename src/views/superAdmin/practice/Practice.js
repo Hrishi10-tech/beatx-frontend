@@ -6,17 +6,18 @@ import practiceColumns from './_tableColumns'
 import { cilSearch, cilFilter, cilTrash, cilPlus,cilInfo,cilPencil } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import AddPracticeModal from 'src/components/models/Practice.js'
-import UserFilterModal from 'src/components/models/UserFilter.js'
+import PracticeFilterModal from 'src/components/models/PracticeFilter.js'
 import EditPracticeModal from '../../../components/models/EditPractice'
 import DeleteModal from '../../../components/models/Delete'
 import useToast from 'src/utils/toast.js';
 import { searchConfig } from '../../../utils/tableFilter'
 import _ from 'lodash';
+import moment from 'moment';
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
   const [PracticeModalVisible, setPracticeModalVisible] = useState(false)
-  const [UserFiltermodalVisible, setUserFilterModalVisible] = useState(false)
+  const [practiceFiltermodalVisible, setPracticeFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('');
   const [refresh, setRefresh] = useState(Date.now());
   const [selectedRows, setSelectedRows] = useState(new Set());
@@ -53,7 +54,7 @@ const Dashboard = () => {
 
   const applyFilters = () => {
     setFilters(tempFilters); // Apply filters to table
-    setUserFilterModalVisible(false); // Close modal
+    setPracticeFilterModalVisible(false); // Close modal
   }
 
   // Handle when a new user is created
@@ -105,14 +106,22 @@ action: (item) => {
                />
       </td>
   );
+},
+createdDate: (item) => {
+  const formattedDate = moment(item.createdDate).format('MM/DD/YYYY HH:mm:ss');
+  return <td>{formattedDate}</td>;
+},
+updatedDate: (item) => {
+  const formattedDate = moment(item.updatedDate).format('MM/DD/YYYY HH:mm:ss');
+  return <td>{formattedDate}</td>;
 }
 }
   return (
-    <CCard className="rounded-content-card">
-      <CCardBody>
-        <div className="d-flex justify-content-between align-items-center mb-4">
+      <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
+         <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
+        <div className="d-flex justify-content-between align-items-center mb-3">
           {/* Title */}
-          <h2>Practice</h2>
+          <h4>Practice</h4>
     
           <div className="d-flex gap-2 align-items-center">
             <CInputGroup style={{ maxWidth: '250px' }}>
@@ -122,14 +131,14 @@ action: (item) => {
               <CFormInput placeholder="Search Name" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             <CButton color="light" className="d-flex align-items-center gap-1"
-//                onClick={() => {
-//     setTempFilters({}); // Initialize tempFilters with current filters
-//     setUserFilterModalVisible(true); // Open the modal
-//   }}
+               onClick={() => {
+    setTempFilters({}); // Initialize tempFilters with current filters
+    setPracticeFilterModalVisible(true); // Open the modal
+  }}
   >
               <CIcon icon={cilFilter} /> Filters
             </CButton>
-            <CButton color="primary" className="d-flex align-items-center gap-1" onClick={() => setPracticeModalVisible(true)} >
+            <CButton color="primary" className="d-flex align-items-center gap-1 text-white" onClick={() => setPracticeModalVisible(true)} >
         <CIcon icon={cilPlus} /> Create
       </CButton>
       {renderToasts()}
@@ -137,7 +146,7 @@ action: (item) => {
         </div>
 
         {/* Table */}
-        <CustomTable apiFunction={getPracticeList} columns={practiceColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys} />
+        <CustomTable apiFunction={getPracticeList} columns={practiceColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys}  nonSortableColumns={[ 'action']} />
 
         <EditPracticeModal
         isVisible={ShowEditModal}
@@ -148,6 +157,22 @@ action: (item) => {
       {/* Modal Component */}
 <AddPracticeModal isVisible={PracticeModalVisible} onClose={() => setPracticeModalVisible(false)}   fetchPracticesList={fetchPractices} onPracticeCreated={handlePracticeCreated}/>
 
+ {/* Filter Modal */}
+       <PracticeFilterModal
+        isVisible={practiceFiltermodalVisible}
+        // onClose={() => setPatientFilterModalVisible(false)}
+        onClose={() => {
+          setTempFilters({})
+          setPracticeFilterModalVisible(false)
+          applyFilters({})
+        }}
+        filters={tempFilters}
+        onFilterChange={handleFilterChange}
+        onSave={() => {
+          applyFilters(tempFilters); // Save and apply the selected filters
+          setPracticeFilterModalVisible(false); // Close the modal after saving
+        }}
+      />  
       </CCardBody>
     </CCard>
   )

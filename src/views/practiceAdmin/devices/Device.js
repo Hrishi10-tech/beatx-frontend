@@ -44,9 +44,12 @@ const Dashboard = () => {
     setFilters(tempFilters); // Apply filters to table
     setPracticeDeviceFilterModalVisible(false); // Close modal
   }
+
   const deviceBadge = (status) => {
     switch (status) {
       case 'Assigned - Active':
+        return 'success'
+        case 'Assigned':
         return 'success'
       case 'Un-Assigned - In-active':
         return 'danger'
@@ -81,12 +84,12 @@ const scopedColumns={
     device: (item) => <td className="fw-bold">{item.device}</td>,
     status: (item) => (
         <td className="fs-6">
-          <CBadge textBgColor={deviceBadge(item.status)}>{item.status}</CBadge>
+          <CBadge  className="fw-normal" textBgColor={deviceBadge(item.status)}>{item.status}</CBadge>
         </td>
       ),
       studyStatus:(item)=>(
         <td className="fs-6">
-        <CBadge textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+        <CBadge className="fw-normal"  textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
       </td>
       ),
       qrCode: (item) => (
@@ -102,9 +105,9 @@ const scopedColumns={
 }
 
   return (
-    <CCard className="rounded-content-card">
-      <CCardBody className="animated-content">
-        <div className="d-flex justify-content-between align-items-center mb-4">
+  <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
+               <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
+          <div className="d-flex justify-content-between align-items-center mb-3">
           {/* Title */}
           <h2>Devices</h2>
     
@@ -132,7 +135,7 @@ const scopedColumns={
       />
 
         {/* Table */}
-        <CustomTable apiFunction={getDevices} columns={deviceColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} refresh={refresh} />
+        <CustomTable apiFunction={getDevices} columns={deviceColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} refresh={refresh}  nonSortableColumns={['qrCode']} />
 
        {/* Filter Modal */}
        <PracticeDeviceFilterModal

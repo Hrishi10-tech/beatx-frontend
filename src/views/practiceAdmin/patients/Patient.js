@@ -9,6 +9,7 @@ import PatientFilterModal from 'src/components/models/PatientFilter.js'
 import useToast from 'src/utils/toast.js';
 import { searchConfig } from '../../../utils/tableFilter'
 import _ from 'lodash';
+import moment from 'moment';
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
@@ -40,9 +41,12 @@ const Dashboard = () => {
     setFilters(tempFilters); // Apply filters to table
     setPatientFilterModalVisible(false); // Close modal
   }
+
   const deviceBadge = (status) => {
     switch (status) {
       case 'Assigned - Active':
+        return 'success'
+        case 'Assigned':
         return 'success'
       case 'Un-Assigned - In-active':
         return 'danger'
@@ -86,20 +90,28 @@ const scopedColumns={
   ),
     deviceStatus: (item) => (
         <td className="fs-6">
-          <CBadge textBgColor={deviceBadge(item.deviceStatus)}>{item.deviceStatus}</CBadge>
+          <CBadge className="fw-normal" textBgColor={deviceBadge(item.deviceStatus)}>{item.deviceStatus}</CBadge>
         </td>
       ),
       studyStatus:(item)=>(
         <td className="fs-6">
-        <CBadge textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+        <CBadge  className="fw-normal" textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
       </td>
-      )
+      ),
+      createdAt: (item) => {
+        const formattedDate = moment(item.createdAt).format('MM/DD/YYYY HH:mm:ss');
+        return <td>{formattedDate}</td>;
+      },
+      updatedAt: (item) => {
+        const formattedDate = moment(item.updatedAt).format('MM/DD/YYYY HH:mm:ss');
+        return <td>{formattedDate}</td>;
+      }
 }
 
   return (
-    <CCard className="rounded-content-card">
-      <CCardBody className="animated-content">
-        <div className="d-flex justify-content-between align-items-center mb-4">
+   <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
+                <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
+           <div className="d-flex justify-content-between align-items-center mb-3">
           {/* Title */}
           <h2>Patients</h2>
     

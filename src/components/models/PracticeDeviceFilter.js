@@ -69,7 +69,7 @@ useEffect(() => {
               setDeviceStatus('')
               setStudyStatus('')
             }}
-              style={{ cursor: 'pointer', color: 'blue' }}
+              style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
             </span>

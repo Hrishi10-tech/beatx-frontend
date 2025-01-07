@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CSmartTable, CPagination, CPaginationItem } from '@coreui/react-pro';
+import { CSmartTable, CPagination, CPaginationItem, CRow, CCol } from '@coreui/react-pro';
 import { motion } from 'framer-motion';
 import { searchFilter } from '../../utils/tableFilter';
 
@@ -13,12 +13,14 @@ const CustomTable = ({
   pagination = { currentPage: 1, itemsPerPage: 10 },
   refresh,
   scopedColumns = {},
+  nonSortableColumns = [], 
 }) => {
   const [data, setData] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
   const [currentPage, setCurrentPage] = useState(pagination.currentPage);
   const [itemsPerPage] = useState(pagination.itemsPerPage);
   const [rowsToShow, setRowsToShow] = useState(0); // Number of rows to show
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' }); // Track sorting state
 
   const fetchData = async () => {
     try {
@@ -61,8 +63,27 @@ const CustomTable = ({
     }
   };
 
-  const filteredData = searchFilter(data, searchQuery, keys);
+  // const filteredData = searchFilter(data, searchQuery, keys);
 
+  // Sorting logic
+  const handleSort = (columnKey) => {
+    const direction =
+      sortConfig.key === columnKey && sortConfig.direction === 'asc'
+        ? 'desc'
+        : 'asc';
+    setSortConfig({ key: columnKey, direction });
+
+    // Sort the data based on the selected column and direction
+    const sortedData = [...data].sort((a, b) => {
+      const aValue = a[columnKey];
+      const bValue = b[columnKey];
+      if (aValue < bValue) return direction === 'asc' ? -1 : 1;
+      if (aValue > bValue) return direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+    // const sortedData = direction === 'asc' ? [...data] : [...data].reverse();
+    setData(sortedData);
+  };
   const updatedColumns = columns.map((col) => {
     if (col.subColumns) {
       return {
@@ -87,23 +108,53 @@ const CustomTable = ({
         ),
       };
     }
-    return col;
+  
+    const isSortable = !nonSortableColumns.includes(col.key); // Check non-sortable columns
+    const isSorted = sortConfig.key === col.key;
+    let sortDirection = '';
+    if (isSorted) {
+      sortDirection = sortConfig.direction === 'asc' ? ' ↑' : ' ↓';
+    } else if (!sortConfig.key) {
+      // Default symbol when no sorting is applied
+      sortDirection = ' ↑';
+    }
+  
+    return {
+      ...col,
+      label: isSortable ? (
+        <span
+          onClick={() => handleSort(col.key)}
+          style={{
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            userSelect: 'none',
+          }}
+        >
+          {col.label}
+          {sortDirection && <span style={{ marginLeft: '5px' }}>{sortDirection}</span>}
+        </span>
+      ) : (
+        col.label
+      ),
+    };
   });
 
-  // Animation Variants
+  // Row Animation Variants
   const rowVariants = {
-    hidden: { opacity: 0, y: 20 },
+    hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      y: 0,
       transition: {
         duration: 0.5, // Duration for each row animation
         ease: 'easeInOut',
       },
     },
   };
+  console.log(data)
 
   return (
+    <div className="table-wrapper">
     <div className="table-container">
       <CSmartTable
         items={data.slice(0, rowsToShow).map((item) => ({
@@ -111,6 +162,9 @@ const CustomTable = ({
           _props: {
             component: motion.tr, // Use motion.tr for row animation
             variants: rowVariants,
+            initial: 'hidden',
+            animate: 'visible',
+            exit: 'hidden',
           },
         }))}
         columns={updatedColumns}
@@ -119,31 +173,38 @@ const CustomTable = ({
           className: 'csmart-table table-header',
         }}
       />
-
-      <div className="pagination-container d-flex align-items-center justify-content-between mt-3">
-        <div className="pagination-info">
-          {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
-            currentPage * itemsPerPage,
-            totalItems,
-          )} of ${totalItems} items`}
-        </div>
-
-        <CPagination align="end">
-          <CPaginationItem
-            onClick={() => handlePageChange(currentPage - 1)}
-            disabled={currentPage === 1}
-          >
-            Previous
-          </CPaginationItem>
-          <CPaginationItem
-            onClick={() => handlePageChange(currentPage + 1)}
-            disabled={currentPage === totalPages}
-          >
-            Next
-          </CPaginationItem>
-        </CPagination>
-      </div>
     </div>
+  
+    {/* Pagination container */}
+    <div className="pagination-container">
+      <CRow className="pagination-row">
+        <CCol>
+          <div className="pagination-info">
+            {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
+              currentPage * itemsPerPage,
+              totalItems
+            )} of ${totalItems} items`}
+          </div>
+        </CCol>
+        <CCol className="pagination-buttons">
+          <CPagination align="end">
+            <CPaginationItem
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </CPaginationItem>
+            <CPaginationItem
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </CPaginationItem>
+          </CPagination>
+        </CCol>
+      </CRow>
+    </div>
+  </div>  
   );
 };
 

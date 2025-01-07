@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from 'react'
 import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
-import { getPractice, addPractice } from 'src/service/admin.js'
+import { getPractice, addPractice ,getCountries} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
+import { getZipCodeDetails } from '../../service/admin';
+import CreateModel from 'src/components/models/Create.js'
 
 const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCreated}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
+  const[countriesOptions,setCountriesOptions]=useState([])
   const { showToast, renderToasts } = useToast();
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const initialFormData={
     name:'',
     phone:'',
@@ -23,11 +27,13 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
     state:'',
     city:'',
     country:'',
-    zipcode:'',
+    zipcode:null,
     practiceId:null,
     practiceName:'',
-    isAddingPractice:false
+    isAddingPractice:false,
+    isoCode:''
   }
+
   const [formData, setFormData] = useState(initialFormData)
 
   const fetchPractices = async () => {
@@ -38,8 +44,37 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
     ])
   }
 
+  const fetchCountries = async () => {
+    const response = await getCountries()
+    setCountriesOptions([
+      ...response.map(practice => ({ label: practice.name, value: practice.name ,isoCode:practice.isoCode}))
+    ])
+  }
+
+  const handleZipChange = async () => {
+    const { isoCode, zipcode } = formData;
+
+    if (country && zipcode && isoCode) {
+      try {
+        const response = await getZipCodeDetails(zipcode,isoCode)
+        const { state, city } = response;
+        setFormData((prev) => ({ ...prev, state, city }));
+      } catch (error) {
+      // Check if the error response has a message and show it as a toast
+      if (error.response && error.response.data && error.response.data.message) {
+        showToast(error.response.data.message); // Show error message from response
+      } else {
+        toast.error('An error occurred while fetching location details.');
+      }
+        setFormData((prev) => ({ ...prev, state: '', city: '',zipcode:null }));
+      }
+    }
+  };
+
+
   useEffect(() => {
     fetchPractices()
+    fetchCountries()
   }, [])
 
 
@@ -60,8 +95,18 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
   };
-  
+  const cancelCreate = () => {
+    setIsModalVisible(false); // Close modal on cancel
+    // setFormData(initialFormData);
+  };
+
   const handleSubmit = async () => {
+    if (!validateFields()) return
+    // Open confirmation modal
+    setIsModalVisible(true);
+  };
+console.log(isModalVisible)
+  const confirmCreate = async () => {
     if (!validateFields()) return
 
     try {
@@ -71,6 +116,7 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
       fetchPractices()
       onPracticeCreated()
       showToast('Practice created successfully');
+      setIsModalVisible(false);
       onClose()
       setFormData(initialFormData)
     } catch (error) {
@@ -96,7 +142,7 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
   return (
     <>
       {renderToasts()}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New Practice</h5>
         </CModalHeader>
@@ -122,6 +168,14 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
         }}
         placeholder="Select Location"
         isSearchable
+        getOptionLabel={(e) => (
+          // Check if the label is 'Add Practice' and apply custom styling
+          e.value === 'addPractice' ? (
+            <strong>{e.label}</strong>  // Make 'Add Practice' bold
+          ) : (
+            e.label
+          )
+        )}
       />
               </CCol>
             </CRow>
@@ -147,12 +201,12 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
 <CFormLabel className="c-form-label"> 
                   Location
                 </CFormLabel>
-            <CRow className="mb-3">
-              <CCol>
-                <CFormLabel>Location Name <span className="text-danger">*</span></CFormLabel>
+            <CRow className="mb-3" style={{ alignItems: 'center' }}>
+              <CCol xs={6} style={{ paddingRight: '10' }}>
+                <CFormLabel>Location Name <span className="text-danger " >*</span></CFormLabel>
                 <CFormInput required name="name" onChange={handleInputChange} />
               </CCol>
-              <CCol>
+              <CCol xs={6} style={{ paddingLeft: '0' }} >
               <CFormLabel>
                Contact Number <span className="text-danger">*</span>
               </CFormLabel>
@@ -167,17 +221,22 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
                  enableSearch={true} // Allows searching for country by name
                  preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
+                 className="PhoneInput"
              />
             </div>
             </CCol>
             </CRow>
 
-            <CRow className="mb-3">
-            <CCol>
+            <CRow className="mb-3" style={{ alignItems: 'center' }}>
+            <CCol xs={6}  style={{ paddingRight: '10' }}>
+              <CFormLabel>Primary Contact Name <span className="text-danger">*</span></CFormLabel>
+              <CFormInput  required name="primaryContactName" onChange={handleInputChange} />
+            </CCol>
+            <CCol xs={6} className="phone-input-container" style={{ paddingLeft: '0' }}>
             <CFormLabel>
               Primary Contact Phone <span className="text-danger">*</span>
               </CFormLabel>
-              <div style={{ display: 'flex', alignItems: 'center' }}>
+              {/* <div style={{ display: 'flex', alignItems: 'center' }}> */}
               <PhoneInput
                  name="primaryContactPhone"
                  value={formData.primaryContactPhone}
@@ -188,10 +247,22 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
                  enableSearch={true} // Allows searching for country by name
                  preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
+                className="PhoneInput"
+                style={{
+                  width: '100%',  // Ensures the PhoneInput takes up the full width of its container
+                }}
              />
-            </div>
+            {/* </div> */}
             </CCol>
-              <CCol>
+             
+            </CRow>
+
+            <CRow className="mb-3" style={{ alignItems: 'center' }}>
+              <CCol xs={6} style={{ paddingRight: '10' }}>
+                <CFormLabel>Secondary Contact Name </CFormLabel>
+                <CFormInput  name="secondaryContactName" onChange={handleInputChange} />
+              </CCol>
+              <CCol xs={6} style={{ paddingLeft: '0' }}>
               <CFormLabel>
               Secondary Contact Phone
               </CFormLabel>
@@ -206,69 +277,80 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
                  enableSearch={true} // Allows searching for country by name
                  preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
+                  className="PhoneInput"
              />
             </div>
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-            <CCol>
-              <CFormLabel>Primary Contact Name <span className="text-danger">*</span></CFormLabel>
-              <CFormInput  required name="primaryContactName" onChange={handleInputChange} />
-            </CCol>
-              <CCol>
-                <CFormLabel>Secondary Contact Name </CFormLabel>
-                <CFormInput  name="secondaryContactName" onChange={handleInputChange} />
-              </CCol>
-            </CRow>
-
-            <CRow className="mb-3">
-            <CCol>
+            <CCol style={{ paddingRight: '10' }}>
               <CFormLabel>Primary Contact Email <span className="text-danger">*</span></CFormLabel>
               <CFormInput  required name="primaryContactEmail" onChange={handleInputChange} />
             </CCol>
-              <CCol>
+              <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>Secondary Contact Email </CFormLabel>
                 <CFormInput   name="secondaryContactEmail" onChange={handleInputChange} />
               </CCol>
+              
             </CRow>
 
             <CRow className="mb-3">
-            <CCol>
+            <CCol style={{ paddingRight: '10' }}>
               <CFormLabel>Address1 <span className="text-danger">*</span></CFormLabel>
               <CFormInput  required name="address1" onChange={handleInputChange} />
             </CCol>
-              <CCol>
+              <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>Address2 </CFormLabel>
                 <CFormInput   name="address2" onChange={handleInputChange} />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-              <CCol>
-                <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="city" onChange={handleInputChange} />
+              <CCol style={{ paddingRight: '10' }}>
+                {/* <CFormLabel>Country <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="country" onChange={handleInputChange} /> */}
+
+                <CFormLabel> 
+                Country <span className="text-danger">*</span>
+                </CFormLabel>
+                    <Select
+        id="country"
+        options= {countriesOptions.map(option => ({
+          value: option.value,
+          label: option.label,
+          isoCode:option.isoCode
+        }))}
+        onChange={(selectedOption) => {
+            setFormData({ ...formData, country: selectedOption.value, isoCode: selectedOption.isoCode });
+        }}
+        placeholder="Select Location"
+        isSearchable
+      />
+
               </CCol>
-              <CCol>
-                <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="state" onChange={handleInputChange} />
+              <CCol style={{ paddingLeft: '0' }}>
+                <CFormLabel>Zip Code <span className="text-danger">*</span></CFormLabel>
+                <CFormInput  required name="zipcode" onChange={handleInputChange} onBlur={handleZipChange}  />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-              <CCol>
-                <CFormLabel>Country <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="country" onChange={handleInputChange} />
+              <CCol style={{ paddingRight: '10' }}>
+                <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="city" onChange={handleInputChange} value={formData.city} key={formData.city}/>
               </CCol>
-              <CCol>
-                <CFormLabel>Zip Code <span className="text-danger">*</span></CFormLabel>
-                <CFormInput  required name="zipcode" onChange={handleInputChange} />
+              <CCol style={{ paddingLeft: '0' }}>
+                <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="state" onChange={handleInputChange} value={formData.state} key={formData.state} />
               </CCol>
             </CRow>
+
+           
           </CForm>
         </CModalBody>
         <CModalFooter className="d-flex justify-content-between">
-          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={onClose}>
+          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={() => { onClose() }}>
             Cancel
           </CButton>
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
@@ -277,6 +359,13 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
           {/* {renderToasts()} */}
         </CModalFooter>
       </CModal>
+        <CreateModel
+                    isVisible={isModalVisible}
+                    onClose={cancelCreate}
+                    confirmCreate={confirmCreate}
+                    cancelCreate={cancelCreate}
+                    text='Are you sure you want to create the Practice Location?'
+                  />
     </>
   )
 }

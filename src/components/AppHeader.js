@@ -61,7 +61,7 @@ const AppHeader = () => {
   }, [])
   const userRole = sessionStorage.getItem('role') 
   return (
-    <CHeader position="sticky"  style={{ backgroundColor: 'var(--cui-tertiary-bg)', border: 'none' }} className="mb-4 p-0" ref={headerRef}>
+    <CHeader position="sticky"  style={{ backgroundColor: 'var(--cui-tertiary-bg)', border: 'none' }} className="p-0" ref={headerRef}>
       <CContainer className="px-4" fluid>
      {/* Sidebar Toggle Button */}
      <div className="d-flex align-items-center">

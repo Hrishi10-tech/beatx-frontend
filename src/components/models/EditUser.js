@@ -127,7 +127,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
 
   const cancelEdit = () => {
     setIsModalVisible(false); // Close modal on cancel
-    setFormData(initialFormData);
+    // setFormData(initialFormData);
   };
 
     const resetForm = () => {
@@ -137,7 +137,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
   return (
     <>
       {renderToasts()}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Edit User</h5>
         </CModalHeader>
@@ -155,13 +155,13 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
             {(formData.role === 'practice_admin' || formData.role === 'physician' || formData.role === 'physician_assistant') && (
               <>
                 <CRow className="mb-3">
-                  <CCol>
+                  <CCol style={{ paddingRight: '10' }}>
                     <CFormLabel>
                       Practice<span className="text-danger">*</span>
                     </CFormLabel>
                     <CFormInput required value={formData.practice} name="practice" onChange={handleInputChange} readOnly />
                   </CCol>
-                  <CCol>
+                  <CCol  style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                       Practice Locations<span className="text-danger">*</span>
                     </CFormLabel>
@@ -174,13 +174,13 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
             {(formData.role === 'technician') && (
               <>
                 <CRow className="mb-3">
-                  <CCol>
+                  <CCol style={{ paddingRight: '10' }}>
                     <CFormLabel>
                       Monitoring Center<span className="text-danger">*</span>
                     </CFormLabel>
                     <CFormInput required value={formData.monitoringCenter} name="monitoringCenter" onChange={handleInputChange} readOnly/>
                   </CCol>
-                  <CCol>
+                  <CCol  style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                       Monitoring Center Location<span className="text-danger">*</span>
                     </CFormLabel>
@@ -191,24 +191,24 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
             )}
 
             <CRow className="mb-3">
-              <CCol>
+              <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>First Name<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="firstname" value={formData.firstname} onChange={handleInputChange} />
               </CCol>
-              <CCol>
+              <CCol  style={{ paddingLeft: '0' }}>
                 <CFormLabel>Last Name<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="lastname" value={formData.lastname} onChange={handleInputChange} />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-            <CCol>
+            <CCol xs={6} style={{ paddingRight: '10' }}>
       <CFormLabel>
         Contact Number<span className="text-danger">*</span>
       </CFormLabel>
       <div style={{ display: 'flex', alignItems: 'center' }}>
       <PhoneInput
-                 country={'in'} // Default country set to India
+                //  country={'in'} // Default country set to India
                  name="phone"
                  value={formData.phone}
                  onChange={(value) => {
@@ -218,17 +218,18 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
                  enableSearch={true} // Allows searching for country by name
                  preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
+                 className="PhoneInput"
              />
             </div>
     </CCol>
-              <CCol>
+              <CCol xs={6} style={{ paddingLeft: '0' }}>
                 <CFormLabel>Email ID<span className="text-danger">*</span></CFormLabel>
                 <CFormInput type="email" required value={formData.contactEmail} name="contactEmail" onChange={handleInputChange} />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-              <CCol>
+              <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>User Name<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required value={formData.username} name="username" onChange={handleInputChange} readOnly />
               </CCol>
@@ -236,7 +237,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
           </CForm>
         </CModalBody>
         <CModalFooter className="d-flex justify-content-between">
-          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={() => { onClose(); resetForm(); }}>
+          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={() => { onClose(); }}>
             Cancel
           </CButton>
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
