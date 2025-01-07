@@ -8,21 +8,49 @@ export const getDevices = async ({ currentPage, itemsPerPage,deviceType,manufact
   let serviceDueStartDate=null
   let serviceDueEndDate=null;
   
-  if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
-   createdStartDate = createdDateRange[0] ? createdDateRange[0].toISOString().split('T')[0] : null;
-   createdEndDate = createdDateRange[1] ? createdDateRange[1].toISOString().split('T')[0] : null;
- }
-
    
- if (Array.isArray(manufactureDateRange) && manufactureDateRange.length === 2) {
-  manufactureStartDate = manufactureDateRange[0] ? new Date(manufactureDateRange[0]).toISOString().split('T')[0] : null;
-  manufactureEndDate = manufactureDateRange[1] ? new Date(manufactureDateRange[1]).toISOString().split('T')[0] : null;
+// Handle Created Date Range
+if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+  // Start Date: Only extract year, month, day
+  createdStartDate = createdDateRange[0] 
+    ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
+    : null;
+
+  // End Date: Only extract year, month, day
+  createdEndDate = createdDateRange[1] 
+    ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
+    : null;
 }
 
- if (Array.isArray(servicedueDateRange) && servicedueDateRange.length === 2) {
-  serviceDueStartDate = servicedueDateRange[0] ? new Date(servicedueDateRange[0] ).toISOString().split('T')[0]: null;
-  serviceDueEndDate = servicedueDateRange[1] ? new Date(servicedueDateRange[1]).toISOString().split('T')[0] : null;
- }
+
+   
+   
+// Handle Created Date Range
+if (Array.isArray(manufactureDateRange) && manufactureDateRange.length === 2) {
+  // Start Date: Only extract year, month, day
+  manufactureStartDate = manufactureDateRange[0] 
+    ? `${manufactureDateRange[0].getFullYear()}-${(manufactureDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${manufactureDateRange[0].getDate().toString().padStart(2, '0')}`
+    : null;
+
+  // End Date: Only extract year, month, day
+  manufactureEndDate = manufactureDateRange[1] 
+    ? `${manufactureDateRange[1].getFullYear()}-${(manufactureDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${manufactureDateRange[1].getDate().toString().padStart(2, '0')}`
+    : null;
+}
+
+
+// Handle Created Date Range
+if (Array.isArray(servicedueDateRange) && servicedueDateRange.length === 2) {
+  // Start Date: Only extract year, month, day
+  serviceDueStartDate = servicedueDateRange[0] 
+    ? `${servicedueDateRange[0].getFullYear()}-${(servicedueDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${servicedueDateRange[0].getDate().toString().padStart(2, '0')}`
+    : null;
+
+  // End Date: Only extract year, month, day
+  serviceDueEndDate = servicedueDateRange[1] 
+    ? `${servicedueDateRange[1].getFullYear()}-${(servicedueDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${servicedueDateRange[1].getDate().toString().padStart(2, '0')}`
+    : null;
+}
 
   const response = await apiClient.get('/admin/device/list', {
     params: {

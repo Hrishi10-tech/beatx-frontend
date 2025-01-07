@@ -5,11 +5,13 @@ import useToast from 'src/utils/toast.js';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
+import CreateModel from 'src/components/models/Create.js'
 
 const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated}) => {
   const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
   const { showToast, renderToasts } = useToast();
     const[countriesOptions,setCountriesOptions]=useState([])
+      const [isModalVisible, setIsModalVisible] = useState(false);
   const initialFormData={
     name:'',
     phone:'',
@@ -92,8 +94,20 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
   }
-  
-  const handleSubmit = async () => {
+  const cancelCreate = () => {
+    setIsModalVisible(false); // Close modal on cancel
+    // setFormData(initialFormData);
+  };
+
+const handleSubmit = async () => {
+  if (!validateFields()) {
+    console.log('Validation failed');
+    return;
+  }
+  setIsModalVisible(true);
+};
+
+  const confirmCreate = async () => {
     if (!validateFields()) return
 
     try {
@@ -102,6 +116,7 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
       fetchMonitoringCenter()
       showToast('Monitoring Center created successfully');
       onMonitoringCenterCreated()
+      setIsModalVisible(false);
       onClose()
       setFormData(initialFormData)
     } catch (error) {
@@ -348,6 +363,13 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
           {/* {renderToasts()} */}
         </CModalFooter>
       </CModal>
+        <CreateModel
+                          isVisible={isModalVisible}
+                          onClose={cancelCreate}
+                          confirmCreate={confirmCreate}
+                          cancelCreate={cancelCreate}
+                          text='Are you sure you want to create the Monitoring Center Location?'
+                        />
     </>
   )
 }

@@ -6,16 +6,32 @@ export const getPatients = async ({currentPage,itemsPerPage,studyType,studyStatu
    let updatedEndDate=null;
    let updatedStartDate=null;
    
-   if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
-    createdStartDate = createdDateRange[0] ? createdDateRange[0].toISOString().split('T')[0] : null;
-    createdEndDate = createdDateRange[1] ? createdDateRange[1].toISOString().split('T')[0] : null;
-  }
+// Handle Created Date Range
+if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+  // Start Date: Only extract year, month, day
+  createdStartDate = createdDateRange[0] 
+    ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
+    : null;
 
-    
-  if (Array.isArray(updatedDateRange) && updatedDateRange.length === 2) {
-    updatedStartDate = updatedDateRange[0] ? updatedDateRange[0].toISOString().split('T')[0] : null;
-    updatedEndDate = updatedDateRange[1] ? updatedDateRange[1].toISOString().split('T')[0] : null;
-  }
+  // End Date: Only extract year, month, day
+  createdEndDate = createdDateRange[1] 
+    ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
+    : null;
+}
+
+// Handle Created Date Range
+if (Array.isArray(updatedDateRange) && updatedDateRange.length === 2) {
+// Start Date: Only extract year, month, day
+updatedStartDate = updatedDateRange[0] 
+  ? `${updatedDateRange[0].getFullYear()}-${(updatedDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[0].getDate().toString().padStart(2, '0')}`
+  : null;
+
+// End Date: Only extract year, month, day
+updatedEndDate = updatedDateRange[1] 
+  ? `${updatedDateRange[1].getFullYear()}-${(updatedDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[1].getDate().toString().padStart(2, '0')}`
+  : null;
+}
+
 
       const response = await apiClient.get('/practice/patients', { 
         params:{
@@ -47,22 +63,45 @@ export const getDevices = async ({currentPage,itemsPerPage,studyStatus,deviceTyp
     let serviceDueDtStartDate=null
     let serviceDueDtEndDate=null
     
-    if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
-     createdStartDate = createdDateRange[0] ? createdDateRange[0].toISOString().split('T')[0] : null;
-     createdEndDate = createdDateRange[1] ? createdDateRange[1].toISOString().split('T')[0] : null;
-   }
- 
-     
-   if (Array.isArray(manufactureDateRange) && manufactureDateRange.length === 2) {
-    manufactureDtStartDate = manufactureDateRange[0] ? manufactureDateRange[0].toISOString().split('T')[0] : null;
-    manufactureDtEndDate = manufactureDateRange[1] ? manufactureDateRange[1].toISOString().split('T')[0] : null;
-  }
+   // Handle Created Date Range
+if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+  // Start Date: Only extract year, month, day
+  createdStartDate = createdDateRange[0] 
+    ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
+    : null;
 
-  if (Array.isArray(serviceDueDateRange) && serviceDueDateRange.length === 2) {
-    serviceDueDtStartDate = serviceDueDateRange[0] ? serviceDueDateRange[0].toISOString().split('T')[0] : null;
-    serviceDueDtEndDate = serviceDueDateRange[1] ? serviceDueDateRange[1].toISOString().split('T')[0] : null;
-  }
+  // End Date: Only extract year, month, day
+  createdEndDate = createdDateRange[1] 
+    ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
+    : null;
+}
 
+// Handle Created Date Range
+if (Array.isArray(manufactureDateRange) && manufactureDateRange.length === 2) {
+// Start Date: Only extract year, month, day
+manufactureDtStartDate = manufactureDateRange[0] 
+  ? `${manufactureDateRange[0].getFullYear()}-${(manufactureDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${manufactureDateRange[0].getDate().toString().padStart(2, '0')}`
+  : null;
+
+// End Date: Only extract year, month, day
+manufactureDtEndDate = manufactureDateRange[1] 
+  ? `${manufactureDateRange[1].getFullYear()}-${(manufactureDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${manufactureDateRange[1].getDate().toString().padStart(2, '0')}`
+  : null;
+}
+
+ // Handle Created Date Range
+if (Array.isArray(serviceDueDateRange) && serviceDueDateRange.length === 2) {
+  // Start Date: Only extract year, month, day
+  serviceDueDtStartDate = serviceDueDateRange[0] 
+    ? `${serviceDueDateRange[0].getFullYear()}-${(serviceDueDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${serviceDueDateRange[0].getDate().toString().padStart(2, '0')}`
+    : null;
+  
+  // End Date: Only extract year, month, day
+  serviceDueDtEndDate = serviceDueDateRange[1] 
+    ? `${serviceDueDateRange[1].getFullYear()}-${(serviceDueDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${serviceDueDateRange[1].getDate().toString().padStart(2, '0')}`
+    : null;
+  }
+  
  
        const response = await apiClient.get('/practice/devices', { 
          params:{

@@ -6,16 +6,31 @@ export const getUsers = async ({currentPage,itemsPerPage,userType,practice,creat
    let updatedEndDate=null;
    let updatedStartDate=null;
    
-   if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
-    createdStartDate = createdDateRange[0] ? createdDateRange[0].toISOString().split('T')[0] : null;
-    createdEndDate = createdDateRange[1] ? createdDateRange[1].toISOString().split('T')[0] : null;
-  }
+// Handle Created Date Range
+if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+  // Start Date: Only extract year, month, day
+  createdStartDate = createdDateRange[0] 
+    ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
+    : null;
 
-    
-  if (Array.isArray(updatedDateRange) && updatedDateRange.length === 2) {
-    updatedStartDate = updatedDateRange[0] ? updatedDateRange[0].toISOString().split('T')[0] : null;
-    updatedEndDate = updatedDateRange[1] ? updatedDateRange[1].toISOString().split('T')[0] : null;
-  }
+  // End Date: Only extract year, month, day
+  createdEndDate = createdDateRange[1] 
+    ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
+    : null;
+}
+
+// Handle Created Date Range
+if (Array.isArray(updatedDateRange) && updatedDateRange.length === 2) {
+// Start Date: Only extract year, month, day
+updatedStartDate = updatedDateRange[0] 
+  ? `${updatedDateRange[0].getFullYear()}-${(updatedDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[0].getDate().toString().padStart(2, '0')}`
+  : null;
+
+// End Date: Only extract year, month, day
+updatedEndDate = updatedDateRange[1] 
+  ? `${updatedDateRange[1].getFullYear()}-${(updatedDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[1].getDate().toString().padStart(2, '0')}`
+  : null;
+}
 
       const response = await apiClient.get('/admin/user', { 
         params:{
@@ -151,13 +166,49 @@ export const deleteUsers = async (ids) => {
   return response.data
 }
 
-export const getPracticeList = async ({currentPage,itemsPerPage,practiceLocationId,searchName}) => {
+export const getPracticeList = async ({currentPage,itemsPerPage,practiceLocationId,searchName,practice,createdDateRange,updatedDateRange}) => {
+  let createdStartDate = null;
+  let createdEndDate = null;
+  let updatedEndDate=null;
+  let updatedStartDate=null;
+  
+   // Handle Created Date Range
+   if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+    // Start Date: Only extract year, month, day
+    createdStartDate = createdDateRange[0] 
+      ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
+      : null;
+
+    // End Date: Only extract year, month, day
+    createdEndDate = createdDateRange[1] 
+      ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
+      : null;
+  }
+
+ // Handle Created Date Range
+ if (Array.isArray(updatedDateRange) && updatedDateRange.length === 2) {
+  // Start Date: Only extract year, month, day
+  updatedStartDate = updatedDateRange[0] 
+    ? `${updatedDateRange[0].getFullYear()}-${(updatedDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[0].getDate().toString().padStart(2, '0')}`
+    : null;
+
+  // End Date: Only extract year, month, day
+  updatedEndDate = updatedDateRange[1] 
+    ? `${updatedDateRange[1].getFullYear()}-${(updatedDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[1].getDate().toString().padStart(2, '0')}`
+    : null;
+}
+
   const response = await apiClient.get('/admin/practice/list', { 
     params:{
       page:currentPage,
       limit:itemsPerPage,
       practiceLocationId,
-      searchName
+      searchName,
+      practiceId:practice,
+      createdStartDate,
+      createdEndDate,
+      updatedEndDate,
+      updatedStartDate
     }
    })
   return {
@@ -188,13 +239,49 @@ export const editPracticeLocation = async (payload) => {
 }
 
 
-export const getMonitoringCenterList = async ({currentPage,itemsPerPage,monitoringCenterLocationId,searchName}) => {
+export const getMonitoringCenterList = async ({currentPage,itemsPerPage,monitoringCenterLocationId,searchName,monitoringCenter,createdDateRange,updatedDateRange}) => {
+  let createdStartDate = null;
+  let createdEndDate = null;
+  let updatedEndDate=null;
+  let updatedStartDate=null;
+  
+   // Handle Created Date Range
+   if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+    // Start Date: Only extract year, month, day
+    createdStartDate = createdDateRange[0] 
+      ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
+      : null;
+
+    // End Date: Only extract year, month, day
+    createdEndDate = createdDateRange[1] 
+      ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
+      : null;
+  }
+
+ // Handle Created Date Range
+ if (Array.isArray(updatedDateRange) && updatedDateRange.length === 2) {
+  // Start Date: Only extract year, month, day
+  updatedStartDate = updatedDateRange[0] 
+    ? `${updatedDateRange[0].getFullYear()}-${(updatedDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[0].getDate().toString().padStart(2, '0')}`
+    : null;
+
+  // End Date: Only extract year, month, day
+  updatedEndDate = updatedDateRange[1] 
+    ? `${updatedDateRange[1].getFullYear()}-${(updatedDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[1].getDate().toString().padStart(2, '0')}`
+    : null;
+}
+
   const response = await apiClient.get('/admin/monitoring-center/list', { 
     params:{
       page:currentPage,
       limit:itemsPerPage,
       monitoringCenterLocationId,
-      searchName
+      searchName,
+      monitoringCenterId:monitoringCenter,
+      createdStartDate,
+      createdEndDate,
+      updatedEndDate,
+      updatedStartDate
     }
    })
   return {

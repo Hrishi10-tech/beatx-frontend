@@ -9,8 +9,8 @@ const DeleteModal = ({ isVisible, onClose, confirmDelete, cancelDelete,text }) =
         <CModalBody>
         {text}
         </CModalBody>
-        <CModalFooter>
-          <CButton color="secondary" onClick={cancelDelete}>
+        <CModalFooter className="d-flex justify-content-center">
+          <CButton color="secondary" onClick={cancelDelete} className="me-2">
             Cancel
           </CButton>
           <CButton color="danger" onClick={confirmDelete}>

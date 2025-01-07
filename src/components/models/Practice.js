@@ -6,11 +6,13 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
 import { getZipCodeDetails } from '../../service/admin';
+import CreateModel from 'src/components/models/Create.js'
 
 const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCreated}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
   const[countriesOptions,setCountriesOptions]=useState([])
   const { showToast, renderToasts } = useToast();
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const initialFormData={
     name:'',
     phone:'',
@@ -93,8 +95,18 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
   };
-  
+  const cancelCreate = () => {
+    setIsModalVisible(false); // Close modal on cancel
+    // setFormData(initialFormData);
+  };
+
   const handleSubmit = async () => {
+    if (!validateFields()) return
+    // Open confirmation modal
+    setIsModalVisible(true);
+  };
+console.log(isModalVisible)
+  const confirmCreate = async () => {
     if (!validateFields()) return
 
     try {
@@ -104,6 +116,7 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
       fetchPractices()
       onPracticeCreated()
       showToast('Practice created successfully');
+      setIsModalVisible(false);
       onClose()
       setFormData(initialFormData)
     } catch (error) {
@@ -337,7 +350,7 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
           </CForm>
         </CModalBody>
         <CModalFooter className="d-flex justify-content-between">
-          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={onClose}>
+          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={() => { onClose() }}>
             Cancel
           </CButton>
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
@@ -346,6 +359,13 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
           {/* {renderToasts()} */}
         </CModalFooter>
       </CModal>
+        <CreateModel
+                    isVisible={isModalVisible}
+                    onClose={cancelCreate}
+                    confirmCreate={confirmCreate}
+                    cancelCreate={cancelCreate}
+                    text='Are you sure you want to create the Practice Location?'
+                  />
     </>
   )
 }
