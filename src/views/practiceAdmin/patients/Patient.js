@@ -62,32 +62,46 @@ const Dashboard = () => {
         return 'danger'
     }
   }
+  const isEmpty = (value) => {
+    return !value || value === 'null' || value === 'undefined' || value === 'NaN' || (Array.isArray(value) && value.length === 0);
+  };
 
+  
 const scopedColumns={
   name: (item) => (
     <td className="fs-6">
-      {_.startCase(item.name.toLowerCase())}
-    </td>
+    {item.name && item.name.trim() !== '-' 
+      ? _.startCase(item.name.toLowerCase()) 
+      : '-'}
+  </td>
   ),
   physicainAssistantName: (item) => (
     <td className="fs-6">
-      {_.startCase(item.physicainAssistantName.toLowerCase())}
-    </td>
+    {item.physicainAssistantName && item.physicainAssistantName.trim() !== '-' 
+      ? _.startCase(item.physicainAssistantName.toLowerCase()) 
+      : '-'}
+  </td>
   ),
   physicianName: (item) => (
     <td className="fs-6">
-      {_.startCase(item.physicianName.toLowerCase())}
-    </td>
+    {item.physicianName && item.physicianName.trim() !== '-' 
+      ? _.startCase(item.physicianName.toLowerCase()) 
+      : '-'}
+  </td>
   ),
   createdBy: (item) => (
     <td className="fs-6">
-      {_.startCase(item.createdBy.toLowerCase())}
-    </td>
+    {item.createdBy && item.createdBy.trim() !== '-' 
+      ? _.startCase(item.createdBy.toLowerCase()) 
+      : '-'}
+  </td>
   ),
   modifiedBy: (item) => (
     <td className="fs-6">
-      {_.startCase(item.modifiedBy.toLowerCase())}
-    </td>
+    {item.modifiedBy && item.modifiedBy.trim() !== '-' 
+      ? _.startCase(item.modifiedBy.toLowerCase()) 
+      : '-'}
+  </td>
   ),
     deviceStatus: (item) => (
         <td className="fs-6">

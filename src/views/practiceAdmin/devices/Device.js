@@ -54,13 +54,17 @@ const Dashboard = () => {
 
 const scopedColumns={
     physicainAssistantName: (item) => (
-      <td className="fs-6">
-        {_.startCase(item.physicainAssistantName.toLowerCase())}
-      </td>
+       <td className="fs-6">
+         {item.physicainAssistantName && item.physicainAssistantName.trim() !== '-' 
+           ? _.startCase(item.physicainAssistantName.toLowerCase()) 
+           : '-'}
+       </td>
     ),
     physicianName: (item) => (
       <td className="fs-6">
-        {_.startCase(item.physicianName.toLowerCase())}
+        {item.physicianName && item.physicianName.trim() !== '-' 
+          ? _.startCase(item.physicianName.toLowerCase()) 
+          : '-'}
       </td>
     ),
     device: (item) => <td className="fw-bold">{item.device}</td>,

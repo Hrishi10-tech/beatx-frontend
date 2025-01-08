@@ -116,7 +116,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
 
         <CRow className="mb-3">
           {/* Modified Date Range */}
-          <CCol>
+          <CCol style={{ position: 'relative' }}>
             <CFormCheck
               label={<span className="font-weight-bold">Manufacture Date</span>}
               checked={filters.isManufactureDateChecked}
@@ -124,35 +124,42 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               style={{ borderColor: 'black' }}
             />
             {filters.isManufactureDateChecked && (
+               <div
+               className='date-column'
+             >
               <DateRangePicker
                 dateRange={filters.manufactureDateRange}
                 setDateRange={(range) => handleChange('manufactureDateRange', range)}
               />
+              </div>
             )}
           </CCol>
-
+<br></br>
           {/* Created Date Range */}
 
-          <CCol>
-            <CFormCheck
-              label={<span className="font-weight-bold">Created Date</span>}
-              checked={filters.isCreatedDateChecked}
-              onChange={() => handleCheckboxChange('isCreatedDateChecked')}
-              style={{ borderColor: 'black' }}
-            />
-            {filters.isCreatedDateChecked && (
-              <DateRangePicker
-                dateRange={filters.createdDateRange}
-                setDateRange={(range) => handleChange('createdDateRange', range)}
-                disabled={!filters.isCreatedDateChecked}
-              />
-            )}
-          </CCol>
+          <CCol style={{ position: 'relative' }}>
+    <CFormCheck
+      label={<span className="font-weight-bold">Created Date</span>}
+      checked={filters.isCreatedDateChecked}
+      onChange={() => handleCheckboxChange('isCreatedDateChecked')}
+      style={{ borderColor: 'black' }}
+    />
+    {filters.isCreatedDateChecked && (
+      <div
+        className='date-column'
+      >
+        <DateRangePicker
+          dateRange={filters.createdDateRange}
+          setDateRange={(range) => handleChange('createdDateRange', range)}
+        />
+      </div>
+    )}
+  </CCol>
         </CRow>
 
         <CRow className="mb-3">
           {/* Modified Date Range */}
-          <CCol>
+          <CCol xs={6} style={{ position: 'relative' ,  marginTop:'25px',marginBottom:'20px'}}>
             <CFormCheck
               label={<span className="font-weight-bold">ServiceDue Date</span>}
               checked={filters.servicedueDateChecked}
@@ -160,11 +167,15 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               style={{ borderColor: 'black' }}
             />
             {filters.servicedueDateChecked && (
+              <div
+              className='date-column'
+            >
               <DateRangePicker
                 dateRange={filters.servicedueDateRange}
                 setDateRange={(range) => handleChange('servicedueDateRange', range)}
                 disabled={!filters.servicedueDateRange}
               />
+                  </div>
             )}
           </CCol>
         </CRow>

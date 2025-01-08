@@ -5,26 +5,28 @@
     z-index: 1050;  /* Ensure it sits above other elements */
   }
   .table-wrapper {
+    height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: space-between; /* Ensure the table and pagination have space between */
-    height: 100vh; /* Use full viewport height */
   }
   
   .table-container {
     max-width: 100%;
     overflow-x: auto; /* Allow horizontal scrolling */
-    overflow-y: hidden; /* Allow vertical scrolling */
-    margin-bottom: 10px; /* Space between table and pagination */
+    overflow-y: auto; /* Allow vertical scrolling */
+    // margin-bottom: 10px; /* Space between table and pagination */
+    position: relative;
   }
   
   .pagination-container {
     width: 100%; /* Full width for pagination */
-    padding: 10px 20px; /* Padding for spacing */
+    padding: 24px 20px; /* Padding for spacing */
     display: flex;
     justify-content: space-between; /* Space out the left and right sections */
-    position: sticky;
-    bottom: 0; /* Stick to the bottom */
+    position: relative;
+    margin-top: 20px; 
+    bottom: -50; /* Stick to the bottom */
     background-color: white; /* Optional: Ensure the pagination is visible if content scrolls */
     // z-index: 9999; /* Ensure the pagination stays on top */
   }
@@ -33,6 +35,8 @@
     display: flex;
     justify-content: space-between;
     width: 100%;
+    // margin-top: 20px;
+    // height: 35px;
   }
   
   .pagination-info {
@@ -63,14 +67,14 @@
 // }
 
 .csmart-table thead th {
-  height: 35px; /* Reduce header height */
+  height: 45px; /* Reduce header height */
   padding: 8px 13px; /* Adjust padding for a smaller header */
   font-size: 14px; /* Optional: Reduce font size */
   text-align: center; /* Optional: Center text */
 }
 
 .csmart-table tbody tr {
-    height: 35px; /* Set your desired height for rows */
+    height: 45px; /* Set your desired height for rows */
 }
 
 .csmart-table tbody td {
@@ -278,4 +282,15 @@
   justify-content:center;
   box-shadow: 0 0 3px rgba(0, 0, 0, 0.3); // Add slight shadow for better visibility
   cursor: pointer
+}
+
+.dimmed-modal .modal-content {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.date-column{
+  position: absolute;
+  background: white;
+  height:35px
 }
