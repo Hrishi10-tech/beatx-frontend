@@ -22,6 +22,7 @@ import deviceColumns from './_tableColums'
 import CustomTable from '../smart-table/CustomTable.js'
 import useToast from 'src/utils/toast.js';
 import _ from 'lodash';
+import {renderStatusBadge } from 'src/utils/statusBadges.js';
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
@@ -97,7 +98,7 @@ const handleAssignDevice =async (deviceIds,isGlobal) => {
 
  if(isGlobal){
   if (selectedRows.size === 0) {
-    showToast('No rows selected for Device Assign.');
+    showToast('No rows selected for Device Assign.','danger');
     return;
   }
   // Filter invalid devices
@@ -115,7 +116,7 @@ const handleAssignDevice =async (deviceIds,isGlobal) => {
   });
 
 if (invalidDevices.length > 0) {
-    showToast('Devices with Practice or Monitoring Center data cannot be assigned.');
+    showToast('Devices with Practice or Monitoring Center data cannot be assigned.','danger');
     return;
 }
  }
@@ -188,14 +189,12 @@ setSelectedRows(new Set()); // This will unselect all rows
     deviceType: (item) => <td className="fw-bold">{item.deviceType}</td>,
     status: (item) => (
       <td className="fs-6 ">
-        <CBadge className="fw-normal" textBgColor={deviceBadge(item.status)}>
-          {item.status}
-        </CBadge>
+       {renderStatusBadge(item.status, "device")}
       </td>
     ),    
     studyStatus:(item)=>(
       <td className="fs-6">
-      <CBadge  className="fw-normal" textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+      {renderStatusBadge(item.studyStatus, "study")}
     </td>
     ),
     action: (item) => {
@@ -251,7 +250,7 @@ const handleDelete = async() => {
   setDeviceSerialNumbers(deviceSerialNumber); // Set serial numbers for the modal
 
   if (selectedRows.size === 0) {
-    showToast('No rows selected for deletion.');
+    showToast('No rows selected for deletion.','danger');
     return;
   }
   setDeleteModalVisible(true); // Open the modal
@@ -265,12 +264,12 @@ let deviceSerialNumber
  
   try {
     await deleteDevices(idsToDelete)
-    showToast('Selected devices deleted successfully.');
+    showToast('Selected devices deleted successfully.','success');
     setRefresh(Date.now()); // Refresh the table
     setSelectedRows(new Set()); // Clear selected rows
   } catch (error) {
     console.error('Error deleting devices:', error);
-    showToast('Failed to delete selected devices.');
+    showToast('Failed to delete selected devices.','danger');
   } finally {
     setDeleteModalVisible(false)
   }
@@ -301,7 +300,7 @@ const cancelDelete = () => {
 
   return (
     <>
-      {renderToasts()}
+      {renderToasts}
    <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
            <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
         <div className="d-flex justify-content-between align-items-center mb-3">

@@ -46,7 +46,7 @@ const Dashboard = () => {
             <CButton color="light" className="d-flex align-items-center gap-1" onClick={() => setPatientFilterModalVisible(true)}>
               <CIcon icon={cilFilter} /> Filters
             </CButton>
-      {renderToasts()}
+      {renderToasts}
           </div>
         </div>
         {/* Table */}

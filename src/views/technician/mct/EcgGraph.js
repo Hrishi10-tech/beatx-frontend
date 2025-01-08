@@ -1277,7 +1277,7 @@ console.log('clientHeight:', svgElement.clientHeight);
 
   return (
     <>
-      {renderToasts()}
+      {renderToasts}
       <div className="ecg--main">
         <div className="ecg--right">
           <div className="ecg--right__top">

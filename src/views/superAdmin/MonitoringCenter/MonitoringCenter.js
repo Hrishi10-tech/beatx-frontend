@@ -141,7 +141,7 @@ updatedDate: (item) => {
             <CButton color="primary" className="d-flex align-items-center gap-1 text-white" onClick={() => setMonitoringCenterModalVisible(true)} >
         <CIcon icon={cilPlus} /> Create
       </CButton>
-      {renderToasts()}
+      {renderToasts}
           </div>
         </div>
 

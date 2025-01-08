@@ -94,7 +94,7 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
     try {
       const cleanedData = cleanFormData(formData);
       await editPracticeLocation(cleanedData)
-      showToast('Practice Location updated successfully');
+      showToast('Practice Location updated successfully','success');
       onPracticeUpdated()  // Notify the parent component
       onClose()
       setFormData(initialFormData)
@@ -106,15 +106,15 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
         if (Array.isArray(errorData.message)) {
             // Handle validation errors
             errorData.message.forEach((err) => {
-                showToast(err.message);
+                showToast(err.message,'danger');
             })
         } else {
             // Handle general error messages
-            showToast(errorData.message || 'An error occurred');
+            showToast(errorData.message || 'An error occurred','danger');
         }
     } else {
         // Network or unexpected errors
-        showToast('An unexpected error occurred');
+        showToast('An unexpected error occurred','danger');
     }
 }
     }
@@ -134,7 +134,7 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
       };
   return (
     <>
-      {renderToasts()}
+      {renderToasts}
       <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md"  backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Edit User</h5>
@@ -236,7 +236,7 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
             Confirm
           </CButton>
-          {/* {renderToasts()} */}
+          {/* {renderToasts} */}
          
         </CModalFooter>
       </CModal>

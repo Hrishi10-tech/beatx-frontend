@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput,CBadge} from '@coreui/react-pro'
+import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput} from '@coreui/react-pro'
 import CustomTable from 'src/views/smart-table/CustomTable.js'
 import { getDevices } from 'src/service/practice.js'
 import deviceColumns from './_tableColumns'
@@ -7,6 +7,7 @@ import { cilSearch, cilFilter,cilQrCode } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import PracticeDeviceFilterModal from 'src/components/models/PracticeDeviceFilter.js'
 import useToast from 'src/utils/toast.js';
+import {renderStatusBadge } from 'src/utils/statusBadges.js';
 import { searchConfig } from '../../../utils/tableFilter'
 import QrCodeModal from 'src/components/models/QrCode.js'
 import _ from 'lodash';
@@ -45,25 +46,6 @@ const Dashboard = () => {
     setPracticeDeviceFilterModalVisible(false); // Close modal
   }
 
-  const deviceBadge = (status) => {
-    switch (status) {
-      case 'Assigned - Active':
-        return 'success'
-        case 'Assigned':
-        return 'success'
-      case 'Un-Assigned - In-active':
-        return 'danger'
-    }
-  }
-
-  const statusBadge = (status) => {
-    switch (status) {
-      case 'active':
-        return 'success'
-      case 'inactive':
-        return 'danger'
-    }
-  }
 
   const handleQrCode = (qrCode) => {
     setQrCode(qrCode)  // Store userId to edit
@@ -83,15 +65,15 @@ const scopedColumns={
     ),
     device: (item) => <td className="fw-bold">{item.device}</td>,
     status: (item) => (
-        <td className="fs-6">
-          <CBadge  className="fw-normal" textBgColor={deviceBadge(item.status)}>{item.status}</CBadge>
-        </td>
-      ),
-      studyStatus:(item)=>(
-        <td className="fs-6">
-        <CBadge className="fw-normal"  textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+      <td className="fs-7">
+        {renderStatusBadge(item.status, "device")}
       </td>
-      ),
+    ),
+    studyStatus: (item) => (
+      <td className="fs-8">
+       {renderStatusBadge(item.studyStatus, "study")}
+      </td>
+    ),
       qrCode: (item) => (
         <td>
         <CIcon 
@@ -124,7 +106,7 @@ const scopedColumns={
               }}>
               <CIcon icon={cilFilter} /> Filters
             </CButton>
-      {renderToasts()}
+      {renderToasts}
           </div>
         </div>
 

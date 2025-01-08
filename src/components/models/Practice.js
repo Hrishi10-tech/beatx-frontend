@@ -62,7 +62,7 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
       } catch (error) {
       // Check if the error response has a message and show it as a toast
       if (error.response && error.response.data && error.response.data.message) {
-        showToast(error.response.data.message); // Show error message from response
+        showToast(error.response.data.message,'danger'); // Show error message from response
       } else {
         toast.error('An error occurred while fetching location details.');
       }
@@ -115,7 +115,7 @@ console.log(isModalVisible)
       fetchPracticesList()
       fetchPractices()
       onPracticeCreated()
-      showToast('Practice created successfully');
+      showToast('Practice created successfully','success');
       setIsModalVisible(false);
       onClose()
       setFormData(initialFormData)
@@ -126,22 +126,22 @@ console.log(isModalVisible)
         if (Array.isArray(errorData.message)) {
             // Handle validation errors
             errorData.message.forEach((err) => {
-                showToast(err.message);
+                showToast(err.message,'danger');
             });
         } else {
             // Handle general error messages
-            showToast(errorData.message || 'An error occurred');
+            showToast(errorData.message || 'An error occurred','danger');
         }
     } else {
         // Network or unexpected errors
-        showToast('An unexpected error occurred');
+        showToast('An unexpected error occurred','danger');
     }
 }
 }
 
   return (
     <>
-      {renderToasts()}
+      {renderToasts}
       <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New Practice</h5>
@@ -356,7 +356,7 @@ console.log(isModalVisible)
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
             Confirm
           </CButton>
-          {/* {renderToasts()} */}
+          {/* {renderToasts} */}
         </CModalFooter>
       </CModal>
         <CreateModel

@@ -94,7 +94,7 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
     try {
       const cleanedData = cleanFormData(formData);
       await editMonitoringCenterLocation(cleanedData)
-      showToast('Monitoring Center Location updated successfully');
+      showToast('Monitoring Center Location updated successfully','success');
       onMonitoringCenterUpdated()  // Notify the parent component
       onClose()
       setFormData(initialFormData)
@@ -106,15 +106,15 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
         if (Array.isArray(errorData.message)) {
             // Handle validation errors
             errorData.message.forEach((err) => {
-                showToast(err.message);
+                showToast(err.message,'danger');
             })
         } else {
             // Handle general error messages
-            showToast(errorData.message || 'An error occurred');
+            showToast(errorData.message || 'An error occurred','danger');
         }
     } else {
         // Network or unexpected errors
-        showToast('An unexpected error occurred');
+        showToast('An unexpected error occurred','danger');
     }
 }
     }
@@ -133,7 +133,7 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
       };
   return (
     <>
-      {renderToasts()}
+      {renderToasts}
       <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md"  backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Edit User</h5>
@@ -235,7 +235,7 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
             Confirm
           </CButton>
-          {/* {renderToasts()} */}
+          {/* {renderToasts} */}
          
         </CModalFooter>
       </CModal>

@@ -130,7 +130,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
       // Password validation
   const passwordRegex = /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>])[A-Za-z0-9!@#$%^&*(),.?":{}|<>]{8,20}$/;
   if (!passwordRegex.test(formData.password)) {
-    showToast("Password must be at least 8 characters long, include 1 uppercase letter, 1 number, and 1 special character.");
+    showToast("Password must be at least 8 characters long, include 1 uppercase letter, 1 number, and 1 special character.",'danger');
     return false;
   }
 
@@ -162,7 +162,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
       console.log(formData)
       const cleanedData = cleanFormData(formData);
       await addUsers(cleanedData)
-      showToast('User created successfully');
+      showToast('User created successfully','success');
       onUserCreated()  // Notify the parent component
       onClose()
       setFormData(initialFormData)
@@ -174,15 +174,15 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         if (Array.isArray(errorData.message)) {
             // Handle validation errors
             errorData.message.forEach((err) => {
-                showToast(err.message);
+                showToast(err.message,'danger');
             });
         } else {
             // Handle general error messages
-            showToast(errorData.message || 'An error occurred');
+            showToast(errorData.message || 'An error occurred','danger');
         }
     } else {
         // Network or unexpected errors
-        showToast('An unexpected error occurred');
+        showToast('An unexpected error occurred','danger');
     }
 }
     }
@@ -196,7 +196,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
           </CToast>
         )
       } /> */}
-      {renderToasts()}
+      {renderToasts}
       <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New User</h5>
@@ -403,7 +403,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
             Confirm
           </CButton>
-          {/* {renderToasts()} */}
+          {/* {renderToasts} */}
         </CModalFooter>
       </CModal>
       {/* <AddPracticeModal isVisible={PracticeModalVisible} onClose={() => setPracticeModalVisible(false)}   fetchPracticesList={fetchPractices}/>
