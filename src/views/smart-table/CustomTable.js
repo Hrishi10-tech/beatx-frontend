@@ -83,6 +83,29 @@ const CustomTable = ({
   };
 
   const updatedColumns = columns.map((col) => {
+    if (col.subColumns) {
+      return {
+        ...col,
+        label: (
+          <>
+            {col.label}
+            <div
+              style={{
+                fontSize: '12px',
+                fontWeight: 'bold',
+                display: 'flex',
+                flexDirection: 'row',
+                gap: '10px',
+              }}
+            >
+              {col.subColumns.map((subCol) => (
+                <span key={subCol.key}>{subCol.label}</span>
+              ))}
+            </div>
+          </>
+        ),
+      };
+    }
     const isSortable = !nonSortableColumns.includes(col.key);
     const isSorted = sortConfig.key === col.key;
     let sortDirection = '';
