@@ -245,7 +245,7 @@ const CustomTable = ({
     });
     return (
       <>
-        {renderToasts()}
+        {renderToasts}
         <div className="table-container">
           <CSmartTable
             items={filteredData}

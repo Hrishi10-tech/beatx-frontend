@@ -41,19 +41,6 @@ const CustomTable = ({
     fetchData();
   }, [currentPage, itemsPerPage, refresh, apiQueryParams]);
 
-  useEffect(() => {
-    // Incrementally show rows one by one with a delay
-    const interval = setInterval(() => {
-      setRowsToShow((prev) => {
-        if (prev < data.length) return prev + 1;
-        clearInterval(interval); // Stop when all rows are shown
-        return prev;
-      });
-    }, 100); // 1 second delay between each row
-
-    return () => clearInterval(interval);
-  }, [data]);
-
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   const handlePageChange = (newPage) => {
@@ -157,16 +144,7 @@ const CustomTable = ({
     <div className="table-wrapper">
     <div className="table-container">
       <CSmartTable
-        items={data.slice(0, rowsToShow).map((item) => ({
-          ...item,
-          _props: {
-            component: motion.tr, // Use motion.tr for row animation
-            variants: rowVariants,
-            initial: 'hidden',
-            animate: 'visible',
-            exit: 'hidden',
-          },
-        }))}
+        items={data}
         columns={updatedColumns}
         scopedColumns={scopedColumns}
         tableProps={{

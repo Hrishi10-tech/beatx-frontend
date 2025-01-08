@@ -259,7 +259,7 @@ useEffect(() => {
     try {
       const cleanedData = cleanFormData(formData);
       await assignDevice(cleanedData)
-      showToast('Device Assisgned successfully');
+      showToast('Device Assisgned successfully','success');
       onDeviceUpdated()  // Notify the parent component
       onClose()
      resetForm()
@@ -271,15 +271,15 @@ useEffect(() => {
         if (Array.isArray(errorData.message)) {
             // Handle validation errors
             errorData.message.forEach((err) => {
-                showToast(err.message);
+                showToast(err.message,'danger');
             });
         } else {
             // Handle general error messages
-            showToast(errorData.message || 'An error occurred');
+            showToast(errorData.message || 'An error occurred','danger');
         }
     } else {
         // Network or unexpected errors
-        showToast('An unexpected error occurred');
+        showToast('An unexpected error occurred','danger');
     }
 }
     }
@@ -290,7 +290,7 @@ useEffect(() => {
 
   return (
     <>
-      {renderToasts()}
+      {renderToasts}
       <CModal visible={isVisible} onClose={handleModalClose} alignment="center" size="md"  backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Assign Device</h5>

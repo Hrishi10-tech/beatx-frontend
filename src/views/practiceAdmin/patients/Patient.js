@@ -10,6 +10,7 @@ import useToast from 'src/utils/toast.js';
 import { searchConfig } from '../../../utils/tableFilter'
 import _ from 'lodash';
 import moment from 'moment';
+import {renderStatusBadge } from 'src/utils/statusBadges.js';
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
@@ -90,12 +91,12 @@ const scopedColumns={
   ),
     deviceStatus: (item) => (
         <td className="fs-6">
-          <CBadge className="fw-normal" textBgColor={deviceBadge(item.deviceStatus)}>{item.deviceStatus}</CBadge>
+          {renderStatusBadge(item.deviceStatus, "device")}
         </td>
       ),
       studyStatus:(item)=>(
         <td className="fs-6">
-        <CBadge  className="fw-normal" textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+         {renderStatusBadge(item.studyStatus, "study")}
       </td>
       ),
       createdAt: (item) => {
@@ -128,7 +129,7 @@ const scopedColumns={
               }}>
               <CIcon icon={cilFilter} /> Filters
             </CButton>
-      {renderToasts()}
+      {renderToasts}
           </div>
         </div>
 

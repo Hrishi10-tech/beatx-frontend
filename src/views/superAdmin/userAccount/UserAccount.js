@@ -83,12 +83,12 @@ const handleEditUser = (userId) => {
 
 const scopedColumns={
   firstname: (item) => (
-      <td className="fs-6">
+      <td className="fs-t">
         {_.startCase(item.firstname.toLowerCase())}
       </td>
     ),
     lastname: (item) => (
-      <td className="fs-6">
+      <td className="fs-t">
         {_.startCase(item.lastname.toLowerCase())}
       </td>
     ),
@@ -102,7 +102,7 @@ const scopedColumns={
       </td>
   ),
   role: (item) => (
-      <td style={{ fontWeight: 'bold' }}>{item.role}</td>
+      <td  style={{ fontWeight: 'bold' }}>{item.role}</td>
   ),
   info: (item) => {
     // Dynamically build tooltip content with line breaks based on available fields
@@ -151,7 +151,7 @@ updatedAt: (item) => {
 
 const handleDelete = () => {
   if (selectedRows.size === 0) {
-    showToast('No rows selected for deletion.');
+    showToast('No rows selected for deletion.','danger');
     return;
   }
   setDeleteModalVisible(true); // Open the modal
@@ -164,12 +164,12 @@ const confirmDelete = async () => {
 
   try {
     await deleteUsers(idsToDelete); // Call API to delete
-    showToast('Selected users deleted successfully.');
+    showToast('Selected users deleted successfully.','success');
     setRefresh(Date.now()); // Refresh the table
     setSelectedRows(new Set()); // Clear selected rows
   } catch (error) {
     console.error('Error deleting users:', error);
-    showToast('Failed to delete selected users.');
+    showToast('Failed to delete selected users.','danger');
   } finally {
     setDeleteModalVisible(false); // Close the modal
   }
@@ -206,7 +206,7 @@ const cancelDelete = () => {
             <CButton color="primary" className="d-flex align-items-center gap-1 text-white" onClick={() => setUserModalVisible(true)} >
         <CIcon icon={cilPlus} /> Create
       </CButton>
-      {renderToasts()}
+      {renderToasts}
           </div>
         </div>
 

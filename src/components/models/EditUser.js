@@ -99,10 +99,10 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     try {
       const cleanedData = cleanFormData(formData);
       await editUsers(cleanedData)
-      showToast('User updated successfully');
+      showToast('User updated successfully','success');
       onUserUpdated()  // Notify the parent component
       onClose()
-      setFormData(initialFormData)
+      setFormData(cleanedData)
       setIsModalVisible(false); 
     } catch (error) {
       if (error.response && error.response.data) {
@@ -111,15 +111,15 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
         if (Array.isArray(errorData.message)) {
             // Handle validation errors
             errorData.message.forEach((err) => {
-                showToast(err.message);
+                showToast(err.message,'danger');
             })
         } else {
             // Handle general error messages
-            showToast(errorData.message || 'An error occurred');
+            showToast(errorData.message || 'An error occurred','danger');
         }
     } else {
         // Network or unexpected errors
-        showToast('An unexpected error occurred');
+        showToast('An unexpected error occurred','danger');
     }
 }
     }
@@ -136,7 +136,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
 
   return (
     <>
-      {renderToasts()}
+      {renderToasts}
       <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Edit User</h5>
@@ -243,7 +243,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
             Confirm
           </CButton>
-          {/* {renderToasts()} */}
+          {/* {renderToasts} */}
          
         </CModalFooter>
       </CModal>
