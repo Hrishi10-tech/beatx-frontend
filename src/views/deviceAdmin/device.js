@@ -72,6 +72,10 @@ const Dashboard = () => {
     }
   }
 
+  const handleDeviceCreated = () => {
+    setRefresh(Date.now()); 
+}
+
 
  // Function to handle device assignment
 const handleAssignDevice =async (deviceIds,isGlobal) => {
@@ -316,7 +320,7 @@ const cancelDelete = () => {
               <CInputGroupText>
                 <CIcon icon={cilSearch} />
               </CInputGroupText>
-              <CFormInput placeholder="Search Device" value={searchQuery} onChange={handleSearch} />
+              <CFormInput placeholder="Search Serial Number" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             {userRole === 'super_admin' && (
             <CButton color="light"  className="d-flex align-items-center gap-1" onClick={handleDelete}>
@@ -357,7 +361,7 @@ const cancelDelete = () => {
             {/* Modal Component */}
             {
               userRole === 'device_admin' && (
-                <AddDeviceModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)}  />
+                <AddDeviceModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)} onDeviceCreated={handleDeviceCreated} />
               )
             }
             {

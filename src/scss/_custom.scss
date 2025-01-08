@@ -283,3 +283,14 @@
   box-shadow: 0 0 3px rgba(0, 0, 0, 0.3); // Add slight shadow for better visibility
   cursor: pointer
 }
+
+.dimmed-modal .modal-content {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.date-column{
+  position: absolute;
+  background: white;
+  height:35px
+}
