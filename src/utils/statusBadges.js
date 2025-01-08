@@ -4,16 +4,20 @@ export const getBadgeBackground = (status, type) => {
       switch (status) {
         case "Assigned - Active":
         case "Assigned":
-          return "#ECFDF3"; // Active background
+          return "#ECFDF3"; 
         case "Un-Assigned - In-active":
-          return "#FFF0E6"; // Inactive background
+          return "#FFF0E6";
+        default:
+          return "#E5E7EB"; 
       }
     } else if (type === "study") {
       switch (status) {
         case "active":
-          return "#ECFDF3"; // Active background
+          return "#ECFDF3"; 
         case "inactive":
-          return "#FFF0E6"; // Inactive background
+          return "#FFF0E6";
+        default:
+          return "#E5E7EB"; 
       }
     }
   };
@@ -23,16 +27,20 @@ export const getBadgeBackground = (status, type) => {
       switch (status) {
         case "Assigned - Active":
         case "Assigned":
-          return "#037847"; // Active text color
+          return "#037847"; 
         case "Un-Assigned - In-active":
-          return "#B91C1C"; // Inactive text color
+          return "#B91C1C"; 
+        default:
+          return "#6B7280";
       }
     } else if (type === "study") {
       switch (status) {
         case "active":
-          return "#037847"; // Active text color
+          return "#037847"; 
         case "inactive":
-          return "#B91C1C"; // Inactive text color
+          return "#B91C1C"; 
+        default:
+          return "#6B7280";
       }
     }
   };
@@ -42,39 +50,50 @@ export const getBadgeBackground = (status, type) => {
       switch (status) {
         case "Assigned - Active":
         case "Assigned":
-          return "#14BA6D"; // Active circle color
+          return "#14BA6D"; 
         case "Un-Assigned - In-active":
-          return "#DC2626"; // Inactive circle color
+          return "#DC2626"; 
+        default:
+          return "#9CA3AF";
       }
     } else if (type === "study") {
       switch (status) {
         case "active":
-          return "#14BA6D"; // Active circle color
+          return "#14BA6D"; 
         case "inactive":
-          return "#DC2626"; // Inactive circle color
+          return "#DC2626"; 
+        default:
+          return "#9CA3AF";
       }
     }
   };
 
-  export const renderStatusBadge = (status, type) => (
-    <CBadge
-      shape="rounded-pill"
-      style={{
-        backgroundColor: getBadgeBackground(status, type),
-        color: getTextColor(status, type),
-      }}
-    >
-      <span
+  export const renderStatusBadge = (status, type) => {
+    if (status==='-') {
+      return <span>-</span>; // Return just a dash if the status contains a hyphen
+    }
+  
+    return (
+      <CBadge
+        shape="rounded-pill"
         style={{
-          display: "inline-block",
-          width: "8px",
-          height: "8px",
-          borderRadius: "50%",
-          backgroundColor: getCircleColor(status, type),
-          marginRight: "8px",
+          backgroundColor: getBadgeBackground(status, type),
+          color: getTextColor(status, type),
         }}
-      ></span>
-      <span>{status}</span>
-    </CBadge>
-  );
+      >
+        <span
+          style={{
+            display: "inline-block",
+            width: "8px",
+            height: "8px",
+            borderRadius: "50%",
+            backgroundColor: getCircleColor(status, type),
+            marginRight: "8px",
+          }}
+        ></span>
+        <span>{status}</span>
+      </CBadge>
+    );
+  };
+  
   

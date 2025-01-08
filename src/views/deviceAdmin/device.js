@@ -168,13 +168,17 @@ setSelectedRows(new Set()); // This will unselect all rows
   }
   const scopedColumns = {
     practice: (item) => (
-        <td className="fs-6">
-          {_.startCase(item.practice.toLowerCase())}
-        </td>
+       <td className="fs-6">
+         {item.practice && item.practice.trim() !== '-' 
+           ? _.startCase(item.practice.toLowerCase()) 
+           : '-'}
+       </td>
       ),
       monitoringCenter: (item) => (
         <td className="fs-6">
-          {_.startCase(item.monitoringCenter.toLowerCase())}
+          {item.monitoringCenter && item.monitoringCenter.trim() !== '-' 
+            ? _.startCase(item.monitoringCenter.toLowerCase()) 
+            : '-'}
         </td>
       ),
     select: (item) => (

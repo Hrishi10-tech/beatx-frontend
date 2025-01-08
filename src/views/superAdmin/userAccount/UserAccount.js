@@ -83,14 +83,18 @@ const handleEditUser = (userId) => {
 
 const scopedColumns={
   firstname: (item) => (
-      <td className="fs-t">
-        {_.startCase(item.firstname.toLowerCase())}
-      </td>
+       <td className="fs-6">
+               {item.firstname && item.firstname.trim() !== '-' 
+                 ? _.startCase(item.firstname.toLowerCase()) 
+                 : '-'}
+             </td>
     ),
     lastname: (item) => (
-      <td className="fs-t">
-        {_.startCase(item.lastname.toLowerCase())}
-      </td>
+       <td className="fs-6">
+               {item.lastname && item.lastname.trim() !== '-' 
+                 ? _.startCase(item.lastname.toLowerCase()) 
+                 : '-'}
+             </td>
     ),
   select: (item) => (
       <td>
