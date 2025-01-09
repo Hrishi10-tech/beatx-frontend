@@ -6,7 +6,7 @@ const DeleteModal = ({ isVisible, onClose, confirmDelete, cancelDelete,text }) =
     <>
       <CModal visible={isVisible} onClose={onClose} alignment="center" size="md"  backdrop="static">
       <CModalHeader>Confirm Deletion</CModalHeader>
-        <CModalBody>
+       <CModalBody className="d-flex justify-content-center">
         {text}
         </CModalBody>
         <CModalFooter className="d-flex justify-content-center">

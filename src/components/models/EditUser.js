@@ -137,7 +137,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
   return (
     <>
       {renderToasts}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Edit User</h5>
         </CModalHeader>
@@ -229,7 +229,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
             </CRow>
 
             <CRow className="mb-3">
-              <CCol style={{ paddingRight: '10' }}>
+              <CCol xs={6} style={{ paddingRight: '10' }}>
                 <CFormLabel>User Name<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required value={formData.username} name="username" onChange={handleInputChange} readOnly />
               </CCol>

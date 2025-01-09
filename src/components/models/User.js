@@ -159,7 +159,6 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     if (!validateFields()) return
 
     try {
-      console.log(formData)
       const cleanedData = cleanFormData(formData);
       await addUsers(cleanedData)
       showToast('User created successfully','success');

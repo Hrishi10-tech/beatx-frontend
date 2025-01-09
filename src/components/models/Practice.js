@@ -105,7 +105,6 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
     // Open confirmation modal
     setIsModalVisible(true);
   };
-console.log(isModalVisible)
   const confirmCreate = async () => {
     if (!validateFields()) return
 
@@ -171,7 +170,7 @@ console.log(isModalVisible)
         getOptionLabel={(e) => (
           // Check if the label is 'Add Practice' and apply custom styling
           e.value === 'addPractice' ? (
-            <strong>{e.label}</strong>  // Make 'Add Practice' bold
+            <span style={{ fontWeight: 'bold', color: 'gray',fontSize:'14px' }}>{e.label}</span> // Adjust the color as needed
           ) : (
             e.label
           )
