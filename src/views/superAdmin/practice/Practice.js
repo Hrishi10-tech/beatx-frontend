@@ -128,7 +128,7 @@ updatedDate: (item) => {
               <CInputGroupText>
                 <CIcon icon={cilSearch} />
               </CInputGroupText>
-              <CFormInput placeholder="Search Name" value={searchQuery} onChange={handleSearch}/>
+              <CFormInput placeholder="Search Name/Location" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             <CButton color="light" className="d-flex align-items-center gap-1"
                onClick={() => {

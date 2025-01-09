@@ -68,7 +68,6 @@ useEffect(() => {
   const handleSave = () => {
     onSave(); // Apply filters when Save is clicked
   }
-console.log(practiceOptions)
   return (
     <CModal visible={isVisible} onClose={onClose} alignment="end" size="sm">
       <CModalHeader></CModalHeader>

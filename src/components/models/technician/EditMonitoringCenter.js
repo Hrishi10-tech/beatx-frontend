@@ -2,15 +2,16 @@ import React, { useState, useEffect } from 'react'
 import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
 import { cilPlus } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
-import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation,editUsers,getUsers,getPracticeList,editPracticeLocation,getMonitoringCenterList,editMonitoringCenterLocation} from 'src/service/admin.js'
+import { getMonitoringCenterList,editMonitoringCenterLocation,getCountries,getZipCodeDetails} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import EditModel from 'src/components/models/Edit.js'
-import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import Select from 'react-select';
 
 const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocationId,onMonitoringCenterUpdated}) => {
   const { showToast, renderToasts } = useToast();
+  const[countriesOptions,setCountriesOptions]=useState([])
   const initialFormData={
     monitoringCenterName:'',
     monitoringCenterId:  null,
@@ -50,6 +51,7 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
   useEffect(() => {
     if (isVisible && monitoringCenterLocationId) {
       fetchUserData();
+      fetchCountries()
     }
   }, [isVisible, monitoringCenterLocationId]);
   
@@ -63,12 +65,50 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
   };
-  const snakeToTitleCase = (str) => {
-    return str
-      .replace(/_/g, ' ')         // Replace underscores with spaces
-      .toLowerCase()              // Convert all letters to lowercase
-      .replace(/\b\w/g, (char) => char.toUpperCase()); // Capitalize the first letter of each word
+  const fetchCountries = async () => {
+    const response = await getCountries()
+    setCountriesOptions([
+      ...response.map(practice => ({ label: practice.name, value: practice.name ,isoCode:practice.isoCode}))
+    ])
+  }
+  
+  const handleCountryChange = (selectedCountry) => {
+    const isoCode = selectedCountry?.isoCode || '';
+    setFormData((prev) => ({
+      ...prev,
+      country: selectedCountry?.value || '',
+      isoCode,
+      pincode: '',
+      state: '',
+      city: '',
+    }));
   };
+  
+  const handleZipChange = async () => {
+    const { isoCode, pincode } = formData;
+  
+    if (isoCode && pincode) {
+      try {
+        const response = await getZipCodeDetails(pincode, isoCode);
+        const { state, city } = response;
+        setFormData((prev) => ({ ...prev, state, city }));
+      } catch (error) {
+        // Check if the error response has a message and show it as a toast
+        if (error.response && error.response.data && error.response.data.message) {
+          showToast(error.response.data.message, 'danger'); // Show error message from response
+        } else {
+          showToast('An error occurred while fetching location details.', 'danger');
+        }
+        setFormData((prev) => ({
+          ...prev,
+          state: '',
+          city: '',
+          pincode: '',
+        }));
+      }
+    }
+  };
+
   const handleSubmit = async () => {
     // Open confirmation modal
     setIsModalVisible(true);
@@ -141,15 +181,14 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
         <CModalBody>
           <CForm>
           
-  
                 <CRow className="mb-3">
-                  <CCol>
+                  <CCol style={{ paddingRight: '10' }}>
                     <CFormLabel>
                     Monitoring Center<span className="text-danger">*</span>
                     </CFormLabel>
                     <CFormInput required value={formData.monitoringCenterName} name="monitoringCenterName" onChange={handleInputChange}  />
                   </CCol>
-                  <CCol>
+                  <CCol style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                     Monitoring Center Location<span className="text-danger">*</span>
                     </CFormLabel>
@@ -161,16 +200,16 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
          
                 <CRow className="mb-3">
                   <CCol>
-                    <CFormLabel>
+                    <CFormLabel style={{ paddingRight: '10' }}>
                       Primary Contact Name<span className="text-danger">*</span>
                     </CFormLabel>
                     <CFormInput required value={formData.primaryContactName} name="primaryContactName" onChange={handleInputChange} />
                   </CCol>
-                  <CCol>
+                  <CCol style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                      Primary Contact Email<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormInput required value={formData.emailId} name="emailId" onChange={handleInputChange} />
+                    <CFormInput type='email' required value={formData.emailId} name="emailId" onChange={handleInputChange} />
                   </CCol>
                 </CRow>
             
@@ -180,7 +219,7 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
                 <CFormLabel>Primary Contact Number<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="primaryContactPhone" value={formData.primaryContactPhone} onChange={handleInputChange} />
               </CCol> */}
-               <CCol>
+               <CCol style={{ paddingRight: '10' }}>
       <CFormLabel>
       Primary Contact Number<span className="text-danger">*</span>
       </CFormLabel>
@@ -196,34 +235,47 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
                  enableSearch={true} // Allows searching for country by name
                  preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
+                 className='PhoneInput'
              />
             </div>
     </CCol>
-              <CCol>
+              <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>Address 1<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="address1" value={formData.address1} onChange={handleInputChange} />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-            <CCol>
-                <CFormLabel>Pin Code<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="email" required value={formData.pincode} name="pincode" onChange={handleInputChange} />
-              </CCol>
-              <CCol>
+            <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>Country<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="email" required value={formData.country} name="country" onChange={handleInputChange} />
+    <Select
+        id="country"
+        options= {countriesOptions.map(option => ({
+          value: option.value,
+          label: option.label,
+          isoCode:option.isoCode
+        }))}
+        value={countriesOptions.find((option) => option.value === formData.country)}
+        onChange={handleCountryChange}
+        placeholder="Select Location"
+        isSearchable
+      />
+              </CCol>
+            <CCol style={{ paddingLeft: '0' }}>
+                <CFormLabel>Pin Code<span className="text-danger">*</span></CFormLabel>
+               <CFormInput  required name="pincode" value={formData.pincode} onChange={handleInputChange}
+       onBlur={handleZipChange}  />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-              <CCol>
+              <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>State<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required value={formData.state} name="state" onChange={handleInputChange} readOnly />
               </CCol>
-              <CCol>
+              <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>City<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="email" required value={formData.city} name="city" onChange={handleInputChange} />
+                <CFormInput  required value={formData.city} name="city" onChange={handleInputChange} />
               </CCol>
             </CRow>
           </CForm>

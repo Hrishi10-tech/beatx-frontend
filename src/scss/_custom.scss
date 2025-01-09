@@ -294,3 +294,21 @@
   background: white;
   height:35px
 }
+
+input::placeholder {
+  display: inline-block;
+    animation: scrollPlaceholder 5s linear infinite;
+    white-space: nowrap;
+    pointer-events: none; 
+}
+
+/* Keyframes to animate the scrolling of placeholder text */
+
+@keyframes scrollPlaceholder {
+  0% {
+    transform: translateX(100%); /* Start from the right */
+  }
+  100% {
+    transform: translateX(-100%); /* End at the left */
+  }
+}

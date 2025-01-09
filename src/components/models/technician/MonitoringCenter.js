@@ -101,7 +101,6 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
 
 const handleSubmit = async () => {
   if (!validateFields()) {
-    console.log('Validation failed');
     return;
   }
   setIsModalVisible(true);
@@ -159,9 +158,6 @@ const handleSubmit = async () => {
           value: option.value,
           label: option.label
         }))}
-        // onChange={(selectedOption) => {
-        //   setFormData({ ...formData, monitoringCenterId: selectedOption ? selectedOption.value : '' });
-        // }}
         onChange={(selectedOption) => {
           if (selectedOption.value === 'addMonitoringCenter') {
             setFormData({ ...formData, monitoringCenterId: null, isAddingMonitoringCenter: true });
@@ -172,9 +168,8 @@ const handleSubmit = async () => {
         placeholder="Select Location"
         isSearchable
         getOptionLabel={(e) => (
-          // Check if the label is 'Add Practice' and apply custom styling
           e.value === 'addMonitoringCenter' ? (
-            <strong>{e.label}</strong>  // Make 'Add Practice' bold
+            <span style={{ fontWeight: 'bold', color: 'gray',fontSize:'14px' }}>{e.label}</span> 
           ) : (
             e.label
           )
