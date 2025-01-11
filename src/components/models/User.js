@@ -1,16 +1,13 @@
-import React, { useState, useEffect,useMemo } from 'react'
+import React, { useState, useEffect } from 'react'
 import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel,CInputGroupText,CInputGroup } from '@coreui/react-pro'
-import { cilPlus } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
 import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
-import AddPracticeModal from 'src/components/models/Practice.js'
-import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
-import { cilLockLocked,cilLockUnlocked,cilCheckCircle} from '@coreui/icons'
 import CreateModel from 'src/components/models/Create.js'
+import { Eye,EyeOff } from 'lucide-react';
+import {isValidName,isValidMobileNumber,isValidEmail,isValidPassword} from 'src/utils/validators.js'
 
 const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const [userType, setUserType] = useState('')
@@ -123,18 +120,42 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     ]
     for (const { field, displayName } of requiredFields) {
       if (!formData[field]) {
-        alert(`${displayName} is required.`)
+        showToast(`${displayName} is required.`,'danger')
         return false
       }
     }
-      // Password validation
-  const passwordRegex = /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>])[A-Za-z0-9!@#$%^&*(),.?":{}|<>]{8,20}$/;
-  if (!passwordRegex.test(formData.password)) {
-    showToast("Password must be at least 8 characters long, include 1 uppercase letter, 1 number, and 1 special character.",'danger');
-    return false;
+
+  if (!isValidName(formData.firstname)) {
+    showToast("First Name must contain only alphabetic characters", 'danger')
+    return false
   }
 
-  return true; // All fields and password validation passed
+  if (!isValidName(formData.firstname)) {
+    showToast("Last Name must contain only alphabetic characters", 'danger')
+    return false
+  }
+
+  if (!isValidMobileNumber(formData.phone)) {
+    showToast("Please enter a valid phone number.", 'danger')
+    return false
+  }
+
+  if(!isValidEmail(formData.contactEmail)){
+    showToast("Please enter a valid Email.", 'danger')
+    return false
+  }
+
+  if(!isValidEmail(formData.username)){
+    showToast("Please enter a valid User name.", 'danger')
+    return false
+  }
+
+  if (!isValidPassword(formData.password)) {
+    showToast("Password must be at least 8 characters long, include 1 uppercase letter, 1 number, and 1 special character.",'danger')
+    return false
+  }
+
+  return true
 }
 
   const cleanFormData = (data) => {
@@ -196,7 +217,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         )
       } /> */}
       {renderToasts}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New User</h5>
         </CModalHeader>
@@ -349,7 +370,6 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                     setFormData({ ...formData, phone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                  className="PhoneInput"
              />
@@ -384,9 +404,9 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
       style={{ cursor: 'pointer' }}
     >
       {passwordVisible ? (
-        <CIcon icon={cilLockUnlocked} /> // Change to an unlocked lock icon
+        <Eye size={20} strokeWidth={1.5} /> // Change to an unlocked lock icon
       ) : (
-        <CIcon icon={cilLockLocked} /> // Change to a locked lock icon
+        <EyeOff size={20} strokeWidth={1.5} /> // Change to a locked lock icon
       )}
     </CInputGroupText>
   </CInputGroup>

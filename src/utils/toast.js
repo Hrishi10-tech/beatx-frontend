@@ -20,8 +20,9 @@ const useToast = () => {
                 <CToast
                     key={index}
                     visible={true}
-                    autohide={3000}
+                    autohide={true}
                     color={toast.type}
+                    delay={2000}
                     className="ctoast"
                 >
                     <div
