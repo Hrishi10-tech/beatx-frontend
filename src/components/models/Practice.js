@@ -7,7 +7,7 @@ import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
 import { getZipCodeDetails } from '../../service/admin';
 import CreateModel from 'src/components/models/Create.js'
-
+import { debounce } from 'lodash';
 const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCreated}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
   const[countriesOptions,setCountriesOptions]=useState([])
@@ -51,26 +51,25 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
     ])
   }
 
-  const handleZipChange = async () => {
-    const { isoCode, zipcode } = formData;
+// Debounced function that will be called when the Zip Code input loses focus
+const handleZipChange = debounce(async () => {
+  const { isoCode, zipcode, country } = formData;
 
-    if (country && zipcode && isoCode) {
-      try {
-        const response = await getZipCodeDetails(zipcode,isoCode)
-        const { state, city } = response;
-        setFormData((prev) => ({ ...prev, state, city }));
-      } catch (error) {
-      // Check if the error response has a message and show it as a toast
+  if (country && zipcode && isoCode) {
+    try {
+      const response = await getZipCodeDetails(zipcode, isoCode);
+      const { state, city } = response;
+      setFormData((prev) => ({ ...prev, state, city }));
+    } catch (error) {
       if (error.response && error.response.data && error.response.data.message) {
-        showToast(error.response.data.message,'danger'); // Show error message from response
+        showToast(error.response.data.message, 'danger');
       } else {
         toast.error('An error occurred while fetching location details.');
       }
-        setFormData((prev) => ({ ...prev, state: '', city: '',zipcode:null }));
-      }
+      setFormData((prev) => ({ ...prev, state: '', city: '', zipcode: null }));
     }
-  };
-
+  }
+}, 10); // Adjust debounce delay (500ms) for optimal performance
 
   useEffect(() => {
     fetchPractices()
@@ -137,11 +136,18 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
     }
 }
 }
+const resetForm = () => {
+  setFormData(initialFormData);  // Reset form data to initial values
+}
+const handleClose = () => {
+  resetForm();
+  onClose();
+};
 
   return (
     <>
       {renderToasts}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
+      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md" backdrop="static">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New Practice</h5>
         </CModalHeader>
@@ -175,6 +181,13 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
             e.label
           )
         )}
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
               </CCol>
             </CRow>
@@ -325,6 +338,13 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
         }}
         placeholder="Select Location"
         isSearchable
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
 
               </CCol>
@@ -337,11 +357,11 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
             <CRow className="mb-3">
               <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="city" onChange={handleInputChange} value={formData.city} key={formData.city}/>
+                <CFormInput required name="city" onChange={handleInputChange} value={formData.city} key={formData.city} disabled/>
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="state" onChange={handleInputChange} value={formData.state} key={formData.state} />
+                <CFormInput required name="state" onChange={handleInputChange} value={formData.state} key={formData.state} disabled/>
               </CCol>
             </CRow>
 
@@ -349,7 +369,7 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
           </CForm>
         </CModalBody>
         <CModalFooter className="d-flex justify-content-between">
-          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={() => { onClose() }}>
+          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={handleClose}>
             Cancel
           </CButton>
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>

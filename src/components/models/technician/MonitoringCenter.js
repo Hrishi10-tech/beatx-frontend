@@ -174,6 +174,13 @@ const handleSubmit = async () => {
             e.label
           )
         )}
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
               </CCol>
             </CRow>
@@ -210,7 +217,6 @@ const handleSubmit = async () => {
               </CFormLabel>
               <div style={{ display: 'flex', alignItems: 'center' }}>
               <PhoneInput
-                 country={'in'} // Default country set to India
                  name="phone"
                  value={formData.phone}
                  onChange={(value) => {
@@ -218,7 +224,6 @@ const handleSubmit = async () => {
                     setFormData({ ...formData, phone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                  className="PhoneInput"
              />
@@ -237,7 +242,6 @@ const handleSubmit = async () => {
               </CFormLabel>
               <div style={{ display: 'flex', alignItems: 'center' }}>
               <PhoneInput
-                 country={'in'} // Default country set to India
                  name="primaryContactPhone"
                  value={formData.primaryContactPhone}
                  onChange={(value) => {
@@ -245,7 +249,6 @@ const handleSubmit = async () => {
                     setFormData({ ...formData, primaryContactPhone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                  className="PhoneInput"
              />
@@ -265,7 +268,6 @@ const handleSubmit = async () => {
               </CFormLabel>
               <div style={{ display: 'flex', alignItems: 'center' }}>
               <PhoneInput
-                 country={'in'} // Default country set to India
                  name="secondaryContactPhone"
                  value={formData.secondaryContactPhone}
                  onChange={(value) => {
@@ -273,7 +275,6 @@ const handleSubmit = async () => {
                     setFormData({ ...formData, secondaryContactPhone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                  className="PhoneInput"
              />
@@ -323,6 +324,13 @@ const handleSubmit = async () => {
         }}
         placeholder="Select Location"
         isSearchable
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
 
               </CCol>

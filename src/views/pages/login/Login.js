@@ -2,6 +2,7 @@ import React, { useState,useEffect,useCallback } from 'react';
 import { CButton, CCol, CContainer, CForm, CFormInput, CRow } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react'
 import { cilLockLocked,cilLockUnlocked,cilCheckCircle} from '@coreui/icons'
+import {Eye, EyeOff } from 'lucide-react';
 import logo from 'src/assets/images/iBeatLogo.svg';
 import illustration from 'src/assets/images/iBeat-Ilustration.png';
 import {login} from 'src/service/login.js'
@@ -122,7 +123,7 @@ const Login = () => {
               <CFormInput
                 type={passwordVisible ? "text" : "password"} // Toggle between text and password
                 placeholder="Password"
-                icon={<CIcon icon={cilLockLocked} />} // Icon for password input
+                icon={ <EyeOff />} // Icon for password input
                 className="mb-3 input-field" // Use input-field class
                 id="passwordField"
                 value={password}
@@ -140,9 +141,9 @@ const Login = () => {
                 }}
               >
                 {passwordVisible ? (
-                  <CIcon icon={cilLockLocked} /> // Change to a lock icon or any other available icon
+                   <EyeOff strokeWidth={1.5} size={20}/>// Change to a lock icon or any other available icon
                 ) : (
-                  <CIcon icon={cilLockUnlocked} /> // Change to a lock icon or any other available icon
+                  <Eye strokeWidth={1.5} size={20}/> // Change to a lock icon or any other available icon
                 )}
               </div>
             </div>

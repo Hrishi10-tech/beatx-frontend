@@ -103,6 +103,13 @@ useEffect(() => {
     placeholder="Select Practice"
     isSearchable
     className="mb-3"
+    styles={{
+      menu: (provided) => ({
+        ...provided,
+        maxHeight: 150,
+        overflow:'hidden'
+      }),
+    }}
   />
         </CCol>
         </CRow>

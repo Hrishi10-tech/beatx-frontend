@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
-import { cilPlus } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation,editUsers,getUsers} from 'src/service/admin.js'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CRow, CCol, CFormLabel } from '@coreui/react-pro'
+import {editUsers,getUsers} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import EditModel from 'src/components/models/Edit.js'
-import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 
@@ -18,7 +15,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     lastname: '',
     phone: '',
     contactEmail: '',
-    countryCode: 'IN', // Default to India
+    countryCode: '',
     dialCode: '+91',
     role:'' ,
     practice: '',
@@ -27,11 +24,12 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     monitoringCenterLocation: ''
   }
   const [formData, setFormData] = useState(initialFormData)
+  const [originalData, setOriginalData] = useState(initialFormData)
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   const fetchUserData = async () => {
     const response = await getUsers({userId})
-    setFormData({
+    const fetchedData ={
         ...formData,
         id:response.resData[0].id||null,
         role: response.resData[0].role || '',
@@ -44,18 +42,15 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
         practiceLocation: response.resData[0].practiceLocation || '',
         monitoringCenter: response.resData[0].monitoringCenter || '',
         monitoringCenterLocation: response.resData[0].monitoringCenterLocation || '',
-      })
-    setUserType(response.roleId)  // Set initial role type for conditional rendering
+      }
+      setFormData(fetchedData)
+      setOriginalData(fetchedData) 
   }
 
   useEffect(() => {
     if (userId) fetchUserData()
   }, [userId])
 
-
-  // const handleInputChange = (e) => {
-  //   setFormData({ ...formData, [e.target.name]: e.target.value })
-  // }
   const handleInputChange = (e) => {
     const { name, value } = e.target;
   
@@ -84,11 +79,15 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
   };
   const snakeToTitleCase = (str) => {
     return str
-      .replace(/_/g, ' ')         // Replace underscores with spaces
-      .toLowerCase()              // Convert all letters to lowercase
-      .replace(/\b\w/g, (char) => char.toUpperCase()); // Capitalize the first letter of each word
+      .replace(/_/g, ' ')        
+      .toLowerCase()             
+      .replace(/\b\w/g, (char) => char.toUpperCase());
   };
   const handleSubmit = async () => {
+    if (JSON.stringify(formData) === JSON.stringify(originalData)) {
+      showToast('No data has been edited', 'danger') // Display warning toast
+      return
+    }
     // Open confirmation modal
     setIsModalVisible(true);
   };
@@ -100,7 +99,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
       const cleanedData = cleanFormData(formData);
       await editUsers(cleanedData)
       showToast('User updated successfully','success');
-      onUserUpdated()  // Notify the parent component
+      onUserUpdated() 
       onClose()
       setFormData(cleanedData)
       setIsModalVisible(false); 
@@ -129,10 +128,6 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     setIsModalVisible(false); // Close modal on cancel
     // setFormData(initialFormData);
   };
-
-    const resetForm = () => {
-        setFormData(initialFormData);  // Reset form data to initial values
-      }
 
   return (
     <>
@@ -208,15 +203,12 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
       </CFormLabel>
       <div style={{ display: 'flex', alignItems: 'center' }}>
       <PhoneInput
-                //  country={'in'} // Default country set to India
                  name="phone"
                  value={formData.phone}
                  onChange={(value) => {
-                    // value is the phone number string from PhoneInput
                     setFormData({ ...formData, phone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                  className="PhoneInput"
              />
