@@ -7,7 +7,7 @@ import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
 import CreateModel from 'src/components/models/Create.js'
 import { Eye,EyeOff } from 'lucide-react';
-import {isValidName,isValidMobileNumber,isValidEmail,isValidPassword} from 'src/utils/validators.js'
+import {isValidName,isValidMobileNumber,isValidEmail,isValidPassword} from 'src/utils/verifiers.js'
 
 const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const [userType, setUserType] = useState('')
