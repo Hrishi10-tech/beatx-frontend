@@ -213,7 +213,7 @@ export const getPracticeList = async ({currentPage,itemsPerPage,practiceLocation
    })
   return {
     resData:response.data.response,
-    totalCount: response.data.TotalCount
+    totalCount: response.data.totalCount
   }
 }
 
@@ -286,7 +286,7 @@ export const getMonitoringCenterList = async ({currentPage,itemsPerPage,monitori
    })
   return {
     resData:response.data.response,
-    totalCount: response.data.TotalCount
+    totalCount: response.data.totalCount
   }
 }
 

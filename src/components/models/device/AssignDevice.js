@@ -29,6 +29,7 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
         monitoringCenterLocationId:null,
         deviceIds: [],
   }
+  const [originalData, setOriginalData] = useState(initialFormData)
   const [formData, setFormData] = useState(initialFormData)
   const [preselectedValue, setPreselectedValue] = useState(null);
   const [preselectedPracticeLocationValue, setPreselectedPracticeLocationValue] = useState(null);
@@ -37,7 +38,7 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
 
   const fetchDeviceData = async () => {
     const response = await getDevices({deviceId})
-    setFormData({
+    const fetchedData ={
         ...formData,
         id:response.resData[0].id||null,
         deviceType: response.resData[0].deviceType || '',
@@ -54,7 +55,9 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
         monitoringCenterId:null,
         monitoringCenterLocationId:null,
         deviceIds: Array.isArray(deviceId) ? deviceId : [deviceId], 
-      })
+      }
+      setFormData(fetchedData)
+      setOriginalData(fetchedData)
   }
   const fetchPractices = async () => {
     const response = await getPractice()
@@ -156,6 +159,11 @@ useEffect(() => {
           practiceId: preSelectedPractice.value,
           practice:preSelectedPractice.label
         }));
+        setOriginalData((prev) => ({
+          ...prev,
+          practiceId: preSelectedPractice.value,
+          practice:preSelectedPractice.label
+        }));
         handlePracticeChange(preSelectedPractice);
       }
     }
@@ -175,6 +183,11 @@ useEffect(() => {
           practiceLocationId: preSelectedPracticeLocation.value,
           practiceLocation:preSelectedPracticeLocation.label
         }));
+        setOriginalData((prev) => ({
+          ...prev,
+          practiceLocationId: preSelectedPracticeLocation.value,
+          practiceLocation:preSelectedPracticeLocation.label
+        }));
       }
     }
   
@@ -190,6 +203,10 @@ useEffect(() => {
       ) {
         setPreselectedMonitoringValue(preSelectedMonitoringCenter)
         setFormData((prev) => ({
+          ...prev,
+          monitoringCenterId: preSelectedMonitoringCenter.value,
+        }));
+        setOriginalData((prev) => ({
           ...prev,
           monitoringCenterId: preSelectedMonitoringCenter.value,
         }));
@@ -213,6 +230,11 @@ useEffect(() => {
       ) {
         setPreselectedMonitoringLocationValue(preSelectedMonitoringCenterLocation)
         setFormData((prev) => ({
+          ...prev,
+          monitoringCenterLocationId:
+            preSelectedMonitoringCenterLocation.value,
+        }));
+        setOriginalData((prev) => ({
           ...prev,
           monitoringCenterLocationId:
             preSelectedMonitoringCenterLocation.value,
@@ -251,6 +273,12 @@ useEffect(() => {
   }
 
   const handleSubmit = async () => {
+    console.log(formData)
+    console.log(originalData)
+    if (JSON.stringify(formData) === JSON.stringify(originalData)) {
+      showToast('No data has been edited', 'danger') // Display warning toast
+      return
+    }
     // Open confirmation modal
     setIsModalVisible(true);
   };
@@ -291,7 +319,7 @@ useEffect(() => {
   return (
     <>
       {renderToasts}
-      <CModal visible={isVisible} onClose={handleModalClose} alignment="center" size="md"  backdrop="static">
+      <CModal visible={isVisible} onClose={handleModalClose} alignment="center" size="md"  backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Assign Device</h5>
         </CModalHeader>
@@ -342,6 +370,13 @@ useEffect(() => {
     onChange={handlePracticeChange}
     placeholder="Select Practice"
     isSearchable={true} // Enables search
+    styles={{
+      menu: (provided) => ({
+        ...provided,
+        maxHeight: 150,
+        overflow:'hidden'
+      }),
+    }}
   />
               </CCol>
               <CCol>
@@ -354,6 +389,13 @@ useEffect(() => {
     onChange={handlePracticeLocationChange}
     placeholder="Select Location"
     isSearchable={true} // Enables search
+    styles={{
+      menu: (provided) => ({
+        ...provided,
+        maxHeight: 150,
+        overflow:'hidden'
+      }),
+    }}
   />
               </CCol>
             </CRow>
@@ -369,6 +411,13 @@ useEffect(() => {
     onChange={handleMonitoringCenterChange}
     placeholder="Select Monitoring Center"
     isSearchable={true} // Enables search
+    styles={{
+      menu: (provided) => ({
+        ...provided,
+        maxHeight: 150,
+        overflow:'hidden'
+      }),
+    }}
   />
               </CCol>
               <CCol>
@@ -381,6 +430,13 @@ useEffect(() => {
     onChange={handleMonitoringCenterLocationChange}
     placeholder="Select Monitoring Center Location"
     isSearchable={true} // Enables search
+    styles={{
+      menu: (provided) => ({
+        ...provided,
+        maxHeight: 150,
+        overflow:'hidden'
+      }),
+    }}
   />
               </CCol>
             </CRow>

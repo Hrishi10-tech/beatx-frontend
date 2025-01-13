@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
-import { cilPlus } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation,editUsers,getUsers,getPracticeList,editPracticeLocation,getCountries,getZipCodeDetails} from 'src/service/admin.js'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CRow, CCol, CFormLabel } from '@coreui/react-pro'
+import {getPracticeList,editPracticeLocation,getCountries,getZipCodeDetails} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import EditModel from 'src/components/models/Edit.js'
-import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
@@ -28,11 +25,12 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
     city:''
   }
   const [formData, setFormData] = useState(initialFormData)
+   const [originalData, setOriginalData] = useState(initialFormData)
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   const fetchUserData = async () => {
     const response = await getPracticeList({practiceLocationId})
-    setFormData({
+    const fetchedData ={
         ...formData,
         practiceName: response.resData[0].practiceName||'',
         practiceId: response.resData[0].practiceId||null,
@@ -46,7 +44,9 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
         country: response.resData[0].country||'',
         state: response.resData[0].state||'',
         city: response.resData[0].city||''
-      })
+      }
+      setFormData(fetchedData)
+      setOriginalData(fetchedData) 
   }
 
   useEffect(() => {
@@ -110,6 +110,10 @@ const fetchCountries = async () => {
   };
 
   const handleSubmit = async () => {
+    if (JSON.stringify(formData) === JSON.stringify(originalData)) {
+      showToast('No data has been edited', 'danger') // Display warning toast
+      return
+    }
     // Open confirmation modal
     setIsModalVisible(true);
   };
@@ -176,7 +180,7 @@ const fetchCountries = async () => {
   return (
     <>
       {renderToasts}
-      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md"  backdrop="static">
+      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md"  backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Edit User</h5>
         </CModalHeader>
@@ -262,6 +266,13 @@ const fetchCountries = async () => {
         onChange={handleCountryChange}
         placeholder="Select Location"
         isSearchable
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
               </CCol>
             <CCol style={{ paddingLeft: '0' }}>
@@ -278,13 +289,13 @@ const fetchCountries = async () => {
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>City<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="email" required value={formData.city} name="city" onChange={handleInputChange} />
+                <CFormInput  required value={formData.city} name="city" onChange={handleInputChange} readOnly />
               </CCol>
             </CRow>
           </CForm>
         </CModalBody>
         <CModalFooter className="d-flex justify-content-between">
-          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={() => { onClose(); resetForm(); }}>
+          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={handleClose}>
             Cancel
           </CButton>
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>

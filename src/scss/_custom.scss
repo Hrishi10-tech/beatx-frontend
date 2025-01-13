@@ -312,3 +312,12 @@ input::placeholder {
     transform: translateX(-100%); /* End at the left */
   }
 }
+
+.filter-dot{
+  background-color: green; // Customize dot color
+  border-radius: 50%; 
+  width: 8px; // Adjust size of the dot
+  height: 8px;// Adjust size of the dot
+  margin-top: -0.1rem !important;
+  display: inline-block;
+}

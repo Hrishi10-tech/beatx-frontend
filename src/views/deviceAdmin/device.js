@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState,useEffect } from 'react'
 import {
   CCard,
   CCardBody,
@@ -38,6 +38,7 @@ const Dashboard = () => {
   const {showToast, renderToasts } = useToast();
   const [global,setGlobal]=useState(false)
   const[deviceSerialNumbers,setDeviceSerialNumbers]=useState([])
+  const [filtersApplied, setFiltersApplied] = useState(false);
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -52,25 +53,7 @@ const Dashboard = () => {
   };
   const userRole = sessionStorage.getItem('role') 
 
-  const deviceBadge = (status) => {
-    switch (status) {
-      case 'Assigned - Active':
-        return 'success'
-        case 'Assigned':
-        return 'success'
-      case 'Un-Assigned - In-active':
-        return 'danger'
-    }
-  }
 
-  const statusBadge = (status) => {
-    switch (status) {
-      case 'active':
-        return 'success'
-      case 'inactive':
-        return 'danger'
-    }
-  }
 
   const handleDeviceCreated = () => {
     setRefresh(Date.now()); 
@@ -305,6 +288,10 @@ const cancelDelete = () => {
       setRefresh(Date.now()); // Updating refresh with a unique timestamp
       // setUserModalVisible(false); // Close the modal after user is created
   };
+  useEffect(() => {
+    const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
+    setFiltersApplied(filteredKeys.length > 0); 
+  }, [filters]);
 
   return (
     <>
@@ -329,13 +316,18 @@ const cancelDelete = () => {
               )}
             <CButton
               color="light"
-              className="d-flex align-items-center gap-1"
+              className="d-flex align-items-center gap-1 position-relative"
               onClick={() => {
                 setTempFilters({}); // Initialize tempFilters with current filters
                 setUserFilterModalVisible(true); // Open the modal
               }}>
             
-              <CIcon icon={cilFilter} /> Filters
+              <CIcon icon={cilFilter} /> 
+              {filtersApplied> 0 && ( 
+        <span 
+          className="position-absolute top-0 end-0 filter-dot" />
+      )}
+              Filters
             </CButton>
             {userRole === 'device_admin' && (
               <CButton

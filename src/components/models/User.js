@@ -254,6 +254,13 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         placeholder="Select Practice"
         isSearchable
         className="mb-3"
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
                   </CCol>
                   {/* <CCol xs="auto" className="d-flex align-items-center justify-content-center">
@@ -281,6 +288,13 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         placeholder="Select Location"
         isSearchable
         isDisabled={!formData.practiceId} // Disable until a practice is selected
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
                   </CCol>
                 </CRow>
@@ -304,6 +318,13 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         placeholder="Select Monitoring"
         isSearchable
         className="mb-3"
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
                   </CCol>
                   {/* <CCol xs="auto" className="d-flex align-items-center justify-content-center">
@@ -338,6 +359,13 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         placeholder="Select Location"
         isSearchable
         isDisabled={!formData.monitoringCenterId} // Disable until a monitoring location is selected
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
                   </CCol>
                 </CRow>

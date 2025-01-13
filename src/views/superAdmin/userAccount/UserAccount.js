@@ -25,6 +25,7 @@ const Dashboard = () => {
   const[UserIdToEdit,setUserIdToEdit]=useState(null)
   const[ShowEditModal,setShowEditModal]=useState(false)
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
+  const [filtersApplied, setFiltersApplied] = useState(false);
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -81,6 +82,11 @@ const handleEditUser = (userId) => {
   setShowEditModal(true)   // Show the modal
 }
 const [activeTooltipId, setActiveTooltipId] = useState(null); 
+
+ useEffect(() => {
+      const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
+      setFiltersApplied(filteredKeys.length > 0); 
+    }, [filters]);
 
 const scopedColumns={
   firstname: (item) => (
@@ -218,11 +224,16 @@ const cancelDelete = () => {
             <CButton color="light"  className="d-flex align-items-center gap-1" onClick={handleDelete}>
               <CIcon icon={cilTrash} /> Delete
             </CButton>
-            <CButton color="light" className="d-flex align-items-center gap-1"   onClick={() => {
+            <CButton color="light" className="d-flex align-items-center gap-1 position-relative"   onClick={() => {
     setTempFilters({}); // Initialize tempFilters with current filters
     setUserFilterModalVisible(true); // Open the modal
   }}>
-              <CIcon icon={cilFilter} /> Filters
+              <CIcon icon={cilFilter} /> 
+              {filtersApplied> 0 && ( 
+        <span 
+          className="position-absolute top-0 end-0 filter-dot" />
+      )}
+              Filters
             </CButton>
             <CButton color="primary" className="d-flex align-items-center gap-1 text-white" onClick={() => setUserModalVisible(true)} >
         <CIcon icon={cilPlus} /> Create

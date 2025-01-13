@@ -27,11 +27,12 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
     city:''
   }
   const [formData, setFormData] = useState(initialFormData)
+  const [originalData, setOriginalData] = useState(initialFormData)
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   const fetchUserData = async () => {
     const response = await getMonitoringCenterList({monitoringCenterLocationId})
-    setFormData({
+    const fetchedData ={
         ...formData,
         monitoringCenterName: response.resData[0].monitoringCenterName||'',
         monitoringCenterId: response.resData[0].monitoringCenterId||null,
@@ -45,7 +46,9 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
         country: response.resData[0].country||'',
         state: response.resData[0].state||'',
         city: response.resData[0].city||''
-      })
+      }
+      setFormData(fetchedData)
+      setOriginalData(fetchedData) 
   }
 
   useEffect(() => {
@@ -110,6 +113,10 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
   };
 
   const handleSubmit = async () => {
+    if (JSON.stringify(formData) === JSON.stringify(originalData)) {
+      showToast('No data has been edited', 'danger') // Display warning toast
+      return
+    }
     // Open confirmation modal
     setIsModalVisible(true);
   };
@@ -174,7 +181,7 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
   return (
     <>
       {renderToasts}
-      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md"  backdrop="static">
+      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md"  backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Edit User</h5>
         </CModalHeader>
@@ -259,6 +266,13 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
         onChange={handleCountryChange}
         placeholder="Select Location"
         isSearchable
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
               </CCol>
             <CCol style={{ paddingLeft: '0' }}>
@@ -275,7 +289,7 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>City<span className="text-danger">*</span></CFormLabel>
-                <CFormInput  required value={formData.city} name="city" onChange={handleInputChange} />
+                <CFormInput  required value={formData.city} name="city" onChange={handleInputChange} readOnly/>
               </CCol>
             </CRow>
           </CForm>

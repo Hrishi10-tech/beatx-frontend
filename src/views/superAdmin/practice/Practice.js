@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState,useEffect } from 'react'
 import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput,CFormCheck ,CTooltip} from '@coreui/react-pro'
 import CustomTable from 'src/views/smart-table/CustomTable.js'
 import { getUsers,getPracticeList,getPractice } from 'src/service/admin.js'
@@ -25,6 +25,7 @@ const Dashboard = () => {
   const[UserIdToEdit,setUserIdToEdit]=useState(null)
   const[ShowEditModal,setShowEditModal]=useState(false)
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
+  const [filtersApplied, setFiltersApplied] = useState(false);
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -32,7 +33,7 @@ const Dashboard = () => {
     // Dynamically update filters with searchName
     setFilters((prevFilters) => ({
       ...prevFilters,
-      searchName: value, // Add the searchName field
+      searchName: value.trim(), // Add the searchName field
     }));
 
     setRefresh(Date.now());// Trigger table refresh if needed
@@ -74,7 +75,32 @@ const handleEditUser = (userId) => {
   setShowEditModal(true)   // Show the modal
 }
 
+ useEffect(() => {
+      const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
+      setFiltersApplied(filteredKeys.length > 0); 
+    }, [filters]);
 const scopedColumns={
+  practiceName: (item) => (
+         <td className="fs-6">
+                 {item.practiceName && item.practiceName.trim() !== '-' 
+                   ? _.startCase(item.practiceName.toLowerCase()) 
+                   : '-'}
+               </td>
+      ),
+      practiceLocationName: (item) => (
+        <td className="fs-6">
+                {item.practiceLocationName && item.practiceLocationName.trim() !== '-' 
+                  ? _.startCase(item.practiceLocationName.toLowerCase()) 
+                  : '-'}
+              </td>
+     ),
+     primaryContactName: (item) => (
+      <td className="fs-6">
+              {item.primaryContactName && item.primaryContactName.trim() !== '-' 
+                ? _.startCase(item.primaryContactName.toLowerCase()) 
+                : '-'}
+            </td>
+   ),
     deviceCounts: (item) => {
         const { deviceCounts } = item; // Object containing counts for devices
         const subColumns = [
@@ -130,13 +156,18 @@ updatedDate: (item) => {
               </CInputGroupText>
               <CFormInput placeholder="Search Name/Location" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
-            <CButton color="light" className="d-flex align-items-center gap-1"
+            <CButton color="light" className="d-flex align-items-center gap-1 position-relative"
                onClick={() => {
     setTempFilters({}); // Initialize tempFilters with current filters
     setPracticeFilterModalVisible(true); // Open the modal
   }}
   >
-              <CIcon icon={cilFilter} /> Filters
+              <CIcon icon={cilFilter} />
+              {filtersApplied> 0 && ( 
+        <span 
+          className="position-absolute top-0 end-0 filter-dot" />
+      )}
+               Filters
             </CButton>
             <CButton color="primary" className="d-flex align-items-center gap-1 text-white" onClick={() => setPracticeModalVisible(true)} >
         <CIcon icon={cilPlus} /> Create
