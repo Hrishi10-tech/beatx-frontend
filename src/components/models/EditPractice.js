@@ -6,6 +6,7 @@ import EditModel from 'src/components/models/Edit.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
+import {isValidName,isValidEmail} from 'src/utils/verifiers.js'
 
 const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUpdated}) => {
   const { showToast, renderToasts } = useToast();
@@ -108,8 +109,52 @@ const fetchCountries = async () => {
       }
     }
   };
+  const validateFields = () => {
+            const requiredFields = [
+              { field: 'practiceName', displayName: 'Practice Name' },
+              { field: 'practiceLocationName', displayName: 'Practice Location Name' },
+              { field: 'primaryContactName', displayName: 'Primary Contact Name' },
+              { field: 'emailId', displayName: 'Primary Contact Email ' },
+              { field: 'address1', displayName: 'Address1' },
+              { field: 'state', displayName: 'State' },
+              { field: 'country', displayName: 'Country' },
+              { field: 'city', displayName: 'City' },
+              { field: 'pincode', displayName: 'Zip Code' },
+            ]
+    
+            for (const { field, displayName } of requiredFields) {
+              if (!formData[field]) {
+                showToast(`${displayName} is required.`,'danger')
+                return false
+              }
+            }
+    
+        
+          if (!isValidName(formData.practiceName)) {
+            showToast("Practice Name must contain only alphabetic characters", 'danger')
+            return false
+          }
+        
+          if (!isValidName(formData.practiceLocationName)) {
+            showToast("Practice Location  Name must contain only alphabetic characters", 'danger')
+            return false
+          }
 
+          if (!isValidName(formData.primaryContactName)) {
+            showToast("Primary Contact Name must contain only alphabetic characters", 'danger')
+            return false
+          }
+        
+        
+          if(!isValidEmail(formData.emailId)){
+            showToast("Please enter a valid Primary Contact Email.", 'danger')
+            return false
+          }
+        
+          return true
+        }
   const handleSubmit = async () => {
+    if (!validateFields()) return
     if (JSON.stringify(formData) === JSON.stringify(originalData)) {
       showToast('No data has been edited', 'danger') // Display warning toast
       return
@@ -117,25 +162,8 @@ const fetchCountries = async () => {
     // Open confirmation modal
     setIsModalVisible(true);
   };
-
-  const validateFields = () => {
-    const requiredFields = ['practiceName', 'practiceId', 'practiceLocationId','practiceLocationName', 'primaryContactName', 'emailId', 'address1', 'state','country','city','pincode']
-    for (const field of requiredFields) {
-      if (!formData[field]) {
-        alert(`${field} is required.`)
-        return false
-      }
-    }
-    return true
-  }
-
   const confirmEdit = async () => {
-    if (!validateFields()) {
-      // If validation fails, close the modal and restore form values
-      setIsModalVisible(false);
-      return
-  }
-
+    if (!validateFields()) return
     try {
       const cleanedData = cleanFormData(formData);
       await editPracticeLocation(cleanedData)
@@ -222,17 +250,12 @@ const fetchCountries = async () => {
             
 
             <CRow className="mb-3">
-              {/* <CCol>
-                <CFormLabel>Primary Contact Number<span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="primaryContactPhone" value={formData.primaryContactPhone} onChange={handleInputChange} />
-              </CCol> */}
               <CCol style={{ paddingRight: '10' }}>
       <CFormLabel>
       Primary Contact Number<span className="text-danger">*</span>
       </CFormLabel>
       <div style={{ display: 'flex', alignItems: 'center' }}>
       <PhoneInput
-                 country={'in'} // Default country set to India
                  name="primaryContactPhone"
                  value={formData.primaryContactPhone}
                  onChange={(value) => {
@@ -240,7 +263,6 @@ const fetchCountries = async () => {
                     setFormData({ ...formData, phone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                  className='PhoneInput'
              />

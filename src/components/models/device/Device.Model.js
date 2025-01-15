@@ -41,14 +41,6 @@ const { showToast, renderToasts } = useToast();
     setServiceDueDate(null);
   };
 
-  // const [AddDeviceNameModalVisiable, setAddDeviceNameModalVisiable] = useState(false)
-
-  const [data, setData] = useState({
-    deviceTypeId: null,
-    deviceSerialNo: '',
-    modelNo: '',
-  })
-
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   }
@@ -73,15 +65,40 @@ const { showToast, renderToasts } = useToast();
     setServiceDueDate(calculateServiceDueDate(date));
   };
 
+const validateFields = () => {
+            const requiredFields = [
+              { field: 'deviceTypeId', displayName: 'Device' },
+              { field: 'deviceSerialNo', displayName: 'Device Serial No' }
+            ]
+    
+            for (const { field, displayName } of requiredFields) {
+              if (!formData[field]) {
+                showToast(`${displayName} is required.`,'danger')
+                return false
+              }
+            }
+    
+        
+            if (macId.length !== 17) {
+              showToast('MAC ID must be exactly 17 characters long','danger')
+              return false
+            }
+            if(manufactureDate==null){
+              showToast('Enter Manufacture Date','danger')
+              return false
+            }
+            if(serviceDueDate==null){
+              showToast('Enter Service Due Date','danger')
+              return false
+            }
+            if (!formData.modelNo || formData.modelNo === "Select One") {
+              showToast('Model Number is required','danger')
+              return false
+            }
+          return true
+        }
   const handleSubmit = async () => {
-    if (macId.length !== 17) {
-      alert('MAC ID must be exactly 17 characters long')
-      return
-    }
-    if (!formData.modelNo || formData.modelNo === "Select One") {
-      alert('Model Number is required')
-      return
-    }
+    if (!validateFields()) return
     // Open confirmation modal
     setIsModalVisible(true);
   };
@@ -93,16 +110,8 @@ const { showToast, renderToasts } = useToast();
 
   // create a new Device
   const confirmCreate = async (e) => {
-    // e.preventDefault()
 
-    if (macId.length !== 17) {
-      alert('MAC ID must be exactly 17 characters long')
-      return
-    }
-    if (!formData.modelNo || formData.modelNo === "Select One") {
-      alert('Model Number is required')
-      return
-    }
+    if (!validateFields()) return
 
     const payload = {
       deviceTypeId: formData.deviceTypeId,
@@ -166,14 +175,8 @@ const { showToast, renderToasts } = useToast();
         <CModalHeader className="border-0 gap-2">
         <CopyPlus />
           <h5 className="modal-title">Add New Device</h5>
-          {/* <AddDeviceNameModal
-            isVisible={AddDeviceNameModalVisiable}
-            onClose={() => setAddDeviceNameModalVisiable(false)}
-            updatedData={getAllDeviceType}
-          /> */}
         </CModalHeader>
         <CModalBody>
-          {/* device select field*/}
           <CRow className="mb-3 align-items-center">
             <CCol xs={5} className="d-flex align-items-center gap-2">
               <CFormLabel className="d-flex">
@@ -194,12 +197,6 @@ const { showToast, renderToasts } = useToast();
                   </option>
                 ))}
               </CFormSelect>
-              {/* <CButton
-                className="bg-white border border-primary rounded-circle w-30 h-30"
-                onClick={() => setAddDeviceNameModalVisiable(true)}
-              >
-                <CIcon icon={cilPlus} />
-              </CButton> */}
             </CCol>
           </CRow>
 
