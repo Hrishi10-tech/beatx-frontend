@@ -5,6 +5,7 @@ import useToast from 'src/utils/toast.js';
 import EditModel from 'src/components/models/Edit.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import {isValidName,isValidMobileNumber,isValidEmail} from 'src/utils/verifiers.js'
 
 const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
   const { showToast, renderToasts } = useToast();
@@ -83,7 +84,50 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
       .toLowerCase()             
       .replace(/\b\w/g, (char) => char.toUpperCase());
   };
+   const validateFields = () => {
+      const requiredFields = [
+        { field: 'username', displayName: 'User Name' },
+        { field: 'firstname', displayName: 'First Name' },
+        { field: 'lastname', displayName: 'Last Name' },
+        { field: 'phone', displayName: 'Phone' },
+        { field: 'contactEmail', displayName: 'Contact Email' },
+      ]
+      for (const { field, displayName } of requiredFields) {
+        if (!formData[field]) {
+          showToast(`${displayName} is required.`,'danger')
+          return false
+        }
+      }
+  
+    if (!isValidName(formData.firstname)) {
+      showToast("First Name must contain only alphabetic characters", 'danger')
+      return false
+    }
+  
+    if (!isValidName(formData.lastname)) {
+      showToast("Last Name must contain only alphabetic characters", 'danger')
+      return false
+    }
+  
+    if (!isValidMobileNumber(formData.phone)) {
+      showToast("Please enter a valid phone number.", 'danger')
+      return false
+    }
+  
+    if(!isValidEmail(formData.contactEmail)){
+      showToast("Please enter a valid Email.", 'danger')
+      return false
+    }
+  
+    if(!isValidEmail(formData.username)){
+      showToast("Please enter a valid User name.", 'danger')
+      return false
+    }
+  
+    return true
+  }
   const handleSubmit = async () => {
+    if (!validateFields()) return
     if (JSON.stringify(formData) === JSON.stringify(originalData)) {
       showToast('No data has been edited', 'danger') // Display warning toast
       return
@@ -93,7 +137,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
   };
 
   const confirmEdit = async () => {
-    // if (!validateFields()) return
+    if (!validateFields()) return
 
     try {
       const cleanedData = cleanFormData(formData);

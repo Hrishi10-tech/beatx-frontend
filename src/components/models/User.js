@@ -17,8 +17,6 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const [monitoringCenterLocationOptions, setMonitoringCenterLocationOptions] = useState([])
   const { showToast, renderToasts } = useToast();
    const [passwordVisible, setPasswordVisible] = useState(false);
-  const [PracticeModalVisible, setPracticeModalVisible] = useState(false)
-  const [MonitoringCenterModalVisible, setMonitoringCenterModalVisible] = useState(false)
    const [isModalVisible, setIsModalVisible] = useState(false);
   const initialFormData={
     roleId: null,
@@ -30,8 +28,8 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     lastname: '',
     phone: '',
     contactEmail: '',
-    countryCode: 'IN', // Default to India
-    dialCode: '+91',
+    countryCode: '', // Default to India
+    dialCode: '',
     monitoringCenterId:null,
     monitoringCenterLocationId:null // Default dial code for India
   }
@@ -91,9 +89,6 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     }
   }
 
-  // const handleInputChange = (e) => {
-  //   setFormData({ ...formData, [e.target.name]: e.target.value })
-  // }
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -130,7 +125,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     return false
   }
 
-  if (!isValidName(formData.firstname)) {
+  if (!isValidName(formData.lastname)) {
     showToast("Last Name must contain only alphabetic characters", 'danger')
     return false
   }
@@ -209,13 +204,6 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
 
   return (
     <>
-     {/* <CToaster push={
-        toastVisible && (
-          <CToast autohide={true} delay={3000} visible={true} onClose={() => setToastVisible(false)}>
-            <CToastBody>User created successfully!</CToastBody>
-          </CToast>
-        )
-      } /> */}
       {renderToasts}
       <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
@@ -263,15 +251,6 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         }}
       />
                   </CCol>
-                  {/* <CCol xs="auto" className="d-flex align-items-center justify-content-center">
-                    <CButton
-                      className="rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: '40px', height: '40px', border: '2px solid black' }}
-                      onClick={() => setPracticeModalVisible(true)}
-                    >
-                      <CIcon icon={cilPlus} />
-                    </CButton>
-                  </CCol> */}
                   <CCol style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                       Practice Locations<span className="text-danger">*</span>
@@ -327,26 +306,10 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         }}
       />
                   </CCol>
-                  {/* <CCol xs="auto" className="d-flex align-items-center justify-content-center">
-                    <CButton
-                      className="rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: '40px', height: '40px', border: '2px solid black' }}
-                      onClick={() => setMonitoringCenterModalVisible(true)}
-                    >
-                       <CIcon icon={cilPlus} />
-                    </CButton>
-                  </CCol> */}
                   <CCol style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                       Monitoring Center Location<span className="text-danger">*</span>
                     </CFormLabel>
-                    {/* <CFormSelect required name="monitoringCenterLocationId" onChange={handleInputChange}>
-                      <option>Select Location</option>
-                      {monitoringCenterLocationOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </CFormSelect> */}
-
                     <Select
         id="monitoring-location-select"
         options= {monitoringCenterLocationOptions.map(option => ({
@@ -453,8 +416,6 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
           {/* {renderToasts} */}
         </CModalFooter>
       </CModal>
-      {/* <AddPracticeModal isVisible={PracticeModalVisible} onClose={() => setPracticeModalVisible(false)}   fetchPracticesList={fetchPractices}/>
-      <AddMonitoringCenterModal isVisible={MonitoringCenterModalVisible} onClose={() => setMonitoringCenterModalVisible(false)}/> */}
       <CreateModel
               isVisible={isModalVisible}
               onClose={cancelCreate}

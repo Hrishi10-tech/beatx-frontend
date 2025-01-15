@@ -71,21 +71,36 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
 
   const handlePracticeChange = async (selectedOption) => {
     if (selectedOption) {
-      const practiceId = selectedOption.value;
-      setPreselectedValue(selectedOption); 
-      setFormData((prev) => ({
-        ...prev,
-        practiceId: selectedOption.value,
-        practice:selectedOption.label
-      }));
-      setPreselectedPracticeLocationValue(null)
+      const newPracticeId = selectedOption.value;
   
-      const response = await getPracticeLocation(practiceId);
+      setPreselectedValue(selectedOption);
+  
+      setFormData((prev) => {
+        // Check if the new practice ID is different from the previous one
+        const isPracticeChanged = prev.practiceId !== newPracticeId;
+  
+        return {
+          ...prev,
+          practiceId: newPracticeId,
+          practice: selectedOption.label,
+          // Reset practiceLocation and practiceLocationId only if the practice changes
+          practiceLocation: isPracticeChanged ? '' : prev.practiceLocation,
+          practiceLocationId: isPracticeChanged ? null : prev.practiceLocationId,
+        };
+      });
+  
+      if (!newPracticeId) return;
+  
+      setPreselectedPracticeLocationValue(null);
+  
+      // Fetch new practice locations
+      const response = await getPracticeLocation(newPracticeId);
       setPracticeLocationOptions(
         response.map((location) => ({ label: location.name, value: location.id }))
       );
     }
   };
+  
 
   const handlePracticeLocationChange = (selectedOption) => {
     setPreselectedPracticeLocationValue(selectedOption)
@@ -98,24 +113,36 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
 
   const handleMonitoringCenterChange = async (selectedOption) => {
     if (selectedOption) {
-    const monitoringCenterId = selectedOption.value
-    setPreselectedMonitoringValue(selectedOption); 
-    setFormData((prev) => ({
-      ...prev,
-      monitoringCenterId: selectedOption.value,
-      monitoringCenter:selectedOption.label
-    }));
-    setPreselectedMonitoringLocationValue(null)
-
-
-    if (monitoringCenterId) {
-      const response = await getMonitoringCenterLocation(monitoringCenterId)
-      setMonitoringCenterLocationOptions(
-        response.map(location => ({ label: location.name, value: location.id }))
-      )
+      const newMonitoringCenterId = selectedOption.value;
+  
+      setPreselectedMonitoringValue(selectedOption);
+  
+      setFormData((prev) => {
+        // Check if the monitoring center ID has changed
+        const isMonitoringCenterChanged = prev.monitoringCenterId !== newMonitoringCenterId;
+  
+        return {
+          ...prev,
+          monitoringCenterId: newMonitoringCenterId,
+          monitoringCenter: selectedOption.label,
+          // Reset monitoringCenterLocation and monitoringCenterLocationId if the monitoring center changes
+          monitoringCenterLocation: isMonitoringCenterChanged ? '' : prev.monitoringCenterLocation,
+          monitoringCenterLocationId: isMonitoringCenterChanged ? null : prev.monitoringCenterLocationId,
+        };
+      });
+  
+      setPreselectedMonitoringLocationValue(null);
+  
+      if (newMonitoringCenterId) {
+        // Fetch new monitoring center locations
+        const response = await getMonitoringCenterLocation(newMonitoringCenterId);
+        setMonitoringCenterLocationOptions(
+          response.map((location) => ({ label: location.name, value: location.id }))
+        );
+      }
     }
-  }
-  }
+  };
+  
   const handleMonitoringCenterLocationChange = (selectedOption) => {
     setPreselectedMonitoringLocationValue(selectedOption)
     setFormData((prev) => ({
@@ -271,10 +298,23 @@ useEffect(() => {
     resetForm();
     onClose(); // Ensure the parent component is also notified about the modal close
   }
-
+   const validateFields = () => {
+      const requiredFields = [
+        { field: 'practiceId', displayName: 'Practice' },
+        { field: 'practiceLocationId', displayName: 'Practice Location' },
+        { field: 'monitoringCenterId', displayName: 'Monitoring Center' },
+        { field: 'monitoringCenterLocationId', displayName: 'Monitoring Center Location' },
+      ]
+      for (const { field, displayName } of requiredFields) {
+        if (!formData[field]) {
+          showToast(`${displayName} is required.`,'danger')
+          return false
+        }
+      }
+    return true
+  }
   const handleSubmit = async () => {
-    console.log(formData)
-    console.log(originalData)
+    if (!validateFields()) return
     if (JSON.stringify(formData) === JSON.stringify(originalData)) {
       showToast('No data has been edited', 'danger') // Display warning toast
       return
@@ -282,8 +322,8 @@ useEffect(() => {
     // Open confirmation modal
     setIsModalVisible(true);
   };
-
   const confirmEdit = async () => {
+    if (!validateFields()) return
     try {
       const cleanedData = cleanFormData(formData);
       await assignDevice(cleanedData)

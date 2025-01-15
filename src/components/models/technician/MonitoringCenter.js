@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol,CFormLabel } from '@coreui/react-pro'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CRow, CCol,CFormLabel } from '@coreui/react-pro'
 import { getMonitoringCenter, addMonitoringCenter,getCountries,getZipCodeDetails } from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
 import CreateModel from 'src/components/models/Create.js'
+import {isValidName,isValidMobileNumber,isValidEmail} from 'src/utils/verifiers.js'
 
 const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated}) => {
   const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
@@ -81,15 +82,61 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
     };
 
   const validateFields = () => {
-    const requiredFields = ['name', 'phone', 'primaryContactPhone', 'primaryContactName', 'primaryContactEmail', 'address1', 'state','country','city','zipcode']
-    for (const field of requiredFields) {
-      if (!formData[field]) {
-        alert(`${field} is required.`)
-        return false
+    
+          // Additional validation for Moniotoring Center Name when monitoringCenterId is missing
+          if (!formData.monitoringCenterId && !formData.monitoringCenterName) {
+            showToast("Either Moniotoring Center or Moniotoring Center Name is required.", 'danger');
+            return false;
+          }
+
+          const requiredFields = [
+            { field: 'name', displayName: 'Monitoring Center Location Name' },
+            { field: 'phone', displayName: 'Contact Name' },
+            { field: 'primaryContactPhone', displayName: 'Primary Contact Phone' },
+            { field: 'primaryContactName', displayName: 'Primary Contact Name' },
+            { field: 'primaryContactEmail', displayName: 'Primary Contact Email ' },
+            { field: 'address1', displayName: 'Address1' },
+            { field: 'state', displayName: 'State' },
+            { field: 'country', displayName: 'Country' },
+            { field: 'city', displayName: 'City' },
+            { field: 'zipcode', displayName: 'Zip Code' },
+          ]
+  
+          for (const { field, displayName } of requiredFields) {
+            if (!formData[field]) {
+              showToast(`${displayName} is required.`,'danger')
+              return false
+            }
+          }
+  
+      
+        if (!isValidName(formData.name)) {
+          showToast("Practice Location Name must contain only alphabetic characters", 'danger')
+          return false
+        }
+      
+        if (!isValidName(formData.primaryContactName)) {
+          showToast("Primary Contact Name must contain only alphabetic characters", 'danger')
+          return false
+        }
+      
+        if (!isValidMobileNumber(formData.phone)) {
+          showToast("Please enter a valid phone number.", 'danger')
+          return false
+        }
+      
+        if(!isValidEmail(formData.primaryContactEmail)){
+          showToast("Please enter a valid Primary Contact Email.", 'danger')
+          return false
+        }
+  
+        if(!isValidEmail(formData.secondaryContactEmail)){
+          showToast("Please enter a valid Secondary Contact Email.", 'danger')
+          return false
+        }
+      
+        return true
       }
-    }
-    return true
-  }
 
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));

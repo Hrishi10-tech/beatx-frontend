@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
-import { cilPlus } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CRow, CCol, CFormLabel } from '@coreui/react-pro'
 import { getMonitoringCenterList,editMonitoringCenterLocation,getCountries,getZipCodeDetails} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import EditModel from 'src/components/models/Edit.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
+import {isValidName,isValidEmail} from 'src/utils/verifiers.js'
 
 const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocationId,onMonitoringCenterUpdated}) => {
   const { showToast, renderToasts } = useToast();
@@ -112,32 +111,61 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
     }
   };
 
-  const handleSubmit = async () => {
-    if (JSON.stringify(formData) === JSON.stringify(originalData)) {
-      showToast('No data has been edited', 'danger') // Display warning toast
-      return
-    }
-    // Open confirmation modal
-    setIsModalVisible(true);
-  };
+   const validateFields = () => {
+            const requiredFields = [
+              { field: 'monitoringCenterName', displayName: 'Monitoring Center Name' },
+              { field: 'monitoringCenterLocationName', displayName: 'Monitoring Center Location Name' },
+              { field: 'primaryContactName', displayName: 'Primary Contact Name' },
+              { field: 'emailId', displayName: 'Primary Contact Email ' },
+              { field: 'address1', displayName: 'Address1' },
+              { field: 'state', displayName: 'State' },
+              { field: 'country', displayName: 'Country' },
+              { field: 'city', displayName: 'City' },
+              { field: 'pincode', displayName: 'Zip Code' },
+            ]
+    
+            for (const { field, displayName } of requiredFields) {
+              if (!formData[field]) {
+                showToast(`${displayName} is required.`,'danger')
+                return false
+              }
+            }
+    
+        
+          if (!isValidName(formData.monitoringCenterName)) {
+            showToast("Monitoring Center Name must contain only alphabetic characters", 'danger')
+            return false
+          }
+        
+          if (!isValidName(formData.monitoringCenterLocationName)) {
+            showToast("Monitoring Center Location  Name must contain only alphabetic characters", 'danger')
+            return false
+          }
 
-  const validateFields = () => {
-    const requiredFields = ['monitoringCenterName', 'monitoringCenterId', 'monitoringCenterLocationId','monitoringCenterLocationName', 'primaryContactName', 'emailId', 'address1', 'state','country','city','pincode']
-    for (const field of requiredFields) {
-      if (!formData[field]) {
-        alert(`${field} is required.`)
-        return false
-      }
-    }
-    return true
-  }
+          if (!isValidName(formData.primaryContactName)) {
+            showToast("Primary Contact Name must contain only alphabetic characters", 'danger')
+            return false
+          }
+        
+        
+          if(!isValidEmail(formData.emailId)){
+            showToast("Please enter a valid Primary Contact Email.", 'danger')
+            return false
+          }
+        
+          return true
+        }
+        const handleSubmit = async () => {
+          if (!validateFields()) return
+          if (JSON.stringify(formData) === JSON.stringify(originalData)) {
+            showToast('No data has been edited', 'danger') // Display warning toast
+            return
+          }
+          // Open confirmation modal
+          setIsModalVisible(true);
+        }
   const confirmEdit = async () => {
-    if (!validateFields()) {
-        // If validation fails, close the modal and restore form values
-        setIsModalVisible(false);
-        return
-    }
-
+    if (!validateFields()) return
     try {
       const cleanedData = cleanFormData(formData);
       await editMonitoringCenterLocation(cleanedData)

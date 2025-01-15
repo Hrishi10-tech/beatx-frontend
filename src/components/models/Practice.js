@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CRow, CCol, CFormLabel } from '@coreui/react-pro'
 import { getPractice, addPractice ,getCountries} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import PhoneInput from 'react-phone-input-2';
@@ -8,6 +8,8 @@ import Select from 'react-select';
 import { getZipCodeDetails } from '../../service/admin';
 import CreateModel from 'src/components/models/Create.js'
 import { debounce } from 'lodash';
+import {isValidName,isValidMobileNumber,isValidEmail} from 'src/utils/verifiers.js'
+
 const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCreated}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
   const[countriesOptions,setCountriesOptions]=useState([])
@@ -81,16 +83,6 @@ const handleZipChange = debounce(async () => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
-  const validateFields = () => {
-    const requiredFields = ['name', 'phone', 'primaryContactPhone', 'primaryContactName', 'primaryContactEmail', 'address1', 'state','country','city','zipcode']
-    for (const field of requiredFields) {
-      if (!formData[field]) {
-        alert(`${field} is required.`)
-        return false
-      }
-    }
-    return true
-  }
   const cleanFormData = (data) => {
     return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
   };
@@ -98,12 +90,67 @@ const handleZipChange = debounce(async () => {
     setIsModalVisible(false); // Close modal on cancel
     // setFormData(initialFormData);
   };
+  const validateFields = () => {
+        const requiredFields = [
+          { field: 'name', displayName: 'Practice Location Name' },
+          { field: 'phone', displayName: 'Contact Name' },
+          { field: 'primaryContactPhone', displayName: 'Primary Contact Phone' },
+          { field: 'primaryContactName', displayName: 'Primary Contact Name' },
+          { field: 'primaryContactEmail', displayName: 'Primary Contact Email ' },
+          { field: 'address1', displayName: 'Address1' },
+          { field: 'state', displayName: 'State' },
+          { field: 'country', displayName: 'Country' },
+          { field: 'city', displayName: 'City' },
+          { field: 'zipcode', displayName: 'Zip Code' },
+        ]
+
+        for (const { field, displayName } of requiredFields) {
+          if (!formData[field]) {
+            showToast(`${displayName} is required.`,'danger')
+            return false
+          }
+        }
+
+        // Additional validation for Practice Name when PracticeId is missing
+  if (!formData.practiceId && !formData.practiceName) {
+    showToast("Either Practice or Practice Name is required.", 'danger');
+    return false;
+  }
+    
+      if (!isValidName(formData.name)) {
+        showToast("Practice Location Name must contain only alphabetic characters", 'danger')
+        return false
+      }
+    
+      if (!isValidName(formData.primaryContactName)) {
+        showToast("Primary Contact Name must contain only alphabetic characters", 'danger')
+        return false
+      }
+    
+      if (!isValidMobileNumber(formData.phone)) {
+        showToast("Please enter a valid phone number.", 'danger')
+        return false
+      }
+    
+      if(!isValidEmail(formData.primaryContactEmail)){
+        showToast("Please enter a valid Primary Contact Email.", 'danger')
+        return false
+      }
+
+      if(!isValidEmail(formData.secondaryContactEmail)){
+        showToast("Please enter a valid Secondary Contact Email.", 'danger')
+        return false
+      }
+    
+      return true
+    }
 
   const handleSubmit = async () => {
     if (!validateFields()) return
     // Open confirmation modal
     setIsModalVisible(true);
   };
+
   const confirmCreate = async () => {
     if (!validateFields()) return
 
@@ -231,7 +278,6 @@ const handleClose = () => {
                     setFormData({ ...formData, phone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                  className="PhoneInput"
              />
@@ -257,7 +303,6 @@ const handleClose = () => {
                     setFormData({ ...formData, primaryContactPhone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                 className="PhoneInput"
                 style={{
