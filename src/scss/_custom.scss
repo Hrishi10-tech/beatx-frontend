@@ -290,9 +290,9 @@
 }
 
 .date-column{
-  position: absolute;
-  background: white;
-  height:35px
+  position: relative;
+  background: gray;
+  height:35px;
 }
 
 input::placeholder {

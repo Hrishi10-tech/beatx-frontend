@@ -124,14 +124,14 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               style={{ borderColor: 'black' }}
             />
             {filters.isManufactureDateChecked && (
-               <div
-               className='date-column'
-             >
+            //    <div
+            //    className='date-column'
+            //  >
               <DateRangePicker
                 dateRange={filters.manufactureDateRange}
                 setDateRange={(range) => handleChange('manufactureDateRange', range)}
               />
-              </div>
+              // </div>
             )}
           </CCol>
 <br></br>
@@ -145,21 +145,21 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
       style={{ borderColor: 'black' }}
     />
     {filters.isCreatedDateChecked && (
-      <div
-        className='date-column'
-      >
+      // <div
+      //   className='date-column'
+      // >
         <DateRangePicker
           dateRange={filters.createdDateRange}
           setDateRange={(range) => handleChange('createdDateRange', range)}
         />
-      </div>
+      // </div>
     )}
   </CCol>
         </CRow>
 
         <CRow className="mb-3">
           {/* Modified Date Range */}
-          <CCol xs={6} style={{ position: 'relative' ,  marginTop:'25px',marginBottom:'20px'}}>
+          <CCol xs={6} >
             <CFormCheck
               label={<span className="font-weight-bold">ServiceDue Date</span>}
               checked={filters.servicedueDateChecked}
@@ -167,15 +167,15 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               style={{ borderColor: 'black' }}
             />
             {filters.servicedueDateChecked && (
-              <div
-              className='date-column'
-            >
+            //   <div
+            //   className='date-column'
+            // >
               <DateRangePicker
                 dateRange={filters.servicedueDateRange}
                 setDateRange={(range) => handleChange('servicedueDateRange', range)}
                 disabled={!filters.servicedueDateRange}
               />
-                  </div>
+                  // </div>
             )}
           </CCol>
         </CRow>

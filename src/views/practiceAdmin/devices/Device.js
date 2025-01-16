@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState,useEffect } from 'react'
 import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput} from '@coreui/react-pro'
 import CustomTable from 'src/views/smart-table/CustomTable.js'
 import { getDevices } from 'src/service/practice.js'
@@ -19,6 +19,7 @@ const Dashboard = () => {
   const[Qrcode,setQrCode]=useState(null)
   const[showQrCodeModel,setShowQrCodeModal]=useState(false)
   const [refresh, setRefresh] = useState(Date.now());
+    const [filtersApplied, setFiltersApplied] = useState(false);
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -89,13 +90,17 @@ const scopedColumns={
   </td>
       )
 }
+useEffect(() => {
+  const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
+  setFiltersApplied(filteredKeys.length > 0); 
+}, [filters]);
 
   return (
   <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
                <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
           <div className="d-flex justify-content-between align-items-center mb-3">
           {/* Title */}
-          <h2>Devices</h2>
+          <h4>Devices</h4>
     
           <div className="d-flex gap-2 align-items-center">
             <CInputGroup style={{ maxWidth: '250px' }}>
@@ -104,11 +109,16 @@ const scopedColumns={
               </CInputGroupText>
               <CFormInput placeholder="Search Device" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
-            <CButton color="light" className="d-flex align-items-center gap-1"  onClick={() => {
+            <CButton color="light" className="d-flex align-items-center gap-1 position-relative"  onClick={() => {
                 setTempFilters({}); // Initialize tempFilters with current filters
                 setPracticeDeviceFilterModalVisible(true); // Open the modal
               }}>
-              <CIcon icon={cilFilter} /> Filters
+              <CIcon icon={cilFilter} /> 
+              {filtersApplied> 0 && ( 
+        <span 
+          className="position-absolute top-0 end-0 filter-dot" />
+      )}
+              Filters
             </CButton>
       {renderToasts}
           </div>
