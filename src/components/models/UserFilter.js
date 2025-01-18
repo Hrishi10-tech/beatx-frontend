@@ -13,6 +13,9 @@ import {
 } from '@coreui/react-pro';
 import DateRangePicker from '../DateRangePicker';
 import { getPractice ,getMonitoringCenter} from 'src/service/admin.js'
+import Select from 'react-select';
+import _ from 'lodash';
+
 const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange,onSave }) => {
   const [practiceOptions, setPracticeOptions] = useState([])
   const [monitoringOptions, setMonitoringOptions] = useState([])
@@ -63,7 +66,7 @@ useEffect(() => {
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() => onFilterChange({ userType: '', isUserTypeChecked: false,practice:'',monitoring:'',isPracticeChecked:false ,isMonitoringChecked:false})}
+              onClick={() => onFilterChange({})}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
@@ -113,20 +116,26 @@ useEffect(() => {
               onChange={() => handleCheckboxChange('isPracticeChecked')}
               style={{ borderColor: 'black' }} 
             />
-              <CFormSelect
-                aria-label="Practice"
-                value={filters.practice}
-                onChange={(e) => handleChange('practice', e.target.value)}
-                disabled={!filters.isPracticeChecked} // Disable when checkbox is not checked
-              >
-                
-                <option value="">Select one</option>
-                {practiceOptions.map((practiceName, index) => (
-              <option key={index} value={practiceName}>
-                {practiceName}
-              </option>
-            ))}
-              </CFormSelect>
+          <Select
+  id="practice"
+  options={practiceOptions.map((practiceName) => ({
+    value: practiceName,
+    label: _.startCase(practiceName),
+  }))}
+  value={filters.practice ? { value: filters.practice, label: _.startCase(filters.practice) } : null}
+  onChange={(selectedOption) => handleChange('practice', selectedOption.value)}
+  placeholder="Select Practice"
+  isSearchable
+  isDisabled={!filters.isPracticeChecked} // Disable when checkbox is not checked
+  styles={{
+    menu: (provided) => ({
+      ...provided,
+      maxHeight: 150,
+     overflow:'hidden'
+    }),
+  }}
+/>
+
           </CCol>
           <CCol>
             <CFormCheck
@@ -135,19 +144,25 @@ useEffect(() => {
               onChange={() => handleCheckboxChange('isMonitoringChecked')}
               style={{ borderColor: 'black' }} 
             />
-              <CFormSelect
-                aria-label="Monitoring Center"
-                value={filters.monitoring}
-                onChange={(e) => handleChange('monitoring', e.target.value)}
-                disabled={!filters.isMonitoringChecked} // Disable when checkbox is not checked
-              >
-                <option value="">Select one</option>
-                {monitoringOptions.map((monitoringName, index) => (
-              <option key={index} value={monitoringName}>
-                {monitoringName}
-              </option>
-            ))}
-              </CFormSelect>
+            <Select
+  id="monitoring"
+  options={monitoringOptions.map((monitoringName) => ({
+    value: monitoringName,
+    label: _.startCase(monitoringName),
+  }))}
+  value={filters.monitoring ? { value: filters.monitoring, label: _.startCase(filters.monitoring)} : null}
+  onChange={(selectedOption) => handleChange('monitoring', selectedOption.value)}
+  placeholder="Select MonitoringCenter"
+  isSearchable
+  isDisabled={!filters.isMonitoringChecked} // Disable when checkbox is not checked
+  styles={{
+    menu: (provided) => ({
+      ...provided,
+      maxHeight: 150,
+      overflow: 'hidden',
+    }),
+  }}
+/>
           </CCol>
         </CRow>
 
@@ -186,11 +201,11 @@ useEffect(() => {
           </CCol>
         </CRow>
       </CModalBody>
-      <CModalFooter>
-        <CButton color="secondary" onClick={onClose}>
+      <CModalFooter className="d-flex justify-content-between">
+        <CButton color="secondary" onClick={onClose} style={{ width: '40%' }}>
           Cancel
         </CButton>
-        <CButton color="primary" onClick={handleSave}>Save</CButton>
+        <CButton color="primary" onClick={handleSave} style={{ width: '40%' }}>Save</CButton>
       </CModalFooter>
     </CModal>
   );

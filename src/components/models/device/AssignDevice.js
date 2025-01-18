@@ -5,6 +5,7 @@ import { getDevices,assignDevice } from '../../../service/device'
 import useToast from 'src/utils/toast.js';
 import Select from 'react-select';
 import EditModel from 'src/components/models/Edit.js'
+import _ from 'lodash';
 
 const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global,deviceSerialNumbers}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
@@ -61,11 +62,11 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
   }
   const fetchPractices = async () => {
     const response = await getPractice()
-    setPracticeOptions(response.map(practice => ({ label: practice.name, value: practice.id })))
+    setPracticeOptions(response.map(practice => ({ label: _.startCase(practice.name), value: practice.id })))
   }
   const fetchMonitoringCenter = async () => {
     const response = await getMonitoringCenter()
-    setMonitoringCenterOptions(response.map(practice => ({ label: practice.name, value: practice.id })))
+    setMonitoringCenterOptions(response.map(practice => ({ label:  _.startCase(practice.name), value: practice.id })))
   }
 
 
@@ -96,7 +97,7 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
       // Fetch new practice locations
       const response = await getPracticeLocation(newPracticeId);
       setPracticeLocationOptions(
-        response.map((location) => ({ label: location.name, value: location.id }))
+        response.map((location) => ({ label:  _.startCase(location.name), value: location.id }))
       );
     }
   };
@@ -137,7 +138,7 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
         // Fetch new monitoring center locations
         const response = await getMonitoringCenterLocation(newMonitoringCenterId);
         setMonitoringCenterLocationOptions(
-          response.map((location) => ({ label: location.name, value: location.id }))
+          response.map((location) => ({ label:  _.startCase(location.name), value: location.id }))
         );
       }
     }
@@ -172,7 +173,7 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
 
 useEffect(() => {
     const findPreSelectedOption = (label, options) =>
-      options.find((option) => option.label === label);
+      options.find((option) => option.label === _.startCase(label));
 
     if (formData.practice && practiceOptions.length > 0) {
       const preSelectedPractice = findPreSelectedOption(
@@ -496,7 +497,7 @@ useEffect(() => {
         onClose={cancelEdit}
         confirmEdit={confirmEdit}
         cancelEdit={cancelEdit}
-        text={`Are you sure you want to edit the device(s) with serial number(s): ${deviceSerialNumbers.join(', ')}?`}
+        text={`Are you sure you want to edit the ${deviceSerialNumbers.length > 1 ? 'devices' : 'device'} with ${deviceSerialNumbers.length > 1 ? 'serial numbers' : 'serial number'}: ${deviceSerialNumbers.join(', ')}?`}
       />
     </>
   )

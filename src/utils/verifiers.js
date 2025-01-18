@@ -8,7 +8,7 @@
   }
 
   export const isValidName = (name) => {
-    const nameRegex = /^[A-Za-z]+$/;
+    const nameRegex = /^[A-Za-z\s]+$/;
     return nameRegex.test(name);
   }
 

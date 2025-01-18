@@ -45,7 +45,6 @@
       setFiltersApplied(filteredKeys.length > 0); 
     }, [filters]);
     
-console.log(filters.length)
   // import keys for fltering
     const keys=searchConfig?.SuperAdmin;
 
@@ -61,13 +60,11 @@ console.log(filters.length)
     // Handle when a new user is created
     const handleMonitoringCenterCreated = () => {
       setRefresh(Date.now()); // Updating refresh with a unique timestamp
-      // setUserModalVisible(false); // Close the modal after user is created
   };
 
   // Handle when a new user is created
   const handleUserUpdated = () => {
     setRefresh(Date.now()); // Updating refresh with a unique timestamp
-    // setUserModalVisible(false); // Close the modal after user is created
   }
 
   const handleEditUser = (userId) => {
@@ -158,12 +155,12 @@ console.log(filters.length)
               </CInputGroup>
               <CButton color="light" className="d-flex align-items-center gap-1 position-relative"
                 onClick={() => {
-      setTempFilters({}); // Initialize tempFilters with current filters
+      setTempFilters(filters); // Initialize tempFilters with current filters
       setMonitoringCenterFilterModalVisible(true); // Open the modal
     }}
     >
                 <CIcon icon={cilFilter} /> 
-                {filtersApplied> 0 && ( 
+                {filtersApplied == true && ( 
         <span 
           className="position-absolute top-0 end-0 filter-dot" />
       )}
@@ -195,13 +192,11 @@ console.log(filters.length)
           onClose={() => {
             setTempFilters({})
             setMonitoringCenterFilterModalVisible(false)
-            applyFilters({})
           }}
           filters={tempFilters}
           onFilterChange={handleFilterChange}
           onSave={() => {
-            applyFilters(tempFilters); // Save and apply the selected filters
-            setMonitoringCenterFilterModalVisible(false); // Close the modal after saving
+            applyFilters()
           }}
         />  
         </CCardBody>

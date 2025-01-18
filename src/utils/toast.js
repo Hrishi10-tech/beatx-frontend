@@ -38,7 +38,7 @@ const useToast = () => {
                         </CToastClose>
                         <CToastBody
                             className="ms-2 gap-2 d-flex align-items-center"
-                            style={{ color: toast.type === "success" ? "#14BA6D" :  "#DC2626", }}
+                            style={{ color:'white' }}
                         >
                             {/* Dynamic Icon */}
                             <div

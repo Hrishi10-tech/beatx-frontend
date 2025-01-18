@@ -64,18 +64,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
           <CCol className="text-end">
             <span
               onClick={() =>
-                onFilterChange({
-                  deviceType: '',
-                  isManufactureDateChecked: false,
-                  manufactureDateRange: [],
-                  isCreatedDateChecked: false,
-                  createdDateRange: [],
-                  servicedueDateChecked: false,
-                  servicedueDateRange: [],
-                  studyStatus: '',
-                  deviceStatus: '',
-                })
-              }
+                onFilterChange({})}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
@@ -87,8 +76,8 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
           <CCol>
           <CFormCheck
       // label={<span className="font-weight-bold">User Type</span>}
-      checked={filters.isUserTypeChecked}
-      onChange={() => handleCheckboxChange('isUserTypeChecked')}
+      checked={filters.isDeviceTypeChecked}
+      onChange={() => handleCheckboxChange('isDeviceTypeChecked')}
       style={{ borderColor: 'black' }} 
     />
         <CRow className="mb-3">
@@ -100,7 +89,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
           aria-label="Device Type"
           value={filters.deviceType}
           onChange={(e) => handleChange('deviceType', e.target.value)}
-            disabled={!filters.isUserTypeChecked} 
+            disabled={!filters.isDeviceTypeChecked} 
           >
             <option value="">Select one</option>
             {deviceType.map((option) => (

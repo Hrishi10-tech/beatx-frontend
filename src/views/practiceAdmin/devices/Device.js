@@ -27,7 +27,7 @@ const Dashboard = () => {
     // Dynamically update filters with searchName
     setFilters((prevFilters) => ({
       ...prevFilters,
-      searchName: value, // Add the searchName field
+      searchName: value.trim(), // Add the searchName field
     }));
 
     setRefresh(Date.now());// Trigger table refresh if needed
@@ -94,7 +94,8 @@ useEffect(() => {
   const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
   setFiltersApplied(filteredKeys.length > 0); 
 }, [filters]);
-
+console.log(filtersApplied)
+console.log(filters)
   return (
   <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
                <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
@@ -110,11 +111,11 @@ useEffect(() => {
               <CFormInput placeholder="Search Device" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             <CButton color="light" className="d-flex align-items-center gap-1 position-relative"  onClick={() => {
-                setTempFilters({}); // Initialize tempFilters with current filters
+                setTempFilters(filters); // Initialize tempFilters with current filters
                 setPracticeDeviceFilterModalVisible(true); // Open the modal
               }}>
               <CIcon icon={cilFilter} /> 
-              {filtersApplied> 0 && ( 
+              {filtersApplied==true && ( 
         <span 
           className="position-absolute top-0 end-0 filter-dot" />
       )}
@@ -139,13 +140,11 @@ useEffect(() => {
         onClose={() => {
           setTempFilters({})
           setPracticeDeviceFilterModalVisible(false)
-          applyFilters({})
         }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
         onSave={() => {
-          applyFilters(tempFilters); // Save and apply the selected filters
-          setPracticeDeviceFilterModalVisible(false); // Close the modal after saving
+          applyFilters()
         }}
       />  
 

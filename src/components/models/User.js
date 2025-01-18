@@ -8,6 +8,7 @@ import Select from 'react-select';
 import CreateModel from 'src/components/models/Create.js'
 import { Eye,EyeOff } from 'lucide-react';
 import {isValidName,isValidMobileNumber,isValidEmail,isValidPassword} from 'src/utils/verifiers.js'
+import _ from 'lodash';
 
 const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const [userType, setUserType] = useState('')
@@ -153,9 +154,12 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   return true
 }
 
-  const cleanFormData = (data) => {
-    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
-  }
+const cleanFormData = (data) => {
+  return Object.fromEntries(
+    Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
+      .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+  );
+};
   
   const resetForm = () => {
     setFormData(initialFormData);  // Reset form data to initial values
@@ -236,7 +240,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         id="practice-select"
         options={practiceOptions.map(option => ({
           value: option.value,
-          label: option.label
+          label: _.startCase(option.label)
         }))}
         onChange={handlePracticeChange}
         placeholder="Select Practice"
@@ -259,7 +263,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         id="practice-location-select"
         options= {practiceLocationOptions.map(option => ({
           value: option.value,
-          label: option.label
+          label: _.startCase(option.label)
         }))}
         onChange={(selectedOption) => {
           setFormData({ ...formData, practiceLocationId: selectedOption ? selectedOption.value : '' });
@@ -291,7 +295,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         id="monitoring-select"
         options={monitoringCenterOptions.map(option => ({
           value: option.value,
-          label: option.label
+          label: _.startCase(option.label)
         }))}
         onChange={handleMonitoringCenterChange}
         placeholder="Select Monitoring"
@@ -314,7 +318,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         id="monitoring-location-select"
         options= {monitoringCenterLocationOptions.map(option => ({
           value: option.value,
-          label: option.label
+          label: _.startCase(option.label)
         }))}
         onChange={(selectedOption) => {
           setFormData({ ...formData, monitoringCenterLocationId: selectedOption ? selectedOption.value : '' });

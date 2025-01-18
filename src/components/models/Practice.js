@@ -84,8 +84,12 @@ const handleZipChange = debounce(async () => {
   }
 
   const cleanFormData = (data) => {
-    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
+    return Object.fromEntries(
+      Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
+        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+    );
   };
+  
   const cancelCreate = () => {
     setIsModalVisible(false); // Close modal on cancel
     // setFormData(initialFormData);
@@ -118,17 +122,32 @@ const handleZipChange = debounce(async () => {
   }
     
       if (!isValidName(formData.name)) {
-        showToast("Practice Location Name must contain only alphabetic characters", 'danger')
+        showToast("Practice Location Name must contain only alphabetic characters and spaces", 'danger')
+        return false
+      }
+
+      if (!isValidMobileNumber(formData.phone)) {
+        showToast("Please enter a valid phone number.", 'danger')
         return false
       }
     
       if (!isValidName(formData.primaryContactName)) {
-        showToast("Primary Contact Name must contain only alphabetic characters", 'danger')
+        showToast("Primary Contact Name must contain only alphabetic characters and spaces", 'danger')
         return false
       }
-    
-      if (!isValidMobileNumber(formData.phone)) {
-        showToast("Please enter a valid phone number.", 'danger')
+
+      if (!isValidMobileNumber(formData.primaryContactPhone)) {
+        showToast("Please enter a valid Primary phone number.", 'danger')
+        return false
+      }
+
+      if (formData.secondaryContactName && !isValidName(formData.secondaryContactName)) {
+        showToast("Secondary Contact Name must contain only alphabetic characters and spaces", 'danger')
+        return false
+      }
+
+      if (formData.secondaryContactPhone && !isValidMobileNumber(formData.secondaryContactPhone)) {
+        showToast("Please enter a valid Secondaryphone number.", 'danger')
         return false
       }
     
@@ -137,7 +156,7 @@ const handleZipChange = debounce(async () => {
         return false
       }
 
-      if(!isValidEmail(formData.secondaryContactEmail)){
+      if(formData.secondaryContactEmail && !isValidEmail(formData.secondaryContactEmail)){
         showToast("Please enter a valid Secondary Contact Email.", 'danger')
         return false
       }
@@ -194,7 +213,7 @@ const handleClose = () => {
   return (
     <>
       {renderToasts}
-      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md" backdrop="static">
+      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New Practice</h5>
         </CModalHeader>
