@@ -318,12 +318,12 @@ const cancelDelete = () => {
               color="light"
               className="d-flex align-items-center gap-1 position-relative"
               onClick={() => {
-                setTempFilters({}); // Initialize tempFilters with current filters
+                setTempFilters(filters); // Initialize tempFilters with current filters
                 setUserFilterModalVisible(true); // Open the modal
               }}>
             
               <CIcon icon={cilFilter} /> 
-              {filtersApplied> 0 && ( 
+              {filtersApplied==true && ( 
         <span 
           className="position-absolute top-0 end-0 filter-dot" />
       )}
@@ -375,13 +375,11 @@ const cancelDelete = () => {
         onClose={() => {
           setTempFilters({})
           setUserFilterModalVisible(false)
-          applyFilters({})
         }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
         onSave={() => {
-          applyFilters(tempFilters); // Save and apply the selected filters
-          setUserFilterModalVisible(false); // Close the modal after saving
+          applyFilters()
         }}
       />
       <QrCodeModal

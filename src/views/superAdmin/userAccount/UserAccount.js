@@ -33,7 +33,7 @@ const Dashboard = () => {
     // Dynamically update filters with searchName
     setFilters((prevFilters) => ({
       ...prevFilters,
-      searchName: value, // Add the searchName field
+      searchName: value.trim(), // Add the searchName field
     }));
 
     setRefresh(Date.now()); // Trigger table refresh if needed
@@ -113,14 +113,18 @@ const scopedColumns={
       </td>
   ),
   role: (item) => (
-      <td  style={{ fontWeight: 'bold' }}>{item.role}</td>
-  ),
+    <td className="fs-6" style={{ fontWeight: 'bold' }}>
+            {item.role && item.role.trim() !== '-' 
+              ? _.startCase(item.role.toLowerCase()) 
+              : '-'}
+          </td>
+ ),
   info:(item) => {
     const tooltipContent = [
-        item.practice && `Practice: ${item.practice}`,
-        item.practiceLocation && `Practice Location: ${item.practiceLocation}`,
-        item.monitoringCenter && `Monitoring Center: ${item.monitoringCenter}`,
-        item.monitoringCenterLocation && `Monitoring Center Location: ${item.monitoringCenterLocation}`,
+      item.practice && `<strong>Practice:</strong> ${item.practice}`,
+        item.practiceLocation && `<strong>Practice Location:</strong> ${item.practiceLocation}`,
+        item.monitoringCenter && `<strong>Monitoring Center:</strong> ${item.monitoringCenter}`,
+        item.monitoringCenterLocation && `<strong>Monitoring Center Location:</strong> ${item.monitoringCenterLocation}`,
     ]
         .filter(Boolean)
         .join('<br />')// Use '\n' for new lines in plain text, or '<br />' for HTML
@@ -205,8 +209,8 @@ const cancelDelete = () => {
   setDeleteModalVisible(false); // Close the modal
 }
 
-
-
+console.log(filters)
+console.log(filtersApplied)
   return (
     <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
       <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
@@ -225,11 +229,11 @@ const cancelDelete = () => {
               <CIcon icon={cilTrash} /> Delete
             </CButton>
             <CButton color="light" className="d-flex align-items-center gap-1 position-relative"   onClick={() => {
-    setTempFilters({}); // Initialize tempFilters with current filters
+    setTempFilters(filters); // Initialize tempFilters with current filters
     setUserFilterModalVisible(true); // Open the modal
   }}>
               <CIcon icon={cilFilter} /> 
-              {filtersApplied> 0 && ( 
+              {filtersApplied==true&& ( 
         <span 
           className="position-absolute top-0 end-0 filter-dot" />
       )}
@@ -252,15 +256,13 @@ const cancelDelete = () => {
        <UserFilterModal
         isVisible={UserFiltermodalVisible}
         onClose={() => {
-          setTempFilters({})
+          setTempFilters({})  
           setUserFilterModalVisible(false)
-          applyFilters({})
         }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
         onSave={() => {
-          applyFilters(tempFilters); // Save and apply the selected filters
-          setUserFilterModalVisible(false); // Close the modal after saving
+          applyFilters()
         }}
       />  
       <EditUserModal

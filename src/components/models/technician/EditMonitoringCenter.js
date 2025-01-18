@@ -65,15 +65,32 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
   
 
   const cleanFormData = (data) => {
-    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
+    return Object.fromEntries(
+      Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
+        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+    );
   };
+
   const fetchCountries = async () => {
     const response = await getCountries()
     setCountriesOptions([
       ...response.map(practice => ({ label: practice.name, value: practice.name ,isoCode:practice.isoCode}))
     ])
   }
+    useEffect(() => {
+      // Find the country in the options based on the initial country in formData
+      const selectedCountry = countriesOptions.find(
+        (option) => option.value === formData.country
+      );
   
+      // If a country is found, update the isoCode accordingly
+      if (selectedCountry) {
+        setFormData((prev) => ({
+          ...prev,
+          isoCode: selectedCountry.isoCode,
+        }));
+      }
+    }, [formData.country, countriesOptions]);
   const handleCountryChange = (selectedCountry) => {
     const isoCode = selectedCountry?.isoCode || '';
     setFormData((prev) => ({

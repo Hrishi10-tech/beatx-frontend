@@ -76,8 +76,12 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
   };
 
   const cleanFormData = (data) => {
-    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
+    return Object.fromEntries(
+      Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
+        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+    );
   };
+  
   const snakeToTitleCase = (str) => {
     return str
       .replace(/_/g, ' ')        

@@ -134,7 +134,6 @@ const CustomTable = ({
       ),
     };
   });
-  console.log(processedData)
 
   return (
     <div className="table-wrapper">

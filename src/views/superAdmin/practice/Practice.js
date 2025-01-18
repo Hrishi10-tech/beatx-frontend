@@ -158,12 +158,12 @@ updatedDate: (item) => {
             </CInputGroup>
             <CButton color="light" className="d-flex align-items-center gap-1 position-relative"
                onClick={() => {
-    setTempFilters({}); // Initialize tempFilters with current filters
+    setTempFilters(filters); // Initialize tempFilters with current filters
     setPracticeFilterModalVisible(true); // Open the modal
   }}
   >
               <CIcon icon={cilFilter} />
-              {filtersApplied> 0 && ( 
+              {filtersApplied == true&& ( 
         <span 
           className="position-absolute top-0 end-0 filter-dot" />
       )}
@@ -191,17 +191,14 @@ updatedDate: (item) => {
  {/* Filter Modal */}
        <PracticeFilterModal
         isVisible={practiceFiltermodalVisible}
-        // onClose={() => setPatientFilterModalVisible(false)}
         onClose={() => {
           setTempFilters({})
           setPracticeFilterModalVisible(false)
-          applyFilters({})
         }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
         onSave={() => {
-          applyFilters(tempFilters); // Save and apply the selected filters
-          setPracticeFilterModalVisible(false); // Close the modal after saving
+          applyFilters(tempFilters)
         }}
       />  
       </CCardBody>

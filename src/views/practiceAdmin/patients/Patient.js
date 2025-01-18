@@ -25,7 +25,7 @@ const Dashboard = () => {
     // Dynamically update filters with searchName
     setFilters((prevFilters) => ({
       ...prevFilters,
-      searchName: value, // Add the searchName field
+      searchName: value.trim(), // Add the searchName field
     }));
 
     setRefresh(Date.now());// Trigger table refresh if needed
@@ -123,11 +123,11 @@ useEffect(() => {
               <CFormInput placeholder="Search Name" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             <CButton color="light" className="d-flex align-items-center gap-1 position-relative"onClick={() => {
-                setTempFilters({}); // Initialize tempFilters with current filters
+                setTempFilters(filters); // Initialize tempFilters with current filters
                 setPatientFilterModalVisible(true); // Open the modal
               }}>
               <CIcon icon={cilFilter} />
-              {filtersApplied> 0 && ( 
+              {filtersApplied==true && ( 
         <span 
           className="position-absolute top-0 end-0 filter-dot" />
       )}
@@ -143,17 +143,14 @@ useEffect(() => {
        {/* Filter Modal */}
        <PatientFilterModal
         isVisible={PatientFiltermodalVisible}
-        // onClose={() => setPatientFilterModalVisible(false)}
         onClose={() => {
           setTempFilters({})
           setPatientFilterModalVisible(false)
-          applyFilters({})
         }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
         onSave={() => {
-          applyFilters(tempFilters); // Save and apply the selected filters
-          setPatientFilterModalVisible(false); // Close the modal after saving
+          applyFilters()
         }}
       />  
 

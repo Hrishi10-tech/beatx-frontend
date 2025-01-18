@@ -101,6 +101,12 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
             { field: 'city', displayName: 'City' },
             { field: 'zipcode', displayName: 'Zip Code' },
           ]
+          
+          // Additional validation for Monitoring Center Name when monitoringCenterId is missing
+  if (!formData.monitoringCenterId && !formData.monitoringCenterName) {
+    showToast("Either Monitoring Center or Monitoring Center Name is required.", 'danger');
+    return false;
+  }
   
           for (const { field, displayName } of requiredFields) {
             if (!formData[field]) {
@@ -109,38 +115,61 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
             }
           }
   
-      
         if (!isValidName(formData.name)) {
-          showToast("Practice Location Name must contain only alphabetic characters", 'danger')
-          return false
-        }
+              showToast("Monitoring Center Location Name must contain only alphabetic characters and spaces", 'danger')
+              return false
+            }
+
+            if (!isValidName(formData.monitoringCenterName)) {
+              showToast("Monitoring Center Location Name must contain only alphabetic characters and spaces", 'danger')
+              return false
+            }
       
-        if (!isValidName(formData.primaryContactName)) {
-          showToast("Primary Contact Name must contain only alphabetic characters", 'danger')
-          return false
-        }
       
-        if (!isValidMobileNumber(formData.phone)) {
-          showToast("Please enter a valid phone number.", 'danger')
-          return false
-        }
+            if (!isValidMobileNumber(formData.phone)) {
+              showToast("Please enter a valid phone number.", 'danger')
+              return false
+            }
+          
+            if (!isValidName(formData.primaryContactName)) {
+              showToast("Primary Contact Name must contain only alphabetic characters and spaces", 'danger')
+              return false
+            }
       
-        if(!isValidEmail(formData.primaryContactEmail)){
-          showToast("Please enter a valid Primary Contact Email.", 'danger')
-          return false
-        }
-  
-        if(!isValidEmail(formData.secondaryContactEmail)){
-          showToast("Please enter a valid Secondary Contact Email.", 'danger')
-          return false
-        }
+            if (!isValidMobileNumber(formData.primaryContactPhone)) {
+              showToast("Please enter a valid Primary phone number.", 'danger')
+              return false
+            }
+      
+            if (formData.secondaryContactName && !isValidName(formData.secondaryContactName)) {
+              showToast("Secondary Contact Name must contain only alphabetic characters and spaces", 'danger')
+              return false
+            }
+      
+            if (formData.secondaryContactPhone && !isValidMobileNumber(formData.secondaryContactPhone)) {
+              showToast("Please enter a valid Secondaryphone number.", 'danger')
+              return false
+            }
+          
+            if(!isValidEmail(formData.primaryContactEmail)){
+              showToast("Please enter a valid Primary Contact Email.", 'danger')
+              return false
+            }
+      
+            if(formData.secondaryContactEmail && !isValidEmail(formData.secondaryContactEmail)){
+              showToast("Please enter a valid Secondary Contact Email.", 'danger')
+              return false
+            }
       
         return true
       }
 
-  const cleanFormData = (data) => {
-    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
-  }
+      const cleanFormData = (data) => {
+        return Object.fromEntries(
+          Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
+            .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+        );
+      };
   const cancelCreate = () => {
     setIsModalVisible(false); // Close modal on cancel
     // setFormData(initialFormData);
@@ -188,7 +217,7 @@ const handleSubmit = async () => {
   return (
     <>
       {renderToasts}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New Monitoring Center</h5>
         </CModalHeader>
@@ -390,11 +419,11 @@ const handleSubmit = async () => {
             <CRow className="mb-3">
               <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="city" onChange={handleInputChange} value={formData.city} key={formData.city}/>
+                <CFormInput required name="city" onChange={handleInputChange} value={formData.city} key={formData.city} readOnly/>
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="state" onChange={handleInputChange} value={formData.state} key={formData.state} />
+                <CFormInput required name="state" onChange={handleInputChange} value={formData.state} key={formData.state} readOnly/>
               </CCol>
             </CRow>
 

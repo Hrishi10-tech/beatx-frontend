@@ -493,7 +493,7 @@ export const getUserNav = (userRole) => [
         },
         {
           component: CNavItem,
-          name: 'MonitoringCenter',
+          name: 'Monitoring Center',
           to: '/superAdmin/MonitoringCenter',
           icon: <HeartPulse size={20} strokeWidth={1.5} style={{marginRight:'12px'}} />,
         }

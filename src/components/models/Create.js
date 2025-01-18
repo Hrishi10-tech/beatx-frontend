@@ -13,7 +13,7 @@
             <CButton color="secondary" onClick={cancelCreate}  className="me-2">
                 Cancel
             </CButton>
-            <CButton color="primary" onClick={confirmCreate}>
+            <CButton color="primary" onClick={confirmCreate}  className="text-white">
                 Create
             </CButton>
             </CModalFooter>

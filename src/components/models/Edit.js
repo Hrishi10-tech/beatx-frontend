@@ -13,10 +13,10 @@
             <CButton color="secondary" onClick={cancelEdit} className="me-2">
                 Cancel
             </CButton>
-            <CButton color="primary" onClick={confirmEdit}>
+            <CButton color="primary" onClick={confirmEdit} className="text-white">
                 Edit
             </CButton>
-            </CModalFooter>
+            </CModalFooter> 
         </CModal>
         </>
     )

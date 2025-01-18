@@ -53,7 +53,7 @@ useEffect(() => {
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() => {onFilterChange({ monitoringCenter: '', isMonitoringCenterChecked: false,isCreatedDateChecked: false,createdDateRange: [],isupdatedDateChecked:'',updatedDateRange:[]})}}
+              onClick={() => {onFilterChange({})}}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
