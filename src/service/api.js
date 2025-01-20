@@ -9,9 +9,20 @@ export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     "content-type": "application/json",
-    ...(typeof window !== "undefined" && sessionStorage.getItem("IdToken") && {
-        Authorization: `Bearer ${sessionStorage.getItem("IdToken")}`,
-      }),
   },
   paramsSerializer: params => qs.stringify(params, { arrayFormat: "repeat" }), // Use 'repeat' format
-})
+});
+
+// Add a request interceptor to dynamically include the IdToken
+apiClient.interceptors.request.use(
+  (config) => {
+    const IdToken = sessionStorage.getItem("IdToken"); // Fetch the token from sessionStorage
+    if (IdToken) {
+      config.headers.Authorization = `Bearer ${IdToken}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
