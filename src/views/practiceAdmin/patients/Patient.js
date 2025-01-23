@@ -10,7 +10,7 @@ import useToast from 'src/utils/toast.js';
 import { searchConfig } from '../../../utils/tableFilter'
 import _ from 'lodash';
 import moment from 'moment';
-import {renderStatusBadge } from 'src/utils/statusBadges.js';
+import {renderStatusBadge,normalizeStatus } from 'src/utils/statusBadges.js';
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
@@ -84,7 +84,7 @@ const scopedColumns={
   ),
     deviceStatus: (item) => (
         <td className="fs-6">
-          {renderStatusBadge(item.deviceStatus, "device")}
+          {renderStatusBadge(normalizeStatus(item.deviceStatus), "device")}
         </td>
       ),
       studyStatus:(item)=>(
