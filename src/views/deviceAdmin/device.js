@@ -22,7 +22,7 @@ import deviceColumns from './_tableColums'
 import CustomTable from '../smart-table/CustomTable.js'
 import useToast from 'src/utils/toast.js';
 import _ from 'lodash';
-import {renderStatusBadge } from 'src/utils/statusBadges.js';
+import {renderStatusBadge,normalizeStatus } from 'src/utils/statusBadges.js';
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
@@ -153,6 +153,17 @@ setSelectedRows(new Set()); // This will unselect all rows
         return newSelected;
     })
   }
+
+  // const normalizeStatus = (status) => {
+  //   if (status === "Assigned - Active" || status === "Assigned") {
+  //     return "Assigned";
+  //   }
+  //   if (status === "Un-Assigned - In-active") {
+  //     return "UnAssigned";
+  //   }
+  //   return status; // Return the original status if it doesn't match any condition
+  // };
+
   const scopedColumns = {
     practice: (item) => (
        <td className="fs-6">
@@ -180,7 +191,7 @@ setSelectedRows(new Set()); // This will unselect all rows
     deviceType: (item) => <td className="fw-bold">{item.deviceType}</td>,
     status: (item) => (
       <td className="fs-6 ">
-       {renderStatusBadge(item.status, "device")}
+       {renderStatusBadge(normalizeStatus(item.status), "device")}
       </td>
     ),    
     studyStatus:(item)=>(

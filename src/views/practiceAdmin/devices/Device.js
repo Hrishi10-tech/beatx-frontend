@@ -7,7 +7,7 @@ import { cilSearch, cilFilter,cilQrCode } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import PracticeDeviceFilterModal from 'src/components/models/PracticeDeviceFilter.js'
 import useToast from 'src/utils/toast.js';
-import {renderStatusBadge } from 'src/utils/statusBadges.js';
+import {renderStatusBadge,normalizeStatus } from 'src/utils/statusBadges.js';
 import { searchConfig } from '../../../utils/tableFilter'
 import QrCodeModal from 'src/components/models/QrCode.js'
 import _ from 'lodash';
@@ -71,7 +71,7 @@ const scopedColumns={
     device: (item) => <td className="fw-bold">{item.device}</td>,
     status: (item) => (
       <td className="fs-7">
-        {renderStatusBadge(item.status, "device")}
+        {renderStatusBadge(normalizeStatus(item.status), "device")}
       </td>
     ),
     studyStatus: (item) => (

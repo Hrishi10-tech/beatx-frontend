@@ -4,7 +4,8 @@ export const getBadgeBackground = (status, type) => {
       switch (status) {
         case "Assigned - Active":
         case "Assigned":
-          return "#ECFDF3"; 
+          return "#ECFDF3";
+        case "UnAssigned": 
         case "Un-Assigned - In-active":
           return "#FFF0E6";
         default:
@@ -27,7 +28,8 @@ export const getBadgeBackground = (status, type) => {
       switch (status) {
         case "Assigned - Active":
         case "Assigned":
-          return "#037847"; 
+          return "#037847";
+        case "UnAssigned": 
         case "Un-Assigned - In-active":
           return "#B91C1C"; 
         default:
@@ -50,7 +52,8 @@ export const getBadgeBackground = (status, type) => {
       switch (status) {
         case "Assigned - Active":
         case "Assigned":
-          return "#14BA6D"; 
+          return "#14BA6D";
+        case "UnAssigned": 
         case "Un-Assigned - In-active":
           return "#DC2626"; 
         default:
@@ -66,6 +69,16 @@ export const getBadgeBackground = (status, type) => {
           return "#9CA3AF";
       }
     }
+  };
+
+  export const normalizeStatus = (status) => {
+    if (status === "Assigned - Active" || status === "Assigned") {
+      return "Assigned";
+    }
+    if (status === "Un-Assigned - In-active") {
+      return "UnAssigned";
+    }
+    return status; // Return the original status if it doesn't match any condition
   };
 
   export const renderStatusBadge = (status, type) => {
