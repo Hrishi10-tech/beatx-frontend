@@ -295,7 +295,7 @@ const CustomTable = ({
     });
     return (
       <>
-        {renderToasts()}
+        {renderToasts}
         <div className="table-containernew">
           <CSmartTable
             key={key}
