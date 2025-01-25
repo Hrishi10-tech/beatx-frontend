@@ -304,6 +304,8 @@ const fetchCountries = async () => {
         value={countriesOptions.find((option) => option.value === formData.country)}
         onChange={handleCountryChange}
         placeholder="Select Location"
+          className="mb-3 dark-dropdown-select"
+                 classNamePrefix="custom-select"
         isSearchable
         styles={{
           menu: (provided) => ({

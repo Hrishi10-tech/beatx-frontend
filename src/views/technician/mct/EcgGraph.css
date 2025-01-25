@@ -1,5 +1,7 @@
 .ecg--main {
   width: 100%;
+  top: 0px;
+  position: sticky;
 }
 
 .ecg--right {
@@ -16,8 +18,12 @@
   /* padding: 15px 10px 10px 0; */
   padding-left: 10px;
   padding-right: 10px;
-  position:sticky;
-  top:60px;
+  /* position:sticky;
+  top:0px; */
+  position: fixed;
+  top: 65px;
+  z-index: 9;
+  width: -webkit-fill-available;
   z-index: 9;
 }
 
@@ -165,8 +171,12 @@
     padding: 0 10px 10px;
     height: 40px;
     gap: 15px;
-    position:sticky;
-    top:130px;
+    /* position:sticky; */
+    /* top:130px; */
+    position: fixed;
+    top: 135px;
+    z-index: 9;
+    width: -webkit-fill-available;
     z-index: 1;
   }
 
@@ -182,6 +192,18 @@
     gap: 20px;
   }
 
+  /* .ecg--right__bottom__in {
+    display: inline-block;
+    width: calc(100% );
+  }
+  
+  .analysis__graph {
+    padding: 8px;
+    background: #fff;
+    border-radius: 2px;
+  } */
+
   .MainSVGContainer {
+    
     /* background: linear-gradient(180deg, #E6E6E6 25%, #E6E6E6 100%); */
   }

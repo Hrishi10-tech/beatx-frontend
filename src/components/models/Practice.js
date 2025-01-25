@@ -254,6 +254,8 @@ const handleClose = () => {
             overflow:'hidden'
           }),
         }}
+          className="mb-3 dark-dropdown-select"
+                 classNamePrefix="custom-select"
       />
               </CCol>
             </CRow>
@@ -391,6 +393,8 @@ const handleClose = () => {
                 Country <span className="text-danger">*</span>
                 </CFormLabel>
                     <Select
+                      className="mb-3 dark-dropdown-select"
+                  classNamePrefix="custom-select"
         id="country"
         options= {countriesOptions.map(option => ({
           value: option.value,

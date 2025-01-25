@@ -7,6 +7,7 @@ export const getMCTPatients = async ({
   practice,
   monitoringStatus,
   reportStatus,
+  searchQuery,
 }) => {
   const response = await apiClient.get('/technician/patientMCT', {
     params: {
@@ -16,6 +17,7 @@ export const getMCTPatients = async ({
       deviceType,
       practice,
       reportStatus,
+      searchQuery,
     },
   })
   console.log('mct patient response', response.data.patient)
@@ -39,6 +41,7 @@ export const getHolterPatients = async ({
   practice,
   monitoringStatus,
   reportStatus,
+  searchQuery,
 }) => {
   const response = await apiClient.get('/technician/patientHolter', {
     params: {
@@ -48,6 +51,7 @@ export const getHolterPatients = async ({
       practice,
       monitoringStatus,
       reportStatus,
+      searchQuery,
     },
   })
   console.log('holter patient response', response.data.patient)
@@ -117,7 +121,7 @@ export const uploadReport = async ({ reportData }) => {
     console.error('No report data provided.')
     return
   }
-  const response = await apiClient.post(`/technician/uploadReport`, reportData)
+  const response = await apiClient.post(`/technician/report`, reportData)
   return response
 }
 

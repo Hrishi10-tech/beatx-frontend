@@ -41,7 +41,6 @@ const EcgList = () => {
   const fetchS3File = async (signedUrl) => {
     try {
       const response = await axios.get(signedUrl, { responseType: 'text' })
-      // console.log('File Content:', response);
       return response
     } catch (error) {
       console.error('Error fetching S3 file:', error)
@@ -61,30 +60,30 @@ const EcgList = () => {
   // fetching Ecg Value and redirect to graph page
   const fetchEcgValues = async (index, patientId) => {
     const { addEcgValue, getEcgValue } = useEcgValue()
-
+    console.log('index',index)
     // Define the batch size and calculate range
     const batchSize = 3
 
     const startIndex = Math.max(0, index)
     const endIndex = Math.min(index + batchSize, EcgList.length)
-
     try {
       // Prepare cache keys for the selected range
       const cacheKeys = EcgList.slice(startIndex, endIndex).map((ecg, offsetIndex) => `${ecg}`)
-      console.log(cacheKeys)
+      console.log('cacheKeys',cacheKeys)
 
       // Fetch cached values
       const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)))
+      console.log('cachedValues',cachedValues)
 
       // Check if all values are cached
       if (cachedValues.every((value) => value !== null)) {
-        console.log('Using cached ECG values')
         navigate(`/technician/mct/view/graph`, {
           state: {
             ecgValues: cachedValues,
             patientData,
             cacheKeys,
             EcgList,
+            clickedIndex: index,
           },
         })
         return
@@ -156,56 +155,56 @@ const EcgList = () => {
         <CContainer className="w-full">
           <CTable striped>
             <CTableBody>
-              {/* {paginatedEcgList.map((ecgPath, index) => (
-                <CTableRow key={index}>
-                  <CTableDataCell className="text-center">
-                    <span style={{ marginRight: '14px' }}>
-                      {`${formatTimestamp(ecgPath)} ecg.txt`}
-                    </span>
-                    <CButton
-                      color="secondary"
-                      shape="rounded-pill"
-                      onClick={
-                        () => fetchEcgValues(index, patientId)
-                        // navigate('/technician/mct/view/graph')
-                      }
-                    >
-                      View
-                    </CButton>
-                  </CTableDataCell>
-                </CTableRow>
-              ))} */}
 
-              <CTableRow>
-                {[leftColumn, middleColumn, rightColumn].map((column, colIndex) => (
-                  <CTableDataCell
-                    key={colIndex}
-                    className="text-left"
-                    style={{ verticalAlign: 'top', width: '33.33%', padding: '10px' }}
-                  >
-                    {column.map((ecgPath, index) => (
+            <CTableRow>
+              {[leftColumn, middleColumn, rightColumn].map((column, colIndex) => (
+                <CTableDataCell
+                  key={colIndex}
+                  className="text-left"
+                  style={{ verticalAlign: 'top', width: '33.33%', padding: '20px', }}
+                >
+                  {column.map((ecgPath, index) => {
+                    // Calculate the absolute index
+                    const absoluteIndex = (currentPage - 1) * itemsPerPage + colIndex * thirdIndex + index + 1;
+
+                    return (
                       <div
                         key={index}
-                        className="d-flex justify-content-between align-items-center mb-2"
+                        className=
+                        {`d-flex justify-content-between align-items-center mb-2 ecglist-box ${index % 2 === 0 ? 'even-box' : 'odd-box'}`}
                         style={{
-                          backgroundColor: index % 2 === 0 ? '#f9f9f9' : '#ffffff',
+                          // backgroundColor: index % 2 === 0 ? '#f9f9f9' : '#ffffff',
                           padding: '10px',
                           borderRadius: '5px',
+                          cursor: 'pointer',
+                          transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.transform = 'scale(1.05)';
+                          e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.transform = 'scale(1)';
+                          e.currentTarget.style.boxShadow = 'none';
                         }}
                       >
-                        <span>{`${formatTimestamp(ecgPath)} ecg.txt`}</span>
+                        <span>
+                          <strong style={{ marginRight: '14px', color: '#808080' }}>{`${absoluteIndex}.`}</strong> {`${formatTimestamp(ecgPath)} ecg.txt`}
+                        </span>
                         <CButton
                           color="secondary"
                           shape="rounded-pill"
                           onClick={() => fetchEcgValues(index + colIndex * thirdIndex, patientId)}
+                          style={{ cursor: 'pointer' }}
                         >
                           View
                         </CButton>
                       </div>
-                    ))}
-                  </CTableDataCell>
-                ))}
-              </CTableRow>
+                    );
+                  })}
+                </CTableDataCell>
+              ))}
+            </CTableRow>
 
             </CTableBody>
           </CTable>
@@ -225,12 +224,16 @@ const EcgList = () => {
             <CPaginationItem
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
+              style={{ cursor: 'pointer' }}
+
             >
               Previous
             </CPaginationItem>
             <CPaginationItem
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === totalPages}
+              style={{ cursor: 'pointer' }}
+
             >
               Next
             </CPaginationItem>

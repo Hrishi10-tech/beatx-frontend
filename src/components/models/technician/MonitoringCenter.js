@@ -229,6 +229,8 @@ const handleSubmit = async () => {
                   Monitoring Center <span className="text-danger">*</span>
                 </CFormLabel>
                     <Select
+                      className="mb-3 dark-dropdown-select"
+                  classNamePrefix="custom-select"
         id="add-monitoring-select"
         options= {monitoringCenterOptions.map(option => ({
           value: option.value,
@@ -389,6 +391,8 @@ const handleSubmit = async () => {
                 Country <span className="text-danger">*</span>
                 </CFormLabel>
                     <Select
+                      className="mb-3 dark-dropdown-select"
+                  classNamePrefix="custom-select"
         id="country"
         options= {countriesOptions.map(option => ({
           value: option.value,

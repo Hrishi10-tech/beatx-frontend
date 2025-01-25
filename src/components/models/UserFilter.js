@@ -134,6 +134,8 @@ useEffect(() => {
      overflow:'hidden'
     }),
   }}
+    className="mb-3 dark-dropdown-select"
+                 classNamePrefix="custom-select"
 />
 
           </CCol>
@@ -145,6 +147,8 @@ useEffect(() => {
               style={{ borderColor: 'black' }} 
             />
             <Select
+            className="mb-3 dark-dropdown-select"
+    classNamePrefix="custom-select"
   id="monitoring"
   options={monitoringOptions.map((monitoringName) => ({
     value: monitoringName,
@@ -162,6 +166,7 @@ useEffect(() => {
       overflow: 'hidden',
     }),
   }}
+    
 />
           </CCol>
         </CRow>

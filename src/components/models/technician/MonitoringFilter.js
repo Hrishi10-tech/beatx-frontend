@@ -77,7 +77,8 @@ useEffect(() => {
     isDisabled={!filters.isMonitoringCenterChecked}
     placeholder="Select Monitoring Center"
     isSearchable
-    className="mb-3"
+    className="mb-3 dark-dropdown-select"
+    classNamePrefix="custom-select"
     styles={{
       menu: (provided) => ({
         ...provided,
