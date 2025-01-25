@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState,useEffect } from 'react'
 import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput,CBadge} from '@coreui/react-pro'
 import CustomTable from 'src/views/smart-table/CustomTable.js'
 import { getPatients } from 'src/service/practice.js'
@@ -10,12 +10,14 @@ import useToast from 'src/utils/toast.js';
 import { searchConfig } from '../../../utils/tableFilter'
 import _ from 'lodash';
 import moment from 'moment';
+import {renderStatusBadge,normalizeStatus } from 'src/utils/statusBadges.js';
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('');
   const {showToast, renderToasts } = useToast();
   const [refresh, setRefresh] = useState(Date.now());
+  const [filtersApplied, setFiltersApplied] = useState(false);
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -23,7 +25,7 @@ const Dashboard = () => {
     // Dynamically update filters with searchName
     setFilters((prevFilters) => ({
       ...prevFilters,
-      searchName: value, // Add the searchName field
+      searchName: value.trim(), // Add the searchName field
     }));
 
     setRefresh(Date.now());// Trigger table refresh if needed
@@ -42,60 +44,52 @@ const Dashboard = () => {
     setPatientFilterModalVisible(false); // Close modal
   }
 
-  const deviceBadge = (status) => {
-    switch (status) {
-      case 'Assigned - Active':
-        return 'success'
-        case 'Assigned':
-        return 'success'
-      case 'Un-Assigned - In-active':
-        return 'danger'
-    }
-  }
 
-  const statusBadge = (status) => {
-    switch (status) {
-      case 'active':
-        return 'success'
-      case 'inactive':
-        return 'danger'
-    }
-  }
-
+  
 const scopedColumns={
   name: (item) => (
     <td className="fs-6">
-      {_.startCase(item.name.toLowerCase())}
-    </td>
+    {item.name && item.name.trim() !== '-' 
+      ? _.startCase(item.name.toLowerCase()) 
+      : '-'}
+  </td>
   ),
   physicainAssistantName: (item) => (
     <td className="fs-6">
-      {_.startCase(item.physicainAssistantName.toLowerCase())}
-    </td>
+    {item.physicainAssistantName && item.physicainAssistantName.trim() !== '-' 
+      ? _.startCase(item.physicainAssistantName.toLowerCase()) 
+      : '-'}
+  </td>
   ),
   physicianName: (item) => (
     <td className="fs-6">
-      {_.startCase(item.physicianName.toLowerCase())}
-    </td>
+    {item.physicianName && item.physicianName.trim() !== '-' 
+      ? _.startCase(item.physicianName.toLowerCase()) 
+      : '-'}
+  </td>
   ),
   createdBy: (item) => (
     <td className="fs-6">
-      {_.startCase(item.createdBy.toLowerCase())}
-    </td>
+    {item.createdBy && item.createdBy.trim() !== '-' 
+      ? _.startCase(item.createdBy.toLowerCase()) 
+      : '-'}
+  </td>
   ),
   modifiedBy: (item) => (
     <td className="fs-6">
-      {_.startCase(item.modifiedBy.toLowerCase())}
-    </td>
+    {item.modifiedBy && item.modifiedBy.trim() !== '-' 
+      ? _.startCase(item.modifiedBy.toLowerCase()) 
+      : '-'}
+  </td>
   ),
     deviceStatus: (item) => (
         <td className="fs-6">
-          <CBadge className="fw-normal" textBgColor={deviceBadge(item.deviceStatus)}>{item.deviceStatus}</CBadge>
+          {renderStatusBadge(normalizeStatus(item.deviceStatus), "device")}
         </td>
       ),
       studyStatus:(item)=>(
         <td className="fs-6">
-        <CBadge  className="fw-normal" textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+         {renderStatusBadge(item.studyStatus, "study")}
       </td>
       ),
       createdAt: (item) => {
@@ -108,12 +102,18 @@ const scopedColumns={
       }
 }
 
+useEffect(() => {
+  const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
+  setFiltersApplied(filteredKeys.length > 0); 
+}, [filters]);
+
   return (
    <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
                 <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
            <div className="d-flex justify-content-between align-items-center mb-3">
+            
           {/* Title */}
-          <h2>Patients</h2>
+          <h4>Patients</h4>
     
           <div className="d-flex gap-2 align-items-center">
             <CInputGroup style={{ maxWidth: '250px' }}>
@@ -122,13 +122,18 @@ const scopedColumns={
               </CInputGroupText>
               <CFormInput placeholder="Search Name" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
-            <CButton color="light" className="d-flex align-items-center gap-1" onClick={() => {
-                setTempFilters({}); // Initialize tempFilters with current filters
+            <CButton color="light" className="d-flex align-items-center gap-1 position-relative"onClick={() => {
+                setTempFilters(filters); // Initialize tempFilters with current filters
                 setPatientFilterModalVisible(true); // Open the modal
               }}>
-              <CIcon icon={cilFilter} /> Filters
+              <CIcon icon={cilFilter} />
+              {filtersApplied==true && ( 
+        <span 
+          className="position-absolute top-0 end-0 filter-dot" />
+      )}
+               Filters
             </CButton>
-      {renderToasts()}
+      {renderToasts}
           </div>
         </div>
 
@@ -138,17 +143,14 @@ const scopedColumns={
        {/* Filter Modal */}
        <PatientFilterModal
         isVisible={PatientFiltermodalVisible}
-        // onClose={() => setPatientFilterModalVisible(false)}
         onClose={() => {
           setTempFilters({})
           setPatientFilterModalVisible(false)
-          applyFilters({})
         }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
         onSave={() => {
-          applyFilters(tempFilters); // Save and apply the selected filters
-          setPatientFilterModalVisible(false); // Close the modal after saving
+          applyFilters()
         }}
       />  
 

@@ -1,16 +1,14 @@
-import React, { useState, useEffect,useMemo } from 'react'
+import React, { useState, useEffect } from 'react'
 import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel,CInputGroupText,CInputGroup } from '@coreui/react-pro'
-import { cilPlus } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
 import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
-import AddPracticeModal from 'src/components/models/Practice.js'
-import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
-import { cilLockLocked,cilLockUnlocked,cilCheckCircle} from '@coreui/icons'
 import CreateModel from 'src/components/models/Create.js'
+import { Eye,EyeOff } from 'lucide-react';
+import {isValidName,isValidMobileNumber,isValidEmail,isValidPassword} from 'src/utils/verifiers.js'
+import _ from 'lodash';
 
 const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const [userType, setUserType] = useState('')
@@ -20,8 +18,6 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
   const [monitoringCenterLocationOptions, setMonitoringCenterLocationOptions] = useState([])
   const { showToast, renderToasts } = useToast();
    const [passwordVisible, setPasswordVisible] = useState(false);
-  const [PracticeModalVisible, setPracticeModalVisible] = useState(false)
-  const [MonitoringCenterModalVisible, setMonitoringCenterModalVisible] = useState(false)
    const [isModalVisible, setIsModalVisible] = useState(false);
   const initialFormData={
     roleId: null,
@@ -33,8 +29,8 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     lastname: '',
     phone: '',
     contactEmail: '',
-    countryCode: 'IN', // Default to India
-    dialCode: '+91',
+    countryCode: '', // Default to India
+    dialCode: '',
     monitoringCenterId:null,
     monitoringCenterLocationId:null // Default dial code for India
   }
@@ -94,9 +90,6 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     }
   }
 
-  // const handleInputChange = (e) => {
-  //   setFormData({ ...formData, [e.target.name]: e.target.value })
-  // }
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -123,23 +116,50 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     ]
     for (const { field, displayName } of requiredFields) {
       if (!formData[field]) {
-        alert(`${displayName} is required.`)
+        showToast(`${displayName} is required.`,'danger')
         return false
       }
     }
-      // Password validation
-  const passwordRegex = /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>])[A-Za-z0-9!@#$%^&*(),.?":{}|<>]{8,20}$/;
-  if (!passwordRegex.test(formData.password)) {
-    showToast("Password must be at least 8 characters long, include 1 uppercase letter, 1 number, and 1 special character.");
-    return false;
+
+  if (!isValidName(formData.firstname)) {
+    showToast("First Name must contain only alphabetic characters", 'danger')
+    return false
   }
 
-  return true; // All fields and password validation passed
+  if (!isValidName(formData.lastname)) {
+    showToast("Last Name must contain only alphabetic characters", 'danger')
+    return false
+  }
+
+  if (!isValidMobileNumber(formData.phone)) {
+    showToast("Please enter a valid phone number.", 'danger')
+    return false
+  }
+
+  if(!isValidEmail(formData.contactEmail)){
+    showToast("Please enter a valid Email.", 'danger')
+    return false
+  }
+
+  if(!isValidEmail(formData.username)){
+    showToast("Please enter a valid User name.", 'danger')
+    return false
+  }
+
+  if (!isValidPassword(formData.password)) {
+    showToast("Password must be at least 8 characters long, include 1 uppercase letter, 1 number, and 1 special character.",'danger')
+    return false
+  }
+
+  return true
 }
 
-  const cleanFormData = (data) => {
-    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
-  }
+const cleanFormData = (data) => {
+  return Object.fromEntries(
+    Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
+      .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+  );
+};
   
   const resetForm = () => {
     setFormData(initialFormData);  // Reset form data to initial values
@@ -159,10 +179,9 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
     if (!validateFields()) return
 
     try {
-      console.log(formData)
       const cleanedData = cleanFormData(formData);
       await addUsers(cleanedData)
-      showToast('User created successfully');
+      showToast('User created successfully','success');
       onUserCreated()  // Notify the parent component
       onClose()
       setFormData(initialFormData)
@@ -174,30 +193,23 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         if (Array.isArray(errorData.message)) {
             // Handle validation errors
             errorData.message.forEach((err) => {
-                showToast(err.message);
+                showToast(err.message,'danger');
             });
         } else {
             // Handle general error messages
-            showToast(errorData.message || 'An error occurred');
+            showToast(errorData.message || 'An error occurred','danger');
         }
     } else {
         // Network or unexpected errors
-        showToast('An unexpected error occurred');
+        showToast('An unexpected error occurred','danger');
     }
 }
     }
 
   return (
     <>
-     {/* <CToaster push={
-        toastVisible && (
-          <CToast autohide={true} delay={3000} visible={true} onClose={() => setToastVisible(false)}>
-            <CToastBody>User created successfully!</CToastBody>
-          </CToast>
-        )
-      } /> */}
-      {renderToasts()}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
+      {renderToasts}
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New User</h5>
         </CModalHeader>
@@ -228,23 +240,21 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         id="practice-select"
         options={practiceOptions.map(option => ({
           value: option.value,
-          label: option.label
+          label: _.startCase(option.label)
         }))}
         onChange={handlePracticeChange}
         placeholder="Select Practice"
         isSearchable
         className="mb-3"
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
                   </CCol>
-                  {/* <CCol xs="auto" className="d-flex align-items-center justify-content-center">
-                    <CButton
-                      className="rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: '40px', height: '40px', border: '2px solid black' }}
-                      onClick={() => setPracticeModalVisible(true)}
-                    >
-                      <CIcon icon={cilPlus} />
-                    </CButton>
-                  </CCol> */}
                   <CCol style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                       Practice Locations<span className="text-danger">*</span>
@@ -253,7 +263,7 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         id="practice-location-select"
         options= {practiceLocationOptions.map(option => ({
           value: option.value,
-          label: option.label
+          label: _.startCase(option.label)
         }))}
         onChange={(selectedOption) => {
           setFormData({ ...formData, practiceLocationId: selectedOption ? selectedOption.value : '' });
@@ -261,6 +271,13 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         placeholder="Select Location"
         isSearchable
         isDisabled={!formData.practiceId} // Disable until a practice is selected
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
                   </CCol>
                 </CRow>
@@ -278,39 +295,30 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         id="monitoring-select"
         options={monitoringCenterOptions.map(option => ({
           value: option.value,
-          label: option.label
+          label: _.startCase(option.label)
         }))}
         onChange={handleMonitoringCenterChange}
         placeholder="Select Monitoring"
         isSearchable
         className="mb-3"
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
                   </CCol>
-                  {/* <CCol xs="auto" className="d-flex align-items-center justify-content-center">
-                    <CButton
-                      className="rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: '40px', height: '40px', border: '2px solid black' }}
-                      onClick={() => setMonitoringCenterModalVisible(true)}
-                    >
-                       <CIcon icon={cilPlus} />
-                    </CButton>
-                  </CCol> */}
                   <CCol style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                       Monitoring Center Location<span className="text-danger">*</span>
                     </CFormLabel>
-                    {/* <CFormSelect required name="monitoringCenterLocationId" onChange={handleInputChange}>
-                      <option>Select Location</option>
-                      {monitoringCenterLocationOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </CFormSelect> */}
-
                     <Select
         id="monitoring-location-select"
         options= {monitoringCenterLocationOptions.map(option => ({
           value: option.value,
-          label: option.label
+          label: _.startCase(option.label)
         }))}
         onChange={(selectedOption) => {
           setFormData({ ...formData, monitoringCenterLocationId: selectedOption ? selectedOption.value : '' });
@@ -318,6 +326,13 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
         placeholder="Select Location"
         isSearchable
         isDisabled={!formData.monitoringCenterId} // Disable until a monitoring location is selected
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
                   </CCol>
                 </CRow>
@@ -350,7 +365,6 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
                     setFormData({ ...formData, phone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                  className="PhoneInput"
              />
@@ -385,9 +399,9 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
       style={{ cursor: 'pointer' }}
     >
       {passwordVisible ? (
-        <CIcon icon={cilLockUnlocked} /> // Change to an unlocked lock icon
+        <Eye size={20} strokeWidth={1.5} /> // Change to an unlocked lock icon
       ) : (
-        <CIcon icon={cilLockLocked} /> // Change to a locked lock icon
+        <EyeOff size={20} strokeWidth={1.5} /> // Change to a locked lock icon
       )}
     </CInputGroupText>
   </CInputGroup>
@@ -403,11 +417,9 @@ const AddUserModal = ({ isVisible, onClose ,onUserCreated}) => {
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
             Confirm
           </CButton>
-          {/* {renderToasts()} */}
+          {/* {renderToasts} */}
         </CModalFooter>
       </CModal>
-      {/* <AddPracticeModal isVisible={PracticeModalVisible} onClose={() => setPracticeModalVisible(false)}   fetchPracticesList={fetchPractices}/>
-      <AddMonitoringCenterModal isVisible={MonitoringCenterModalVisible} onClose={() => setMonitoringCenterModalVisible(false)}/> */}
       <CreateModel
               isVisible={isModalVisible}
               onClose={cancelCreate}

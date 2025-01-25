@@ -42,7 +42,7 @@ useEffect(() => {
   const handleSave = () => {
     onSave(); // Apply filters when Save is clicked
   }
-console.log(monitoringCenterOptions)
+
   return (
     <CModal visible={isVisible} onClose={onClose} alignment="end" size="sm">
       <CModalHeader></CModalHeader>
@@ -53,7 +53,7 @@ console.log(monitoringCenterOptions)
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() => {onFilterChange({ monitoringCenter: '', isMonitoringCenterChecked: false,isCreatedDateChecked: false,createdDateRange: [],isupdatedDateChecked:'',updatedDateRange:[]})}}
+              onClick={() => {onFilterChange({})}}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
@@ -78,6 +78,13 @@ console.log(monitoringCenterOptions)
     placeholder="Select Monitoring Center"
     isSearchable
     className="mb-3"
+    styles={{
+      menu: (provided) => ({
+        ...provided,
+        maxHeight: 150,
+        overflow:'hidden'
+      }),
+    }}
   />
         </CCol>
         </CRow>

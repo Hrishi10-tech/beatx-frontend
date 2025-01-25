@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react'
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
-import { cilPlus } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation,editUsers,getUsers,getPracticeList,editPracticeLocation,getMonitoringCenterList,editMonitoringCenterLocation} from 'src/service/admin.js'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CRow, CCol, CFormLabel } from '@coreui/react-pro'
+import { getMonitoringCenterList,editMonitoringCenterLocation,getCountries,getZipCodeDetails} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import EditModel from 'src/components/models/Edit.js'
-import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import Select from 'react-select';
+import {isValidName,isValidEmail} from 'src/utils/verifiers.js'
 
 const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocationId,onMonitoringCenterUpdated}) => {
   const { showToast, renderToasts } = useToast();
+  const[countriesOptions,setCountriesOptions]=useState([])
   const initialFormData={
     monitoringCenterName:'',
     monitoringCenterId:  null,
@@ -26,11 +26,12 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
     city:''
   }
   const [formData, setFormData] = useState(initialFormData)
+  const [originalData, setOriginalData] = useState(initialFormData)
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   const fetchUserData = async () => {
     const response = await getMonitoringCenterList({monitoringCenterLocationId})
-    setFormData({
+    const fetchedData ={
         ...formData,
         monitoringCenterName: response.resData[0].monitoringCenterName||'',
         monitoringCenterId: response.resData[0].monitoringCenterId||null,
@@ -44,12 +45,15 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
         country: response.resData[0].country||'',
         state: response.resData[0].state||'',
         city: response.resData[0].city||''
-      })
+      }
+      setFormData(fetchedData)
+      setOriginalData(fetchedData) 
   }
 
   useEffect(() => {
     if (isVisible && monitoringCenterLocationId) {
       fetchUserData();
+      fetchCountries()
     }
   }, [isVisible, monitoringCenterLocationId]);
   
@@ -61,40 +65,128 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
   
 
   const cleanFormData = (data) => {
-    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
-  };
-  const snakeToTitleCase = (str) => {
-    return str
-      .replace(/_/g, ' ')         // Replace underscores with spaces
-      .toLowerCase()              // Convert all letters to lowercase
-      .replace(/\b\w/g, (char) => char.toUpperCase()); // Capitalize the first letter of each word
-  };
-  const handleSubmit = async () => {
-    // Open confirmation modal
-    setIsModalVisible(true);
+    return Object.fromEntries(
+      Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
+        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+    );
   };
 
-  const validateFields = () => {
-    const requiredFields = ['monitoringCenterName', 'monitoringCenterId', 'monitoringCenterLocationId','monitoringCenterLocationName', 'primaryContactName', 'emailId', 'address1', 'state','country','city','pincode']
-    for (const field of requiredFields) {
-      if (!formData[field]) {
-        alert(`${field} is required.`)
-        return false
+  const fetchCountries = async () => {
+    const response = await getCountries()
+    setCountriesOptions([
+      ...response.map(practice => ({ label: practice.name, value: practice.name ,isoCode:practice.isoCode}))
+    ])
+  }
+    useEffect(() => {
+      // Find the country in the options based on the initial country in formData
+      const selectedCountry = countriesOptions.find(
+        (option) => option.value === formData.country
+      );
+  
+      // If a country is found, update the isoCode accordingly
+      if (selectedCountry) {
+        setFormData((prev) => ({
+          ...prev,
+          isoCode: selectedCountry.isoCode,
+        }));
+      }
+    }, [formData.country, countriesOptions]);
+  const handleCountryChange = (selectedCountry) => {
+    const isoCode = selectedCountry?.isoCode || '';
+    setFormData((prev) => ({
+      ...prev,
+      country: selectedCountry?.value || '',
+      isoCode,
+      pincode: '',
+      state: '',
+      city: '',
+    }));
+  };
+  
+  const handleZipChange = async () => {
+    const { isoCode, pincode } = formData;
+  
+    if (isoCode && pincode) {
+      try {
+        const response = await getZipCodeDetails(pincode, isoCode);
+        const { state, city } = response;
+        setFormData((prev) => ({ ...prev, state, city }));
+      } catch (error) {
+        // Check if the error response has a message and show it as a toast
+        if (error.response && error.response.data && error.response.data.message) {
+          showToast(error.response.data.message, 'danger'); // Show error message from response
+        } else {
+          showToast('An error occurred while fetching location details.', 'danger');
+        }
+        setFormData((prev) => ({
+          ...prev,
+          state: '',
+          city: '',
+          pincode: '',
+        }));
       }
     }
-    return true
-  }
-  const confirmEdit = async () => {
-    if (!validateFields()) {
-        // If validation fails, close the modal and restore form values
-        setIsModalVisible(false);
-        return
-    }
+  };
 
+   const validateFields = () => {
+            const requiredFields = [
+              { field: 'monitoringCenterName', displayName: 'Monitoring Center Name' },
+              { field: 'monitoringCenterLocationName', displayName: 'Monitoring Center Location Name' },
+              { field: 'primaryContactName', displayName: 'Primary Contact Name' },
+              { field: 'emailId', displayName: 'Primary Contact Email ' },
+              { field: 'address1', displayName: 'Address1' },
+              { field: 'state', displayName: 'State' },
+              { field: 'country', displayName: 'Country' },
+              { field: 'city', displayName: 'City' },
+              { field: 'pincode', displayName: 'Zip Code' },
+            ]
+    
+            for (const { field, displayName } of requiredFields) {
+              if (!formData[field]) {
+                showToast(`${displayName} is required.`,'danger')
+                return false
+              }
+            }
+    
+        
+          if (!isValidName(formData.monitoringCenterName)) {
+            showToast("Monitoring Center Name must contain only alphabetic characters", 'danger')
+            return false
+          }
+        
+          if (!isValidName(formData.monitoringCenterLocationName)) {
+            showToast("Monitoring Center Location  Name must contain only alphabetic characters", 'danger')
+            return false
+          }
+
+          if (!isValidName(formData.primaryContactName)) {
+            showToast("Primary Contact Name must contain only alphabetic characters", 'danger')
+            return false
+          }
+        
+        
+          if(!isValidEmail(formData.emailId)){
+            showToast("Please enter a valid Primary Contact Email.", 'danger')
+            return false
+          }
+        
+          return true
+        }
+        const handleSubmit = async () => {
+          if (!validateFields()) return
+          if (JSON.stringify(formData) === JSON.stringify(originalData)) {
+            showToast('No data has been edited', 'danger') // Display warning toast
+            return
+          }
+          // Open confirmation modal
+          setIsModalVisible(true);
+        }
+  const confirmEdit = async () => {
+    if (!validateFields()) return
     try {
       const cleanedData = cleanFormData(formData);
       await editMonitoringCenterLocation(cleanedData)
-      showToast('Monitoring Center Location updated successfully');
+      showToast('Monitoring Center Location updated successfully','success');
       onMonitoringCenterUpdated()  // Notify the parent component
       onClose()
       setFormData(initialFormData)
@@ -106,15 +198,15 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
         if (Array.isArray(errorData.message)) {
             // Handle validation errors
             errorData.message.forEach((err) => {
-                showToast(err.message);
+                showToast(err.message,'danger');
             })
         } else {
             // Handle general error messages
-            showToast(errorData.message || 'An error occurred');
+            showToast(errorData.message || 'An error occurred','danger');
         }
     } else {
         // Network or unexpected errors
-        showToast('An unexpected error occurred');
+        showToast('An unexpected error occurred','danger');
     }
 }
     }
@@ -133,23 +225,22 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
       };
   return (
     <>
-      {renderToasts()}
-      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md"  backdrop="static">
+      {renderToasts}
+      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md"  backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Edit User</h5>
         </CModalHeader>
         <CModalBody>
           <CForm>
           
-  
                 <CRow className="mb-3">
-                  <CCol>
+                  <CCol style={{ paddingRight: '10' }}>
                     <CFormLabel>
                     Monitoring Center<span className="text-danger">*</span>
                     </CFormLabel>
                     <CFormInput required value={formData.monitoringCenterName} name="monitoringCenterName" onChange={handleInputChange}  />
                   </CCol>
-                  <CCol>
+                  <CCol style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                     Monitoring Center Location<span className="text-danger">*</span>
                     </CFormLabel>
@@ -161,16 +252,16 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
          
                 <CRow className="mb-3">
                   <CCol>
-                    <CFormLabel>
+                    <CFormLabel style={{ paddingRight: '10' }}>
                       Primary Contact Name<span className="text-danger">*</span>
                     </CFormLabel>
                     <CFormInput required value={formData.primaryContactName} name="primaryContactName" onChange={handleInputChange} />
                   </CCol>
-                  <CCol>
+                  <CCol style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                      Primary Contact Email<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormInput required value={formData.emailId} name="emailId" onChange={handleInputChange} />
+                    <CFormInput type='email' required value={formData.emailId} name="emailId" onChange={handleInputChange} />
                   </CCol>
                 </CRow>
             
@@ -180,7 +271,7 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
                 <CFormLabel>Primary Contact Number<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="primaryContactPhone" value={formData.primaryContactPhone} onChange={handleInputChange} />
               </CCol> */}
-               <CCol>
+               <CCol style={{ paddingRight: '10' }}>
       <CFormLabel>
       Primary Contact Number<span className="text-danger">*</span>
       </CFormLabel>
@@ -196,34 +287,54 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
                  enableSearch={true} // Allows searching for country by name
                  preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
+                 className='PhoneInput'
              />
             </div>
     </CCol>
-              <CCol>
+              <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>Address 1<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required name="address1" value={formData.address1} onChange={handleInputChange} />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-            <CCol>
-                <CFormLabel>Pin Code<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="email" required value={formData.pincode} name="pincode" onChange={handleInputChange} />
-              </CCol>
-              <CCol>
+            <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>Country<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="email" required value={formData.country} name="country" onChange={handleInputChange} />
+    <Select
+        id="country"
+        options= {countriesOptions.map(option => ({
+          value: option.value,
+          label: option.label,
+          isoCode:option.isoCode
+        }))}
+        value={countriesOptions.find((option) => option.value === formData.country)}
+        onChange={handleCountryChange}
+        placeholder="Select Location"
+        isSearchable
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
+      />
+              </CCol>
+            <CCol style={{ paddingLeft: '0' }}>
+                <CFormLabel>Pin Code<span className="text-danger">*</span></CFormLabel>
+               <CFormInput  required name="pincode" value={formData.pincode} onChange={handleInputChange}
+       onBlur={handleZipChange}  />
               </CCol>
             </CRow>
 
             <CRow className="mb-3">
-              <CCol>
+              <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>State<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required value={formData.state} name="state" onChange={handleInputChange} readOnly />
               </CCol>
-              <CCol>
+              <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>City<span className="text-danger">*</span></CFormLabel>
-                <CFormInput type="email" required value={formData.city} name="city" onChange={handleInputChange} />
+                <CFormInput  required value={formData.city} name="city" onChange={handleInputChange} readOnly/>
               </CCol>
             </CRow>
           </CForm>
@@ -235,7 +346,7 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
             Confirm
           </CButton>
-          {/* {renderToasts()} */}
+          {/* {renderToasts} */}
          
         </CModalFooter>
       </CModal>

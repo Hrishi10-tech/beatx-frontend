@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from 'react'
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
-import { cilPlus } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import { getPractice, getPracticeLocation, addUsers ,getMonitoringCenter,getMonitoringCenterLocation,editUsers,getUsers} from 'src/service/admin.js'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CRow, CCol, CFormLabel } from '@coreui/react-pro'
+import {editUsers,getUsers} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import EditModel from 'src/components/models/Edit.js'
-import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import {isValidName,isValidMobileNumber,isValidEmail} from 'src/utils/verifiers.js'
 
 const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
   const { showToast, renderToasts } = useToast();
@@ -18,7 +16,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     lastname: '',
     phone: '',
     contactEmail: '',
-    countryCode: 'IN', // Default to India
+    countryCode: '',
     dialCode: '+91',
     role:'' ,
     practice: '',
@@ -27,11 +25,12 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     monitoringCenterLocation: ''
   }
   const [formData, setFormData] = useState(initialFormData)
+  const [originalData, setOriginalData] = useState(initialFormData)
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   const fetchUserData = async () => {
     const response = await getUsers({userId})
-    setFormData({
+    const fetchedData ={
         ...formData,
         id:response.resData[0].id||null,
         role: response.resData[0].role || '',
@@ -44,18 +43,15 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
         practiceLocation: response.resData[0].practiceLocation || '',
         monitoringCenter: response.resData[0].monitoringCenter || '',
         monitoringCenterLocation: response.resData[0].monitoringCenterLocation || '',
-      })
-    setUserType(response.roleId)  // Set initial role type for conditional rendering
+      }
+      setFormData(fetchedData)
+      setOriginalData(fetchedData) 
   }
 
   useEffect(() => {
     if (userId) fetchUserData()
   }, [userId])
 
-
-  // const handleInputChange = (e) => {
-  //   setFormData({ ...formData, [e.target.name]: e.target.value })
-  // }
   const handleInputChange = (e) => {
     const { name, value } = e.target;
   
@@ -80,29 +76,80 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
   };
 
   const cleanFormData = (data) => {
-    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
+    return Object.fromEntries(
+      Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
+        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+    );
   };
+  
   const snakeToTitleCase = (str) => {
     return str
-      .replace(/_/g, ' ')         // Replace underscores with spaces
-      .toLowerCase()              // Convert all letters to lowercase
-      .replace(/\b\w/g, (char) => char.toUpperCase()); // Capitalize the first letter of each word
+      .replace(/_/g, ' ')        
+      .toLowerCase()             
+      .replace(/\b\w/g, (char) => char.toUpperCase());
   };
+   const validateFields = () => {
+      const requiredFields = [
+        { field: 'username', displayName: 'User Name' },
+        { field: 'firstname', displayName: 'First Name' },
+        { field: 'lastname', displayName: 'Last Name' },
+        { field: 'phone', displayName: 'Phone' },
+        { field: 'contactEmail', displayName: 'Contact Email' },
+      ]
+      for (const { field, displayName } of requiredFields) {
+        if (!formData[field]) {
+          showToast(`${displayName} is required.`,'danger')
+          return false
+        }
+      }
+  
+    if (!isValidName(formData.firstname)) {
+      showToast("First Name must contain only alphabetic characters", 'danger')
+      return false
+    }
+  
+    if (!isValidName(formData.lastname)) {
+      showToast("Last Name must contain only alphabetic characters", 'danger')
+      return false
+    }
+  
+    if (!isValidMobileNumber(formData.phone)) {
+      showToast("Please enter a valid phone number.", 'danger')
+      return false
+    }
+  
+    if(!isValidEmail(formData.contactEmail)){
+      showToast("Please enter a valid Email.", 'danger')
+      return false
+    }
+  
+    if(!isValidEmail(formData.username)){
+      showToast("Please enter a valid User name.", 'danger')
+      return false
+    }
+  
+    return true
+  }
   const handleSubmit = async () => {
+    if (!validateFields()) return
+    if (JSON.stringify(formData) === JSON.stringify(originalData)) {
+      showToast('No data has been edited', 'danger') // Display warning toast
+      return
+    }
     // Open confirmation modal
     setIsModalVisible(true);
   };
 
   const confirmEdit = async () => {
-    // if (!validateFields()) return
+    if (!validateFields()) return
 
     try {
       const cleanedData = cleanFormData(formData);
       await editUsers(cleanedData)
-      showToast('User updated successfully');
-      onUserUpdated()  // Notify the parent component
+      showToast('User updated successfully','success');
+      onUserUpdated() 
       onClose()
-      setFormData(initialFormData)
+      setFormData(cleanedData)
       setIsModalVisible(false); 
     } catch (error) {
       if (error.response && error.response.data) {
@@ -111,15 +158,15 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
         if (Array.isArray(errorData.message)) {
             // Handle validation errors
             errorData.message.forEach((err) => {
-                showToast(err.message);
+                showToast(err.message,'danger');
             })
         } else {
             // Handle general error messages
-            showToast(errorData.message || 'An error occurred');
+            showToast(errorData.message || 'An error occurred','danger');
         }
     } else {
         // Network or unexpected errors
-        showToast('An unexpected error occurred');
+        showToast('An unexpected error occurred','danger');
     }
 }
     }
@@ -130,14 +177,10 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     // setFormData(initialFormData);
   };
 
-    const resetForm = () => {
-        setFormData(initialFormData);  // Reset form data to initial values
-      }
-
   return (
     <>
-      {renderToasts()}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
+      {renderToasts}
+      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Edit User</h5>
         </CModalHeader>
@@ -208,15 +251,12 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
       </CFormLabel>
       <div style={{ display: 'flex', alignItems: 'center' }}>
       <PhoneInput
-                //  country={'in'} // Default country set to India
                  name="phone"
                  value={formData.phone}
                  onChange={(value) => {
-                    // value is the phone number string from PhoneInput
                     setFormData({ ...formData, phone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                  className="PhoneInput"
              />
@@ -229,7 +269,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
             </CRow>
 
             <CRow className="mb-3">
-              <CCol style={{ paddingRight: '10' }}>
+              <CCol xs={6} style={{ paddingRight: '10' }}>
                 <CFormLabel>User Name<span className="text-danger">*</span></CFormLabel>
                 <CFormInput required value={formData.username} name="username" onChange={handleInputChange} readOnly />
               </CCol>
@@ -243,7 +283,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
             Confirm
           </CButton>
-          {/* {renderToasts()} */}
+          {/* {renderToasts} */}
          
         </CModalFooter>
       </CModal>

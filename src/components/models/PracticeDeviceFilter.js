@@ -65,10 +65,7 @@ useEffect(() => {
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() => {onFilterChange({ deviceType: '', isDeviceTypeChecked: false,isStudyTypeChecked:false,studyType:'',deviceStatusChecked:false,studyStatusChecked:false,deviceStatus:'',studyStatus:'',isServiceDueDateChecked:false,isManufactureDateChecked:false})
-              setDeviceStatus('')
-              setStudyStatus('')
-            }}
+              onClick={() => {onFilterChange({})}}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all

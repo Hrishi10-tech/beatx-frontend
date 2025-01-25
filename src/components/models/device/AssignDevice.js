@@ -5,6 +5,7 @@ import { getDevices,assignDevice } from '../../../service/device'
 import useToast from 'src/utils/toast.js';
 import Select from 'react-select';
 import EditModel from 'src/components/models/Edit.js'
+import _ from 'lodash';
 
 const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global,deviceSerialNumbers}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
@@ -29,6 +30,7 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
         monitoringCenterLocationId:null,
         deviceIds: [],
   }
+  const [originalData, setOriginalData] = useState(initialFormData)
   const [formData, setFormData] = useState(initialFormData)
   const [preselectedValue, setPreselectedValue] = useState(null);
   const [preselectedPracticeLocationValue, setPreselectedPracticeLocationValue] = useState(null);
@@ -37,7 +39,7 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
 
   const fetchDeviceData = async () => {
     const response = await getDevices({deviceId})
-    setFormData({
+    const fetchedData ={
         ...formData,
         id:response.resData[0].id||null,
         deviceType: response.resData[0].deviceType || '',
@@ -54,35 +56,52 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
         monitoringCenterId:null,
         monitoringCenterLocationId:null,
         deviceIds: Array.isArray(deviceId) ? deviceId : [deviceId], 
-      })
+      }
+      setFormData(fetchedData)
+      setOriginalData(fetchedData)
   }
   const fetchPractices = async () => {
     const response = await getPractice()
-    setPracticeOptions(response.map(practice => ({ label: practice.name, value: practice.id })))
+    setPracticeOptions(response.map(practice => ({ label: _.startCase(practice.name), value: practice.id })))
   }
   const fetchMonitoringCenter = async () => {
     const response = await getMonitoringCenter()
-    setMonitoringCenterOptions(response.map(practice => ({ label: practice.name, value: practice.id })))
+    setMonitoringCenterOptions(response.map(practice => ({ label:  _.startCase(practice.name), value: practice.id })))
   }
 
 
   const handlePracticeChange = async (selectedOption) => {
     if (selectedOption) {
-      const practiceId = selectedOption.value;
-      setPreselectedValue(selectedOption); 
-      setFormData((prev) => ({
-        ...prev,
-        practiceId: selectedOption.value,
-        practice:selectedOption.label
-      }));
-      setPreselectedPracticeLocationValue(null)
+      const newPracticeId = selectedOption.value;
   
-      const response = await getPracticeLocation(practiceId);
+      setPreselectedValue(selectedOption);
+  
+      setFormData((prev) => {
+        // Check if the new practice ID is different from the previous one
+        const isPracticeChanged = prev.practiceId !== newPracticeId;
+  
+        return {
+          ...prev,
+          practiceId: newPracticeId,
+          practice: selectedOption.label,
+          // Reset practiceLocation and practiceLocationId only if the practice changes
+          practiceLocation: isPracticeChanged ? '' : prev.practiceLocation,
+          practiceLocationId: isPracticeChanged ? null : prev.practiceLocationId,
+        };
+      });
+  
+      if (!newPracticeId) return;
+  
+      setPreselectedPracticeLocationValue(null);
+  
+      // Fetch new practice locations
+      const response = await getPracticeLocation(newPracticeId);
       setPracticeLocationOptions(
-        response.map((location) => ({ label: location.name, value: location.id }))
+        response.map((location) => ({ label:  _.startCase(location.name), value: location.id }))
       );
     }
   };
+  
 
   const handlePracticeLocationChange = (selectedOption) => {
     setPreselectedPracticeLocationValue(selectedOption)
@@ -95,24 +114,36 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
 
   const handleMonitoringCenterChange = async (selectedOption) => {
     if (selectedOption) {
-    const monitoringCenterId = selectedOption.value
-    setPreselectedMonitoringValue(selectedOption); 
-    setFormData((prev) => ({
-      ...prev,
-      monitoringCenterId: selectedOption.value,
-      monitoringCenter:selectedOption.label
-    }));
-    setPreselectedMonitoringLocationValue(null)
-
-
-    if (monitoringCenterId) {
-      const response = await getMonitoringCenterLocation(monitoringCenterId)
-      setMonitoringCenterLocationOptions(
-        response.map(location => ({ label: location.name, value: location.id }))
-      )
+      const newMonitoringCenterId = selectedOption.value;
+  
+      setPreselectedMonitoringValue(selectedOption);
+  
+      setFormData((prev) => {
+        // Check if the monitoring center ID has changed
+        const isMonitoringCenterChanged = prev.monitoringCenterId !== newMonitoringCenterId;
+  
+        return {
+          ...prev,
+          monitoringCenterId: newMonitoringCenterId,
+          monitoringCenter: selectedOption.label,
+          // Reset monitoringCenterLocation and monitoringCenterLocationId if the monitoring center changes
+          monitoringCenterLocation: isMonitoringCenterChanged ? '' : prev.monitoringCenterLocation,
+          monitoringCenterLocationId: isMonitoringCenterChanged ? null : prev.monitoringCenterLocationId,
+        };
+      });
+  
+      setPreselectedMonitoringLocationValue(null);
+  
+      if (newMonitoringCenterId) {
+        // Fetch new monitoring center locations
+        const response = await getMonitoringCenterLocation(newMonitoringCenterId);
+        setMonitoringCenterLocationOptions(
+          response.map((location) => ({ label:  _.startCase(location.name), value: location.id }))
+        );
+      }
     }
-  }
-  }
+  };
+  
   const handleMonitoringCenterLocationChange = (selectedOption) => {
     setPreselectedMonitoringLocationValue(selectedOption)
     setFormData((prev) => ({
@@ -142,7 +173,7 @@ const AssignDeviceModal = ({ isVisible, onClose ,deviceId,onDeviceUpdated,global
 
 useEffect(() => {
     const findPreSelectedOption = (label, options) =>
-      options.find((option) => option.label === label);
+      options.find((option) => option.label === _.startCase(label));
 
     if (formData.practice && practiceOptions.length > 0) {
       const preSelectedPractice = findPreSelectedOption(
@@ -152,6 +183,11 @@ useEffect(() => {
       if (preSelectedPractice && formData.practiceId !== preSelectedPractice.value) {
         setPreselectedValue(preSelectedPractice); 
         setFormData((prev) => ({
+          ...prev,
+          practiceId: preSelectedPractice.value,
+          practice:preSelectedPractice.label
+        }));
+        setOriginalData((prev) => ({
           ...prev,
           practiceId: preSelectedPractice.value,
           practice:preSelectedPractice.label
@@ -175,6 +211,11 @@ useEffect(() => {
           practiceLocationId: preSelectedPracticeLocation.value,
           practiceLocation:preSelectedPracticeLocation.label
         }));
+        setOriginalData((prev) => ({
+          ...prev,
+          practiceLocationId: preSelectedPracticeLocation.value,
+          practiceLocation:preSelectedPracticeLocation.label
+        }));
       }
     }
   
@@ -190,6 +231,10 @@ useEffect(() => {
       ) {
         setPreselectedMonitoringValue(preSelectedMonitoringCenter)
         setFormData((prev) => ({
+          ...prev,
+          monitoringCenterId: preSelectedMonitoringCenter.value,
+        }));
+        setOriginalData((prev) => ({
           ...prev,
           monitoringCenterId: preSelectedMonitoringCenter.value,
         }));
@@ -213,6 +258,11 @@ useEffect(() => {
       ) {
         setPreselectedMonitoringLocationValue(preSelectedMonitoringCenterLocation)
         setFormData((prev) => ({
+          ...prev,
+          monitoringCenterLocationId:
+            preSelectedMonitoringCenterLocation.value,
+        }));
+        setOriginalData((prev) => ({
           ...prev,
           monitoringCenterLocationId:
             preSelectedMonitoringCenterLocation.value,
@@ -249,17 +299,36 @@ useEffect(() => {
     resetForm();
     onClose(); // Ensure the parent component is also notified about the modal close
   }
-
+   const validateFields = () => {
+      const requiredFields = [
+        { field: 'practiceId', displayName: 'Practice' },
+        { field: 'practiceLocationId', displayName: 'Practice Location' },
+        { field: 'monitoringCenterId', displayName: 'Monitoring Center' },
+        { field: 'monitoringCenterLocationId', displayName: 'Monitoring Center Location' },
+      ]
+      for (const { field, displayName } of requiredFields) {
+        if (!formData[field]) {
+          showToast(`${displayName} is required.`,'danger')
+          return false
+        }
+      }
+    return true
+  }
   const handleSubmit = async () => {
+    if (!validateFields()) return
+    if (JSON.stringify(formData) === JSON.stringify(originalData)) {
+      showToast('No data has been edited', 'danger') // Display warning toast
+      return
+    }
     // Open confirmation modal
     setIsModalVisible(true);
   };
-
   const confirmEdit = async () => {
+    if (!validateFields()) return
     try {
       const cleanedData = cleanFormData(formData);
       await assignDevice(cleanedData)
-      showToast('Device Assisgned successfully');
+      showToast('Device Assisgned successfully','success');
       onDeviceUpdated()  // Notify the parent component
       onClose()
      resetForm()
@@ -271,15 +340,15 @@ useEffect(() => {
         if (Array.isArray(errorData.message)) {
             // Handle validation errors
             errorData.message.forEach((err) => {
-                showToast(err.message);
+                showToast(err.message,'danger');
             });
         } else {
             // Handle general error messages
-            showToast(errorData.message || 'An error occurred');
+            showToast(errorData.message || 'An error occurred','danger');
         }
     } else {
         // Network or unexpected errors
-        showToast('An unexpected error occurred');
+        showToast('An unexpected error occurred','danger');
     }
 }
     }
@@ -290,8 +359,8 @@ useEffect(() => {
 
   return (
     <>
-      {renderToasts()}
-      <CModal visible={isVisible} onClose={handleModalClose} alignment="center" size="md"  backdrop="static">
+      {renderToasts}
+      <CModal visible={isVisible} onClose={handleModalClose} alignment="center" size="md"  backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Assign Device</h5>
         </CModalHeader>
@@ -342,6 +411,13 @@ useEffect(() => {
     onChange={handlePracticeChange}
     placeholder="Select Practice"
     isSearchable={true} // Enables search
+    styles={{
+      menu: (provided) => ({
+        ...provided,
+        maxHeight: 150,
+        overflow:'hidden'
+      }),
+    }}
   />
               </CCol>
               <CCol>
@@ -354,6 +430,13 @@ useEffect(() => {
     onChange={handlePracticeLocationChange}
     placeholder="Select Location"
     isSearchable={true} // Enables search
+    styles={{
+      menu: (provided) => ({
+        ...provided,
+        maxHeight: 150,
+        overflow:'hidden'
+      }),
+    }}
   />
               </CCol>
             </CRow>
@@ -369,6 +452,13 @@ useEffect(() => {
     onChange={handleMonitoringCenterChange}
     placeholder="Select Monitoring Center"
     isSearchable={true} // Enables search
+    styles={{
+      menu: (provided) => ({
+        ...provided,
+        maxHeight: 150,
+        overflow:'hidden'
+      }),
+    }}
   />
               </CCol>
               <CCol>
@@ -381,6 +471,13 @@ useEffect(() => {
     onChange={handleMonitoringCenterLocationChange}
     placeholder="Select Monitoring Center Location"
     isSearchable={true} // Enables search
+    styles={{
+      menu: (provided) => ({
+        ...provided,
+        maxHeight: 150,
+        overflow:'hidden'
+      }),
+    }}
   />
               </CCol>
             </CRow>
@@ -400,7 +497,7 @@ useEffect(() => {
         onClose={cancelEdit}
         confirmEdit={confirmEdit}
         cancelEdit={cancelEdit}
-        text={`Are you sure you want to edit the device(s) with serial number(s): ${deviceSerialNumbers.join(', ')}?`}
+        text={`Are you sure you want to edit the ${deviceSerialNumbers.length > 1 ? 'devices' : 'device'} with ${deviceSerialNumbers.length > 1 ? 'serial numbers' : 'serial number'}: ${deviceSerialNumbers.join(', ')}?`}
       />
     </>
   )

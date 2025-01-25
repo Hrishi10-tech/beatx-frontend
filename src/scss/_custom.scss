@@ -5,33 +5,38 @@
     z-index: 1050;  /* Ensure it sits above other elements */
   }
   .table-wrapper {
+    height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
+    justify-content: space-between; /* Ensure the table and pagination have space between */
   }
   
   .table-container {
     max-width: 100%;
-    overflow-x: auto; /* Allow only horizontal scrolling */
-    overflow-y: hidden; /* Allow vertical scrolling */
-    margin-bottom: 10px; /* Space between table and pagination */
-    max-height: 480px; /* Limit the height for scrolling */
+    overflow-x: auto; /* Allow horizontal scrolling */
+    overflow-y: auto; /* Allow vertical scrolling */
+    // margin-bottom: 10px; /* Space between table and pagination */
+    position: relative;
   }
   
   .pagination-container {
     width: 100%; /* Full width for pagination */
-    padding: 10px 20px; /* Padding for spacing */
-    // margin-top: 10px; /* Space between table and pagination */
+    padding: 24px 20px; /* Padding for spacing */
     display: flex;
     justify-content: space-between; /* Space out the left and right sections */
-    z-index: 9999; /* Ensure the pagination is above other elements */
+    position: relative;
+    margin-top: 20px; 
+    bottom: -50; /* Stick to the bottom */
+    background-color: white; /* Optional: Ensure the pagination is visible if content scrolls */
+    // z-index: 9999; /* Ensure the pagination stays on top */
   }
   
   .pagination-row {
     display: flex;
     justify-content: space-between;
     width: 100%;
+    // margin-top: 20px;
+    // height: 35px;
   }
   
   .pagination-info {
@@ -62,24 +67,52 @@
 // }
 
 .csmart-table thead th {
-  height: 35px; /* Reduce header height */
-  padding: 9px 13px; /* Adjust padding for a smaller header */
+  height: 45px; /* Reduce header height */
+  padding: 8px 13px; /* Adjust padding for a smaller header */
   font-size: 14px; /* Optional: Reduce font size */
   text-align: center; /* Optional: Center text */
 }
 
 .csmart-table tbody tr {
-    height: 35px; /* Set your desired height for rows */
+    height: 45px; /* Set your desired height for rows */
 }
 
 .csmart-table tbody td {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    padding: 9px 13px; /* Adjust padding for shorter rows */
+    padding: 8px 13px; /* Adjust padding for shorter rows */
     font-size: 14px; /* Optional: Reduce font size for smaller text */
     text-align: center; /* Optional: Center text */
 }
+
+/* Keyframes for fade-in animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Apply animation to all table cells */
+.csmart-table tbody tr td {
+  animation: fadeIn 0.5s ease-in-out forwards;
+  opacity: 0;
+}
+
+/* Use CSS variable for staggered delays */
+.csmart-table tbody tr {
+  --animation-delay: calc(var(--row-index) * 0.05s);
+}
+
+.csmart-table tbody tr td {
+  animation-delay: var(--animation-delay);
+}
+
 
 .table-header th {
     white-space: nowrap; /* Prevent header text from wrapping */
@@ -190,7 +223,104 @@
     font-size: 14px !important;
     width: 100% !important;
   }
+
+  .custom-badge {
+    font-size: 0.75rem; /* Small font size */
+    padding: 0.2rem 0.4rem; /* Compact padding */
+    // border-radius: 1rem; /* Fully rounded */
+    line-height: 1; /* Avoid height increase */
+  }
+
+  .fs-t {
+    font-size: 14px;
+  }
   
+  .toast-container {
+    border-radius: 10px; /* General rounding for the container */
+}
+
+.close-btn-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%; /* Circle shape */
+    margin-left: -8px; /* Pull it slightly out of the container for rounded effect */
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.close-btn {
+    color: black;
+    cursor: pointer;
+}
+
+.close-btn-container:hover {
+    background-color: #e6e6e6; /* Hover effect */
+}
+
+.ctoast{
+  max-width: fit-content; // Adjust the width to fit the message
+  // padding: '8px 12px', // Minimal padding for a clean look
+  display: inline-block; // Ensure it wraps tightly around content
+  border-radius:5px;
+  margin-right:10px;
+  margin-top:10px
+}
+.ctoast-close{
+  position: absolute;
+  top: -5px;    // Align to the top
+  left: -1px;   // Align to the left
+  width: 8px;  // Adjust size of close button
+  height: 8px;
+  font-size: 8px;  // Adjust font size for close symbol
+  border-radius: 50%; // Make it round
+  background-color: #fff; // Add white background
+  display: flex;
+  align-items: center;
+  justify-content:center;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.3); // Add slight shadow for better visibility
+  cursor: pointer
+}
+
+.dimmed-modal .modal-content {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.date-column{
+  position: relative;
+  background: gray;
+  height:35px;
+}
+
+input::placeholder {
+  display: inline-block;
+    animation: scrollPlaceholder 5s linear infinite;
+    white-space: nowrap;
+    pointer-events: none; 
+}
+
+/* Keyframes to animate the scrolling of placeholder text */
+
+@keyframes scrollPlaceholder {
+  0% {
+    transform: translateX(100%); /* Start from the right */
+  }
+  100% {
+    transform: translateX(-100%); /* End at the left */
+  }
+}
+
+.filter-dot{
+  background-color: green; // Customize dot color
+  border-radius: 50%; 
+  width: 8px; // Adjust size of the dot
+  height: 8px;// Adjust size of the dot
+  margin-top: -0.1rem !important;
+  display: inline-block;
+}
   // table data loading animation
   @keyframes fadeIn {
     from {

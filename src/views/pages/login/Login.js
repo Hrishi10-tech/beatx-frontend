@@ -2,23 +2,24 @@ import React, { useState,useEffect,useCallback } from 'react';
 import { CButton, CCol, CContainer, CForm, CFormInput, CRow } from '@coreui/react-pro';
 import CIcon from '@coreui/icons-react'
 import { cilLockLocked,cilLockUnlocked,cilCheckCircle} from '@coreui/icons'
+import {Eye, EyeOff } from 'lucide-react';
 import logo from 'src/assets/images/iBeatLogo.svg';
 import illustration from 'src/assets/images/iBeat-Ilustration.png';
 import {login} from 'src/service/login.js'
 import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import {ToastNotification} from 'src/views/notifications/toasts/Toasts.js'
+import useToast from 'src/utils/toast.js';
 
 const Login = () => {
   const navigate = useNavigate();
-  const [toastVisible, setToastVisible] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false); // State for password visibility
   const [password, setPassword] = useState(''); // State for password value
   const [username, setUsername] = useState(''); // State for email value
   const [isUsernameValid, setIsUsernameValid] = useState(false);
   const [role, setRole] = useState(sessionStorage.getItem('role'));
   const [loading, setLoading] = useState(false); 
+  const { showToast, renderToasts } = useToast();
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true); // Set loading true before starting login process
@@ -38,11 +39,9 @@ const Login = () => {
     } catch (error) {
       setLoading(false); // Stop loading
       if (error.response?.status === 400) {
-        setToastMessage('Invalid Credentials. Please try again.');
-        setToastVisible(true);
+        showToast('Invalid Credentials. Please try again.','danger');
       } else {
-        setToastMessage('An error occurred during login. Please try again.');
-        setToastVisible(true);
+        showToast('An error occurred during login. Please try again.','danger');
       }
     }
   };
@@ -79,12 +78,8 @@ const Login = () => {
 
   return (
     <CContainer fluid className="login-page">
+        {renderToasts}
       <CRow className="h-100">
-      <ToastNotification
-        visible={toastVisible}
-        message={toastMessage}
-        onClose={() => setToastVisible(false)}
-      />
         {/* Left Side - Full Illustration */}
         <CCol md={8} className="login-left">
           <img src={illustration} alt="Illustration" className="illustration-img" />
@@ -122,7 +117,7 @@ const Login = () => {
               <CFormInput
                 type={passwordVisible ? "text" : "password"} // Toggle between text and password
                 placeholder="Password"
-                icon={<CIcon icon={cilLockLocked} />} // Icon for password input
+                icon={ <EyeOff />} // Icon for password input
                 className="mb-3 input-field" // Use input-field class
                 id="passwordField"
                 value={password}
@@ -140,13 +135,25 @@ const Login = () => {
                 }}
               >
                 {passwordVisible ? (
-                  <CIcon icon={cilLockLocked} /> // Change to a lock icon or any other available icon
+                   <EyeOff strokeWidth={1.5} size={20}/>// Change to a lock icon or any other available icon
                 ) : (
-                  <CIcon icon={cilLockUnlocked} /> // Change to a lock icon or any other available icon
+                  <Eye strokeWidth={1.5} size={20}/> // Change to a lock icon or any other available icon
                 )}
               </div>
             </div>
-            <CButton color="primary" className="login-button w-100 mt-4" type="submit">Login</CButton>
+            <CButton color="primary" className="login-button w-100 mt-3" type="submit">Login</CButton>
+            <p
+              onClick={() => navigate('/forgetPassword')} // Navigate to Forgot Password page
+              style={{
+                cursor: 'pointer',
+                // textDecoration: 'underline',
+                color: '#0058cbca',
+                textAlign: 'right',
+                marginTop: '10px',
+              }}
+            >
+              Forgot Password?
+            </p>
           </CForm>
         </CCol> 
       </CRow>

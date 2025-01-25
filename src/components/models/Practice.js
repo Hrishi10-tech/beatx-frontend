@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CFormSelect, CRow, CCol, CFormLabel } from '@coreui/react-pro'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton, CForm, CFormInput, CRow, CCol, CFormLabel } from '@coreui/react-pro'
 import { getPractice, addPractice ,getCountries} from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js';
 import PhoneInput from 'react-phone-input-2';
@@ -7,6 +7,8 @@ import 'react-phone-input-2/lib/style.css';
 import Select from 'react-select';
 import { getZipCodeDetails } from '../../service/admin';
 import CreateModel from 'src/components/models/Create.js'
+import { debounce } from 'lodash';
+import {isValidName,isValidMobileNumber,isValidEmail} from 'src/utils/verifiers.js'
 
 const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCreated}) => {
   const [practiceOptions, setPracticeOptions] = useState([])
@@ -51,26 +53,25 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
     ])
   }
 
-  const handleZipChange = async () => {
-    const { isoCode, zipcode } = formData;
+// Debounced function that will be called when the Zip Code input loses focus
+const handleZipChange = debounce(async () => {
+  const { isoCode, zipcode, country } = formData;
 
-    if (country && zipcode && isoCode) {
-      try {
-        const response = await getZipCodeDetails(zipcode,isoCode)
-        const { state, city } = response;
-        setFormData((prev) => ({ ...prev, state, city }));
-      } catch (error) {
-      // Check if the error response has a message and show it as a toast
+  if (country && zipcode && isoCode) {
+    try {
+      const response = await getZipCodeDetails(zipcode, isoCode);
+      const { state, city } = response;
+      setFormData((prev) => ({ ...prev, state, city }));
+    } catch (error) {
       if (error.response && error.response.data && error.response.data.message) {
-        showToast(error.response.data.message); // Show error message from response
+        showToast(error.response.data.message, 'danger');
       } else {
         toast.error('An error occurred while fetching location details.');
       }
-        setFormData((prev) => ({ ...prev, state: '', city: '',zipcode:null }));
-      }
+      setFormData((prev) => ({ ...prev, state: '', city: '', zipcode: null }));
     }
-  };
-
+  }
+}, 10); // Adjust debounce delay (500ms) for optimal performance
 
   useEffect(() => {
     fetchPractices()
@@ -82,30 +83,93 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
-  const validateFields = () => {
-    const requiredFields = ['name', 'phone', 'primaryContactPhone', 'primaryContactName', 'primaryContactEmail', 'address1', 'state','country','city','zipcode']
-    for (const field of requiredFields) {
-      if (!formData[field]) {
-        alert(`${field} is required.`)
-        return false
-      }
-    }
-    return true
-  }
   const cleanFormData = (data) => {
-    return Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== '' && value !== null));
+    return Object.fromEntries(
+      Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
+        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+    );
   };
+  
   const cancelCreate = () => {
     setIsModalVisible(false); // Close modal on cancel
     // setFormData(initialFormData);
   };
+  const validateFields = () => {
+        const requiredFields = [
+          { field: 'name', displayName: 'Practice Location Name' },
+          { field: 'phone', displayName: 'Contact Name' },
+          { field: 'primaryContactPhone', displayName: 'Primary Contact Phone' },
+          { field: 'primaryContactName', displayName: 'Primary Contact Name' },
+          { field: 'primaryContactEmail', displayName: 'Primary Contact Email ' },
+          { field: 'address1', displayName: 'Address1' },
+          { field: 'state', displayName: 'State' },
+          { field: 'country', displayName: 'Country' },
+          { field: 'city', displayName: 'City' },
+          { field: 'zipcode', displayName: 'Zip Code' },
+        ]
+
+        for (const { field, displayName } of requiredFields) {
+          if (!formData[field]) {
+            showToast(`${displayName} is required.`,'danger')
+            return false
+          }
+        }
+
+        // Additional validation for Practice Name when PracticeId is missing
+  if (!formData.practiceId && !formData.practiceName) {
+    showToast("Either Practice or Practice Name is required.", 'danger');
+    return false;
+  }
+    
+      if (!isValidName(formData.name)) {
+        showToast("Practice Location Name must contain only alphabetic characters and spaces", 'danger')
+        return false
+      }
+
+      if (!isValidMobileNumber(formData.phone)) {
+        showToast("Please enter a valid phone number.", 'danger')
+        return false
+      }
+    
+      if (!isValidName(formData.primaryContactName)) {
+        showToast("Primary Contact Name must contain only alphabetic characters and spaces", 'danger')
+        return false
+      }
+
+      if (!isValidMobileNumber(formData.primaryContactPhone)) {
+        showToast("Please enter a valid Primary phone number.", 'danger')
+        return false
+      }
+
+      if (formData.secondaryContactName && !isValidName(formData.secondaryContactName)) {
+        showToast("Secondary Contact Name must contain only alphabetic characters and spaces", 'danger')
+        return false
+      }
+
+      if (formData.secondaryContactPhone && !isValidMobileNumber(formData.secondaryContactPhone)) {
+        showToast("Please enter a valid Secondaryphone number.", 'danger')
+        return false
+      }
+    
+      if(!isValidEmail(formData.primaryContactEmail)){
+        showToast("Please enter a valid Primary Contact Email.", 'danger')
+        return false
+      }
+
+      if(formData.secondaryContactEmail && !isValidEmail(formData.secondaryContactEmail)){
+        showToast("Please enter a valid Secondary Contact Email.", 'danger')
+        return false
+      }
+    
+      return true
+    }
 
   const handleSubmit = async () => {
     if (!validateFields()) return
     // Open confirmation modal
     setIsModalVisible(true);
   };
-console.log(isModalVisible)
+
   const confirmCreate = async () => {
     if (!validateFields()) return
 
@@ -115,7 +179,7 @@ console.log(isModalVisible)
       fetchPracticesList()
       fetchPractices()
       onPracticeCreated()
-      showToast('Practice created successfully');
+      showToast('Practice created successfully','success');
       setIsModalVisible(false);
       onClose()
       setFormData(initialFormData)
@@ -126,23 +190,30 @@ console.log(isModalVisible)
         if (Array.isArray(errorData.message)) {
             // Handle validation errors
             errorData.message.forEach((err) => {
-                showToast(err.message);
+                showToast(err.message,'danger');
             });
         } else {
             // Handle general error messages
-            showToast(errorData.message || 'An error occurred');
+            showToast(errorData.message || 'An error occurred','danger');
         }
     } else {
         // Network or unexpected errors
-        showToast('An unexpected error occurred');
+        showToast('An unexpected error occurred','danger');
     }
 }
 }
+const resetForm = () => {
+  setFormData(initialFormData);  // Reset form data to initial values
+}
+const handleClose = () => {
+  resetForm();
+  onClose();
+};
 
   return (
     <>
-      {renderToasts()}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static">
+      {renderToasts}
+      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New Practice</h5>
         </CModalHeader>
@@ -171,11 +242,18 @@ console.log(isModalVisible)
         getOptionLabel={(e) => (
           // Check if the label is 'Add Practice' and apply custom styling
           e.value === 'addPractice' ? (
-            <strong>{e.label}</strong>  // Make 'Add Practice' bold
+            <span style={{ fontWeight: 'bold', color: 'gray',fontSize:'14px' }}>{e.label}</span> // Adjust the color as needed
           ) : (
             e.label
           )
         )}
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
               </CCol>
             </CRow>
@@ -219,7 +297,6 @@ console.log(isModalVisible)
                     setFormData({ ...formData, phone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                  className="PhoneInput"
              />
@@ -245,7 +322,6 @@ console.log(isModalVisible)
                     setFormData({ ...formData, primaryContactPhone: value });
                   }}
                  enableSearch={true} // Allows searching for country by name
-                 preferredCountries={['us', 'in', 'gb']} // Moves preferred countries to the top
                  countryCodeEditable={false} // Disables editing the dial code
                 className="PhoneInput"
                 style={{
@@ -326,6 +402,13 @@ console.log(isModalVisible)
         }}
         placeholder="Select Location"
         isSearchable
+        styles={{
+          menu: (provided) => ({
+            ...provided,
+            maxHeight: 150,
+            overflow:'hidden'
+          }),
+        }}
       />
 
               </CCol>
@@ -338,11 +421,11 @@ console.log(isModalVisible)
             <CRow className="mb-3">
               <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="city" onChange={handleInputChange} value={formData.city} key={formData.city}/>
+                <CFormInput required name="city" onChange={handleInputChange} value={formData.city} key={formData.city} disabled/>
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="state" onChange={handleInputChange} value={formData.state} key={formData.state} />
+                <CFormInput required name="state" onChange={handleInputChange} value={formData.state} key={formData.state} disabled/>
               </CCol>
             </CRow>
 
@@ -350,13 +433,13 @@ console.log(isModalVisible)
           </CForm>
         </CModalBody>
         <CModalFooter className="d-flex justify-content-between">
-          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={() => { onClose() }}>
+          <CButton color="white" style={{ width: '150px', border: '1px solid black' }} onClick={handleClose}>
             Cancel
           </CButton>
           <CButton color="primary" style={{ width: '150px' }} onClick={handleSubmit}>
             Confirm
           </CButton>
-          {/* {renderToasts()} */}
+          {/* {renderToasts} */}
         </CModalFooter>
       </CModal>
         <CreateModel

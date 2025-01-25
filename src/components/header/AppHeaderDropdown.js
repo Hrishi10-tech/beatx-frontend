@@ -38,12 +38,12 @@ const AppHeaderDropdown = () => {
   </div>
   <div className="username">{username}</div>
 </div>
-<CDropdownDivider />
+{/* <CDropdownDivider />
         <CDropdownItem onClick={() => setChangePasswordModalVisible(true)}>
         <CIcon icon={cilPen} className="me-2" />
          Change Password
         </CDropdownItem>
-        <CDropdownDivider />
+        <CDropdownDivider /> */}
         <CDropdownItem href='#'onClick={handleLogout}>
         <CIcon icon={cilAccountLogout} className="me-2" />
           {t('logout')}

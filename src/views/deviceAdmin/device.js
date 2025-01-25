@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState,useEffect } from 'react'
 import {
   CCard,
   CCardBody,
@@ -22,6 +22,7 @@ import deviceColumns from './_tableColums'
 import CustomTable from '../smart-table/CustomTable.js'
 import useToast from 'src/utils/toast.js';
 import _ from 'lodash';
+import {renderStatusBadge,normalizeStatus } from 'src/utils/statusBadges.js';
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
@@ -37,6 +38,7 @@ const Dashboard = () => {
   const {showToast, renderToasts } = useToast();
   const [global,setGlobal]=useState(false)
   const[deviceSerialNumbers,setDeviceSerialNumbers]=useState([])
+  const [filtersApplied, setFiltersApplied] = useState(false);
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -51,25 +53,12 @@ const Dashboard = () => {
   };
   const userRole = sessionStorage.getItem('role') 
 
-  const deviceBadge = (status) => {
-    switch (status) {
-      case 'Assigned - Active':
-        return 'success'
-        case 'Assigned':
-        return 'success'
-      case 'Un-Assigned - In-active':
-        return 'danger'
-    }
-  }
 
-  const statusBadge = (status) => {
-    switch (status) {
-      case 'active':
-        return 'success'
-      case 'inactive':
-        return 'danger'
-    }
-  }
+
+  const handleDeviceCreated = () => {
+    setRefresh(Date.now()); 
+}
+
 
  // Function to handle device assignment
 const handleAssignDevice =async (deviceIds,isGlobal) => {
@@ -96,7 +85,7 @@ const handleAssignDevice =async (deviceIds,isGlobal) => {
 
  if(isGlobal){
   if (selectedRows.size === 0) {
-    showToast('No rows selected for Device Assign.');
+    showToast('No rows selected for Device Assign.','danger');
     return;
   }
   // Filter invalid devices
@@ -114,7 +103,7 @@ const handleAssignDevice =async (deviceIds,isGlobal) => {
   });
 
 if (invalidDevices.length > 0) {
-    showToast('Devices with Practice or Monitoring Center data cannot be assigned.');
+    showToast('Devices with Practice or Monitoring Center data cannot be assigned.','danger');
     return;
 }
  }
@@ -164,15 +153,30 @@ setSelectedRows(new Set()); // This will unselect all rows
       return newSelected
     })
   }
+
+  // const normalizeStatus = (status) => {
+  //   if (status === "Assigned - Active" || status === "Assigned") {
+  //     return "Assigned";
+  //   }
+  //   if (status === "Un-Assigned - In-active") {
+  //     return "UnAssigned";
+  //   }
+  //   return status; // Return the original status if it doesn't match any condition
+  // };
+
   const scopedColumns = {
     practice: (item) => (
-        <td className="fs-6">
-          {_.startCase(item.practice.toLowerCase())}
-        </td>
+       <td className="fs-6">
+         {item.practice && item.practice.trim() !== '-' 
+           ? _.startCase(item.practice.toLowerCase()) 
+           : '-'}
+       </td>
       ),
       monitoringCenter: (item) => (
         <td className="fs-6">
-          {_.startCase(item.monitoringCenter.toLowerCase())}
+          {item.monitoringCenter && item.monitoringCenter.trim() !== '-' 
+            ? _.startCase(item.monitoringCenter.toLowerCase()) 
+            : '-'}
         </td>
       ),
     select: (item) => (
@@ -187,14 +191,12 @@ setSelectedRows(new Set()); // This will unselect all rows
     deviceType: (item) => <td className="fw-bold">{item.deviceType}</td>,
     status: (item) => (
       <td className="fs-6 ">
-        <CBadge className="fw-normal" textBgColor={deviceBadge(item.status)}>
-          {item.status}
-        </CBadge>
+       {renderStatusBadge(normalizeStatus(item.status), "device")}
       </td>
     ),    
     studyStatus:(item)=>(
       <td className="fs-6">
-      <CBadge  className="fw-normal" textBgColor={statusBadge(item.studyStatus)}>{item.studyStatus}</CBadge>
+      {renderStatusBadge(item.studyStatus, "study")}
     </td>
     ),
     action: (item) => {
@@ -250,7 +252,7 @@ const handleDelete = async() => {
   setDeviceSerialNumbers(deviceSerialNumber); // Set serial numbers for the modal
 
   if (selectedRows.size === 0) {
-    showToast('No rows selected for deletion.');
+    showToast('No rows selected for deletion.','danger');
     return;
   }
   setDeleteModalVisible(true); // Open the modal
@@ -264,12 +266,12 @@ let deviceSerialNumber
  
   try {
     await deleteDevices(idsToDelete)
-    showToast('Selected devices deleted successfully.');
+    showToast('Selected devices deleted successfully.','success');
     setRefresh(Date.now()); // Refresh the table
     setSelectedRows(new Set()); // Clear selected rows
   } catch (error) {
     console.error('Error deleting devices:', error);
-    showToast('Failed to delete selected devices.');
+    showToast('Failed to delete selected devices.','danger');
   } finally {
     setDeleteModalVisible(false)
   }
@@ -292,15 +294,19 @@ const cancelDelete = () => {
     setUserFilterModalVisible(false) // Close modal
   }
 
-  // Handle when a new user is created
-  const handleDeviceAssigned = () => {
-    setRefresh(Date.now()) // Updating refresh with a unique timestamp
-    // setUserModalVisible(false); // Close the modal after user is created
-  }
+    // Handle when a new user is created
+    const handleDeviceAssigned = () => {
+      setRefresh(Date.now()); // Updating refresh with a unique timestamp
+      // setUserModalVisible(false); // Close the modal after user is created
+  };
+  useEffect(() => {
+    const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
+    setFiltersApplied(filteredKeys.length > 0); 
+  }, [filters]);
 
   return (
     <>
-      {renderToasts()}
+      {renderToasts}
    <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
            <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
         <div className="d-flex justify-content-between align-items-center mb-3">
@@ -312,7 +318,7 @@ const cancelDelete = () => {
               <CInputGroupText>
                 <CIcon icon={cilSearch} />
               </CInputGroupText>
-              <CFormInput placeholder="Search Device" value={searchQuery} onChange={handleSearch} />
+              <CFormInput placeholder="Search Serial Number" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             {userRole === 'super_admin' && (
             <CButton color="light"  className="d-flex align-items-center gap-1" onClick={handleDelete}>
@@ -321,13 +327,18 @@ const cancelDelete = () => {
               )}
             <CButton
               color="light"
-              className="d-flex align-items-center gap-1"
+              className="d-flex align-items-center gap-1 position-relative"
               onClick={() => {
-                setTempFilters({}); // Initialize tempFilters with current filters
+                setTempFilters(filters); // Initialize tempFilters with current filters
                 setUserFilterModalVisible(true); // Open the modal
               }}>
             
-              <CIcon icon={cilFilter} /> Filters
+              <CIcon icon={cilFilter} /> 
+              {filtersApplied==true && ( 
+        <span 
+          className="position-absolute top-0 end-0 filter-dot" />
+      )}
+              Filters
             </CButton>
             {userRole === 'device_admin' && (
               <CButton
@@ -350,14 +361,14 @@ const cancelDelete = () => {
               </CButton>
             )}
 
-              {/* Modal Component */}
-              {userRole === 'device_admin' && (
-                <AddDeviceModal
-                  isVisible={UsermodalVisible}
-                  onClose={() => setUserModalVisible(false)}
-                />
-              )}
-              {userRole === 'super_admin' && (
+            {/* Modal Component */}
+            {
+              userRole === 'device_admin' && (
+                <AddDeviceModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)} onDeviceCreated={handleDeviceCreated} />
+              )
+            }
+            {
+              userRole === 'super_admin' && (
                 <AssignDeviceModal
                 isVisible={showAssignDeviceModal}
                 onClose={() => setShowAssignDeviceModal(false)} // Function to close modal
@@ -375,13 +386,11 @@ const cancelDelete = () => {
         onClose={() => {
           setTempFilters({})
           setUserFilterModalVisible(false)
-          applyFilters({})
         }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
         onSave={() => {
-          applyFilters(tempFilters); // Save and apply the selected filters
-          setUserFilterModalVisible(false); // Close the modal after saving
+          applyFilters()
         }}
       />
       <QrCodeModal

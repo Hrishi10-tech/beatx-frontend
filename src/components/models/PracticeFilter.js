@@ -68,7 +68,6 @@ useEffect(() => {
   const handleSave = () => {
     onSave(); // Apply filters when Save is clicked
   }
-console.log(practiceOptions)
   return (
     <CModal visible={isVisible} onClose={onClose} alignment="end" size="sm">
       <CModalHeader></CModalHeader>
@@ -79,7 +78,7 @@ console.log(practiceOptions)
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() => {onFilterChange({ practice: '', isPracticeChecked: false,isCreatedDateChecked: false,createdDateRange: [],isupdatedDateChecked:'',updatedDateRange:[]})}}
+              onClick={() => {onFilterChange({})}}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
@@ -104,6 +103,13 @@ console.log(practiceOptions)
     placeholder="Select Practice"
     isSearchable
     className="mb-3"
+    styles={{
+      menu: (provided) => ({
+        ...provided,
+        maxHeight: 150,
+        overflow:'hidden'
+      }),
+    }}
   />
         </CCol>
         </CRow>

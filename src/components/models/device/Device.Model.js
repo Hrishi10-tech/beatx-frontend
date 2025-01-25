@@ -15,28 +15,34 @@ import {
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
 import { createDevice, getDeviceType } from '../../../service/device'
+import { CopyPlus } from 'lucide-react';
+import useToast from 'src/utils/toast.js';
+import CreateModel from 'src/components/models/Create.js'
 
-const AddDeviceModal = ({ isVisible, onClose }) => {
+const AddDeviceModal = ({ isVisible, onClose,onDeviceCreated }) => {
   const [manufactureDate, setmanufactureDate] = useState()
   const [serviceDueDate, setServiceDueDate] = useState()
   const [deviceTypes, setDeviceTypes] = useState([])
   const [macId, setMacId] = useState('')
+const { showToast, renderToasts } = useToast();
+ const [isModalVisible, setIsModalVisible] = useState(false);
+  const [formData, setFormData] = useState({
+    deviceTypeId: '',
+    deviceSerialNo: '',
+    modelNo: '',
+  });
 
-  const adminid = sessionStorage.getItem('id')
-  if (!adminid) {
-    console.log('no id found')
-  }
+  const adminId = sessionStorage.getItem('id');
 
-  // const [AddDeviceNameModalVisiable, setAddDeviceNameModalVisiable] = useState(false)
-
-  const [data, setData] = useState({
-    deviceTypeId: null,
-    device_serial_no: '',
-    model_no: '',
-  })
+  const resetForm = () => {
+    setFormData({ deviceTypeId: '', deviceSerialNo: '', modelNo: '' });
+    setMacId('');
+    setmanufactureDate(null);
+    setServiceDueDate(null);
+  };
 
   const handleChange = (e) => {
-    setData({ ...data, [e.target.name]: e.target.value })
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   }
 
   const handleMacIdChange = (e) => {
@@ -45,54 +51,108 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
 
     setMacId(formatted)
   }
+  const calculateServiceDueDate = (date) => {
+    if (date) {
+      const dueDate = new Date(date);
+      dueDate.setFullYear(dueDate.getFullYear() + 2);
+      return dueDate;
+    }
+    return null;
+  };
 
-  const formdata = {
-    deviceTypeId: data.deviceTypeId,
-    name: data.device_serial_no,
-    qrCode:data.device_serial_no,
-    serialNumber: data.device_serial_no,
-    macId: macId,
-    modelNumber: data.model_no,
-    serviceDueDt: serviceDueDate,
-    manufactureDt: manufactureDate,
-    createdBy: adminid,
-    updatedBy: adminid,
-    status: 'Un-Assigned - In-active',
-  }
+  const handleManufactureDateChange = (date) => {
+    setmanufactureDate(date);
+    setServiceDueDate(calculateServiceDueDate(date));
+  };
+
+const validateFields = () => {
+            const requiredFields = [
+              { field: 'deviceTypeId', displayName: 'Device' },
+              { field: 'deviceSerialNo', displayName: 'Device Serial No' }
+            ]
+    
+            for (const { field, displayName } of requiredFields) {
+              if (!formData[field]) {
+                showToast(`${displayName} is required.`,'danger')
+                return false
+              }
+            }
+    
+        
+            if (macId.length !== 17) {
+              showToast('MAC ID must be exactly 17 characters long','danger')
+              return false
+            }
+            if(manufactureDate==null){
+              showToast('Enter Manufacture Date','danger')
+              return false
+            }
+            if(serviceDueDate==null){
+              showToast('Enter Service Due Date','danger')
+              return false
+            }
+            if (!formData.modelNo || formData.modelNo === "Select One") {
+              showToast('Model Number is required','danger')
+              return false
+            }
+          return true
+        }
+  const handleSubmit = async () => {
+    if (!validateFields()) return
+    // Open confirmation modal
+    setIsModalVisible(true);
+  };
+
+  const cancelCreate = () => {
+    setIsModalVisible(false); // Close modal on cancel
+    // setFormData(initialFormData);
+  };
 
   // create a new Device
-  const handleSubmit = async (e) => {
-    e.preventDefault()
+  const confirmCreate = async (e) => {
 
-    if (macId.length !== 17) {
-      alert('MAC ID must be exactly 17 characters long')
-      return
-    }
+    if (!validateFields()) return
+
+    const payload = {
+      deviceTypeId: formData.deviceTypeId,
+      name: formData.deviceSerialNo,
+      qrCode: formData.deviceSerialNo,
+      serialNumber: formData.deviceSerialNo,
+      macId,
+      modelNumber: formData.modelNo,
+      serviceDueDt: serviceDueDate?.toISOString().split('T')[0],
+      manufactureDt: manufactureDate?.toISOString().split('T')[0],
+      createdBy: adminId,
+      updatedBy: adminId,
+      status: 'Un-Assigned - In-active',
+    };
     try {
-      await createDevice(formdata);
+      await createDevice(payload);
+      showToast('Device Created SucessFully','success')
+      onDeviceCreated()
       onClose()
-      window.location.reload();
+      resetForm();
     } catch (error) {
-      console.log(error)
+      if (error.response && error.response.data) {
+        const errorData = error.response.data;
+
+        if (Array.isArray(errorData.message)) {
+            // Handle validation errors
+            errorData.message.forEach((err) => {
+                showToast(err.message,'danger');
+            });
+        } else {
+            // Handle general error messages
+            showToast(errorData.message || 'An error occurred','danger');
+        }
+    } else {
+        // Network or unexpected errors
+        showToast('An unexpected error occurred','danger');
     }
-  }
-
-  // calculate service due date
-
-  const serviceDueDateCalculate = (manufactureDate) => {
-    if (manufactureDate) {
-      const date = new Date(manufactureDate)
-      date.setFullYear(date.getFullYear() + 2)
-      return date.toISOString().split('T')[0]
+    } finally {
+      // Close the confirmation modal
+      setIsModalVisible(false);
     }
-    return null
-  }
-
-  const handleMenufactureDateChange = (date) => {
-    setmanufactureDate(date)
-
-    const dueDate = serviceDueDateCalculate(date)
-    setServiceDueDate(dueDate)
   }
 
   // get all device types
@@ -106,29 +166,17 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
     }
   }, [isVisible]) 
 
-  const handleDeviceTypeChange = (e) => {
-    const selectedDeviceId = parseInt(e.target.value)
-    setData({ ...data, deviceTypeId: selectedDeviceId }) // Update the correct state
-  }
 
   return (
-    <CModal visible={isVisible} onClose={onClose} alignment="center" size="lg">
-      <CForm onSubmit={handleSubmit}>
-        <CModalHeader className="border-0">
-          <img
-            src="/src/assets/emojis/ecg_wave.svg"
-            alt="ecg_wave"
-            className="border py-3 px-2 m-2 rounded"
-          />
+    <>
+     {renderToasts}
+    <CModal visible={isVisible} onClose={() => { onClose(); resetForm(); }} alignment="center" size="md" className={isModalVisible ? 'dimmed-modal' : ''}>
+      <CForm >
+        <CModalHeader className="border-0 gap-2">
+        <CopyPlus />
           <h5 className="modal-title">Add New Device</h5>
-          {/* <AddDeviceNameModal
-            isVisible={AddDeviceNameModalVisiable}
-            onClose={() => setAddDeviceNameModalVisiable(false)}
-            updatedData={getAllDeviceType}
-          /> */}
         </CModalHeader>
         <CModalBody>
-          {/* device select field*/}
           <CRow className="mb-3 align-items-center">
             <CCol xs={5} className="d-flex align-items-center gap-2">
               <CFormLabel className="d-flex">
@@ -136,7 +184,12 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
               </CFormLabel>
             </CCol>
             <CCol xs={7} className="d-flex gap-2">
-              <CFormSelect onChange={handleDeviceTypeChange} name="deviceTypeId" required>
+            <CFormSelect
+                name="deviceTypeId"
+                value={formData.deviceTypeId}
+                onChange={handleChange}
+                required
+              >
               <option>Select one</option>
                 {deviceTypes?.map((type) => (
                   <option key={type.id} value={type.id}>
@@ -144,12 +197,6 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
                   </option>
                 ))}
               </CFormSelect>
-              {/* <CButton
-                className="bg-white border border-primary rounded-circle w-30 h-30"
-                onClick={() => setAddDeviceNameModalVisiable(true)}
-              >
-                <CIcon icon={cilPlus} />
-              </CButton> */}
             </CCol>
           </CRow>
 
@@ -163,9 +210,9 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
             <CCol sm={7}>
               <CFormInput
                 placeholder="Device Serial No"
-                name="device_serial_no"
+                name="deviceSerialNo"
                 onChange={handleChange}
-                value={data.device_serial_no}
+                value={formData.deviceSerialNo}
                 required
                 maxLength={7}
                 pattern="[A-Za-z0-9]{7}"
@@ -201,9 +248,8 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
             <CCol sm={7} className="row m-0">
               <DatePicker
                 selected={manufactureDate}
-                onChange={handleMenufactureDateChange}
+                onChange={handleManufactureDateChange}
                 className="form-control"
-                showIcon
                 required
               />
             </CCol>
@@ -216,41 +262,53 @@ const AddDeviceModal = ({ isVisible, onClose }) => {
               </CFormLabel>
             </CCol>
             <CCol sm={7} className="row m-0">
-              <DatePicker selected={serviceDueDate} className="form-control" showIcon required />
+              <DatePicker selected={serviceDueDate} className="form-control"  required />
             </CCol>
           </CRow>
 
           <CRow className="mb-3">
-            <CCol sm={5}>
-              <CFormLabel className="text-bold ">
-                Model Number <span className="text-danger">*</span>{' '}
-              </CFormLabel>
-            </CCol>
-            <CCol sm={7}>
-              <CFormInput
-                placeholder="Model Number"
-                name="model_no"
-                onChange={handleChange}
-                value={data.model_no}
-                required
-              />
-            </CCol>
-          </CRow>
+  <CCol sm={5}>
+    <CFormLabel className="text-bold">
+      Model Number <span className="text-danger">*</span>
+    </CFormLabel>
+  </CCol>
+  <CCol sm={7}>
+    <CFormSelect
+      name="modelNo"
+      onChange={handleChange}
+      value={formData.modelNo}
+      placeholder='Select One'
+      required
+    >
+      <option value="Select One">Select One</option>
+      <option value="0000001">0000001</option>
+    </CFormSelect>
+  </CCol>
+</CRow>
+
         </CModalBody>
         <CModalFooter className="d-flex justify-content-between">
           <CButton
             color="white"
             style={{ width: '40%', border: '1px solid black' }}
-            onClick={onClose}
+            onClick={() => { onClose(); resetForm(); }}
           >
             Cancel
           </CButton>
-          <CButton color="primary" type="submit" style={{ width: '40%' }}>
+          <CButton color="primary" style={{ width: '40%' }} onClick={handleSubmit}>
             Confirm
           </CButton>
         </CModalFooter>
       </CForm>
     </CModal>
+    <CreateModel
+                  isVisible={isModalVisible}
+                  onClose={cancelCreate}
+                  confirmCreate={confirmCreate}
+                  cancelCreate={cancelCreate}
+                  text='Are you sure you want to create the device?'
+                />
+                </>
   )
 }
 

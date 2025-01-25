@@ -6,17 +6,17 @@
         <>
         <CModal visible={isVisible} onClose={onClose} alignment="center" size="md"  backdrop="static">
         <CModalHeader>Confirm Edit</CModalHeader>
-            <CModalBody>
+            <CModalBody className="d-flex justify-content-center">
            {text}
             </CModalBody>
-            <CModalFooter>
-            <CButton color="secondary" onClick={cancelEdit}>
+            <CModalFooter className="d-flex justify-content-center">
+            <CButton color="secondary" onClick={cancelEdit} className="me-2">
                 Cancel
             </CButton>
-            <CButton color="danger" onClick={confirmEdit}>
+            <CButton color="primary" onClick={confirmEdit} className="text-white">
                 Edit
             </CButton>
-            </CModalFooter>
+            </CModalFooter> 
         </CModal>
         </>
     )

@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput,CFormCheck ,CTooltip} from '@coreui/react-pro'
+import React, { useState,useRef,useEffect } from 'react'
+import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput,CFormCheck ,CPopover,CTooltip} from '@coreui/react-pro'
 import CustomTable from 'src/views/smart-table/CustomTable.js'
 import { getUsers,deleteUsers } from 'src/service/admin.js'
 import userColumns from './_tableColums'
@@ -25,6 +25,7 @@ const Dashboard = () => {
   const[UserIdToEdit,setUserIdToEdit]=useState(null)
   const[ShowEditModal,setShowEditModal]=useState(false)
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
+  const [filtersApplied, setFiltersApplied] = useState(false);
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -32,7 +33,7 @@ const Dashboard = () => {
     // Dynamically update filters with searchName
     setFilters((prevFilters) => ({
       ...prevFilters,
-      searchName: value, // Add the searchName field
+      searchName: value.trim(), // Add the searchName field
     }));
 
     setRefresh(Date.now()); // Trigger table refresh if needed
@@ -80,17 +81,27 @@ const handleEditUser = (userId) => {
   setUserIdToEdit(userId)  // Store userId to edit
   setShowEditModal(true)   // Show the modal
 }
+const [activeTooltipId, setActiveTooltipId] = useState(null); 
+
+ useEffect(() => {
+      const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
+      setFiltersApplied(filteredKeys.length > 0); 
+    }, [filters]);
 
 const scopedColumns={
   firstname: (item) => (
-      <td className="fs-6">
-        {_.startCase(item.firstname.toLowerCase())}
-      </td>
+       <td className="fs-6">
+               {item.firstname && item.firstname.trim() !== '-' 
+                 ? _.startCase(item.firstname.toLowerCase()) 
+                 : '-'}
+             </td>
     ),
     lastname: (item) => (
-      <td className="fs-6">
-        {_.startCase(item.lastname.toLowerCase())}
-      </td>
+       <td className="fs-6">
+               {item.lastname && item.lastname.trim() !== '-' 
+                 ? _.startCase(item.lastname.toLowerCase()) 
+                 : '-'}
+             </td>
     ),
   select: (item) => (
       <td>
@@ -102,25 +113,45 @@ const scopedColumns={
       </td>
   ),
   role: (item) => (
-      <td style={{ fontWeight: 'bold' }}>{item.role}</td>
-  ),
-  info: (item) => {
-    // Dynamically build tooltip content with line breaks based on available fields
+    <td className="fs-6" style={{ fontWeight: 'bold' }}>
+            {item.role && item.role.trim() !== '-' 
+              ? _.startCase(item.role.toLowerCase()) 
+              : '-'}
+          </td>
+ ),
+  info:(item) => {
     const tooltipContent = [
-        item.practice && `Practice: ${item.practice}`,
-        item.practiceLocation && `Practice Location: ${item.practiceLocation}`,
-        item.monitoringCenter && `Monitoring Center: ${item.monitoringCenter}`,
-        item.monitoringCenterLocation && `Monitoring Center Location: ${item.monitoringCenterLocation}`,
-    ].filter(Boolean).join('<br />'); // Use <br /> tags for line breaks
+      item.practice && `<strong>Practice:</strong> ${item.practice}`,
+        item.practiceLocation && `<strong>Practice Location:</strong> ${item.practiceLocation}`,
+        item.monitoringCenter && `<strong>Monitoring Center:</strong> ${item.monitoringCenter}`,
+        item.monitoringCenterLocation && `<strong>Monitoring Center Location:</strong> ${item.monitoringCenterLocation}`,
+    ]
+        .filter(Boolean)
+        .join('<br />')// Use '\n' for new lines in plain text, or '<br />' for HTML
 
     return (
         <td>
-            {tooltipContent ? (
-                <CTooltip content={<span dangerouslySetInnerHTML={{ __html: tooltipContent }} />} >
-                    <Info size={20} strokeWidth={1.5} style={{marginRight:'12px'}}/>
-                </CTooltip>
+            {tooltipContent.length > 0 ? (
+                <CPopover
+                content={<div dangerouslySetInnerHTML={{ __html: tooltipContent }} />}
+                    trigger="hover click focus" // Ensure the tooltip is triggered on click
+                    placement="left" 
+                    visible={activeTooltipId === item.id} 
+                    onToggle={(visible) => { 
+                      if (!visible) { 
+                        setActiveTooltipId(null); 
+                      } 
+                    }}
+                >
+                    <Info
+                        size={20}
+                        strokeWidth={1.5}
+                        style={{ marginRight: '12px', cursor: 'pointer' }}
+                        onClick={() => setActiveTooltipId(item.id)} 
+                    />
+                </CPopover>
             ) : (
-                <Info size={20} strokeWidth={1.5} style={{marginRight:'12px'}}/>
+                <Info size={20} strokeWidth={1.5} style={{ marginRight: '12px',color:'gray' }} aria-disabled={true}/>
             )}
         </td>
     );
@@ -151,7 +182,7 @@ updatedAt: (item) => {
 
 const handleDelete = () => {
   if (selectedRows.size === 0) {
-    showToast('No rows selected for deletion.');
+    showToast('No rows selected for deletion.','danger');
     return;
   }
   setDeleteModalVisible(true); // Open the modal
@@ -164,12 +195,12 @@ const confirmDelete = async () => {
 
   try {
     await deleteUsers(idsToDelete); // Call API to delete
-    showToast('Selected users deleted successfully.');
+    showToast('Selected users deleted successfully.','success');
     setRefresh(Date.now()); // Refresh the table
     setSelectedRows(new Set()); // Clear selected rows
   } catch (error) {
     console.error('Error deleting users:', error);
-    showToast('Failed to delete selected users.');
+    showToast('Failed to delete selected users.','danger');
   } finally {
     setDeleteModalVisible(false); // Close the modal
   }
@@ -178,8 +209,8 @@ const cancelDelete = () => {
   setDeleteModalVisible(false); // Close the modal
 }
 
-
-
+console.log(filters)
+console.log(filtersApplied)
   return (
     <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
       <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
@@ -197,16 +228,21 @@ const cancelDelete = () => {
             <CButton color="light"  className="d-flex align-items-center gap-1" onClick={handleDelete}>
               <CIcon icon={cilTrash} /> Delete
             </CButton>
-            <CButton color="light" className="d-flex align-items-center gap-1"   onClick={() => {
-    setTempFilters({}); // Initialize tempFilters with current filters
+            <CButton color="light" className="d-flex align-items-center gap-1 position-relative"   onClick={() => {
+    setTempFilters(filters); // Initialize tempFilters with current filters
     setUserFilterModalVisible(true); // Open the modal
   }}>
-              <CIcon icon={cilFilter} /> Filters
+              <CIcon icon={cilFilter} /> 
+              {filtersApplied==true&& ( 
+        <span 
+          className="position-absolute top-0 end-0 filter-dot" />
+      )}
+              Filters
             </CButton>
             <CButton color="primary" className="d-flex align-items-center gap-1 text-white" onClick={() => setUserModalVisible(true)} >
         <CIcon icon={cilPlus} /> Create
       </CButton>
-      {renderToasts()}
+      {renderToasts}
           </div>
         </div>
 
@@ -220,15 +256,13 @@ const cancelDelete = () => {
        <UserFilterModal
         isVisible={UserFiltermodalVisible}
         onClose={() => {
-          setTempFilters({})
+          setTempFilters({})  
           setUserFilterModalVisible(false)
-          applyFilters({})
         }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
         onSave={() => {
-          applyFilters(tempFilters); // Save and apply the selected filters
-          setUserFilterModalVisible(false); // Close the modal after saving
+          applyFilters()
         }}
       />  
       <EditUserModal
