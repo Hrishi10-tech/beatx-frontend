@@ -63,8 +63,11 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() =>
-                onFilterChange({})}
+                onClick={() => {
+                  setDeviceStatus("");  // Reset Device Status
+                  setStudyStatus("");   // Reset Study Status
+                  onFilterChange({});   // Clear all filters
+                }}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
