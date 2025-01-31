@@ -40,10 +40,28 @@
     const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
     const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
     const [filtersApplied, setFiltersApplied] = useState(false);
-    useEffect(() => {
-      const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
-      setFiltersApplied(filteredKeys.length > 0); 
-    }, [filters]);
+
+    const getValidFilters = (filters) => {
+      const filterKeys = [
+        { key: 'monitoringCenter', flag: 'isMonitoringCenterChecked' },
+        { key: 'createdDateRange', flag: 'isCreatedDateChecked' },
+        { key: 'updatedDateRange', flag: 'isupdatedDateChecked' }
+      ];
+    
+      return filterKeys.reduce((appliedFilters, { key, flag }) => {
+        if (filters[flag] && filters[key]) {
+          appliedFilters[key] = filters[key];
+          appliedFilters[flag] = filters[flag];
+        }
+        return appliedFilters;
+      }, {});
+    };
+
+  useEffect(() => {
+    const filteredKeys = ['monitoringCenter','createdDateRange','updatedDateRange'];
+    const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
+    setFiltersApplied(hasFiltersApplied);
+  }, [filters]);
     
   // import keys for fltering
     const keys=searchConfig?.SuperAdmin;
@@ -53,7 +71,8 @@
     }
 
     const applyFilters = () => {
-      setFilters(tempFilters); // Apply filters to table
+     const appliedFilters = getValidFilters(tempFilters);
+    setFilters(appliedFilters) // Apply filters to table
       setMonitoringCenterFilterModalVisible(false); // Close modal
     }
 
@@ -155,7 +174,10 @@
               </CInputGroup>
               <CButton color="light" className="d-flex align-items-center gap-1 position-relative"
                 onClick={() => {
-      setTempFilters(filters); // Initialize tempFilters with current filters
+                  const appliedFilters = getValidFilters(filters);
+    
+                  // Only set tempFilters if there are actual filters, else reset to empty
+                  setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
       setMonitoringCenterFilterModalVisible(true); // Open the modal
     }}
     >

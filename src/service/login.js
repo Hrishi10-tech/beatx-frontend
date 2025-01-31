@@ -7,8 +7,7 @@ export const login = async (username,password) => {
 
 export const changePassword=async(data)=>{
 //          // Store data in sessionStorage
-    const IdToken=  sessionStorage.getItem('IdToken');
-    console.log(IdToken)
+    const IdToken=  sessionStorage.getItem('IdToken')
       const response=await apiClient.put('/auth/reset-password',data)
       return response.data
 }

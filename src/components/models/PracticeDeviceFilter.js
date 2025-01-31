@@ -65,7 +65,21 @@ useEffect(() => {
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() => {onFilterChange({})}}
+             onClick={() => {
+              setDeviceStatus("");  // Reset Device Status
+              setStudyStatus("");   // Reset Study Status
+              onFilterChange({
+                deviceType:'',
+                manufactureDateRange:null,
+                 isManufactureDateChecked:false,
+                serviceDueDateRange:null, 
+                isServiceDueDateChecked:false,
+                createdDateRange:null,
+                isCreatedDateChecked:null,
+                deviceStatus:'', // No flag
+                studyStatus:''  // No flag
+              });    // Clear all filters
+            }}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
@@ -83,12 +97,12 @@ useEffect(() => {
             value={filters.deviceType}
             onChange={(e) => handleChange('deviceType', e.target.value)}
           >
-            <option value="">Select one</option>
-            {deviceType.map((option) => (
-              <option key={option.name} value={option.name}>
-                {option.name}
-              </option>
-            ))}
+           <option value="">Select one</option>
+      {Array.isArray(deviceType) && deviceType.map((option) => (
+        <option key={option.name} value={option.name}>
+          {option.name}
+        </option>
+      ))}
           </CFormSelect>
               </CCol>
             </CRow>

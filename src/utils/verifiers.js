@@ -9,8 +9,8 @@
 
   export const isValidName = (name) => {
     const nameRegex = /^[A-Za-z\s]+$/;
-    return nameRegex.test(name);
-  }
+    return typeof name === "string" && name.trim() !== "" && nameRegex.test(name);
+  };
 
 export const isValidEmail = (email) => {
   return validator.isEmail(email);

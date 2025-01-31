@@ -44,13 +44,31 @@ const Dashboard = () => {
 // import keys for fltering
   const keys=searchConfig?.SuperAdmin;
  
-
+  const getValidFilters = (filters) => {
+    const filterKeys = [
+      { key: 'userType', flag: 'isUserTypeChecked' },
+      { key: 'practice', flag: 'isPracticeChecked' },
+      { key: 'monitoring', flag: 'isMonitoringChecked' },
+      { key: 'createdDateRange', flag: 'isCreatedDateChecked' },
+      { key: 'updatedDateRange', flag: 'isupdatedDateChecked' },
+    ];
+  
+    return filterKeys.reduce((appliedFilters, { key, flag }) => {
+      if (filters[flag] && filters[key]) {
+        appliedFilters[key] = filters[key];
+        appliedFilters[flag] = filters[flag];
+      }
+      return appliedFilters;
+    }, {});
+  };
+  
   const handleFilterChange = (updatedFilters) => {
     setTempFilters(updatedFilters); // Track changes within modal
   }
 
   const applyFilters = () => {
-    setFilters(tempFilters); // Apply filters to table
+    const appliedFilters = getValidFilters(tempFilters);
+    setFilters(appliedFilters); // Apply filters to table
     setUserFilterModalVisible(false); // Close modal
   }
 
@@ -81,12 +99,13 @@ const handleEditUser = (userId) => {
   setUserIdToEdit(userId)  // Store userId to edit
   setShowEditModal(true)   // Show the modal
 }
-const [activeTooltipId, setActiveTooltipId] = useState(null); 
+const [activeTooltipId, setActiveTooltipId] = useState(null);
 
- useEffect(() => {
-      const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
-      setFiltersApplied(filteredKeys.length > 0); 
-    }, [filters]);
+useEffect(() => {
+  const filteredKeys = ['userType', 'practice', 'monitoring','createdDateRange','updatedDateRange'];
+  const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
+  setFiltersApplied(hasFiltersApplied);
+}, [filters]);
 
 const scopedColumns={
   firstname: (item) => (
@@ -176,8 +195,17 @@ createdAt: (item) => {
 updatedAt: (item) => {
   const formattedDate = moment(item.updatedAt).format('MM/DD/YYYY HH:mm:ss');
   return <td>{formattedDate}</td>;
-}
+},
+phone: (item) => {
+  const phoneNumber = item.phone && item.phone.trim() !== '-' ? item.phone.trim() : '-';
+  const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
 
+  return (
+    <td>
+      {formattedPhone}
+    </td>
+  );
+}
 }
 
 const handleDelete = () => {
@@ -209,8 +237,6 @@ const cancelDelete = () => {
   setDeleteModalVisible(false); // Close the modal
 }
 
-console.log(filters)
-console.log(filtersApplied)
   return (
     <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
       <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
@@ -229,9 +255,12 @@ console.log(filtersApplied)
               <CIcon icon={cilTrash} /> Delete
             </CButton>
             <CButton color="light" className="d-flex align-items-center gap-1 position-relative"   onClick={() => {
-    setTempFilters(filters); // Initialize tempFilters with current filters
+             const appliedFilters = getValidFilters(filters);
+    
+             // Only set tempFilters if there are actual filters, else reset to empty
+             setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
     setUserFilterModalVisible(true); // Open the modal
-  }}>
+  }}> 
               <CIcon icon={cilFilter} /> 
               {filtersApplied==true&& ( 
         <span 

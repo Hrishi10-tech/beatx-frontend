@@ -72,12 +72,14 @@ const validateFields = () => {
             ]
     
             for (const { field, displayName } of requiredFields) {
-              if (!formData[field]) {
-                showToast(`${displayName} is required.`,'danger')
-                return false
+              const fieldValue = formData[field];
+          
+              // If field is empty (string or undefined/null), show required error
+              if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === "")) {
+                showToast(`${displayName} is required.`, 'danger');
+                return false;
               }
             }
-    
         
             if (macId.length !== 17) {
               showToast('MAC ID must be exactly 17 characters long','danger')

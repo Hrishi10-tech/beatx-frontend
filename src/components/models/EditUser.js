@@ -97,9 +97,12 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
         { field: 'contactEmail', displayName: 'Contact Email' },
       ]
       for (const { field, displayName } of requiredFields) {
-        if (!formData[field]) {
-          showToast(`${displayName} is required.`,'danger')
-          return false
+        const fieldValue = formData[field];
+    
+        // If field is empty (string or undefined/null), show required error
+        if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === "")) {
+          showToast(`${displayName} is required.`, 'danger');
+          return false;
         }
       }
   

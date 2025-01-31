@@ -59,6 +59,24 @@ const Dashboard = () => {
     setRefresh(Date.now()); 
 }
 
+const getValidFilters = (filters) => {
+  const filterKeys = [
+    { key: 'deviceType', flag: 'isDeviceTypeChecked' },
+    { key: 'manufactureDateRange', flag: 'isManufactureDateChecked' },
+    { key: 'createdDateRange', flag: 'isCreatedDateChecked' },
+    { key: 'servicedueDateRange', flag: 'servicedueDateChecked' },
+    { key: 'deviceStatus', flag: 'deviceStatusChecked' },
+    {key:'studyStatus',flag:'studyStatusChecked'}
+  ];
+
+  return filterKeys.reduce((appliedFilters, { key, flag }) => {
+    if (filters[flag] && filters[key]) {
+      appliedFilters[key] = filters[key];
+      appliedFilters[flag] = filters[flag];
+    }
+    return appliedFilters;
+  }, {});
+};
 
  // Function to handle device assignment
 const handleAssignDevice =async (deviceIds,isGlobal) => {
@@ -290,7 +308,8 @@ const cancelDelete = () => {
   }
 
   const applyFilters = () => {
-    setFilters(tempFilters) // Apply filters to table
+    const appliedFilters = getValidFilters(tempFilters);
+    setFilters(appliedFilters) // Apply filters to table
     setUserFilterModalVisible(false) // Close modal
   }
 
@@ -299,10 +318,11 @@ const cancelDelete = () => {
       setRefresh(Date.now()); // Updating refresh with a unique timestamp
       // setUserModalVisible(false); // Close the modal after user is created
   };
-  useEffect(() => {
-    const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
-    setFiltersApplied(filteredKeys.length > 0); 
-  }, [filters]);
+useEffect(() => {
+  const filteredKeys = ['deviceType', 'manufactureDateRange', 'createdDateRange','servicedueDateRange','studyStatus','deviceStatus'];
+  const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
+  setFiltersApplied(hasFiltersApplied);
+}, [filters]);
 
   return (
     <>
@@ -329,7 +349,9 @@ const cancelDelete = () => {
               color="light"
               className="d-flex align-items-center gap-1 position-relative"
               onClick={() => {
-                setTempFilters(filters); // Initialize tempFilters with current filters
+                const appliedFilters = getValidFilters(filters);
+                // Only set tempFilters if there are actual filters, else reset to empty
+                setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
                 setUserFilterModalVisible(true); // Open the modal
               }}>
             
@@ -354,7 +376,7 @@ const cancelDelete = () => {
               <CButton
                 color="primary"
                 className="d-flex align-items-center justify-content-center gap-1 text-white"
-                style={{ width: '180px' }}
+                // style={{ width: '180px' }}
                 onClick={() => handleAssignDevice(Array.from(selectedRows),true)} // Pass selected rows as an array
               >
                 <CIcon icon={cilPlus} /> Assign
