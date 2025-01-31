@@ -27,7 +27,7 @@
     justify-content: space-between;
     position: relative;
     margin-top: 0px; /* Reduce or remove margin to bring it closer */
-    transform: translateY(-10px); /* Moves it up by 10px */
+    transform: translateY(-1px); /* Moves it up by 10px */
     background-color: white;
 }
 
@@ -66,6 +66,25 @@
 //   -ms-overflow-style: none; /* For Internet Explorer */
 //   scrollbar-width: none; /* For Firefox */
 // }
+.table-container::-webkit-scrollbar {
+  width: 6px; /* Width of vertical scrollbar */
+  height: 6px; /* Height of horizontal scrollbar */
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background-color: #888; /* Color of the scrollbar thumb */
+  border-radius: 4px; /* Rounded edges */
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background-color: #555; /* Darker shade on hover */
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: #f1f1f1; /* Track color */
+  border-radius: 4px;
+}
+
 
 .csmart-table thead th {
   height: 36px; /* Reduce header height */
