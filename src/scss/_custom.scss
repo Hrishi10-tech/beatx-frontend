@@ -5,6 +5,7 @@
     z-index: 1050;  /* Ensure it sits above other elements */
   }
   .table-wrapper {
+    margin-top: 8px;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -14,23 +15,23 @@
   .table-container {
     max-width: 100%;
     overflow-x: auto; /* Allow horizontal scrolling */
-    overflow-y: auto; /* Allow vertical scrolling */
+    overflow-y: hidden; /* Allow vertical scrolling */
     // margin-bottom: 10px; /* Space between table and pagination */
     position: relative;
   }
   
   .pagination-container {
-    width: 100%; /* Full width for pagination */
-    padding: 24px 20px; /* Padding for spacing */
+    width: 100%;
+    padding: 16px 20px; /* Reduce padding for a more compact look */
     display: flex;
-    justify-content: space-between; /* Space out the left and right sections */
+    justify-content: space-between;
     position: relative;
-    margin-top: 20px; 
-    bottom: -50; /* Stick to the bottom */
-    background-color: white; /* Optional: Ensure the pagination is visible if content scrolls */
-    // z-index: 9999; /* Ensure the pagination stays on top */
-  }
-  
+    margin-top: 0px; /* Reduce or remove margin to bring it closer */
+    transform: translateY(-10px); /* Moves it up by 10px */
+    background-color: white;
+}
+
+
   .pagination-row {
     display: flex;
     justify-content: space-between;
@@ -54,27 +55,27 @@
   
 
 
-// /* Hide the scrollbar */
-// .table-container::-webkit-scrollbar {
-//   width: 0px;
-//   height: 0px;
-// }
+/* Hide the scrollbar */
+.table-container::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
 
-// /* Optional: For smooth scrolling */
-// .table-container {
-//   -ms-overflow-style: none; /* For Internet Explorer */
-//   scrollbar-width: none; /* For Firefox */
-// }
+/* Optional: For smooth scrolling */
+.table-container {
+  -ms-overflow-style: none; /* For Internet Explorer */
+  scrollbar-width: none; /* For Firefox */
+}
 
 .csmart-table thead th {
-  height: 45px; /* Reduce header height */
+  height: 36px; /* Reduce header height */
   padding: 8px 13px; /* Adjust padding for a smaller header */
   font-size: 14px; /* Optional: Reduce font size */
   text-align: center; /* Optional: Center text */
 }
 
 .csmart-table tbody tr {
-    height: 45px; /* Set your desired height for rows */
+    height: 36px; /* Set your desired height for rows */
 }
 
 .csmart-table tbody td {

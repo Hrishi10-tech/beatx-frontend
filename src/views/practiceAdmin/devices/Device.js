@@ -116,8 +116,6 @@ const scopedColumns={
     setFiltersApplied(hasFiltersApplied);
   }, [filters]);
 
-console.log(filtersApplied)
-console.log(filters)
   return (
   <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
                <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>

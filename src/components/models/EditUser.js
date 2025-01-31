@@ -101,7 +101,6 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
     
         // If field is empty (string or undefined/null), show required error
         if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === "")) {
-          console.log(fieldValue);
           showToast(`${displayName} is required.`, 'danger');
           return false;
         }

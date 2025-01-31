@@ -68,7 +68,6 @@ const Dashboard = () => {
 
   const applyFilters = () => {
     const appliedFilters = getValidFilters(tempFilters);
-    console.log(appliedFilters);
     setFilters(appliedFilters); // Apply filters to table
     setUserFilterModalVisible(false); // Close modal
   }

@@ -183,8 +183,6 @@ const fetchCountries = async () => {
         }
   const handleSubmit = async () => {
     if (!validateFields()) return
-    console.log(formData)
-    console.log(originalData)
     if (JSON.stringify(formData) === JSON.stringify(originalData)) {
       showToast('No data has been edited', 'danger') // Display warning toast
       return

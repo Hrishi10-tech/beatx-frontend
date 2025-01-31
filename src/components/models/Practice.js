@@ -192,7 +192,6 @@ const handleZipChange = debounce(async () => {
 
     try {
       const cleanedData = cleanFormData(formData);
-      console.log(cleanedData)
       await addPractice(cleanedData)
       fetchPracticesList()
       fetchPractices()

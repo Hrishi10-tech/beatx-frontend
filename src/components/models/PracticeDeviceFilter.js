@@ -15,7 +15,6 @@ import {
 import DateRangePicker from '../DateRangePicker';
 import { getDeviceType } from 'src/service/device'
 const PracticeDeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange,onSave }) => {
-  console.log(filters)
   const [deviceType,setDeviceType]=useState([])
   const [studyStatus, setStudyStatus] = useState('');
   const [deviceStatus, setDeviceStatus] = useState('');
