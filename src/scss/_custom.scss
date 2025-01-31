@@ -55,17 +55,17 @@
   
 
 
-/* Hide the scrollbar */
-.table-container::-webkit-scrollbar {
-  width: 0px;
-  height: 0px;
-}
+// /* Hide the scrollbar */
+// .table-container::-webkit-scrollbar {
+//   width: 0px;
+//   height: 0px;
+// }
 
-/* Optional: For smooth scrolling */
-.table-container {
-  -ms-overflow-style: none; /* For Internet Explorer */
-  scrollbar-width: none; /* For Firefox */
-}
+// /* Optional: For smooth scrolling */
+// .table-container {
+//   -ms-overflow-style: none; /* For Internet Explorer */
+//   scrollbar-width: none; /* For Firefox */
+// }
 
 .csmart-table thead th {
   height: 36px; /* Reduce header height */
