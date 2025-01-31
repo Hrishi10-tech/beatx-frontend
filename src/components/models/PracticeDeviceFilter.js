@@ -15,6 +15,7 @@ import {
 import DateRangePicker from '../DateRangePicker';
 import { getDeviceType } from 'src/service/device'
 const PracticeDeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange,onSave }) => {
+  console.log(filters)
   const [deviceType,setDeviceType]=useState([])
   const [studyStatus, setStudyStatus] = useState('');
   const [deviceStatus, setDeviceStatus] = useState('');
@@ -65,7 +66,11 @@ useEffect(() => {
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() => {onFilterChange({})}}
+              onClick={() => {
+                setDeviceStatus("");  // Reset Device Status
+                setStudyStatus("");   // Reset Study Status
+                onFilterChange({});   // Clear all filters
+              }}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all

@@ -34,13 +34,32 @@ const Dashboard = () => {
   const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
 // import keys for fltering
   const keys=searchConfig?.PracticeAdmin;
- 
+  const getValidFilters = (filters) => {
+    const filterKeys = [
+      { key: 'deviceType', flag: 'isDeviceTypeChecked' },
+      { key: 'studyType', flag: 'isStudyTypeChecked' },
+      {key:'deviceStatus'},
+      {key:'studyStatus'},
+      { key: 'createdDateRange', flag: 'isCreatedDateChecked' },
+      { key: 'updatedDateRange', flag: 'isupdatedDateChecked' }
+    ];
+  
+    return filterKeys.reduce((appliedFilters, { key, flag }) => {
+      if ((flag ? filters[flag] : true) && filters[key]) {
+        appliedFilters[key] = filters[key];
+        if (flag) appliedFilters[flag] = filters[flag]; // Preserve the flag if it exists
+      }
+      return appliedFilters;
+    }, {});
+  };
+
   const handleFilterChange = (updatedFilters) => {
     setTempFilters(updatedFilters); // Track changes within modal
   }
 
   const applyFilters = () => {
-    setFilters(tempFilters); // Apply filters to table
+    const appliedFilters = getValidFilters(tempFilters);
+    setFilters(appliedFilters) // Apply filters to table
     setPatientFilterModalVisible(false); // Close modal
   }
 
@@ -99,13 +118,24 @@ const scopedColumns={
       updatedAt: (item) => {
         const formattedDate = moment(item.updatedAt).format('MM/DD/YYYY HH:mm:ss');
         return <td>{formattedDate}</td>;
+      },
+      phone: (item) => {
+        const phoneNumber = item.phone && item.phone.trim() !== '-' ? item.phone.trim() : '-';
+        const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
+      
+        return (
+          <td>
+            {formattedPhone}
+          </td>
+        );
       }
 }
 
-useEffect(() => {
-  const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
-  setFiltersApplied(filteredKeys.length > 0); 
-}, [filters]);
+ useEffect(() => {
+    const filteredKeys = ['deviceType','studyType','deviceStatus','studyStatus','createdDateRange','updatedDateRange'];
+    const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
+    setFiltersApplied(hasFiltersApplied);
+  }, [filters]);
 
   return (
    <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
@@ -123,7 +153,9 @@ useEffect(() => {
               <CFormInput placeholder="Search Name" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             <CButton color="light" className="d-flex align-items-center gap-1 position-relative"onClick={() => {
-                setTempFilters(filters); // Initialize tempFilters with current filters
+                      const appliedFilters = getValidFilters(filters);
+                      // Only set tempFilters if there are actual filters, else reset to empty
+                      setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
                 setPatientFilterModalVisible(true); // Open the modal
               }}>
               <CIcon icon={cilFilter} />

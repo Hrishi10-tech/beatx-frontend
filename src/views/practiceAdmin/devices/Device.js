@@ -37,13 +37,33 @@ const Dashboard = () => {
 
 // import keys for fltering
   const keys=searchConfig?.DeviceAdmin;
- 
+
+  const getValidFilters = (filters) => {
+    const filterKeys = [
+      { key: 'deviceType'},
+      { key: 'manufactureDateRange', flag: 'isManufactureDateChecked' },
+      { key: 'serviceDueDateRange', flag: 'isServiceDueDateChecked' },
+      { key: 'createdDateRange', flag: 'isCreatedDateChecked' },
+      { key: 'deviceStatus' }, // No flag
+      { key: 'studyStatus' }   // No flag
+    ];
+  
+    return filterKeys.reduce((appliedFilters, { key, flag }) => {
+      if ((flag ? filters[flag] : true) && filters[key]) {
+        appliedFilters[key] = filters[key];
+        if (flag) appliedFilters[flag] = filters[flag]; // Preserve the flag if it exists
+      }
+      return appliedFilters;
+    }, {});
+  };
+
   const handleFilterChange = (updatedFilters) => {
     setTempFilters(updatedFilters); // Track changes within modal
   }
 
   const applyFilters = () => {
-    setFilters(tempFilters); // Apply filters to table
+    const appliedFilters = getValidFilters(tempFilters);
+    setFilters(appliedFilters) // Apply filters to table
     setPracticeDeviceFilterModalVisible(false); // Close modal
   }
 
@@ -90,10 +110,12 @@ const scopedColumns={
   </td>
       )
 }
-useEffect(() => {
-  const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
-  setFiltersApplied(filteredKeys.length > 0); 
-}, [filters]);
+ useEffect(() => {
+    const filteredKeys = ['deviceType','manufactureDateRange','serviceDueDateRange','createdDateRange','deviceStatus','studyStatus'];
+    const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
+    setFiltersApplied(hasFiltersApplied);
+  }, [filters]);
+
 console.log(filtersApplied)
 console.log(filters)
   return (
@@ -111,7 +133,9 @@ console.log(filters)
               <CFormInput placeholder="Search Device" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
             <CButton color="light" className="d-flex align-items-center gap-1 position-relative"  onClick={() => {
-                setTempFilters(filters); // Initialize tempFilters with current filters
+                  const appliedFilters = getValidFilters(filters);
+                  // Only set tempFilters if there are actual filters, else reset to empty
+                  setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
                 setPracticeDeviceFilterModalVisible(true); // Open the modal
               }}>
               <CIcon icon={cilFilter} /> 

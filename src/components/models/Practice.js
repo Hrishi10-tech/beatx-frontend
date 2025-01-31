@@ -85,8 +85,12 @@ const handleZipChange = debounce(async () => {
 
   const cleanFormData = (data) => {
     return Object.fromEntries(
-      Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
-        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+      Object.entries(data)
+        .map(([key, value]) => [
+          key,
+          typeof value === 'string' ? value.trim() : value,
+        ])
+        .filter(([_, value]) => value !== "" && value !== null) // Remove empty strings and null
     );
   };
   
@@ -95,9 +99,14 @@ const handleZipChange = debounce(async () => {
     // setFormData(initialFormData);
   };
   const validateFields = () => {
+    // Additional validation for Practice Name when PracticeId is missing
+  if (!formData.practiceId && !formData.practiceName.trim()) {
+    showToast("Either Practice or Practice Name is required.", 'danger');
+    return false;
+  }
         const requiredFields = [
           { field: 'name', displayName: 'Practice Location Name' },
-          { field: 'phone', displayName: 'Contact Name' },
+          { field: 'phone', displayName: 'Contact Number' },
           { field: 'primaryContactPhone', displayName: 'Primary Contact Phone' },
           { field: 'primaryContactName', displayName: 'Primary Contact Name' },
           { field: 'primaryContactEmail', displayName: 'Primary Contact Email ' },
@@ -109,17 +118,14 @@ const handleZipChange = debounce(async () => {
         ]
 
         for (const { field, displayName } of requiredFields) {
-          if (!formData[field]) {
-            showToast(`${displayName} is required.`,'danger')
-            return false
+          const fieldValue = formData[field];
+      
+          // If field is empty (string or undefined/null), show required error
+          if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === "")) {
+            showToast(`${displayName} is required.`, 'danger');
+            return false;
           }
         }
-
-        // Additional validation for Practice Name when PracticeId is missing
-  if (!formData.practiceId && !formData.practiceName) {
-    showToast("Either Practice or Practice Name is required.", 'danger');
-    return false;
-  }
     
       if (!isValidName(formData.name)) {
         showToast("Practice Location Name must contain only alphabetic characters and spaces", 'danger')
@@ -141,9 +147,15 @@ const handleZipChange = debounce(async () => {
         return false
       }
 
-      if (formData.secondaryContactName && !isValidName(formData.secondaryContactName)) {
-        showToast("Secondary Contact Name must contain only alphabetic characters and spaces", 'danger')
-        return false
+      if (formData.secondaryContactName) {
+        const trimmedName = formData.secondaryContactName.trim();
+        
+        if (trimmedName === "") {
+          formData.secondaryContactName = ""; // Reset to prevent leading/trailing spaces
+        } else if (!isValidName(trimmedName)) {
+          showToast("Secondary Contact Name must contain only alphabetic characters and spaces", 'danger');
+          return false;
+        }
       }
 
       if (formData.secondaryContactPhone && !isValidMobileNumber(formData.secondaryContactPhone)) {
@@ -156,11 +168,16 @@ const handleZipChange = debounce(async () => {
         return false
       }
 
-      if(formData.secondaryContactEmail && !isValidEmail(formData.secondaryContactEmail)){
-        showToast("Please enter a valid Secondary Contact Email.", 'danger')
-        return false
+      if (formData.secondaryContactEmail) {
+        const trimmedName = formData.secondaryContactEmail.trim();
+        
+        if (trimmedName === "") {
+          formData.secondaryContactEmail = ""; // Reset to prevent leading/trailing spaces
+        } else if (!isValidEmail(trimmedName)) {
+          showToast("Please enter a valid Secondary Contact Email.", 'danger');
+          return false;
+        }
       }
-    
       return true
     }
 
@@ -175,6 +192,7 @@ const handleZipChange = debounce(async () => {
 
     try {
       const cleanedData = cleanFormData(formData);
+      console.log(cleanedData)
       await addPractice(cleanedData)
       fetchPracticesList()
       fetchPractices()

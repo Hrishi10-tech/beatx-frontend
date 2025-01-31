@@ -66,8 +66,12 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
 
   const cleanFormData = (data) => {
     return Object.fromEntries(
-      Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
-        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+      Object.entries(data)
+        .map(([key, value]) => [
+          key,
+          typeof value === 'string' ? value.trim() : value,
+        ])
+        .filter(([_, value]) => value !== "" && value !== null) // Remove empty strings and null
     );
   };
 
@@ -86,6 +90,10 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
       // If a country is found, update the isoCode accordingly
       if (selectedCountry) {
         setFormData((prev) => ({
+          ...prev,
+          isoCode: selectedCountry.isoCode,
+        }));
+        setOriginalData((prev) => ({
           ...prev,
           isoCode: selectedCountry.isoCode,
         }));
@@ -140,15 +148,16 @@ const EditMonitoringCenterModal = ({ isVisible, onClose ,monitoringCenterLocatio
               { field: 'city', displayName: 'City' },
               { field: 'pincode', displayName: 'Zip Code' },
             ]
-    
             for (const { field, displayName } of requiredFields) {
-              if (!formData[field]) {
-                showToast(`${displayName} is required.`,'danger')
-                return false
+              const fieldValue = formData[field];
+          
+              // If field is empty (string or undefined/null), show required error
+              if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === "")) {
+                showToast(`${displayName} is required.`, 'danger');
+                return false;
               }
             }
     
-        
           if (!isValidName(formData.monitoringCenterName)) {
             showToast("Monitoring Center Name must contain only alphabetic characters", 'danger')
             return false

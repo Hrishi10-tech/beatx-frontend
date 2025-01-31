@@ -65,8 +65,12 @@ const EditPracticeModal = ({ isVisible, onClose ,practiceLocationId,onPracticeUp
   
   const cleanFormData = (data) => {
     return Object.fromEntries(
-      Object.entries(data).filter(([_, value]) => value !== '' && value !== null)
-        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]) // Trim white spaces for string values
+      Object.entries(data)
+        .map(([key, value]) => [
+          key,
+          typeof value === 'string' ? value.trim() : value,
+        ])
+        .filter(([_, value]) => value !== "" && value !== null) // Remove empty strings and null
     );
   };
 
@@ -85,6 +89,10 @@ const fetchCountries = async () => {
     // If a country is found, update the isoCode accordingly
     if (selectedCountry) {
       setFormData((prev) => ({
+        ...prev,
+        isoCode: selectedCountry.isoCode,
+      }));
+      setOriginalData((prev) => ({
         ...prev,
         isoCode: selectedCountry.isoCode,
       }));
@@ -140,9 +148,12 @@ const fetchCountries = async () => {
             ]
     
             for (const { field, displayName } of requiredFields) {
-              if (!formData[field]) {
-                showToast(`${displayName} is required.`,'danger')
-                return false
+              const fieldValue = formData[field];
+          
+              // If field is empty (string or undefined/null), show required error
+              if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === "")) {
+                showToast(`${displayName} is required.`, 'danger');
+                return false;
               }
             }
     
@@ -172,6 +183,8 @@ const fetchCountries = async () => {
         }
   const handleSubmit = async () => {
     if (!validateFields()) return
+    console.log(formData)
+    console.log(originalData)
     if (JSON.stringify(formData) === JSON.stringify(originalData)) {
       showToast('No data has been edited', 'danger') // Display warning toast
       return
