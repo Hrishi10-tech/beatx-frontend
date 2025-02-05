@@ -73,7 +73,7 @@ export const getBadgeBackground = (status, type) => {
 
   export const normalizeStatus = (status) => {
     if (status === "Assigned - Active" || status === "Assigned") {
-      return "Assigned";
+      return status;
     }
     if (status === "Un-Assigned - In-active") {
       return "UnAssigned";

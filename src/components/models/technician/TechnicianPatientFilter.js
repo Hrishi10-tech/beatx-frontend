@@ -14,6 +14,7 @@ import {
 } from '@coreui/react-pro'
 import Select from 'react-select'
 import { getPatientFilterDatas } from '../../../service/technician'
+import DateRangePicker from '../../DateRangePicker'
 
 const PatientFilterModal = ({
   isVisible,
@@ -22,7 +23,6 @@ const PatientFilterModal = ({
   onFilterChange,
   onSave,
   pageView,
-  viewPage,
 }) => {
   const headingStyle = {
     marginBottom: '8px',
@@ -148,6 +148,10 @@ const PatientFilterModal = ({
     }
   }
 
+  const handleChange = (filterKey, value) => {
+    onFilterChange({ ...filters, [filterKey]: value });
+  };
+
   const handleSave = () => {
     const filtersToSend = {
       monitoringStatus,
@@ -157,7 +161,6 @@ const PatientFilterModal = ({
       isDeviceChecked: filters.isDeviceChecked,
       isPracticeChecked: filters.isPracticeChecked
     }
-    console.log('Final filters to send:', filtersToSend)
     onFilterChange(filtersToSend)
     onSave()
     handleClose()
@@ -231,7 +234,25 @@ const PatientFilterModal = ({
         </CCol>
       </CRow>
 
-      {viewPage === 'HOLTER' && (
+      <CRow className="mb-3">
+        <CCol>
+          <CFormCheck
+            label={<span className="font-weight-bold">Created Date</span>}
+            checked={filters.isCreatedDateChecked}
+            onChange={() => handleCheckboxChange('isCreatedDateChecked')}
+            style={{ borderColor: 'black' }}
+          />
+          {filters.isCreatedDateChecked && (
+              <DateRangePicker
+                dateRange={filters.createdDateRange}
+                setDateRange={(range) => handleChange('createdDateRange', range)}
+                disabled={!filters.isCreatedDateChecked}
+              />
+          )}
+        </CCol>
+      </CRow>
+
+      {pageView === 'HOLTER' && (
         <CRow className="mb-3">
           <CCol>
             <span style={headingStyle}>Monitoring Status</span>

@@ -164,7 +164,8 @@
 .clinic-details {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    /* justify-content: flex-end; */
+    justify-content: space-between;
     /* background: linear-gradient(180deg, #ebf7ff 25%, #d3eeff 100%); */
     /* background: linear-gradient(180deg, #ebf7ff 25%, #d7f0ff 100%); */
     background: linear-gradient(180deg, #E6E6E6 25%, #E6E6E6 100%);

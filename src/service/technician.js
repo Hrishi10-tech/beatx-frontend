@@ -7,6 +7,7 @@ export const getMCTPatients = async ({
   practice,
   monitoringStatus,
   reportStatus,
+  createdDateRange,
   searchQuery,
 }) => {
   const response = await apiClient.get('/technician/patientMCT', {
@@ -17,11 +18,11 @@ export const getMCTPatients = async ({
       deviceType,
       practice,
       reportStatus,
+      createdDateRange,
       searchQuery,
     },
   })
   console.log('mct patient response', response.data.patient)
-  console.log('count response', response.data.total)
   return {
     patients: response.data.patient,
     totalCount: response.data.total,
@@ -30,7 +31,6 @@ export const getMCTPatients = async ({
 
 export const getMCTPatientsByid = async (patientId) => {
   const response = await apiClient.get(`/technician/patientMCT/${patientId}`)
-  console.log(response)
   return response
 }
 
@@ -41,6 +41,7 @@ export const getHolterPatients = async ({
   practice,
   monitoringStatus,
   reportStatus,
+  createdDateRange,
   searchQuery,
 }) => {
   const response = await apiClient.get('/technician/patientHolter', {
@@ -51,11 +52,11 @@ export const getHolterPatients = async ({
       practice,
       monitoringStatus,
       reportStatus,
+      createdDateRange,
       searchQuery,
     },
   })
   console.log('holter patient response', response.data.patient)
-  console.log('count response', response.data.total)
   return {
     patients: response.data.patient,
     totalCount: response.data.total,

@@ -71,7 +71,11 @@ useEffect(() => {
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() => {onFilterChange({})}}
+              onClick={() => {
+                setDeviceStatus("");  // Reset Device Status
+                setStudyStatus("");   // Reset Study Status
+                onFilterChange({});   // Clear all filters
+              }}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
@@ -92,6 +96,7 @@ useEffect(() => {
             value={filters.deviceType}
             onChange={(e) => handleChange('deviceType', e.target.value)}
             disabled={!filters.isDeviceTypeChecked} 
+
           >
             <option value="">Select one</option>
             {deviceType.map((option) => (

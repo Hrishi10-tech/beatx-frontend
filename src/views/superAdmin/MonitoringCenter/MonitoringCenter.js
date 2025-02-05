@@ -45,22 +45,40 @@ const Dashboard = () => {
     const value = event.target.value
     setSearchQuery(value)
 
-    // Dynamically update filters with searchName
-    setFilters((prevFilters) => ({
-      ...prevFilters,
-      searchName: value.trim(), // Add the searchName field
-    }))
+      // Dynamically update filters with searchName
+      setFilters((prevFilters) => ({
+        ...prevFilters,
+        searchName: value.trim(), // Add the searchName field
+      }));
 
-    setRefresh(Date.now()) // Trigger table refresh if needed
-  }
-  const [filters, setFilters] = useState({}) // Active filters to send to CustomTable
-  const [tempFilters, setTempFilters] = useState({}) // Temporary filters for the modal
-  const [filtersApplied, setFiltersApplied] = useState(false)
+      setRefresh(Date.now());// Trigger table refresh if needed
+    };
+    const [filters, setFilters] = useState({}); // Active filters to send to CustomTable
+    const [tempFilters, setTempFilters] = useState({}); // Temporary filters for the modal
+    const [filtersApplied, setFiltersApplied] = useState(false);
+
+    const getValidFilters = (filters) => {
+      const filterKeys = [
+        { key: 'monitoringCenter', flag: 'isMonitoringCenterChecked' },
+        { key: 'createdDateRange', flag: 'isCreatedDateChecked' },
+        { key: 'updatedDateRange', flag: 'isupdatedDateChecked' }
+      ];
+    
+      return filterKeys.reduce((appliedFilters, { key, flag }) => {
+        if (filters[flag] && filters[key]) {
+          appliedFilters[key] = filters[key];
+          appliedFilters[flag] = filters[flag];
+        }
+        return appliedFilters;
+      }, {});
+    };
+
   useEffect(() => {
-    const filteredKeys = Object.keys(filters).filter((key) => key !== 'searchName')
-    setFiltersApplied(filteredKeys.length > 0)
-  }, [filters])
-
+    const filteredKeys = ['monitoringCenter','createdDateRange','updatedDateRange'];
+    const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
+    setFiltersApplied(hasFiltersApplied);
+  }, [filters]);
+    
   // import keys for fltering
   const keys = searchConfig?.SuperAdmin
 
@@ -68,10 +86,11 @@ const Dashboard = () => {
     setTempFilters(updatedFilters) // Track changes within modal
   }
 
-  const applyFilters = () => {
-    setFilters(tempFilters) // Apply filters to table
-    setMonitoringCenterFilterModalVisible(false) // Close modal
-  }
+    const applyFilters = () => {
+     const appliedFilters = getValidFilters(tempFilters);
+    setFilters(appliedFilters) // Apply filters to table
+      setMonitoringCenterFilterModalVisible(false); // Close modal
+    }
 
   // Handle when a new user is created
   const handleMonitoringCenterCreated = () => {
@@ -149,53 +168,46 @@ const Dashboard = () => {
       return <td>{formattedDate}</td>
     },
   }
-  return (
-    <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
-      <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          {/* Title */}
-          <h4>Monitoring Center</h4>
-
-          <div className="d-flex gap-2 align-items-center">
-            <CInputGroup style={{ maxWidth: '250px' }}>
-              <CInputGroupText>
-                <CIcon icon={cilSearch} />
-              </CInputGroupText>
-              <CFormInput
-                placeholder="Search Name/Location"
-                value={searchQuery}
-                onChange={handleSearch}
-                style={{
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              />
-            </CInputGroup>
-            <CButton
-              color="light"
-              className="d-flex align-items-center gap-1 position-relative"
-              onClick={() => {
-                setTempFilters(filters) // Initialize tempFilters with current filters
-                setMonitoringCenterFilterModalVisible(true) // Open the modal
-              }}
-            >
-              <CIcon icon={cilFilter} />
-              {filtersApplied == true && (
-                <span className="position-absolute top-0 end-0 filter-dot" />
-              )}
-              Filters
-            </CButton>
-            <CButton
-              color="primary"
-              className="d-flex align-items-center gap-1 text-white"
-              onClick={() => setMonitoringCenterModalVisible(true)}
-            >
-              <CIcon icon={cilPlus} /> Create
-            </CButton>
-            {renderToasts}
+    return (
+      <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
+              <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            {/* Title */}
+            <h4>Monitoring Center</h4>
+      
+            <div className="d-flex gap-2 align-items-center">
+              <CInputGroup style={{ maxWidth: '250px' }}>
+                <CInputGroupText>
+                  <CIcon icon={cilSearch} />
+                </CInputGroupText>
+                <CFormInput placeholder="Search Name/Location" value={searchQuery} onChange={handleSearch} style={{ 
+                whiteSpace: 'nowrap', 
+                overflow: 'hidden', 
+                textOverflow: 'ellipsis', 
+              }} />
+              </CInputGroup>
+              <CButton color="light" className="d-flex align-items-center gap-1 position-relative"
+                onClick={() => {
+                  const appliedFilters = getValidFilters(filters);
+    
+                  // Only set tempFilters if there are actual filters, else reset to empty
+                  setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
+      setMonitoringCenterFilterModalVisible(true); // Open the modal
+    }}
+    >
+                <CIcon icon={cilFilter} /> 
+                {filtersApplied == true && ( 
+        <span 
+          className="position-absolute top-0 end-0 filter-dot" />
+      )}
+                Filters
+              </CButton>
+              <CButton color="primary" className="d-flex align-items-center gap-1 text-white" onClick={() => setMonitoringCenterModalVisible(true)} >
+          <CIcon icon={cilPlus} /> Create
+        </CButton>
+        {renderToasts}
+            </div>
           </div>
-        </div>
 
         {/* Table */}
         <CustomTable

@@ -66,7 +66,18 @@ useEffect(() => {
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() => onFilterChange({})}
+              onClick={() =>  onFilterChange({
+                isUserTypeChecked: false,
+                userType: '',
+                isPracticeChecked: false,
+                practice: '',
+                isMonitoringChecked: false,
+                monitoring: '',
+                isCreatedDateChecked: false,
+                createdDateRange: null,
+                isupdatedDateChecked: false,
+                updatedDateRange: null,
+              })}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
@@ -93,6 +104,7 @@ useEffect(() => {
             value={filters.userType}
             onChange={(e) => handleChange('userType', e.target.value)}
             disabled={!filters.isUserTypeChecked} 
+            placeholder='Select One'
           >
             <option value="">Select one</option>
             {userTypeOptions.map((option) => (

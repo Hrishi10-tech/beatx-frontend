@@ -43,7 +43,22 @@ const Dashboard = () => {
 
 // import keys for fltering
   const keys=searchConfig?.SuperAdmin;
- 
+
+  const getValidFilters = (filters) => {
+    const filterKeys = [
+      { key: 'practice', flag: 'isPracticeChecked' },
+      { key: 'createdDateRange', flag: 'isCreatedDateChecked' },
+      { key: 'updatedDateRange', flag: 'isupdatedDateChecked' }
+    ];
+  
+    return filterKeys.reduce((appliedFilters, { key, flag }) => {
+      if (filters[flag] && filters[key]) {
+        appliedFilters[key] = filters[key];
+        appliedFilters[flag] = filters[flag];
+      }
+      return appliedFilters;
+    }, {});
+  };
  const fetchPractices = async () => {
     const response = await getPractice()
     setPracticeOptions(response.map(practice => ({ label: practice.name, value: practice.id })))
@@ -54,7 +69,8 @@ const Dashboard = () => {
   }
 
   const applyFilters = () => {
-    setFilters(tempFilters); // Apply filters to table
+    const appliedFilters = getValidFilters(tempFilters);
+    setFilters(appliedFilters) // Apply filters to table
     setPracticeFilterModalVisible(false); // Close modal
   }
 
@@ -75,10 +91,12 @@ const handleEditUser = (userId) => {
   setShowEditModal(true)   // Show the modal
 }
 
- useEffect(() => {
-      const filteredKeys = Object.keys(filters).filter(key => key !== 'searchName');
-      setFiltersApplied(filteredKeys.length > 0); 
-    }, [filters]);
+useEffect(() => {
+  const filteredKeys = ['practice','createdDateRange','updatedDateRange'];
+  const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
+  setFiltersApplied(hasFiltersApplied);
+}, [filters]);
+
 const scopedColumns={
   practiceName: (item) => (
          <td className="fs-6">
@@ -158,7 +176,10 @@ updatedDate: (item) => {
             </CInputGroup>
             <CButton color="light" className="d-flex align-items-center gap-1 position-relative"
                onClick={() => {
-    setTempFilters(filters); // Initialize tempFilters with current filters
+                const appliedFilters = getValidFilters(filters);
+    
+                // Only set tempFilters if there are actual filters, else reset to empty
+                setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
     setPracticeFilterModalVisible(true); // Open the modal
   }}
   >

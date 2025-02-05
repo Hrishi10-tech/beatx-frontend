@@ -1,7 +1,3 @@
-import CIcon from '@coreui/icons-react'
-import { cilInfo } from '@coreui/icons';
-import '../mct-smart-table/CustomTable.css';
-
 const patientColumns=[
     // {key: 'select', label: '' },
     {key:'studyId',label:'Study ID', _props: { className: 'sticky-header' }},

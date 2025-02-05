@@ -1,5 +1,5 @@
 import { Divide } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   CCard,
   CCardBody,
@@ -22,6 +22,8 @@ import { getECGFile } from '../../../service/technician'
 
 import useEcgValue from '../../../hooks/useEcgValue'
 import { formatTimestamp } from '../../../utils/Utility'
+import { useSelectedFile } from '../../../utils/graphContext'
+import { FaEye } from 'react-icons/fa'
 
 const EcgList = () => {
   const user = localStorage.getItem('username')
@@ -31,12 +33,23 @@ const EcgList = () => {
   const patientId = patientData.patientId
   const physicianId = patientData.physicianId
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 30; 
+  // const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(() => {
+    return parseInt(localStorage.getItem("currentPage")) || 1;
+  });
+  const itemsPerPage = 10; 
   const totalItems = EcgList.length;
   const totalPages = Math.ceil(EcgList.length / itemsPerPage);
+  const { selectedFile, setSelectedFile } = useSelectedFile();
 
-  // Function to extract and format the timestamp from the file path
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      localStorage.removeItem("currentPage"); // Reset to 1 on refresh
+    };
+  
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, []);
 
   const fetchS3File = async (signedUrl) => {
     try {
@@ -60,7 +73,6 @@ const EcgList = () => {
   // fetching Ecg Value and redirect to graph page
   const fetchEcgValues = async (index, patientId) => {
     const { addEcgValue, getEcgValue } = useEcgValue()
-    console.log('index',index)
     // Define the batch size and calculate range
     const batchSize = 3
 
@@ -113,20 +125,25 @@ const EcgList = () => {
 
       // Combine cached and fetched data
       const finalData = fetchedData.map((data, index) => data || cachedValues[index])
-
+      localStorage.setItem("currentPage", currentPage); // Save current page
       // Navigate to the graph view
       navigate(`/technician/mct/view/graph`, {
         state: {
           ecgValues: finalData,
           patientData,
           cacheKeys,
-          EcgList
+          EcgList,
+          clickedIndex: index,
         },
       })
     } catch (error) {
       console.error('Error fetching ECG values:', error)
     }
   }
+
+  useEffect(() => {
+    console.log('currentpage', currentPage)
+  }, [currentPage])
 
   // Paginated data
   const paginatedEcgList = EcgList.slice(
@@ -140,10 +157,15 @@ const EcgList = () => {
   const rightColumn = paginatedEcgList.slice(2 * thirdIndex);
 
   // Handle page change
-  const handlePageChange = (newPage) => {
-    if (newPage >= 1 && newPage <= totalPages) {
-      setCurrentPage(newPage);
-    }
+  // const handlePageChange = (newPage) => {
+  //   if (newPage >= 1 && newPage <= totalPages) {
+  //     setCurrentPage(newPage);
+  //   }
+  // };
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    localStorage.setItem("currentPage", page); // Save the updated page
   };
 
   return (
@@ -191,6 +213,27 @@ const EcgList = () => {
                         <span>
                           <strong style={{ marginRight: '14px', color: '#808080' }}>{`${absoluteIndex}.`}</strong> {`${formatTimestamp(ecgPath)} ecg.txt`}
                         </span>
+
+                        {/* Show round button if ecgPath matches selectedFile */}
+                        {selectedFile === ecgPath && (
+                          <div
+                            // style={{
+                            //   width: "12px",
+                            //   height: "12px",
+                            //   backgroundColor: "green",
+                            //   borderRadius: "50%",
+                            //   border: "2px solid white",
+                            //   marginRight: "10px",
+                            // }}
+                          >
+                            <CButton 
+                              onClick={() => { setSelectedFile(null) }}
+                            >
+                              <FaEye />
+                            </CButton>
+                          </div>
+                        )}
+
                         <CButton
                           color="secondary"
                           shape="rounded-pill"

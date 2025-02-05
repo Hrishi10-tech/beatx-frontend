@@ -177,40 +177,42 @@ body {
 
 .toggle-container {
   display: flex;
-  justify-content: space-around; // Add space evenly around options
-  align-items: center;
-  width: 100%;
-  max-width: 500px; // Increase max-width for more space
-  padding: 0px; // Add padding for better spacing inside the container
-  background-color: #f9f9f9;
   border-radius: 20px;
-  // gap: 10px; // Add gap between options
+  overflow: hidden;
+  border: 1px solid #f2f4f7;
+  width: auto;
+  min-width: 200px;
+  cursor: pointer;
+  background-color: #f2f4f7;
+  justify-content: space-between;
+  height: 38px;
 }
 
-.optionStyle {
-  flex: 1; // Maintain equal space for both options
+.option {
+  flex: 1;
   text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 10px; // Increase padding for more spacing
+  padding: 0 14px;
   font-weight: bold;
-  font-size: 16px; // Slightly increase font size
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border-radius: 20px;
-  min-width: 120px; // Set a minimum width for each option to avoid shrinking
+  font-size: 14px;
+  // transition: all 0.3s ease-in-out; /* Smooth transition for all properties */
+
+  &.selected {
+    background-color: #407bff;
+    color: #fff;
+    border-radius: 20px;
+    // transform: scale(1.05); /* Add a subtle zoom effect for interaction */
+  }
+
+  &.unselected {
+    background-color: #f2f4f7;
+    color: #407bff;
+    // transform: scale(1); /* Ensure unselected items stay at default scale */
+  }
 }
 
-.unselectedStyle {
-  background-color: #f2f4f7;
-  color: #407bff;
-}
-
-.selectedStyle {
-  background-color: #407bff;
-  color: #fff;
-}
 .ecglist-box {
   padding: 10px;
   border-radius: 5px;
@@ -363,9 +365,27 @@ body {
       background-color: #212631;
     }
     .PhoneInput input {
-      background-color: #323a49 !important;
+      background-color: #323a49;
+    }
+
+    .form-check-input {
+      border: 1px solid #407bff;
+    }
+
+    .sidebar-nav .nav-link {
+      background-color: transparent ;
+      color: white;
     }
   }
+}
+.form-check-input {
+  border: 1px solid #407bff;
+}
+.apexcharts-legend-text {
+  color: #949494 !important;
+}
+.apexcharts-legend {
+  right: 35px !important;
 }
 
 // table loading animation

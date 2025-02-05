@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react'
-import { CSmartTable, CPagination, CPaginationItem, CRow, CCol, } from '@coreui/react-pro'
+import { CSmartTable, CPagination, CPaginationItem, CRow, CCol } from '@coreui/react-pro'
 import { toast } from 'sonner'
 
 const CustomTable = ({
@@ -20,12 +20,11 @@ const CustomTable = ({
   const [totalItems, setTotalItems] = useState(0)
   const [currentPage, setCurrentPage] = useState(pagination.currentPage)
   const [itemsPerPage] = useState(pagination.itemsPerPage)
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
 
   const [key, setKey] = useState(0)
 
   const fetchData = async () => {
-    console.log('apiqeuryparams', apiQueryParams)
     try {
       const response = await apiFunction({
         ...apiQueryParams,
@@ -45,7 +44,6 @@ const CustomTable = ({
   }
 
   const updateReportStatus = useCallback ((studyId, status) => {
-    console.log('studyId, status', studyId, status)
     setData((prevData) =>
       prevData.map((patient) => {
         if (patient.studyId === studyId) {
@@ -81,7 +79,8 @@ const CustomTable = ({
   const filteredData = data?.filter((item) => {
     const searchLower = searchQuery.toLowerCase().trim()
     return (
-      item.fullname && item.fullname.toLowerCase().includes(searchLower)
+      (item.fullname && item.fullname.toLowerCase().includes(searchLower)) ||
+      (item.studyId && item.studyId === parseInt(searchLower))
       // item.firstname && item.firstname.toLowerCase().includes(searchLower) ||
       // item.middlename && item.middlename.toLowerCase().includes(searchLower)
     )
@@ -90,9 +89,7 @@ const CustomTable = ({
   // Sorting logic
   const handleSort = (columnKey) => {
     const direction =
-      sortConfig.key === columnKey && sortConfig.direction === 'asc'
-        ? 'desc'
-        : 'asc';
+      sortConfig.key === columnKey && sortConfig.direction === 'asc' ? 'desc' : 'asc'
     setSortConfig({ key: columnKey, direction });
 
     // Sort the data based on the selected column and direction
@@ -165,31 +162,24 @@ const CustomTable = ({
 
   return (
     <>
-      <div className="table-containernew">
+      <div className="table-container">
         <CSmartTable
-          key={key}
           items={filteredData}
           columns={updatedColumns}
           scopedColumns={scopedColumns}
           tableProps={{
             className: 'csmart-table table-header',
-            // style: {
-            //   'thead th': {
-            //     backgroundColor: '#f8f9fa',
-            //   },
-            // },
           }}
         />
       </div>
 
-      {/* Pagination container */}
       <div className="pagination-container">
         <CRow className="pagination-row">
           <CCol>
             <div className="pagination-info">
               {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
                 currentPage * itemsPerPage,
-                totalItems
+                totalItems,
               )} of ${totalItems} items`}
             </div>
           </CCol>

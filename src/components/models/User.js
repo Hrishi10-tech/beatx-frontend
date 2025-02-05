@@ -131,17 +131,20 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
   const validateFields = () => {
     const requiredFields = [
       { field: 'roleId', displayName: 'User Type' },
-      { field: 'username', displayName: 'Username' },
-      { field: 'password', displayName: 'Password' },
       { field: 'firstname', displayName: 'First Name' },
       { field: 'lastname', displayName: 'Last Name' },
       { field: 'phone', displayName: 'Phone' },
       { field: 'contactEmail', displayName: 'Contact Email' },
+      { field: 'username', displayName: 'User Name' },
+      { field: 'password', displayName: 'Password' },
     ]
     for (const { field, displayName } of requiredFields) {
-      if (!formData[field]) {
-        showToast(`${displayName} is required.`, 'danger')
-        return false
+      const fieldValue = formData[field];
+  
+      // If field is empty (string or undefined/null), show required error
+      if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === "")) {
+        showToast(`${displayName} is required.`, 'danger');
+        return false;
       }
     }
 
@@ -393,10 +396,8 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
 
             <CRow className="mb-3">
               <CCol style={{ paddingRight: '10' }}>
-                <CFormLabel>
-                  First Name<span className="text-danger">*</span>
-                </CFormLabel>
-                <CFormInput required name="firstname" onChange={handleInputChange} />
+                <CFormLabel>First Name<span className="text-danger">*</span></CFormLabel>
+                <CFormInput required name="firstname" value={formData.firstname || ''}  onChange={handleInputChange} />
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>

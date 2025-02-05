@@ -1,131 +1,109 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput, CRow, CCol, CModal, CModalHeader, CModalBody, CModalFooter, CBadge, CTooltip } from '@coreui/react-pro'
-import { downloadEcgData, getECGList, getMCTPatients, uploadReport } from '../../../service/technician'
+import {
+  CCard,
+  CCardBody,
+  CButton,
+  CInputGroup,
+  CInputGroupText,
+  CFormInput,
+  CRow,
+  CCol,
+  CModal,
+  CModalHeader,
+  CModalBody,
+  CModalFooter,
+  CBadge,
+  CTooltip,
+} from '@coreui/react-pro'
+import {
+  downloadEcgData,
+  getECGList,
+  getMCTPatients,
+  uploadReport,
+} from '../../../service/technician'
 import patientColumns from './_tableColumns'
-import { cilSearch, cilFilter, } from '@coreui/icons'
+import { cilSearch, cilFilter } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import PatientFilterModal from '../../../components/models/technician/TechnicianPatientFilter'
-import useToast from 'src/utils/toast.js';
+import useToast from 'src/utils/toast.js'
 import CustomTable from '../mct-smart-table/CustomTable'
-import '../mct-smart-table/CustomTable.css'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { calculateAge } from '../../../utils/Utility'
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('');
-  const [monitoringStatus, setMonitoringStatus] = useState('completed');
+  const [searchQuery, setSearchQuery] = useState('')
+  const [monitoringStatus, setMonitoringStatus] = useState('completed')
   const [pageView, setPageView] = useState('MCT')
-  const [isFilterActive, setIsFilterActive] = useState(false);
-  const { renderToasts } = useToast();
-  
-  
-  const debounceTimeout = useRef(null);
+  const [isFilterActive, setIsFilterActive] = useState(false)
+  const { renderToasts } = useToast()
+
+  const [filters, setFilters] = useState({})
+  const [tempFilters, setTempFilters] = useState({})
+  const debounceTimeout = useRef(null)
 
   const handleSearch = (e) => {
-    const value = e.target.value;
-    setSearchQuery(value);
+    const value = e.target.value
+    setSearchQuery(value)
 
     if (debounceTimeout.current) {
-      clearTimeout(debounceTimeout.current);
+      clearTimeout(debounceTimeout.current)
     }
 
     debounceTimeout.current = setTimeout(() => {
-      const updatedFilters = { ...filters, searchQuery: value };
-      setFilters(updatedFilters);
-    }, 500); 
-  };
+      const updatedFilters = { ...filters, searchQuery: value }
+      setFilters(updatedFilters)
+    }, 500)
+  }
 
   useEffect(() => {
     return () => {
       if (debounceTimeout.current) {
-        clearTimeout(debounceTimeout.current);
+        clearTimeout(debounceTimeout.current)
       }
-    };
-  }, []);
-
-  const [filters, setFilters] = useState({}); 
-  const [tempFilters, setTempFilters] = useState({}); 
+    }
+  }, [])
 
   const handleFilterChange = (updatedFilters) => {
-    setTempFilters(updatedFilters); 
+    setTempFilters(updatedFilters)
   }
 
   const applyFilters = () => {
-    setFilters(tempFilters); 
-    setPatientFilterModalVisible(false); 
+    setFilters(tempFilters)
+    setPatientFilterModalVisible(false)
   }
 
   useEffect(() => {
     if (Object.keys(filters).length > 0) {
-      setIsFilterActive(true);
+      setIsFilterActive(true)
     } else {
-      setIsFilterActive(false);
+      setIsFilterActive(false)
     }
-  }, [filters]);
+  }, [filters])
 
   useEffect(() => {
-    if(Object.keys(filters).length === 1 && searchQuery.length === 0) {
+    if (Object.keys(filters).length === 1 && searchQuery.length === 0) {
       setIsFilterActive(false)
     }
   }, [searchQuery, filters])
 
   const headingStyle = {
-    marginBottom: '0', 
-    marginRight: '8px', 
+    marginBottom: '0',
+    marginRight: '8px',
     fontWeight: 600,
     color: '#98A0B4',
     fontSize: '15px',
     whiteSpace: 'nowrap', // Prevent text wrapping
     display: 'inline-block', // Change to inline-block
-  };
-
-  const toggleContainerStyle = {
-    display: 'flex',
-    borderRadius: '20px',
-    overflow: 'hidden',
-    border: '1px solid #F2F4F7',
-    width: 'auto', // Change from 100% to auto
-    minWidth: '200px', // Add minimum width if needed
-    cursor: 'pointer',
-    backgroundColor: '#F2F4F7',
-    justifyContent: 'space-between',
-    height: '38px',
-  };
-  
-  // const optionStyle = {
-  //   flex: 1,
-  //   textAlign: 'center',
-  //   display: 'flex',
-  //   alignItems: 'center', // Vertically center text
-  //   justifyContent: 'center',
-  //   padding: '0 12px', // Wider padding for more spacing
-  //   fontWeight: 'bold',
-  //   fontSize: '14px',
-  // };
-  
-  // const selectedStyle = {
-  //   ...optionStyle,
-  //   backgroundColor: '#407BFF',
-  //   color: '#fff',
-  //   borderRadius: '20px',
-  //   transition: 'background-color 0.3s, color 0.3s',
-  // };
-  
-  // const unselectedStyle = {
-  //   ...optionStyle,
-  //   backgroundColor: '#F2F4F7',
-  //   // color: '#98A0B4',
-  //   color: '#407BFF',
-  // };
+  }
 
   const navigate = useNavigate()
   const [patientData, setPatientData] = useState(null)
   const [reportFile, setReportFile] = useState(null)
-  const [confirmationModalVisible, setConfirmationModalVisible] = useState(false);
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [updateReportStatus, setUpdateReportStatus] = useState(null);
+  const [confirmationModalVisible, setConfirmationModalVisible] = useState(false)
+  const [selectedFile, setSelectedFile] = useState(null)
+  const [updateReportStatus, setUpdateReportStatus] = useState(null)
 
   const processPatientData = async (item) => {
     console.log('item', item)
@@ -159,7 +137,7 @@ const Dashboard = () => {
       filter: patientDatas.startDate,
       studyType: patientDatas.studyType,
     })
-
+    localStorage.removeItem("currentPage");
     if (response.data && Array.isArray(response.data) && response.data.length > 0) {
       navigate('/technician/mct/view', {
         state: {
@@ -172,97 +150,98 @@ const Dashboard = () => {
     }
   }
 
-    const handleUpdateReportStatus = useCallback((updateFn) => {
-      setUpdateReportStatus(() => updateFn);
-    }, []); // Empty dependency array since it never needs to change
+  const handleUpdateReportStatus = useCallback((updateFn) => {
+    setUpdateReportStatus(() => updateFn)
+  }, []) // Empty dependency array since it never needs to change
 
-    const uploadFileToS3 = async (file, presignedUrl) => {
-      console.log('file and presignedUrl', file, presignedUrl)
+  const uploadFileToS3 = async (file, presignedUrl) => {
+    try {
+      const response = await fetch(presignedUrl, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Content-Type': file.type,
+        },
+      })
+
+      if (response.ok) {
+        console.log('File successfully uploaded to S3!')
+        if (updateReportStatus && patientData) {
+          updateReportStatus(patientData.studyId, 'done')
+        }
+        toast.success('Report uploaded successfully')
+      } else {
+        console.error('Failed to upload file to S3:', response.statusText)
+      }
+    } catch (error) {
+      console.error('Error uploading file to S3:', error)
+    }
+  }
+
+  const createFileUpload = async () => {
+    if (reportFile && patientData) {
       try {
-        const response = await fetch(presignedUrl, {
-          method: 'PUT',
-          body: file,
-          headers: {
-            'Content-Type': file.type,
-          },
-        })
-  
-        if (response.ok) {
-          console.log('File successfully uploaded to S3!')
-          if (updateReportStatus && patientData) {
-            console.log('updateReportStatus, patientData',updateReportStatus, patientData)
-            updateReportStatus(patientData.studyId, 'done');
-          }
-          toast.success('Report uploaded successfully')
-        } else {
-          console.error('Failed to upload file to S3:', response.statusText)
+        const reportData = {
+          patientId: patientData.patientId,
+          physicianId: patientData.physicianId,
+          studyId: patientData.studyId,
+          reportType: 'Final',
         }
-      } catch (error) {
-        console.error('Error uploading file to S3:', error)
-      }
-    }
-  
-    const createFileUpload = async (file) => {
-      console.log('file and patient', file, patientData)
-      if (file && patientData) {
-        try {
-          const reportData = {
-            patientId: patientData.patientId,
-            physicianId: patientData.physicianId,
-            studyId: patientData.studyId,
-            reportType: 'Final',
-          }
 
-          const preSignedResponse = await uploadReport({ reportData })
-          const preSignedUrl = preSignedResponse.data.url
-          // const preSignedUrl = 'url'
-  
-          if (!preSignedUrl) {
-            toast.info('Patient study not found')
-            return
-          }
-          await uploadFileToS3(file, preSignedUrl)
-        } catch (error) {
-          console.error('Error while uploading report:', error)
-          if (error.response && error.response.data && error.response.data.message) {
-            toast.error(error.response.data.message)
-          } else {
-            toast.error('An unexpected error occurred while uploading the report')
-          }
+        const preSignedResponse = await uploadReport({ reportData })
+        const preSignedUrl = preSignedResponse.data.url
+
+        if (!preSignedUrl) {
+          toast.info('Patient study not found')
+          return
         }
-      } 
-      else {
-        toast.warning('Please select a file and ensure patient data is loaded.')
+        await uploadFileToS3(reportFile, preSignedUrl)
+      } catch (error) {
+        console.error('Error while uploading report:', error)
+        if (error.response && error.response.data && error.response.data.message) {
+          toast.error(error.response.data.message)
+        } else {
+          toast.error('An unexpected error occurred while uploading the report')
+        }
       }
-      setConfirmationModalVisible(false);
+    } else {
+      toast.warning('Please select a file and ensure patient data is loaded.')
     }
-  
-    const handleFileUpload = async (item) => {
-      const patientDatas = await processPatientData(item)
-      setPatientData(patientDatas)
-      document.getElementById('file-upload').click()
+    setConfirmationModalVisible(false)
+  }
+
+  useEffect(() => {
+    if (reportFile && patientData) {
+      createFileUpload()
     }
-  
-    const handleFileSelect = (event) => {
-      const file = event.target.files[0];
-      if (file) {
-        setSelectedFile(file); 
-        setConfirmationModalVisible(true); 
-      }
-    };
-  
-    const confirmFileUpload = async () => {
-      if (selectedFile) {
-        await createFileUpload(selectedFile);
-        setSelectedFile(null);
-      }
-      setConfirmationModalVisible(false);
-    };
-    
-    const cancelFileUpload = () => {
-      setSelectedFile(null); 
-      setConfirmationModalVisible(false); 
-    };
+  }, [reportFile, patientData])
+
+  const handleFileUpload = async (item) => {
+    const patientDatas = await processPatientData(item)
+    setPatientData(patientDatas)
+    document.getElementById('file-upload').click()
+  }
+
+  const handleFileSelect = (event) => {
+    const file = event.target.files[0]
+    if (file) {
+      setSelectedFile(file)
+      setConfirmationModalVisible(true)
+    }
+  }
+
+  const confirmFileUpload = async () => {
+    if (selectedFile) {
+      await createFileUpload(selectedFile)
+      setSelectedFile(null)
+    }
+    setConfirmationModalVisible(false)
+  }
+
+  const cancelFileUpload = () => {
+    setSelectedFile(null)
+    setConfirmationModalVisible(false)
+  }
 
   const viewEcgData = async (item) => {
     try {
@@ -322,8 +301,7 @@ const Dashboard = () => {
               borderRadius: '50%',
               backgroundColor: item.monitoringStatus === 'completed' ? '#14BA6D' : '#6C778B',
             }}
-          >
-          </span>
+          ></span>
           {item.monitoringStatus === 'completed' ? 'Completed' : 'On-going'}
         </CBadge>
       </td>
@@ -336,7 +314,7 @@ const Dashboard = () => {
             fontSize: '.80em',
             padding: '6px 12px',
             display: 'inline-flex',
-            alignItems: 'center', 
+            alignItems: 'center',
             gap: '8px',
             backgroundColor: item.reportStatus === 'done' ? '#ECFDF3' : '#fff0e6',
             color: item.reportStatus === 'done' ? '#037847' : '#B91C1C',
@@ -411,89 +389,112 @@ const Dashboard = () => {
           onChange={(event) => handleFileSelect(event, item)}
         />
       </td>
-    )
+    ),
   }
 
   return (
     <>
-    <CCard className="rounded-content-card">
-      <CCardBody className="animated-content">
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          {/* Title */}
-          <h2>MCT</h2>
+      <CCard className="rounded-content-card">
+        <CCardBody className="animated-content">
+          <div className="d-flex justify-content-between align-items-center mb-4">
+            {/* Title */}
+            <h2>MCT</h2>
 
-          <div className="d-flex gap-3 align-items-center">
-            <CInputGroup style={{ maxWidth: '250px' }}>
-              <CInputGroupText>
-                <CIcon icon={cilSearch} />
-              </CInputGroupText>
-              <CFormInput placeholder="Patient Name" value={searchQuery} onChange={handleSearch}/>
-            </CInputGroup>
+            <div className="d-flex gap-3 align-items-center">
+              <CInputGroup style={{ maxWidth: '250px' }}>
+                <CInputGroupText>
+                  <CIcon icon={cilSearch} />
+                </CInputGroupText>
+                <CFormInput
+                  placeholder="Patient Name"
+                  value={searchQuery}
+                  onChange={handleSearch}
+                />
+              </CInputGroup>
 
-            <div className="d-flex align-items-center">
-  {/* Monitoring Status Heading */}
-  <div className="toggle-container">
-    <div
-      className={`optionStyle ${monitoringStatus === 'completed' ? 'selectedStyle' : 'unselectedStyle'}`}
-      // style={monitoringStatus === 'completed' ? selectedStyle : unselectedStyle}
-      onClick={() => setMonitoringStatus('completed')}
-    >
-      Completed
-    </div>
-    <div
-      className={`optionStyle ${monitoringStatus === 'ongoing' ? 'selectedStyle' : 'unselectedStyle'}`}
-      // style={monitoringStatus === 'completed' ? selectedStyle : unselectedStyle}
-      onClick={() => setMonitoringStatus('ongoing')}
-    >
-      On-Going
-    </div>
-  </div>
-</div>
+              <div className="d-flex align-items-center">
+                <div className="toggle-container">
+                  <div
+                    className={`option ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
+                    onClick={() => setMonitoringStatus('completed')}
+                  >
+                    Completed
+                  </div>
+                  <div
+                    className={`option ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
+                    onClick={() => setMonitoringStatus('ongoing')}
+                  >
+                    On-Going
+                  </div>
+                </div>
+              </div>
 
-
-            <CButton color="light" className="d-flex align-items-center gap-1" onClick={() => {setPatientFilterModalVisible(true); setTempFilters({});}}>
-              {isFilterActive && (
-                <span
-                  style={{ width: '10px', height: '10px', backgroundColor: 'green', borderRadius: '50%', }}
-                ></span>
-              )}
-              <CIcon icon={cilFilter} /> Filters
-            </CButton>
-      {renderToasts}
+              <CButton
+                color="light"
+                className="d-flex align-items-center gap-1"
+                onClick={() => {
+                  setPatientFilterModalVisible(true)
+                  setTempFilters({})
+                }}
+              >
+                {isFilterActive && (
+                  <span
+                    style={{
+                      width: '10px',
+                      height: '10px',
+                      backgroundColor: 'green',
+                      borderRadius: '50%',
+                    }}
+                  ></span>
+                )}
+                <CIcon icon={cilFilter} /> Filters
+              </CButton>
+              {renderToasts}
+            </div>
           </div>
-        </div>
-        {/* Table */}
-        <CustomTable apiFunction={getMCTPatients} columns={patientColumns} searchQuery={searchQuery} apiQueryParams={filters} monitoringStatus={monitoringStatus} scopedColumns={scopedColumns}
-         onUpdateReportStatus={handleUpdateReportStatus}/>
-        
-        <CModal visible={confirmationModalVisible} onClose={cancelFileUpload} alignment="center">
-          <CModalHeader style={{ fontSize: '20px' }}>Confirm Upload</CModalHeader>
-          <CModalBody className="d-flex justify-content-center">
-            Are you sure you want to upload this report?
-          </CModalBody>
-          <div className="d-flex justify-content-center" style={{ gap: '16px', padding: 8, marginBottom: '10px' }}>
-            <CButton style={{  padding: '4px 8px' }} color="secondary" onClick={cancelFileUpload}>
-              Cancel
-            </CButton>
-            <CButton style={{  padding: '4px 8px' }} color="primary" onClick={confirmFileUpload}>
-              Yes, Upload
-            </CButton>
-          </div>
-        </CModal>
+          {/* Table */}
+          <CustomTable
+            apiFunction={getMCTPatients}
+            columns={patientColumns}
+            searchQuery={searchQuery}
+            apiQueryParams={filters}
+            monitoringStatus={monitoringStatus}
+            scopedColumns={scopedColumns}
+            onUpdateReportStatus={handleUpdateReportStatus}
+          />
 
-       {/* Filter Modal */}
-       <PatientFilterModal
-        isVisible={PatientFiltermodalVisible}
-        onClose={() => setPatientFilterModalVisible(false)}
-        filters={tempFilters}
-        onFilterChange={handleFilterChange}
-        onSave={() => { applyFilters(tempFilters) }}
-        setIsFilterActive={setIsFilterActive}
-        pageView={pageView}
-      />  
+          <CModal visible={confirmationModalVisible} onClose={cancelFileUpload} alignment="center">
+            <CModalHeader style={{ fontSize: '20px' }}>Confirm Upload</CModalHeader>
+            <CModalBody className="d-flex justify-content-center">
+              Are you sure you want to upload this report?
+            </CModalBody>
+            <div
+              className="d-flex justify-content-center"
+              style={{ gap: '16px', padding: 8, marginBottom: '10px' }}
+            >
+              <CButton style={{ padding: '4px 8px' }} color="secondary" onClick={cancelFileUpload}>
+                Cancel
+              </CButton>
+              <CButton style={{ padding: '4px 8px' }} color="primary" onClick={confirmFileUpload}>
+                Yes, Upload
+              </CButton>
+            </div>
+          </CModal>
 
-      </CCardBody>
-    </CCard>
+          {/* Filter Modal */}
+          <PatientFilterModal
+            isVisible={PatientFiltermodalVisible}
+            onClose={() => setPatientFilterModalVisible(false)}
+            filters={tempFilters}
+            onFilterChange={handleFilterChange}
+            onSave={() => {
+              applyFilters(tempFilters)
+            }}
+            setIsFilterActive={setIsFilterActive}
+            pageView={pageView}
+          />
+        </CCardBody>
+      </CCard>
     </>
   )
 }

@@ -12,7 +12,8 @@ import getEcgFileData from '../../../hooks/useEcgs3'
 import useEcgValue from '../../../hooks/useEcgValue'
 import { Loader } from 'lucide-react'
 import { toast } from 'sonner'
-
+import { useSelectedFile } from '../../../utils/graphContext'
+// import { Magnifier } from 'react-magnifier';
 const MdNotification = React.lazy(
   () => import('../../../components/models/technician/MdNotification'),
 )
@@ -21,9 +22,11 @@ function EcgGraph() {
   const location = useLocation()
 
   const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex } = location.state || {}
+  const { selectedFile, setSelectedFile } = useSelectedFile();
 
   const startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
   const patientId = patientData.patientId
+  const studyId = patientData.studyId
   const physicianId = patientData.physicianId
   const [isLoading, setIsLoading] = useState(false)
   const [startIndexecg, setStartIndexecg] = useState(startIndexecgs) // Current start index for ECG data
@@ -85,6 +88,7 @@ function EcgGraph() {
   const [secondsInSplit, setSecondsInSplit] = useState(19.64)
   const [AllMeasurements, setAllMeasurements] = useState([])
   const AllMeasurementsRef = useRef(null)
+
   AllMeasurementsRef.current = AllMeasurements
 
   const GraphStartTimeRef = useRef(null)
@@ -163,7 +167,7 @@ function EcgGraph() {
     let widthOfOneSecond = localMMSValue * oneMMperSec
     let numberOfSecondsInWidth = width / widthOfOneSecond
     let localInterval = numberOfSecondsInWidth
-    
+
     // If we are in split View, ignore these intervals and a smaller scale
     if (splitVisible === true) {
       localInterval = width / 12
@@ -176,107 +180,35 @@ function EcgGraph() {
     return Math.floor(inputY / heightOfRow) * heightOfRow
   }
 
-  // const setMainDimensions = () => {
-  //   const BottomDivWidth =
-  //     document.getElementById('MainSVGContainer')?.clientWidth || window.innerWidth
-  //   let w = globalW
-  //   if (BottomDivWidth) {
-  //     w = BottomDivWidth
-  //     setglobalW(w)
-  //   }
-
-  //   let boundingRect = document.getElementById('mainSVG')?.getBoundingClientRect()
-  //   setsvgLeft(boundingRect?.left)
-  //   // setsvgTop(boundingRect?.top)
-
-  //   const mainSVGHeight = boundingRect?.height
-
-  //   let localInterval = getAndUpdateInterval(w, BottomDiv.ECGSplitView, mmsValue)
-  //   var returnObj = { w: w, localInterval: localInterval }
-  //   setdimensionsDone(true)
-  //   return returnObj
-  // }
-
-  const setMainDimensions = async() => {
+  const setMainDimensions = async () => {
     const BottomDivWidth =
-      document.getElementById('MainSVGContainer')?.clientWidth || window.innerWidth;
-  
-    let w = globalW;
+      document.getElementById('MainSVGContainer')?.clientWidth || window.innerWidth
+
+    let w = globalW
     if (BottomDivWidth) {
-      w = BottomDivWidth;
-      setglobalW(w);
+      w = BottomDivWidth
+      setglobalW(w)
     }
-  
-    const boundingRect = document.getElementById('mainSVG')?.getBoundingClientRect();
+
+    const boundingRect = document.getElementById('mainSVG')?.getBoundingClientRect()
     if (boundingRect) {
-      setsvgLeft(boundingRect?.left);
+      setsvgLeft(boundingRect?.left)
       // setsvgTop(boundingRect.top);
-  
-      const mainSVGHeight = boundingRect?.height;
-      const ecgRightHeightCal = mainSVGHeight + 40 + 70 + 65;
-      setEcgRightHeight(ecgRightHeightCal);
+
+      const mainSVGHeight = boundingRect?.height
+      const ecgRightHeightCal = mainSVGHeight + 40 + 70 + 65
+      setEcgRightHeight(ecgRightHeightCal)
       if (ecgRightHeightCal < window.innerHeight) {
-        await fetchNextData(); // Call fetchNextData when condition is met
+        await fetchNextData() // Call fetchNextData when condition is met
       }
     }
-  
-    const localInterval = getAndUpdateInterval(w, BottomDiv.ECGSplitView, mmsValue);
-    const returnObj = { w: w, localInterval: localInterval };
-  
-    setdimensionsDone(true);
-    return returnObj;
-  };
 
-  // const decodeData = async () => {
-  //   const processEcgValue = (ecgValue) => {
-  //     // Process individual ECG value set
-  //     const processedArray = ecgValue
-  //       .split(/[\s,]+/)
-  //       .filter((val) => val.trim() !== '')
-  //       .map(Number)
+    const localInterval = getAndUpdateInterval(w, BottomDiv.ECGSplitView, mmsValue)
+    const returnObj = { w: w, localInterval: localInterval }
 
-  //     const pairValue = processedArray.map((y, index) => [index / sample_rate, y])
-
-  //     // Chunk size based on interval (speed)
-  //     const one_sec = mmToPx(mmsValue)
-  //     const localInterval = globalW / one_sec
-  //     const chunkSize = localInterval * sample_rate
-  //     const newChunks = []
-
-  //     for (let i = 0; i < Math.ceil(pairValue.length / chunkSize); i++) {
-  //       const chunk = pairValue.slice(i * chunkSize, (i + 1) * chunkSize)
-  //       newChunks.push(chunk)
-  //     }
-
-  //     return { processedArray, pairValue, chunks: newChunks, interval: localInterval }
-  //   }
-
-  //   // Process first ECG value (always exists)
-  //   const result1 = processEcgValue(localEcgValue[0])
-
-  //   // If there's a second ECG value, process it; otherwise, skip
-  //   const result2 = ecgValues[1] ? processEcgValue(ecgValues[1]) : null
-
-  //   try {
-  //     await addDataToDB(cacheKeys[0], ecgValues[0])
-  //     if (result2) {
-  //       await addDataToDB(cacheKeys[1], ecgValues[1])
-  //     }
-  //   } catch (error) {
-  //     console.error('Error adding data to IndexedDB:', error);
-
-  //   }
-
-  //   // Update state for the first value set
-  //   setEcgArr([result1.processedArray, result2 ? result2.processedArray : []])
-  //   setChunkValues([result1.chunks, result2 ? result2.chunks : []])
-  //   setIndexedDataSet([result1.pairValue, result2 ? result2.pairValue : []])
-
-  //   // Adjust SVG height dynamically for each value set
-  //   const totalHeight =
-  //     (result1.chunks.length + (result2 ? result2.chunks.length : 0)) * heightOfRow
-  //   setH(totalHeight)
-  // }
+    setdimensionsDone(true)
+    return returnObj
+  }
 
   const decodeData = async () => {
     // Combine and process all ecgValues
@@ -286,7 +218,7 @@ function EcgGraph() {
         .filter((val) => val.trim() !== '')
         .map(Number),
     )
-    console.log('ecgdata checking', combinedProcessedArray)
+    // console.log('ecgdata checking', combinedProcessedArray)
     const fileChunkSize = 15000
     const chunkTimes = []
     let chunkStartIndex = 0
@@ -347,60 +279,60 @@ function EcgGraph() {
   }
 
   async function handleScroll() {
-    const scrollTop = window.scrollY;
-    const windowHeight = window.innerHeight;
-    const documentHeight = document.documentElement.scrollHeight;
-    const isNearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 300;
+    const scrollTop = window.scrollY
+    const windowHeight = window.innerHeight
+    const documentHeight = document.documentElement.scrollHeight
+    const isNearBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 300
     if (!isLoading) {
       // Fetch previous data when scrolled to the top
       if (scrollTop === 0) {
-        setIsLoading(true);
-        await fetchPreviousData();
-        setIsLoading(false);
+        setIsLoading(true)
+        await fetchPreviousData()
+        setIsLoading(false)
       }
-  
+
       // Fetch next data when scrolled to the bottom
       // if (window.scrollY && !isLoading) {
       // if (scrollTop + windowHeight >= documentHeight) {
       if (isNearBottom) {
-        setIsLoading(true);
-        await fetchNextData();
-        setIsLoading(false);
+        setIsLoading(true)
+        await fetchNextData()
+        setIsLoading(false)
       }
     }
   }
-  
+
   const fetchPreviousData = async () => {
     try {
-      if (firstIndex === 0) return; 
+      if (firstIndex === 0) return
       setFirstIndex((prevFirstIndex) => {
-        const newIndex = prevFirstIndex - 1;
-        fetchPreviousEcgData(newIndex);
-        return newIndex; // Return the updated value
-      });
-      
+        const newIndex = prevFirstIndex - 1
+        fetchPreviousEcgData(newIndex)
+        return newIndex // Return the updated value
+      })
     } catch (error) {
-      console.error("Failed to fetch data:", error);
+      console.error('Failed to fetch data:', error)
     }
-  };
-  
+  }
+
   const fetchPreviousEcgData = async (index) => {
-    const { addPreviousEcgValue, getEcgValue } = useEcgValue();
+    const { addPreviousEcgValue, getEcgValue } = useEcgValue()
     try {
-      const res = await getEcgFileData([EcgList[index]], patientId, physicianId);
-      await addPreviousEcgValue(EcgList[index], res.join(" "));
-      setEcgData((prevData) => [...res, ...prevData].flat());
-      setCacheKeysList((prevKeys) => [EcgList[index], ...prevKeys]);
+      const res = await getEcgFileData([EcgList[index]], patientId, physicianId)
+      await addPreviousEcgValue(EcgList[index], res.join(' '))
+      setEcgData((prevData) => [...res, ...prevData].flat())
+      setCacheKeysList((prevKeys) => [EcgList[index], ...prevKeys])
     } catch (error) {
-      console.error("Failed to fetch ECG data:", error);
+      console.error('Failed to fetch ECG data:', error)
     }
-  };
+  }
 
   const fetchNextData = async () => {
     try {
       // Use the current state value safely inside the updater function
       setStartIndexecg((prevIndex) => {
-        const newIndex = prevIndex + 1 
+        const newIndex = prevIndex + 1
         if (newIndex > EcgList.length) return
         fetchEcgData(newIndex)
         return newIndex
@@ -467,6 +399,7 @@ function EcgGraph() {
     d3.selectAll('.savedCalipers').remove()
     d3.selectAll('.rythmSelection').remove()
     d3.selectAll('.currentCaliperSplitView').remove()
+    setShowMagnifier(false)
   }
   function getSVGx(x) {
     return x - svgLeftRef.current
@@ -485,6 +418,7 @@ function EcgGraph() {
     // AnnotationTool: 5,
     gridTool: 5,
     SplitBox: 6,
+    magnifier: 7,
   }
 
   const handleAnnotationOpen = (action = false) => {
@@ -1110,6 +1044,16 @@ function EcgGraph() {
     }
   }
 
+  function magnifierTool() {
+    resetVariables()
+    if (currentControl !== CurrentTool.magnifier) {
+      changeCurrentControl(CurrentTool.magnifier)
+      setShowMagnifier(!showMagnifier)
+    } else {
+      changeCurrentControl(CurrentTool.Pointer)
+    }
+  }
+
   function StripTool() {
     resetVariables()
     handleAnnotationOpen(false)
@@ -1155,13 +1099,14 @@ function EcgGraph() {
       let endZone = getZoneFromY(y)
       let caliperEndY = endZone * heightOfRow
 
-      let dragForward = caliperEndY === dragStartY ? caliperEndX >= dragStartX : caliperEndY > dragStartY
+      let dragForward =
+        caliperEndY === dragStartY ? caliperEndX >= dragStartX : caliperEndY > dragStartY
 
       let caliperStartX = dragForward ? dragStartX : caliperEndX
       let caliperStartY = dragForward ? dragStartY : caliperEndY
       caliperEndX = dragForward ? caliperEndX : dragStartX
       caliperEndY = dragForward ? caliperEndY : dragStartY
-      if(caliperEndX >= globalW){
+      if (caliperEndX >= globalW) {
         caliperStartX = globalW - (globalW / intervalRef.current) * 6
         caliperEndX = globalW
       }
@@ -1179,7 +1124,7 @@ function EcgGraph() {
         'currentCaliperSplitView',
       )
       if (finish) {
-        if(caliperEndX >= globalW){
+        if (caliperEndX >= globalW) {
           caliperStartX = globalW - (globalW / intervalRef.current) * 6
           caliperEndX = globalW
         }
@@ -1258,7 +1203,7 @@ function EcgGraph() {
     // if (duration > 6) {
 
     caliperEndX = caliperStartX + (caliperEndX - caliperStartX) * (6 / duration)
-    if(caliperEndX >= globalW){
+    if (caliperEndX >= globalW) {
       caliperStartX = globalW - (globalW / intervalRef.current) * 6
       caliperEndX = globalW
     }
@@ -1282,9 +1227,9 @@ function EcgGraph() {
       .style('stroke', cpercolor)
       .style('stroke-width', 2)
       .attr('x1', caliperStartX)
-      .attr('y1', caliperStartY - 15)
+      .attr('y1', caliperStartY - -10)
       .attr('x2', caliperStartX)
-      .attr('y2', caliperStartY + 15)
+      .attr('y2', caliperStartY + 40)
 
     // Drwa the End Bar
     caliperGroup
@@ -1293,9 +1238,9 @@ function EcgGraph() {
       .style('stroke', cpercolor)
       .style('stroke-width', 2)
       .attr('x1', caliperEndX)
-      .attr('y1', caliperEndY - 15)
+      .attr('y1', caliperEndY - -10)
       .attr('x2', caliperEndX)
-      .attr('y2', caliperEndY + 15)
+      .attr('y2', caliperEndY + 40)
 
     if (caliperStartY === caliperEndY) {
       // If drag is in the same row, draw a line
@@ -1305,9 +1250,9 @@ function EcgGraph() {
         .style('stroke', cpercolor)
         .style('stroke-width', 2)
         .attr('x1', caliperStartX)
-        .attr('y1', caliperStartY)
+        .attr('y1', caliperStartY + 25)
         .attr('x2', caliperEndX)
-        .attr('y2', caliperEndY)
+        .attr('y2', caliperEndY + 25)
 
       var caliperText = caliperGroup
         .append('text')
@@ -1323,14 +1268,14 @@ function EcgGraph() {
       caliperGroup
         .insert('rect', 'text')
         .attr('x', (caliperStartX + caliperEndX - textWidth) / 2 - 2)
-        .attr('y', caliperStartY - 17)
+        .attr('y', caliperStartY - -5)
         .attr('width', textWidth + 4)
         .attr('height', 16)
         .attr('fill', 'white')
 
       caliperText
         .attr('x', (caliperStartX + caliperEndX - textWidth) / 2)
-        .attr('y', caliperStartY - 5)
+        .attr('y', caliperStartY - -17)
     }
   }
 
@@ -1391,6 +1336,12 @@ function EcgGraph() {
     }
   }, [mmsValue, interval, ecgData])
 
+  const [showMagnifier, setShowMagnifier] = useState(false)
+  const [magnifierPosition, setMagnifierPosition] = useState({ x: 0, y: 0 })
+  const [hoveredPoint, setHoveredPoint] = useState(null)
+  const magnifierSize = 200
+  const zoomFactor = 2.5
+
   useEffect(() => {
     let zone = 0
     let w = globalWRef.current
@@ -1405,17 +1356,76 @@ function EcgGraph() {
     let oneSecPx = rowWidth / timeInterval
     let XVal = XValSec * oneSecPx
 
+    // Handle magnifier movement
+    const handleMagnifierMove = (event) => {
+      if (!svgRef.current || !showMagnifier) return
+      const svgBounds = svgRef.current.getBoundingClientRect()
+      const x = event.clientX - svgBounds.left
+      const y = event.clientY - svgBounds.top
+      // console.log('x:', x, 'y:', y);
+      setMagnifierPosition({ x, y })
+    }
+
+    // Function to find closest data point
+    const findClosestPoint = (mouseX, mouseY) => {
+      let closestPoint = null
+      let minDistance = Infinity
+
+      chunkValues.forEach((chunk, chunkIndex) => {
+        if (chunk && chunk.length > 0) {
+          const startTime = chunk[0][0]
+          const localXScale = d3
+            .scaleLinear()
+            .domain([startTime, startTime + interval])
+            .range([0, globalW])
+
+          chunk.forEach((point) => {
+            const x = localXScale(point[0])
+            const y = yScale(invertGraph === 0 ? point[1] : -point[1]) + chunkIndex * heightOfRow
+            const distance = Math.sqrt(Math.pow(x - mouseX, 2) + Math.pow(y - mouseY, 2))
+
+            if (distance < minDistance && distance < 10) {
+              minDistance = distance
+              closestPoint = { point, x, y, chunkIndex }
+            }
+          })
+        }
+      })
+      return closestPoint
+    }
+
     const svg = d3
       .select(svgRef.current)
       .attr('width', globalW)
       .attr('height', h)
-      .attr('clip-path', 'url(#clip)') // Add clipping path
+      .attr('clip-path', 'url(#clip)')
       .on('mousedown', MouseDown)
       .on('mouseup', MouseUp)
-      .on('mousemove', MouseMove)
-    // .on('mouseout', MouseOut)
+      .on('mouseenter', (event) => {
+        // Add this handler
+        if (showMagnifier) {
+          handleMagnifierMove(event)
+          const point = findClosestPoint(event.offsetX, event.offsetY)
+          setHoveredPoint(point)
+          updateMagnifiedView() // Call updateMagnifiedView immediately on enter
+        }
+      })
+      .on('mousemove', (event) => {
+        MouseMove(event)
+        if (showMagnifier) {
+          handleMagnifierMove(event)
+          const point = findClosestPoint(event.offsetX, event.offsetY)
+          setHoveredPoint(point)
+          updateMagnifiedView() // Call updateMagnifiedView here too
+        }
+      })
+      .on('mouseleave', () => {
+        setHoveredPoint(null)
+        if (magnifierGroup) {
+          magnifierGroup.selectAll('*').remove() // Clear magnifier on leave
+        }
+      })
     svg.selectAll('*').remove()
-
     // Define xScale
     xScale = d3
       .scaleLinear()
@@ -1432,66 +1442,7 @@ function EcgGraph() {
       .y((d, i) => yScale(invertGraph === 0 ? d[1] : -d[1]) + zone * heightOfRow)
       .curve(d3.curveLinear)
 
-    // chunkValues.forEach((chunkSet, setIndex) => {
-    //   if (chunkSet && chunkSet.length > 0) {
-    //     chunkSet.forEach((chunk, i) => {
-    //       if (chunk && chunk.length > 0) {
-    //         // Local xScale for the current chunk
-    //         const startTime = chunk[0][0]
-    //         const chunkEndTime = chunk[chunk.length - 1][0]
-    //         const localXScale = d3
-    //           .scaleLinear()
-    //           .domain([startTime, startTime + interval])
-    //           .range([0, globalW])
-
-    //         // Line generator for the chunk
-    //         const lineGenerator = d3
-    //           .line()
-    //           .x((d) => localXScale(d[0]))
-    //           .y((d) => yScale(invertGraph === 0 ? d[1] : -d[1]))
-    //           .curve(d3.curveLinear)
-
-    //         // Calculate vertical offset: base height for the set + offset per chunk
-    //         // If only one value in chunkSet, the set height and offset can be handled properly
-    //         const paddingBetweenSets = 10
-    //         const verticalOffset =
-    //           setIndex *
-    //             (chunkValues.length > 1
-    //               ? chunkSet.length * heightOfRow + paddingBetweenSets
-    //               : heightOfRow + paddingBetweenSets) +
-    //           heightOfRow * i
-
-    //         // Append path for each chunk
-    //         svg
-    //           .append('path')
-    //           .data([chunk])
-    //           .join('path')
-    //           .attr('class', `mainViewLine line-set-${setIndex}-chunk-${i}`)
-    //           .attr('d', lineGenerator)
-    //           .attr('transform', `translate(0, ${verticalOffset})`) // Adjust vertical position
-    //           .attr('fill', 'none')
-    //           .attr('stroke', getEcgColor) // Ensure color is unique per set if needed
-
-    //         // svg
-    //         //   .append('line')
-    //         //   .attr('x1', 10)
-    //         //   .attr('x2', 10)
-    //         //   .attr('y1', 20)
-    //         //   .attr('y2', h - 10)
-    //         //   .attr('stroke', '#000')
-    //         //   .attr('stroke-width', 1)
-    //         // svg
-    //         //   .append('text')
-    //         //   .attr('text-anchor', 'middle')
-    //         //   .attr('x', 10)
-    //         //   .attr('y', verticalOffset - 5)
-    //         //   .attr('fill', '#000')
-    //         //   .attr('font-size', '14px')
-    //         //   .text(10)
-    //       }
-    //     })
-    //   }
-    // })
+    // Add grid pattern
     if (showGrid === 1) {
       svg
         .append('defs')
@@ -1507,6 +1458,7 @@ function EcgGraph() {
         .attr('width', heightOfRow * 2)
         .attr('height', heightOfRow)
 
+      // Add masks for grid
       svg
         .append('defs')
         .append('mask')
@@ -1549,9 +1501,115 @@ function EcgGraph() {
         .attr('fill', 'url(#mainGrid-pattern)')
     }
 
+    // Create magnifier group if enabled
+    const magnifierGroup = showMagnifier ? svg.append('g').attr('class', 'magnifier-group') : null
+    if (showMagnifier) {
+      const defs = svg.append('defs')
+
+      // Add blur filter
+      defs
+        .append('filter')
+        .attr('id', 'blur-filter')
+        .append('feGaussianBlur')
+        .attr('stdDeviation', 3)
+
+      // Add clipPath for magnifier
+      defs
+        .append('clipPath')
+        .attr('id', 'magnifier-clip')
+        .append('circle')
+        .attr('r', magnifierSize / 2)
+    }
+
+    // Function to update magnified view
+    const updateMagnifiedView = () => {
+      if (!showMagnifier || !magnifierGroup) return
+
+      magnifierGroup.attr('transform', `translate(${magnifierPosition.x}, ${magnifierPosition.y})`)
+      magnifierGroup.selectAll('*').remove()
+
+      // Create a group for clipped content
+      const clippedGroup = magnifierGroup.append('g').attr('clip-path', 'url(#magnifier-clip)')
+
+      // Create blur background
+      clippedGroup
+        .append('circle')
+        .attr('r', magnifierSize / 2)
+        .attr('fill', 'white')
+        .attr('opacity', 0.9)
+
+      // Draw magnified content within the clipped group
+      chunkValues.forEach((chunk, i) => {
+        if (chunk && chunk.length > 0) {
+          const startTime = chunk[0][0]
+          const localXScale = d3
+            .scaleLinear()
+            .domain([startTime, startTime + interval])
+            .range([0, globalW])
+          const localLineGenerator = d3
+            .line()
+            .x((d) => (localXScale(d[0]) - magnifierPosition.x) * zoomFactor)
+            .y(
+              (d) =>
+                (yScale(invertGraph === 0 ? d[1] : -d[1]) + heightOfRow * i - magnifierPosition.y) *
+                zoomFactor,
+            )
+            .curve(d3.curveLinear)
+
+          const visibleData = chunk.filter((d) => {
+            const x = localXScale(d[0])
+            const y = yScale(invertGraph === 0 ? d[1] : -d[1]) + heightOfRow * i
+            return (
+              Math.abs(x - magnifierPosition.x) < magnifierSize / 2 &&
+              Math.abs(y - magnifierPosition.y) < magnifierSize / 2
+            )
+          })
+
+          if (visibleData.length > 0) {
+            // Draw the magnified line within the clipped group
+            clippedGroup
+              .append('path')
+              .data([visibleData])
+              .attr('class', `magnified-line-${i}`)
+              .attr('d', localLineGenerator)
+              .attr('fill', 'none')
+              .attr('stroke', getEcgColor)
+              .attr('stroke-width', 2)
+
+            // If there's a hovered point in this chunk, highlight it
+            if (hoveredPoint && hoveredPoint.chunkIndex === i) {
+              const pointX = (localXScale(hoveredPoint.point[0]) - magnifierPosition.x) * zoomFactor
+              const pointY =
+                (yScale(invertGraph === 0 ? hoveredPoint.point[1] : -hoveredPoint.point[1]) +
+                  heightOfRow * i -
+                  magnifierPosition.y) *
+                zoomFactor
+
+              clippedGroup
+                .append('circle')
+                .attr('cx', pointX)
+                .attr('cy', pointY)
+                .attr('r', 4)
+                .attr('fill', 'red')
+                .attr('stroke', 'white')
+                .attr('stroke-width', 2)
+            }
+          }
+        }
+      })
+
+      // Add circle border
+      magnifierGroup
+        .append('circle')
+        .attr('r', magnifierSize / 2)
+        .attr('fill', 'none')
+        .attr('stroke', '#666')
+        .attr('stroke-width', 1)
+    }
+
+    // Draw the lines for each chunk
     chunkValues.forEach((chunk, i) => {
       if (chunk && chunk.length > 0) {
-        // Local xScale for the current chunk
         const startTime = chunk[0][0]
         const chunkEndTime = chunk[chunk.length - 1][0]
         const localXScale = d3
@@ -1587,80 +1645,69 @@ function EcgGraph() {
       const updatelinecount = i
       setLineCount(updatelinecount + 1)
     })
-    //   chunkTimes.forEach((val, index) => {
-    //     const { start, end } = val;
-    //     console.log( {start})
-    //     // Calculate scaled X positions
-    //     const startX = start; // Use globalXScale
-    //     const endX = end ;     // Use globalXScale
-    //     // Dynamic y2 value based on total height
-    //     const totalHeight = heightOfRow;
-    //     const yOffset = index * totalHeight;
-    //     // Append vertical dashed line for start time
-    //     svg
+
+    // Add time markers and timestamps
+    // chunkTimes.forEach((val, index) => {
+    //   const { start, end } = val
+    //   const targetTime = end
+    //   const rowNo = Math.ceil(targetTime / intervalRef.current)
+    //   const YVal = (rowNo - 1) * heightOfRow
+    //   const XValSec = targetTime % intervalRef.current
+    //   const oneSecPx = globalWRef.current / intervalRef.current
+    //   const XVal = XValSec * oneSecPx
+
+    //   const fullFileName = cacheKeysList[index] || ''
+    //   const fileNameParts = fullFileName.split('/').pop()
+    //   const timestamp = fileNameParts ? fileNameParts.split('-').slice(0, 6).join('-') : ''
+
+    //   const lineHeight = heightOfRow * 0.6
+    //   const lineCenterY = YVal + (heightOfRow - lineHeight) / 2
+
+    //   svg
     //     .append('line')
-    //     .attr('x1', startX)
-    //     .attr('x2', startX)
-    //     .attr('y1', yOffset)
-    //     .attr('y2', yOffset + totalHeight)
+    //     .attr('x1', XVal)
+    //     .attr('x2', XVal)
+    //     .attr('y1', lineCenterY)
+    //     .attr('y2', lineCenterY + lineHeight)
     //     .attr('stroke', 'red')
     //     .attr('stroke-width', 1)
-    //     .attr('stroke-dasharray', '5,5');
-    //   // Append text label for the start time
+    //     .attr('stroke-dasharray', '5,5')
+
     //   svg
     //     .append('text')
-    //     .attr('text-anchor', 'middle')
-    //     .attr('x', startX)
-    //     .attr('y', yOffset + 10) // Place label above the line
-    //     .attr('fill', 'red')
+    //     .attr('x', XVal)
+    //     .attr('y', lineCenterY - 23)
+    //     .attr('fill', 'blue')
     //     .attr('font-size', '12px')
-    //     .text(`Start: ${start.toFixed(2)}s`);
-    // });
+    //     .attr('text-anchor', 'middle')
+    //     .text(timestamp)
 
     //   svg
-    //   .append('line')
-    //   .attr('x1', 0) // Starting X position
-    //   .attr('x2', 0)
-    //   .attr('y1', 0) // Starting Y position
-    //   .attr('y2', heightOfRow) // Covers the first row height
-    //   .attr('stroke', 'red')
-    //   .attr('stroke-width', 1)
-    //   .attr('stroke-dasharray', '5,5');
-
-    // svg
-    //   .append('text')
-    //   .attr('x', 0)
-    //   .attr('y', -5) // Adjust position above the line
-    //   .attr('fill', 'red')
-    //   .attr('font-size', '12px')
-    //   .attr('text-anchor', 'middle')
-    //   .text('Time: 0.00s');
-
-    // Continue with the rest of the chunkTimes
+    //     .append('text')
+    //     .attr('x', XVal)
+    //     .attr('y', lineCenterY - 8)
+    //     .attr('fill', 'red')
+    //     .attr('font-size', '12px')
+    //     .attr('text-anchor', 'middle')
+    //     .text(`Time: ${targetTime.toFixed(2)}s`)
+    // })
 
     chunkTimes.forEach((val, index) => {
-      const { start, end } = val
+      const { start, end } = val;
+      const targetTime = end;
+      const rowNo = Math.ceil(targetTime / intervalRef.current);
+      const YVal = (rowNo - 1) * heightOfRow;
+      const XValSec = targetTime % intervalRef.current;
+      const oneSecPx = globalWRef.current / intervalRef.current;
+      const XVal = XValSec * oneSecPx;
 
-      // Compute the row number and Y offset
-      const targetTime = end // Using 'end' as the target time
-      const rowNo = Math.ceil(targetTime / intervalRef.current)
-      const YVal = (rowNo - 1) * heightOfRow
+      const fullFileName = cacheKeysList[index] || '';
+      const fileNameParts = fullFileName.split('/').pop();
+      const timestamp = fileNameParts ? fileNameParts.split('-').slice(0, 6).join('-') : '';
 
-      // Compute X offset within the chunk
-      const XValSec = targetTime % intervalRef.current
-      const oneSecPx = globalWRef.current / intervalRef.current
-      const XVal = XValSec * oneSecPx
+      const lineHeight = heightOfRow * 0.6;
+      const lineCenterY = YVal + (heightOfRow - lineHeight) / 2;
 
-      // Extract the timestamp from cacheKeysList
-      const fullFileName = cacheKeysList[index] || ''
-      const fileNameParts = fullFileName.split('/').pop()
-      const timestamp = fileNameParts ? fileNameParts.split('-').slice(0, 6).join('-') : ''
-
-      // Center the line vertically and reduce its height
-      const lineHeight = heightOfRow * 0.6
-      const lineCenterY = YVal + (heightOfRow - lineHeight) / 2
-
-      // Render line
       svg
         .append('line')
         .attr('x1', XVal)
@@ -1669,31 +1716,86 @@ function EcgGraph() {
         .attr('y2', lineCenterY + lineHeight)
         .attr('stroke', 'red')
         .attr('stroke-width', 1)
-        .attr('stroke-dasharray', '5,5')
+        .attr('stroke-dasharray', '5,5');
 
-      // Render timestamp text above the line
       svg
         .append('text')
         .attr('x', XVal)
-        // .attr('y', lineCenterY - 15) // Position the timestamp above the line
-        .attr('y', lineCenterY - 23) // Position the timestamp above the line
+        .attr('y', lineCenterY - 23)
         .attr('fill', 'blue')
         .attr('font-size', '12px')
         .attr('text-anchor', 'middle')
-        .text(timestamp)
+        .text(timestamp);
 
-      // Render the time text below the line
-      svg
+      // svg
+      //   .append('text')
+      //   .attr('x', XVal)
+      //   .attr('y', lineCenterY - 8)
+      //   .attr('fill', 'red')
+      //   .attr('font-size', '12px')
+      //   .attr('text-anchor', 'middle')
+      //   .text(`Time: ${targetTime.toFixed(2)}s`);
+
+        svg
         .append('text')
-        .attr('x', XVal)
-        // .attr('y', lineCenterY + lineHeight + 15) // Position the time text below the line
-        .attr('y', lineCenterY - 8) // Position the time text below the line
+        .attr('x', XVal - 8)
+        .attr('y', lineCenterY - 8)
         .attr('fill', 'red')
         .attr('font-size', '12px')
         .attr('text-anchor', 'middle')
-        .text(`Time: ${targetTime.toFixed(2)}s`)
-    })
-  }, [chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid])
+        .text(`Time: ${targetTime.toFixed(2)}s`);
+
+      // Add Button
+      // svg
+      //   .append('circle')
+      //   .attr('cx', XVal)
+      //   .attr('cy', lineCenterY - 40)
+      //   .attr('r', 6) // Button size
+      //   .attr('fill', selectedFile === fullFileName ? 'green' : 'blue') 
+      //   .attr('stroke', 'white')
+      //   .attr('stroke-width', 2)
+      //   .style('cursor', 'pointer')
+      //   .on('click', () => {
+      //     setSelectedFile((prev) => (prev === fullFileName ? null : fullFileName)); 
+      //   });
+
+      svg
+      .append('circle')
+      .attr('cx', XVal - 70) 
+      .attr('cy', lineCenterY - 27) 
+      .attr('r', 6) // Button size
+      .attr('fill', selectedFile === fullFileName ? 'green' : 'blue') 
+      .attr('stroke', 'white')
+      .attr('stroke-width', 2)
+      .style('cursor', 'pointer')
+      .on('click', () => {
+        setSelectedFile((prev) => (prev === fullFileName ? null : fullFileName)); 
+      });
+
+    });
+
+    // Cleanup
+    
+    return () => {
+      if (showMagnifier) {
+        svg.on('mouseenter', null)
+        svg.on('mousemove', null)
+        svg.on('mouseleave', null)
+        svg.selectAll('.mainViewLine, .mainViewGrid').attr('filter', null)
+      }
+    }
+  }, [
+    chunkValues,
+    globalW,
+    mmvValue,
+    mmsValue,
+    interval,
+    invertGraph,
+    showGrid,
+    showMagnifier,
+    magnifierPosition,
+    selectedFile,
+  ])
 
   const ShowHideDropDown = (...args) => {
     setDropDown({
@@ -1830,6 +1932,16 @@ function EcgGraph() {
                     <Tooltip className="new-tooltip" id="caliper-tooltip" />
                     <img src="/images/n-criteria.svg" alt="cross" className="e-norm" />
                   </a>
+                  <a
+                    data-tooltip-id="caliper-tooltip"
+                    data-tooltip-content="Magnifying-Tool"
+                    data-tooltip-place="bottom"
+                    onClick={() => magnifierTool()}
+                    className={`${currentControl === 7 ? 'active_tool control--open1' : ''}`}
+                  >
+                    <Tooltip className="new-tooltip" id="caliper-tooltip" />
+                    <img src="/images/magnifying-glass.svg" alt="cross" className="e-norm" />
+                  </a>
                 </div>
               </div>
               <div className="ecg--right__top__controls__right">
@@ -1909,7 +2021,21 @@ function EcgGraph() {
             </div>
           </div>
           <div className="clinic-details">
-            <div className="cl-left"></div>
+            <div className="cl-left mt-2">
+              <div className="info-detail">
+              <span className="c-name">Study Id : </span>
+                <span
+                  className="c-text pntxt"
+                  style={{
+                    backgroundColor: 'white',
+                    color: '#3399FF',
+                    padding: '4px 8px',
+                  }}
+                >
+                  {patientData?.studyId}
+                </span>
+              </div>
+            </div>
 
             <div className="cl-right mt-2">
               <div className="info-detail">
@@ -1965,4 +2091,5 @@ function EcgGraph() {
     </>
   )
 }
+
 export default EcgGraph

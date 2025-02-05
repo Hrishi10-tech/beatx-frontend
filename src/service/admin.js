@@ -53,6 +53,41 @@ updatedEndDate = updatedDateRange[1]
       }
 }
 
+// Dashboard
+export const getUsersCount = async () => {
+  const response = await apiClient.get('/admin/user')
+  return response.data
+}
+
+export const getAllUsersCount = async () => {
+  const response = await apiClient.get('/admin/usersCount')
+  return response.data
+}
+
+export const getDeviceCount = async () => {
+  const response = await apiClient.get('/admin/device/list')
+  return response.data
+}
+
+export const getPracticeCount = async () => {
+  const response = await apiClient.get('/admin/practice/list')
+  return response.data.totalCount
+}
+
+export const getMonitoringCCount = async () => {
+  const response = await apiClient.get('/admin/monitoring-center/list')
+  return response.data.totalCount
+}
+
+export const getStudyCount = async (createdDateRange) => {
+  const response = await apiClient.get('/technician/study/list', {
+    params: {
+      createdDateRange
+    }
+  })
+  return response.data
+}
+
 export const getPractice = async () => {
   const response = await apiClient.get('/admin/practice')
   return response.data

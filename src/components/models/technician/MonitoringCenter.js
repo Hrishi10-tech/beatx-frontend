@@ -61,6 +61,7 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
+
    const handleZipChange = async () => {
       const { isoCode, zipcode } = formData;
   
@@ -91,40 +92,37 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
 
           const requiredFields = [
             { field: 'name', displayName: 'Monitoring Center Location Name' },
-            { field: 'phone', displayName: 'Contact Name' },
-            { field: 'primaryContactPhone', displayName: 'Primary Contact Phone' },
+            { field: 'phone', displayName: 'Contact Number' },
             { field: 'primaryContactName', displayName: 'Primary Contact Name' },
+            { field: 'primaryContactPhone', displayName: 'Primary Contact Phone' },
             { field: 'primaryContactEmail', displayName: 'Primary Contact Email ' },
             { field: 'address1', displayName: 'Address1' },
-            { field: 'state', displayName: 'State' },
             { field: 'country', displayName: 'Country' },
-            { field: 'city', displayName: 'City' },
             { field: 'zipcode', displayName: 'Zip Code' },
+            { field: 'city', displayName: 'City' },
+            { field: 'state', displayName: 'State' }
           ]
           
           // Additional validation for Monitoring Center Name when monitoringCenterId is missing
-  if (!formData.monitoringCenterId && !formData.monitoringCenterName) {
+  if (!formData.monitoringCenterId && !formData.monitoringCenterName.trim()) {
     showToast("Either Monitoring Center or Monitoring Center Name is required.", 'danger');
     return false;
   }
   
-          for (const { field, displayName } of requiredFields) {
-            if (!formData[field]) {
-              showToast(`${displayName} is required.`,'danger')
-              return false
-            }
-          }
+  for (const { field, displayName } of requiredFields) {
+    const fieldValue = formData[field];
+
+    // If field is empty (string or undefined/null), show required error
+    if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === "")) {
+      showToast(`${displayName} is required.`, 'danger');
+      return false;
+    }
+  }
   
         if (!isValidName(formData.name)) {
               showToast("Monitoring Center Location Name must contain only alphabetic characters and spaces", 'danger')
               return false
             }
-
-            if (!isValidName(formData.monitoringCenterName)) {
-              showToast("Monitoring Center Location Name must contain only alphabetic characters and spaces", 'danger')
-              return false
-            }
-      
       
             if (!isValidMobileNumber(formData.phone)) {
               showToast("Please enter a valid phone number.", 'danger')
@@ -141,11 +139,17 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
               return false
             }
       
-            if (formData.secondaryContactName && !isValidName(formData.secondaryContactName)) {
-              showToast("Secondary Contact Name must contain only alphabetic characters and spaces", 'danger')
-              return false
-            }
-      
+            if (formData.secondaryContactName) {
+                    const trimmedName = formData.secondaryContactName.trim();
+                    
+                    if (trimmedName === "") {
+                      formData.secondaryContactName = ""; // Reset to prevent leading/trailing spaces
+                    } else if (!isValidName(trimmedName)) {
+                      showToast("Secondary Contact Name must contain only alphabetic characters and spaces", 'danger');
+                      return false;
+                    }
+                  }
+
             if (formData.secondaryContactPhone && !isValidMobileNumber(formData.secondaryContactPhone)) {
               showToast("Please enter a valid Secondaryphone number.", 'danger')
               return false
@@ -156,10 +160,16 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
               return false
             }
       
-            if(formData.secondaryContactEmail && !isValidEmail(formData.secondaryContactEmail)){
-              showToast("Please enter a valid Secondary Contact Email.", 'danger')
-              return false
-            }
+          if (formData.secondaryContactEmail) {
+                  const trimmedName = formData.secondaryContactEmail.trim();
+                  
+                  if (trimmedName === "") {
+                    formData.secondaryContactEmail = ""; // Reset to prevent leading/trailing spaces
+                  } else if (!isValidEmail(trimmedName)) {
+                    showToast("Please enter a valid Secondary Contact Email.", 'danger');
+                    return false;
+                  }
+                }
       
         return true
       }
