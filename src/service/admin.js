@@ -80,9 +80,25 @@ export const getMonitoringCCount = async () => {
 }
 
 export const getStudyCount = async (createdDateRange) => {
+
+  let createdStartDate = null;
+  let createdEndDate = null;
+
+  if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+    // Start Date: Only extract year, month, day
+    createdStartDate = createdDateRange[0] 
+      ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
+      : null;
+  
+    // End Date: Only extract year, month, day
+    createdEndDate = createdDateRange[1] 
+      ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
+      : null;
+  }
   const response = await apiClient.get('/technician/study/list', {
     params: {
-      createdDateRange
+      createdStartDate,
+      createdEndDate,
     }
   })
   return response.data

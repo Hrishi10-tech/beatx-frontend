@@ -79,6 +79,14 @@ const PatientFilterModal = ({
     const fetchFilterDatas = async () => {
       const res = await getPatientFilterDatas()
       const dataToFilter = res.data
+      const formattedData = dataToFilter.practice.flatMap((practice) =>
+        practice.PracticeLocations.map((location) => ({
+          practiceid: practice.id,
+          practicename: practice.name,
+          practicelocationid: location.id,
+          locationname: location.name,
+        }))
+      );
       if (dataToFilter) {
         setDeviceTypes(
           dataToFilter.deviceTypes.map((deviceType) => ({
@@ -87,7 +95,7 @@ const PatientFilterModal = ({
           }))
         )
         setPractices(
-          dataToFilter.practices.map((practice) => ({
+          formattedData.map((practice) => ({
             label: `${practice.practicename} (${practice.locationname})`,
             value: practice.practicelocationid,
           }))

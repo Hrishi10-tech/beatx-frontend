@@ -23,7 +23,6 @@ function EcgGraph() {
 
   const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex } = location.state || {}
   const { selectedFile, setSelectedFile } = useSelectedFile();
-
   const startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
   const patientId = patientData.patientId
   const studyId = patientData.studyId
@@ -1838,7 +1837,6 @@ function EcgGraph() {
     try {
       const response = await postMDN({ mdnData: mdnDatas })
       clearTempStuff()
-      console.log('response from mdn', response)
       if (response) {
         toast.success('MDN sended successfully')
       }
@@ -2086,6 +2084,7 @@ function EcgGraph() {
         <NotificationCriteria
           isVisible={NotificationCriteriaVisible}
           onClose={() => setNotificationCriteriaVisible(false)}
+          patientId={patientData.patientId}
         />
       </div>
     </>

@@ -10,7 +10,24 @@ export const getMCTPatients = async ({
   createdDateRange,
   searchQuery,
 }) => {
-  const response = await apiClient.get('/technician/patientMCT', {
+
+  let createdStartDate = null;
+  let createdEndDate = null;
+  let studyType = 'MCT'
+
+  if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+    // Start Date: Only extract year, month, day
+    createdStartDate = createdDateRange[0] 
+      ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
+      : null;
+  
+    // End Date: Only extract year, month, day
+    createdEndDate = createdDateRange[1] 
+      ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
+      : null;
+  }
+
+  const response = await apiClient.get('/technician/patientStudyList', {
     params: {
       page: currentPage,
       limit: itemsPerPage,
@@ -18,19 +35,21 @@ export const getMCTPatients = async ({
       deviceType,
       practice,
       reportStatus,
-      createdDateRange,
+      createdStartDate,
+      createdEndDate,
+      studyType,
       searchQuery,
     },
   })
-  console.log('mct patient response', response.data.patient)
+  console.log('mct patient response', response)
   return {
-    patients: response.data.patient,
+    resData: response.data.patient,
     totalCount: response.data.total,
   }
 }
 
 export const getMCTPatientsByid = async (patientId) => {
-  const response = await apiClient.get(`/technician/patientMCT/${patientId}`)
+  const response = await apiClient.get(`/technician/MCTpatientMDNotification/${patientId}`)
   return response
 }
 
@@ -44,7 +63,23 @@ export const getHolterPatients = async ({
   createdDateRange,
   searchQuery,
 }) => {
-  const response = await apiClient.get('/technician/patientHolter', {
+
+  let createdStartDate = null;
+  let createdEndDate = null;
+  let studyType = 'HOLTER'
+
+  if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+    // Start Date: Only extract year, month, day
+    createdStartDate = createdDateRange[0] 
+      ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
+      : null;
+  
+    // End Date: Only extract year, month, day
+    createdEndDate = createdDateRange[1] 
+      ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
+      : null;
+  }
+  const response = await apiClient.get('/technician/patientStudyList', {
     params: {
       page: currentPage,
       limit: itemsPerPage,
@@ -52,13 +87,15 @@ export const getHolterPatients = async ({
       practice,
       monitoringStatus,
       reportStatus,
-      createdDateRange,
+      createdStartDate,
+      createdEndDate,
+      studyType,
       searchQuery,
     },
   })
   console.log('holter patient response', response.data.patient)
   return {
-    patients: response.data.patient,
+    resData: response.data.patient,
     totalCount: response.data.total,
   }
 }

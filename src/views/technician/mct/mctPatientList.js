@@ -26,7 +26,7 @@ import { cilSearch, cilFilter } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import PatientFilterModal from '../../../components/models/technician/TechnicianPatientFilter'
 import useToast from 'src/utils/toast.js'
-import CustomTable from '../mct-smart-table/CustomTable'
+import CustomTable from '../../smart-table/CustomTable'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { calculateAge } from '../../../utils/Utility'
@@ -100,7 +100,7 @@ const Dashboard = () => {
 
   const navigate = useNavigate()
   const [patientData, setPatientData] = useState(null)
-  const [reportFile, setReportFile] = useState(null)
+  // const [reportFile, setReportFile] = useState(null)
   const [confirmationModalVisible, setConfirmationModalVisible] = useState(false)
   const [selectedFile, setSelectedFile] = useState(null)
   const [updateReportStatus, setUpdateReportStatus] = useState(null)
@@ -120,10 +120,10 @@ const Dashboard = () => {
       studyType: item.studyType,
       studyId: item.studyId,
       reportStatus: item.reportStatus,
-      startDate: item.startDate,
-      endDate: item.endDate,
-      mdnStartDate: item.mdnStartDate,
-      mdnEndDate: item.mdnEndDate,
+      startDate: item.startDate ? item.startDate.split("T")[0] : null,
+      endDate: item.endDate ? item.endDate.split("T")[0] : null,
+      mdnStartDate: item.startDate,
+      mdnEndDate: item.endDate,
     }
     return patientDatas
   }
@@ -163,11 +163,11 @@ const Dashboard = () => {
           'Content-Type': file.type,
         },
       })
-
+      setSelectedFile('')
       if (response.ok) {
         console.log('File successfully uploaded to S3!')
         if (updateReportStatus && patientData) {
-          updateReportStatus(patientData.studyId, 'done')
+          updateReportStatus(patientData.studyId, true)
         }
         toast.success('Report uploaded successfully')
       } else {
@@ -179,7 +179,9 @@ const Dashboard = () => {
   }
 
   const createFileUpload = async () => {
-    if (reportFile && patientData) {
+    if (selectedFile && patientData) {
+      const file = selectedFile
+      setSelectedFile('')
       try {
         const reportData = {
           patientId: patientData.patientId,
@@ -195,7 +197,7 @@ const Dashboard = () => {
           toast.info('Patient study not found')
           return
         }
-        await uploadFileToS3(reportFile, preSignedUrl)
+        await uploadFileToS3(file, preSignedUrl)
       } catch (error) {
         console.error('Error while uploading report:', error)
         if (error.response && error.response.data && error.response.data.message) {
@@ -209,12 +211,6 @@ const Dashboard = () => {
     }
     setConfirmationModalVisible(false)
   }
-
-  useEffect(() => {
-    if (reportFile && patientData) {
-      createFileUpload()
-    }
-  }, [reportFile, patientData])
 
   const handleFileUpload = async (item) => {
     const patientDatas = await processPatientData(item)
@@ -233,13 +229,12 @@ const Dashboard = () => {
   const confirmFileUpload = async () => {
     if (selectedFile) {
       await createFileUpload(selectedFile)
-      setSelectedFile(null)
     }
     setConfirmationModalVisible(false)
   }
 
   const cancelFileUpload = () => {
-    setSelectedFile(null)
+    setSelectedFile('')
     setConfirmationModalVisible(false)
   }
 
@@ -278,6 +273,7 @@ const Dashboard = () => {
       </td>
     ),
     physicianAssistant: (item) => <td>{item.physicianAssistant?.trim() || '--'}</td>,
+
     monitoringStatus: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
         <CBadge
@@ -306,6 +302,7 @@ const Dashboard = () => {
         </CBadge>
       </td>
     ),
+    
     reportStatus: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
         <CBadge
@@ -316,8 +313,8 @@ const Dashboard = () => {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            backgroundColor: item.reportStatus === 'done' ? '#ECFDF3' : '#fff0e6',
-            color: item.reportStatus === 'done' ? '#037847' : '#B91C1C',
+            backgroundColor: item.reportStatus === true ? '#ECFDF3' : '#fff0e6',
+            color: item.reportStatus === true ? '#037847' : '#B91C1C',
             border: 'none',
           }}
         >
@@ -327,11 +324,23 @@ const Dashboard = () => {
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              backgroundColor: item.reportStatus === 'done' ? '#14BA6D' : '#DC2626',
+              backgroundColor: item.reportStatus === true ? '#14BA6D' : '#DC2626',
             }}
           ></span>
-          {item.reportStatus === 'done' ? 'Done' : 'Pending'}
+          {item.reportStatus === true ? 'Done' : 'Pending'}
         </CBadge>
+      </td>
+    ),
+
+    startDate: (item) => (
+      <td>
+        {item.startDate.split("T")[0]}
+      </td>
+    ),
+
+    endDate: (item) => (
+      <td>
+        {item.endDate.split("T")[0]}
       </td>
     ),
     ecgData: (item) => (
@@ -373,12 +382,12 @@ const Dashboard = () => {
               padding: '6px 12px',
               display: 'inline-block',
               cursor: 'pointer',
-              backgroundColor: item.reportUpload === 'upload' ? '#E9EDFE' : '#EAECF0',
-              color: item.reportUpload === 'upload' ? '#000000' : '#007bff',
+              backgroundColor: '#E9EDFE',
+              color: '#000000',
             }}
             onClick={() => handleFileUpload(item)}
           >
-            {item.reportUpload === 'upload' ? 'Upload report' : 'Update report'}
+            {'Upload report'}
           </CBadge>
         </CTooltip>
         <input

@@ -1,7 +1,5 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { CSmartTable, CPagination, CPaginationItem, CRow, CCol } from '@coreui/react-pro';
-import { motion } from 'framer-motion';
-import { searchFilter } from '../../utils/tableFilter';
 
 const CustomTable = ({
   apiFunction,
@@ -14,11 +12,15 @@ const CustomTable = ({
   refresh,
   scopedColumns = {},
   nonSortableColumns = [],
+  monitoringStatus,
+  updatedReportData,
+  onUpdateReportStatus,
 }) => {
   const [data, setData] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
   const [currentPage, setCurrentPage] = useState(pagination.currentPage);
   const [itemsPerPage] = useState(pagination.itemsPerPage);
+  const [key, setKey] = useState(0)
 
   // Function to handle missing values for cells
   const getCellValue = (item, key) => {
@@ -32,17 +34,42 @@ const CustomTable = ({
         currentPage,
         itemsPerPage,
         ...apiBodyParams,
+        ...(monitoringStatus ? { monitoringStatus } : {}),
+        searchQuery,
       });
       setData(response.resData);
+      setKey((prev) => prev + 1)
       setTotalItems(response.totalCount);
     } catch (error) {
       console.error('Failed to fetch data', error);
     }
   };
 
+  const updateReportStatus = useCallback ((studyId, status) => {
+    setData((prevData) =>
+      prevData.map((patient) => {
+        if (patient.studyId === studyId) {
+          return {
+            ...patient,
+            reportStatus: status,
+            reportCount: Number(patient.reportCount) + 1,
+          };
+        }
+        return patient;
+      })
+    );
+  }, []);
+
+  // Pass the function only once when component mounts
+  useEffect(() => {
+    if (onUpdateReportStatus) {
+      onUpdateReportStatus(updateReportStatus);
+    }
+  }, [updateReportStatus]);
+
   useEffect(() => {
     fetchData();
-  }, [currentPage, itemsPerPage, refresh, apiQueryParams]);
+  }, [currentPage, itemsPerPage, refresh, apiQueryParams, monitoringStatus]);
 
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
@@ -139,6 +166,7 @@ const CustomTable = ({
     <div className="table-wrapper">
       <div className="table-container">
         <CSmartTable
+          key={key}
           items={processedData}  // Use processed data
           columns={updatedColumns}
           scopedColumns={scopedColumns}

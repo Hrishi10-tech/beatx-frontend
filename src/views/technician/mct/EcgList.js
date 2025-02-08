@@ -81,11 +81,9 @@ const EcgList = () => {
     try {
       // Prepare cache keys for the selected range
       const cacheKeys = EcgList.slice(startIndex, endIndex).map((ecg, offsetIndex) => `${ecg}`)
-      console.log('cacheKeys',cacheKeys)
 
       // Fetch cached values
       const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)))
-      console.log('cachedValues',cachedValues)
 
       // Check if all values are cached
       if (cachedValues.every((value) => value !== null)) {
@@ -140,10 +138,6 @@ const EcgList = () => {
       console.error('Error fetching ECG values:', error)
     }
   }
-
-  useEffect(() => {
-    console.log('currentpage', currentPage)
-  }, [currentPage])
 
   // Paginated data
   const paginatedEcgList = EcgList.slice(
@@ -216,16 +210,7 @@ const EcgList = () => {
 
                         {/* Show round button if ecgPath matches selectedFile */}
                         {selectedFile === ecgPath && (
-                          <div
-                            // style={{
-                            //   width: "12px",
-                            //   height: "12px",
-                            //   backgroundColor: "green",
-                            //   borderRadius: "50%",
-                            //   border: "2px solid white",
-                            //   marginRight: "10px",
-                            // }}
-                          >
+                          <div>
                             <CButton 
                               onClick={() => { setSelectedFile(null) }}
                             >

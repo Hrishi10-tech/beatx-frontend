@@ -20,14 +20,14 @@ import {
 import { getMCTPatientsByid } from '../../../service/technician'
 import { Divide } from 'lucide-react'
 
-const NotificationCriteria = ({ isVisible, onClose }) => {
+const NotificationCriteria = ({ isVisible, onClose, patientId }) => {
   const [data, setData] = useState([])
   const [rows, setRows] = useState([])
 
   // Fetch data from the API
   const getData = async () => {
     try {
-      const res = await getMCTPatientsByid(1)
+      const res = await getMCTPatientsByid(patientId)
 
       const notificationCriteria = res?.data?.properties?.notificationCriteria || {}
       setData(notificationCriteria)

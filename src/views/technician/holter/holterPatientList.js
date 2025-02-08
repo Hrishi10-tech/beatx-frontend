@@ -15,7 +15,7 @@ import {
   CBadge,
   CTooltip,
 } from '@coreui/react-pro'
-// import CustomTable from 'src/views/smart-table/CustomTable.js'
+
 import patientColumns from './_tableColumns'
 import { cilSearch, cilFilter } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
@@ -27,7 +27,7 @@ import {
 } from '../../../service/technician'
 import PatientFilterModal from '../../../components/models/technician/TechnicianPatientFilter'
 import useToast from 'src/utils/toast.js'
-import CustomTable from '../mct-smart-table/CustomTable'
+import CustomTable from '../../smart-table/CustomTable'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { calculateAge } from '../../../utils/Utility'
@@ -109,10 +109,8 @@ const Dashboard = () => {
       studyType: item.studyType,
       studyId: item.studyId,
       reportStatus: item.reportStatus,
-      startDate: item.startDate,
-      endDate: item.endDate,
-      mdnStartDate: item.mdnStartDate,
-      mdnEndDate: item.mdnEndDate,
+      startDate: item.startDate ? item.startDate.split("T")[0] : null,
+      endDate: item.endDate ? item.endDate.split("T")[0] : null,
     }
     return patientDatas
   }
@@ -156,7 +154,7 @@ const Dashboard = () => {
       if (response.ok) {
         console.log('File successfully uploaded to S3!')
         if (updateReportStatus && patientData) {
-          updateReportStatus(patientData.studyId, 'done')
+          updateReportStatus(patientData.studyId, true)
         }
         toast.success('Report uploaded successfully')
       } else {
@@ -282,8 +280,8 @@ const Dashboard = () => {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            backgroundColor: item.monitoringStatus === 'completed' ? '#ECFDF3' : '#F2F4F7',
-            color: item.monitoringStatus === 'completed' ? '#037847' : '#364254',
+            backgroundColor: item.monitoringStatus === false ? '#ECFDF3' : '#F2F4F7',
+            color: item.monitoringStatus === false ? '#037847' : '#364254',
             border: 'none',
           }}
         >
@@ -293,10 +291,10 @@ const Dashboard = () => {
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              backgroundColor: item.monitoringStatus === 'completed' ? '#14BA6D' : '#6C778B',
+              backgroundColor: item.monitoringStatus === false ? '#14BA6D' : '#6C778B',
             }}
           ></span>
-          {item.monitoringStatus === 'completed' ? 'Completed' : 'On-going'}
+          {item.monitoringStatus === false ? 'Completed' : 'On-going'}
         </CBadge>
       </td>
     ),
@@ -310,8 +308,8 @@ const Dashboard = () => {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            backgroundColor: item.reportStatus === 'done' ? '#ECFDF3' : '#fff0e6',
-            color: item.reportStatus === 'done' ? '#037847' : '#B91C1C',
+            backgroundColor: item.reportStatus === true ? '#ECFDF3' : '#fff0e6',
+            color: item.reportStatus === true ? '#037847' : '#B91C1C',
             border: 'none',
           }}
         >
@@ -321,13 +319,26 @@ const Dashboard = () => {
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              backgroundColor: item.reportStatus === 'done' ? '#14BA6D' : '#DC2626',
+              backgroundColor: item.reportStatus === true ? '#14BA6D' : '#DC2626',
             }}
           ></span>
-          {item.reportStatus === 'done' ? 'Done' : 'Pending'}
+          {item.reportStatus === true ? 'Done' : 'Pending'}
         </CBadge>
       </td>
     ),
+
+    startDate: (item) => (
+      <td>
+        {item.startDate.split("T")[0]}
+      </td>
+    ),
+
+    endDate: (item) => (
+      <td>
+        {item.endDate.split("T")[0]}
+      </td>
+    ),
+
     ecgData: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
         <button className="Btn" onClick={() => viewEcgData(item)} style={{ margin: '0 auto' }}>
@@ -367,19 +378,19 @@ const Dashboard = () => {
               padding: '6px 12px',
               display: 'inline-block',
               cursor: 'pointer',
-              backgroundColor: item.reportUpload === 'upload' ? '#E9EDFE' : '#EAECF0',
-              color: item.reportUpload === 'upload' ? '#000000' : '#007bff',
+              backgroundColor: '#E9EDFE',
+              color: '#000000',
             }}
             onClick={() => handleFileUpload(item)}
           >
-            {item.reportUpload === 'upload' ? 'Upload report' : 'Update report'}
+            {'Upload report'}
           </CBadge>
         </CTooltip>
         <input
           type="file"
           id="file-upload"
-          accept=".pdf"
           style={{ display: 'none' }}
+          accept=".pdf"
           onChange={(event) => handleFileSelect(event, item)}
         />
       </td>
