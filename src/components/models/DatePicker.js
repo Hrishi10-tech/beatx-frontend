@@ -24,7 +24,6 @@ const EcgDatePicker = ({ isVisible, onClose, filteredDate, setSelectedDate, pati
         const res = await getStudyId(patientId, currentDate.toISOString().split('T')[0])
         if (res.status === 200) {
             setPatientStudy(res.data);
-            console.log(res.data,"patient study")
           setHide(true)
         } else {
             setPatientStudy([])

@@ -19,7 +19,6 @@ import {
   CTableRow,
   CWidgetStatsA,
 } from '@coreui/react-pro'
-import { CChartBar, CChartLine } from '@coreui/react-chartjs'
 import { getStyle } from '@coreui/utils'
 import CIcon from '@coreui/icons-react'
 import Chart from 'react-apexcharts'
@@ -28,7 +27,7 @@ import {
   cilCalendar,
 } from '@coreui/icons'
 
-import { getAllUsersCount, getDeviceCount, getMonitoringCCount, getPracticeCount, getStudyCount, getUsers, getUsersCount } from '../../service/admin'
+import { getAllUsersCount, getDeviceCount, getMonitoringCCount, getPracticeCount, getStudyCount, } from '../../service/admin'
 import DateRangePicker from '../../components/DateRangePicker'
 
 
@@ -97,10 +96,7 @@ const Dashboard = () => {
           },
         },
       },
-      // colors: ["#FF4560", "#0084ff", "#30CACA", "#775DD0", "#FFC234"],
       colors: ["#FFB3BA", "#8EC6FF", "#A7E9AF", "#C6A3E8", "#FFD97D"],
-      // colors: ["#F1B9B9", "#8EC0D8", "#A3D9A5", "#ebd5be", "#F0C674"],
-      // colors: ["#4A90E2", "#5A9BFF", "#3D7EAA", "#6FA3EF", "#92C7FF"],
       labels: [],
       legend: {
         fontSize: "14px",
@@ -176,97 +172,20 @@ const Dashboard = () => {
     },
   });
 
-  // const [devicestate, setDeviceState] = useState({
-  //   series: [],
-  //   options: {
-  //     chart: {
-  //       height: 390,
-  //       type: "radialBar",
-  //       animations: {
-  //         enabled: true,
-  //         easing: "easeinout",
-  //         speed: 800,
-  //         animateGradually: {
-  //           enabled: true,
-  //           delay: 150
-  //         },
-  //         dynamicAnimation: {
-  //           enabled: true,
-  //           speed: 350
-  //         }
-  //       },
-  //     },
-  //     plotOptions: {
-  //       radialBar: {
-  //         offsetY: 0,
-  //         startAngle: 0,
-  //         endAngle: 270,
-  //         hollow: {
-  //           margin: 5,
-  //           size: "30%",
-  //           background: "transparent",
-  //           image: undefined,
-  //         },
-  //         dataLabels: {
-  //           name: {
-  //             show: false,
-  //           },
-  //           value: {
-  //             show: false,
-  //           },
-  //         },
-  //         barLabels: {
-  //           enabled: true,
-  //           useSeriesColors: true,
-  //           offsetX: -8,
-  //           fontSize: "16px",
-  //           formatter: function (seriesName, opts) {
-  //             return seriesName + ":  " + opts.w.globals.series[opts.seriesIndex];
-  //           },
-  //         },
-  //       },
-  //     },
-  //     colors: ["#FF4560", "#0084ff", "#30CACA"], // Adjust colors based on device types
-  //     labels: [],
-  //     legend: {
-  //       fontSize: "14px",
-  //       fontWeight: 500,
-  //     },
-  //     responsive: [
-  //       {
-  //         breakpoint: 480,
-  //         options: {
-  //           legend: {
-  //             show: false,
-  //           },
-  //         },
-  //       },
-  //     ],
-  //   },
-  // });
-
-  const getUserCount = async() => {
-    try {
-      const response = await getUsersCount();
-      setTotalUserCount(response.total)
-    } catch (error) {
-      console.log('error', error)
-    }
-  }
-
   const getAllUsers = async () => {
     try {
       const response = await getAllUsersCount();
       const filteredUsers = response.filter(user => user.name !== "super_admin");
+      const totalUserCount = filteredUsers.reduce((acc, user) => acc + parseInt(user.userCount, 10), 0);
+      setTotalUserCount(totalUserCount);
+  
       const formattedLabels = filteredUsers.map(user => 
         user.name
           .split('_') // Split words at underscores
           .map(word => word.charAt(0).toUpperCase() + word.slice(1)) // Capitalize first letter
           .join(' ') // Join back into a string
       );
-      // Extract data for chart
       const seriesData = filteredUsers.map(user => parseInt(user.userCount, 10));
-      // Update state with API data
       setUsersState(prevState => ({
         ...prevState,
         series: seriesData,
@@ -279,6 +198,7 @@ const Dashboard = () => {
       console.error("Error fetching user data:", error);
     }
   };
+  
 
   const getDevice = async() => {
     try {
@@ -387,7 +307,6 @@ const Dashboard = () => {
 
   useEffect(() => {
     setLoading(true);
-    getUserCount()
     getAllUsers()
     getDevice()
     getPracticeMonitor()

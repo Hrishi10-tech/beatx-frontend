@@ -54,11 +54,6 @@ updatedEndDate = updatedDateRange[1]
 }
 
 // Dashboard
-export const getUsersCount = async () => {
-  const response = await apiClient.get('/admin/user')
-  return response.data
-}
-
 export const getAllUsersCount = async () => {
   const response = await apiClient.get('/admin/usersCount')
   return response.data

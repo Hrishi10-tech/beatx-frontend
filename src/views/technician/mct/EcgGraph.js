@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import * as d3 from 'd3'
-import './EcgGraph.css'
 import { useLocation } from 'react-router-dom'
 import { FaCaretDown } from 'react-icons/fa'
 import { Tooltip } from 'react-tooltip'
@@ -653,7 +652,6 @@ function EcgGraph() {
           const rawData = res.data.toString()
           const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, 'null')
           const parseData = JSON.parse(sanitizedData)
-
           const data = parseData.beats.flatMap((beats) => {
             return beats.blips
               .filter((b) => {

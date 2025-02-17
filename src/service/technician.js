@@ -41,7 +41,6 @@ export const getMCTPatients = async ({
       searchQuery,
     },
   })
-  console.log('mct patient response', response)
   return {
     resData: response.data.patient,
     totalCount: response.data.total,
@@ -49,7 +48,7 @@ export const getMCTPatients = async ({
 }
 
 export const getMCTPatientsByid = async (patientId) => {
-  const response = await apiClient.get(`/technician/MCTpatientMDNotification/${patientId}`)
+  const response = await apiClient.get(`/technician/mctPatientMDNotification/${patientId}`)
   return response
 }
 
@@ -93,44 +92,14 @@ export const getHolterPatients = async ({
       searchQuery,
     },
   })
-  console.log('holter patient response', response.data.patient)
   return {
     resData: response.data.patient,
     totalCount: response.data.total,
   }
 }
 
-// export const getECGList = async({patientId, physicianId, filter, studyType}) => {
-//   const response = await apiClient.post(
-//     `/technician/ECGList/${patientId}/${physicianId}`,
-//     {
-//         // filter: "2024-10-10",
-//         filter: "2023-12-27",
-//         // filter: filter,
-//         studyType: studyType,
-//     }
-//   );
-//   return response
-// }
-
-// export const getECGFile = async({ecgPath, patientId, physicianId}) => {
-//   const response = await apiClient.post(
-//     `/technician/ECGFile/${patientId}/${physicianId}`,
-//     {
-//       fileName: ecgPath
-//     }
-//   );
-//   return response
-// }
-
-// for static data
 export const getECGList = async ({ patientId, physicianId, filter, studyType, studyId }) => {
-  // patientId =1
-  // physicianId = 7
   const response = await apiClient.post(`/technician/ECGList/${patientId}/${physicianId}`, {
-    // filter: '2024-12-23',
-    // studyType: studyType,
-    // studyId: 1,
     filter: filter,
     studyType: studyType,
     studyId: studyId,
@@ -139,9 +108,6 @@ export const getECGList = async ({ patientId, physicianId, filter, studyType, st
 }
 
 export const getECGFile = async ({ index, patientId, physicianId }) => {
-
-  // patientId = 1
-  // physicianId = 4
   const response = await apiClient.post(`/technician/ECGFile/${patientId}/${physicianId}`, {
     fileName: index,
   })
@@ -150,7 +116,7 @@ export const getECGFile = async ({ index, patientId, physicianId }) => {
 }
 
 export const postMDN = async ({ mdnData }) => {
-  const resonse = await apiClient.post('/technician/MDNotificationCritical', mdnData)
+  const resonse = await apiClient.post('/technician/mdNotificationCritical', mdnData)
   return resonse
 }
 
@@ -169,7 +135,7 @@ export const downloadEcgData = async ({ reportData }) => {
     console.error('No report data provided.')
     return
   }
-  const response = await apiClient.post(`/technician/MCT-Processed/ECGFile/${patientId}/${studyId}`)
+  const response = await apiClient.post(`/technician/mctProcessed/ECGFile/${patientId}/${studyId}`)
   return response
 }
 export const getStudyId = async (patientId, date) => {

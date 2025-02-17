@@ -24,47 +24,46 @@ const PatientFilterModal = ({
   onSave,
   pageView,
 }) => {
-  const headingStyle = {
-    marginBottom: '8px',
-    display: 'block',
-    // fontWeight: 'bold',
-    // fontSize: '14px',
-    fontWeight: 600,
-    color: '#98A0B4',
-  }
+  // const headingStyle = {
+  //   marginBottom: '8px',
+  //   display: 'block',
+  //   // fontWeight: 'bold',
+  //   // fontSize: '14px',
+  //   fontWeight: 600,
+  //   color: '#98A0B4',
+  // }
 
-  const toggleContainerStyle = {
-    display: 'flex',
-    borderRadius: '20px',
-    overflow: 'hidden',
-    // border: '1px solid #007bff',
-    border: '1px solid #F2F4F7',
-    width: '100%',
-    cursor: 'pointer',
-    backgroundColor: '#F2F4F7',
-  }
+  // const toggleContainerStyle = {
+  //   display: 'flex',
+  //   borderRadius: '20px',
+  //   overflow: 'hidden',
+  //   border: '1px solid #F2F4F7',
+  //   width: '100%',
+  //   cursor: 'pointer',
+  //   backgroundColor: '#F2F4F7',
+  // }
 
-  const optionStyle = {
-    flex: 1,
-    textAlign: 'center',
-    padding: '8px',
-    fontWeight: 'bold',
-    fontSize: '14px',
-  }
+  // const optionStyle = {
+  //   flex: 1,
+  //   textAlign: 'center',
+  //   padding: '8px',
+  //   fontWeight: 'bold',
+  //   fontSize: '14px',
+  // }
 
-  const selectedStyle = {
-    ...optionStyle,
-    backgroundColor: '#407BFF',
-    color: '#fff',
-    borderRadius: '20px',
-    transition: 'background-color 0.3s, color 0.3s',
-  }
+  // const selectedStyle = {
+  //   ...optionStyle,
+  //   backgroundColor: '#407BFF',
+  //   color: '#fff',
+  //   borderRadius: '20px',
+  //   transition: 'background-color 0.3s, color 0.3s',
+  // }
 
-  const unselectedStyle = {
-    ...optionStyle,
-    backgroundColor: '#F2F4F7',
-    color: '#6f737a',
-  }
+  // const unselectedStyle = {
+  //   ...optionStyle,
+  //   backgroundColor: '#F2F4F7',
+  //   color: '#6f737a',
+  // }
 
   const [practices, setPractices] = useState([])
   const [deviceTypes, setDeviceTypes] = useState([])
@@ -261,58 +260,59 @@ const PatientFilterModal = ({
       </CRow>
 
       {pageView === 'HOLTER' && (
-        <CRow className="mb-3">
-          <CCol>
-            <span style={headingStyle}>Monitoring Status</span>
-            <div style={toggleContainerStyle}>
-              <div
-                style={monitoringStatus === 'ongoing' ? selectedStyle : unselectedStyle}
-                onClick={() => {
-                  setMonitoringStatus('ongoing')
-                  updateFilters({ monitoringStatus: 'ongoing' })
-                }}
-              >
-                On-going
-              </div>
-              <div
-                style={monitoringStatus === 'completed' ? selectedStyle : unselectedStyle}
-                onClick={() => {
-                  setMonitoringStatus('completed')
-                  updateFilters({ monitoringStatus: 'completed' })
-                }}
-              >
-                Completed
-              </div>
-            </div>
-          </CCol>
-        </CRow>
-      )}
-
       <CRow className="mb-3">
         <CCol>
-          <span style={headingStyle}>Report Status</span>
-          <div style={toggleContainerStyle}>
+          <span className="heading">Monitoring Status</span>
+          <div className="toggle-container">
             <div
-              style={reportStatus === 'active' ? selectedStyle : unselectedStyle}
+              className={`toggle-option ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
               onClick={() => {
-                setReportStatus('active')
-                updateFilters({ reportStatus: 'active' })
+                setMonitoringStatus('ongoing');
+                updateFilters({ monitoringStatus: 'ongoing' });
               }}
             >
-              Active
+              On-going
             </div>
             <div
-              style={reportStatus === 'inactive' ? selectedStyle : unselectedStyle}
+              className={`toggle-option ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
               onClick={() => {
-                setReportStatus('inactive')
-                updateFilters({ reportStatus: 'inactive' })
+                setMonitoringStatus('completed');
+                updateFilters({ monitoringStatus: 'completed' });
               }}
             >
-              In-Active
+              Completed
             </div>
           </div>
         </CCol>
       </CRow>
+    )}
+
+    <CRow className="mb-3">
+      <CCol>
+        <span className="heading">Report Status</span>
+        <div className="toggle-container">
+          <div
+            className={`toggle-option ${reportStatus === 'active' ? 'selected' : 'unselected'}`}
+            onClick={() => {
+              setReportStatus('active');
+              updateFilters({ reportStatus: 'active' });
+            }}
+          >
+            Active
+          </div>
+          <div
+            className={`toggle-option ${reportStatus === 'inactive' ? 'selected' : 'unselected'}`}
+            onClick={() => {
+              setReportStatus('inactive');
+              updateFilters({ reportStatus: 'inactive' });
+            }}
+          >
+            In-Active
+          </div>
+        </div>
+      </CCol>
+    </CRow>
+
     </CModalBody>
         <CModalFooter className="d-flex justify-content-center" style={{ gap: '16px', padding: 8 }}>
           <CButton

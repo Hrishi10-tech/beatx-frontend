@@ -82,45 +82,6 @@ const NotificationCriteria = ({ isVisible, onClose, patientId }) => {
     setToggleState(state)
   }
 
-  const toggleContainerStyle = {
-    display: 'flex',
-    borderRadius: '20px',
-    overflow: 'hidden',
-    border: '1px solid #F2F4F7',
-    width: '350px',
-    minWidth: '250px',
-    cursor: 'pointer',
-    backgroundColor: '#F2F4F7',
-    justifyContent: 'space-between',
-    height: '38px',
-  }
-
-  const optionStyle = {
-    flex: 1,
-    textAlign: 'center',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '0 12px',
-    fontWeight: 'bold',
-    fontSize: '14px',
-  }
-
-  const selectedStyle = {
-    ...optionStyle,
-    backgroundColor: '#3399FF',
-    color: '#fff',
-    borderRadius: '20px',
-    transition: 'background-color 0.3s, color 0.3s',
-  }
-
-  const unselectedStyle = {
-    ...optionStyle,
-    backgroundColor: '#F2F4F7',
-    // color: '#98A0B4',
-    color: '#3399FF',
-  }
-
   return (
     <CModal visible={isVisible} onClose={onClose} size="xl">
       <CModalHeader>
@@ -128,16 +89,16 @@ const NotificationCriteria = ({ isVisible, onClose, patientId }) => {
       </CModalHeader>
       <CModalBody>
         {/* Toggle Switch */}
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
-          <div style={toggleContainerStyle}>
+        <div className="toggle-wrapper">
+          <div className="toggle-container-nc">
             <div
-              style={toggleState === 'EmergentNotification' ? selectedStyle : unselectedStyle}
+              className={`toggle-option-nc ${toggleState === 'EmergentNotification' ? 'selected' : 'unselected'}`}
               onClick={() => setToggleState('EmergentNotification')}
             >
               Emergent Notification
             </div>
             <div
-              style={toggleState === 'NotificationCriteria' ? selectedStyle : unselectedStyle}
+              className={`toggle-option-nc ${toggleState === 'NotificationCriteria' ? 'selected' : 'unselected'}`}
               onClick={() => setToggleState('NotificationCriteria')}
             >
               Notification Criteria

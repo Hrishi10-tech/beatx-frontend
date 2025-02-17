@@ -106,7 +106,6 @@ const Dashboard = () => {
   const [updateReportStatus, setUpdateReportStatus] = useState(null)
 
   const processPatientData = async (item) => {
-    console.log('item', item)
     const patientAge = await calculateAge(item.age)
     const technicianId = localStorage.getItem('id')
     const patientDatas = {
@@ -302,35 +301,19 @@ const Dashboard = () => {
         </CBadge>
       </td>
     ),
-    
+
     reportStatus: (item) => (
-      <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
+      <td className="report-status-cell">
         <CBadge
           shape="rounded-pill"
-          style={{
-            fontSize: '.80em',
-            padding: '6px 12px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            backgroundColor: item.reportStatus === true ? '#ECFDF3' : '#fff0e6',
-            color: item.reportStatus === true ? '#037847' : '#B91C1C',
-            border: 'none',
-          }}
+          className={`report-badge ${item.reportStatus ? 'done' : 'pending'}`}
         >
-          <span
-            style={{
-              display: 'inline-block',
-              width: '8px',
-              height: '8px',
-              borderRadius: '50%',
-              backgroundColor: item.reportStatus === true ? '#14BA6D' : '#DC2626',
-            }}
-          ></span>
-          {item.reportStatus === true ? 'Done' : 'Pending'}
+          <span className={`status-dot ${item.reportStatus ? 'done' : 'pending'}`}></span>
+          {item.reportStatus ? 'Done' : 'Pending'}
         </CBadge>
       </td>
     ),
+    
 
     startDate: (item) => (
       <td>
