@@ -14,8 +14,12 @@ export const getBadgeBackground = (status, type) => {
     } else if (type === "study") {
       switch (status) {
         case "active":
-          return "#ECFDF3"; 
+          return "#ADD8E6"
         case "inactive":
+          return "#FF7043"
+        case "completed":
+          return "#ECFDF3"; 
+        case "terminated":
           return "#FFF0E6";
         default:
           return "#E5E7EB"; 
@@ -38,8 +42,12 @@ export const getBadgeBackground = (status, type) => {
     } else if (type === "study") {
       switch (status) {
         case "active":
-          return "#037847"; 
+          return  " #00008B"
         case "inactive":
+          return  "#D84315"
+        case "completed":
+          return "#037847";  
+        case "terminated":
           return "#B91C1C"; 
         default:
           return "#6B7280";
@@ -62,8 +70,12 @@ export const getBadgeBackground = (status, type) => {
     } else if (type === "study") {
       switch (status) {
         case "active":
-          return "#14BA6D"; 
+          return "#4682B4"
         case "inactive":
+          return "#FF5722"
+        case "completed":
+          return "#14BA6D";   
+        case "terminated":
           return "#DC2626"; 
         default:
           return "#9CA3AF";

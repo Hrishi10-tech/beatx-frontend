@@ -68,7 +68,7 @@ const { showToast, renderToasts } = useToast();
 const validateFields = () => {
             const requiredFields = [
               { field: 'deviceTypeId', displayName: 'Device' },
-              { field: 'deviceSerialNo', displayName: 'Device Serial No' }
+              // { field: 'deviceSerialNo', displayName: 'Device Serial No' }
             ]
     
             for (const { field, displayName } of requiredFields) {
@@ -117,9 +117,9 @@ const validateFields = () => {
 
     const payload = {
       deviceTypeId: formData.deviceTypeId,
-      name: formData.deviceSerialNo,
-      qrCode: formData.deviceSerialNo,
-      serialNumber: formData.deviceSerialNo,
+      // name: formData.deviceSerialNo,
+      // qrCode: formData.deviceSerialNo,
+      // serialNumber: formData.deviceSerialNo,
       macId,
       modelNumber: formData.modelNo,
       serviceDueDt: serviceDueDate?.toISOString().split('T')[0],
@@ -203,7 +203,7 @@ const validateFields = () => {
           </CRow>
 
           {/* device serial number */}
-          <CRow className="mb-3">
+          {/* <CRow className="mb-3">
             <CCol sm={5}>
               <CFormLabel className="text-bold ">
                 Device Serial No <span className="text-danger">*</span>{' '}
@@ -221,7 +221,7 @@ const validateFields = () => {
                 title="Device Serial No should be 7 characters long and only contain uppercase letters and numbers"
               />
             </CCol>
-          </CRow>
+          </CRow> */}
 
           <CRow className="mb-3">
             <CCol sm={5}>
