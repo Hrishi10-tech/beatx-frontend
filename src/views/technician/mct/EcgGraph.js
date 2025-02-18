@@ -210,13 +210,14 @@ function EcgGraph() {
 
   const decodeData = async () => {
     // Combine and process all ecgValues
+    console.log('ecgdata', ecgData)
     const combinedProcessedArray = ecgData?.flatMap((values) =>
       values
         .split(/[\s,]+/)
         .filter((val) => val.trim() !== '')
         .map(Number),
     )
-    // console.log('ecgdata checking', combinedProcessedArray)
+    console.log('combinedProcessedArray', combinedProcessedArray)
     const fileChunkSize = 15000
     const chunkTimes = []
     let chunkStartIndex = 0
@@ -1606,6 +1607,7 @@ function EcgGraph() {
 
     // Draw the lines for each chunk
     chunkValues.forEach((chunk, i) => {
+      console.log('chunks', chunk)
       if (chunk && chunk.length > 0) {
         const startTime = chunk[0][0]
         const chunkEndTime = chunk[chunk.length - 1][0]
@@ -2019,15 +2021,8 @@ function EcgGraph() {
           <div className="clinic-details">
             <div className="cl-left mt-2">
               <div className="info-detail">
-              <span className="c-name">Study Id : </span>
-                <span
-                  className="c-text pntxt"
-                  style={{
-                    backgroundColor: 'white',
-                    color: '#3399FF',
-                    padding: '4px 8px',
-                  }}
-                >
+                <span className="c-name">Study Id : </span>
+                <span className="c-text pntxt study-badge">
                   {patientData?.studyId}
                 </span>
               </div>
@@ -2036,27 +2031,13 @@ function EcgGraph() {
             <div className="cl-right mt-2">
               <div className="info-detail">
                 <span className="c-name">Clinic Name : </span>
-                <span
-                  className="c-text pntxt"
-                  style={{
-                    backgroundColor: 'white',
-                    color: '#3399FF',
-                    padding: '4px 8px',
-                  }}
-                >
+                <span className="c-text pntxt study-badge">
                   {patientData?.practiceLocation}
                 </span>
               </div>
               <div className="info-detail">
                 <span className="c-name">Physician Name : </span>
-                <span
-                  className="c-text"
-                  style={{
-                    backgroundColor: 'white',
-                    color: '#3399FF',
-                    padding: '4px 8px',
-                  }}
-                >
+                <span className="c-text pntxt study-badge">
                   {patientData?.physicianName}
                 </span>
               </div>

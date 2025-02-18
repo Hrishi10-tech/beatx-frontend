@@ -24,53 +24,13 @@ const PatientFilterModal = ({
   onSave,
   pageView,
 }) => {
-  // const headingStyle = {
-  //   marginBottom: '8px',
-  //   display: 'block',
-  //   // fontWeight: 'bold',
-  //   // fontSize: '14px',
-  //   fontWeight: 600,
-  //   color: '#98A0B4',
-  // }
-
-  // const toggleContainerStyle = {
-  //   display: 'flex',
-  //   borderRadius: '20px',
-  //   overflow: 'hidden',
-  //   border: '1px solid #F2F4F7',
-  //   width: '100%',
-  //   cursor: 'pointer',
-  //   backgroundColor: '#F2F4F7',
-  // }
-
-  // const optionStyle = {
-  //   flex: 1,
-  //   textAlign: 'center',
-  //   padding: '8px',
-  //   fontWeight: 'bold',
-  //   fontSize: '14px',
-  // }
-
-  // const selectedStyle = {
-  //   ...optionStyle,
-  //   backgroundColor: '#407BFF',
-  //   color: '#fff',
-  //   borderRadius: '20px',
-  //   transition: 'background-color 0.3s, color 0.3s',
-  // }
-
-  // const unselectedStyle = {
-  //   ...optionStyle,
-  //   backgroundColor: '#F2F4F7',
-  //   color: '#6f737a',
-  // }
 
   const [practices, setPractices] = useState([])
   const [deviceTypes, setDeviceTypes] = useState([])
   const [monitoringStatus, setMonitoringStatus] = useState(
-    pageView === 'MCT' ? '' : pageView === 'HOLTER' ? 'ongoing' : 'ongoing',
+    pageView === 'MCT' ? '' : pageView === 'HOLTER' ? '' : '',
   )
-  const [reportStatus, setReportStatus] = useState('active')
+  const [reportStatus, setReportStatus] = useState()
   const [selectedDevice, setSelectedDevice] = useState(filters.deviceType || '')
   const [selectedPractice, setSelectedPractice] = useState(filters.practice || '')
 
@@ -117,8 +77,8 @@ const PatientFilterModal = ({
   }
 
   const handleReset = () => {
-    setMonitoringStatus('ongoing')
-    setReportStatus('active')
+    setMonitoringStatus()
+    setReportStatus()
     setSelectedDevice('')
     setSelectedPractice('')
     onFilterChange({})

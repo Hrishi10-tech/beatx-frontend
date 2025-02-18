@@ -436,6 +436,7 @@ input::placeholder {
     align-items: center;
     justify-content: center;
     border-radius: 3px;
+    cursor: pointer;
   }
   
   .left_controls_tools a img {
@@ -497,6 +498,7 @@ input::placeholder {
     font-size: 14px;
     font-weight: 600;
     gap: 6px;
+    cursor: pointer;
   }
   
   .new-tooltip {
@@ -540,8 +542,6 @@ input::placeholder {
       align-items: center;
       /* justify-content: flex-end; */
       justify-content: space-between;
-      /* background: linear-gradient(180deg, #ebf7ff 25%, #d3eeff 100%); */
-      /* background: linear-gradient(180deg, #ebf7ff 25%, #d7f0ff 100%); */
       background: linear-gradient(180deg, #E6E6E6 25%, #E6E6E6 100%);
       padding: 0 10px 10px;
       height: 40px;
@@ -554,7 +554,17 @@ input::placeholder {
       width: -webkit-fill-available;
       z-index: 1;
     }
-  
+
+    .study-badge {
+      background-color: white;
+      color: #3399FF;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: inline-block; 
+      font-weight: 600; 
+      border: 1px solid #3399FF; 
+    }
+    
     .cl-left {
       display: flex;
       align-items: center;
@@ -640,7 +650,7 @@ input::placeholder {
 
     &.unselected {
       background-color: #F2F4F7;
-      color: #6f737a;
+      color: #4d4e50;
     }
   }
 

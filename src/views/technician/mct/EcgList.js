@@ -37,7 +37,7 @@ const EcgList = () => {
   const [currentPage, setCurrentPage] = useState(() => {
     return parseInt(localStorage.getItem("currentPage")) || 1;
   });
-  const itemsPerPage = 10; 
+  const itemsPerPage = 30; 
   const totalItems = EcgList.length;
   const totalPages = Math.ceil(EcgList.length / itemsPerPage);
   const { selectedFile, setSelectedFile } = useSelectedFile();
