@@ -118,7 +118,7 @@
           const subColumns = [
             { key: 'iBeat Lite', label: 'iBeat Lite' },
             { key: 'iBeat Pro', label: 'iBeat Pro' },
-            { key: 'iBeat Plus', label: 'iBeat Plus' },
+            { key: 'iBeat Ultra', label: 'iBeat Ultra' },
           ];
         
           return (
