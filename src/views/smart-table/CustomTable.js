@@ -1,15 +1,12 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback,useEffect } from 'react';
 import { CSmartTable, CPagination, CPaginationItem, CRow, CCol } from '@coreui/react-pro';
-import { motion } from 'framer-motion';
-import { searchFilter } from '../../utils/tableFilter';
+import { useDebounce } from '../../utils/debounce';
 
 const CustomTable = ({
   apiFunction,
   apiQueryParams = {},
   apiBodyParams = {},
   columns,
-  searchQuery,
-  keys,
   pagination = { currentPage: 1, itemsPerPage: 10 },
   refresh,
   scopedColumns = {},
@@ -19,30 +16,57 @@ const CustomTable = ({
   const [totalItems, setTotalItems] = useState(0);
   const [currentPage, setCurrentPage] = useState(pagination.currentPage);
   const [itemsPerPage] = useState(pagination.itemsPerPage);
+  const [prevParams, setPrevParams] = useState({});
 
   // Function to handle missing values for cells
   const getCellValue = (item, key) => {
     return item[key] === null || item[key] === undefined || item[key] === '' ? '-' : item[key];
   };
 
-  const fetchData = async () => {
+   // Function to fetch data
+   const fetchData = useCallback(async (page) => {
     try {
       const response = await apiFunction({
         ...apiQueryParams,
-        currentPage,
+        currentPage: page,
         itemsPerPage,
         ...apiBodyParams,
       });
+
       setData(response.resData);
       setTotalItems(response.totalCount);
     } catch (error) {
       console.error('Failed to fetch data', error);
     }
+  }, [apiFunction, apiQueryParams, apiBodyParams, itemsPerPage]);
+
+  // Function to check if parameters (excluding page & limit) have changed
+  const hasSignificantParamChange = (prev, current) => {
+    const prevFiltered = { ...prev };
+    const currentFiltered = { ...current };
+
+    // Remove `currentPage` and `itemsPerPage`
+    delete prevFiltered.currentPage;
+    delete prevFiltered.itemsPerPage;
+    delete currentFiltered.currentPage;
+    delete currentFiltered.itemsPerPage;
+
+    return JSON.stringify(prevFiltered) !== JSON.stringify(currentFiltered);
   };
 
+  // Effect to reset `currentPage` only if significant params change
   useEffect(() => {
-    fetchData();
-  }, [currentPage, itemsPerPage, refresh, apiQueryParams]);
+    if (hasSignificantParamChange(prevParams, { ...apiQueryParams, ...apiBodyParams })) {
+      setCurrentPage(1);
+    }
+    setPrevParams({ ...apiQueryParams, ...apiBodyParams });
+  }, [apiQueryParams, apiBodyParams]);
+
+  // Effect to fetch data when `currentPage` or `refresh` changes
+  useEffect(() => {
+    fetchData(currentPage);
+  }, [currentPage, refresh]);
+
 
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
