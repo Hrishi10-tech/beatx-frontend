@@ -1,15 +1,12 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { CSmartTable, CPagination, CPaginationItem, CRow, CCol } from '@coreui/react-pro';
-import { motion } from 'framer-motion';
-import { searchFilter } from '../../utils/tableFilter';
+import { useDebounce } from '../../utils/debounce';
 
 const CustomTable = ({
   apiFunction,
   apiQueryParams = {},
   apiBodyParams = {},
   columns,
-  searchQuery,
-  keys,
   pagination = { currentPage: 1, itemsPerPage: 10 },
   refresh,
   scopedColumns = {},
@@ -25,24 +22,41 @@ const CustomTable = ({
     return item[key] === null || item[key] === undefined || item[key] === '' ? '-' : item[key];
   };
 
-  const fetchData = async () => {
+  // Debounce to avoid unnecessary re-renders
+  const debouncedQueryParams = useDebounce(apiQueryParams, 300);
+  const debouncedBodyParams = useDebounce(apiBodyParams, 300);
+
+  const fetchData = useCallback(async (page = currentPage) => {
     try {
+      // Avoid unnecessary state updates causing flickering
+      if (
+        JSON.stringify(debouncedQueryParams) !== JSON.stringify(apiQueryParams) || 
+        JSON.stringify(debouncedBodyParams) !== JSON.stringify(apiBodyParams)
+      ) {
+        if (currentPage !== 1) {
+          setCurrentPage(1);
+          return; // Reset page only when query params change
+        }
+      }
+
       const response = await apiFunction({
-        ...apiQueryParams,
-        currentPage,
+        ...debouncedQueryParams,
+        currentPage: page,
         itemsPerPage,
-        ...apiBodyParams,
+        ...debouncedBodyParams,
       });
+
       setData(response.resData);
       setTotalItems(response.totalCount);
     } catch (error) {
       console.error('Failed to fetch data', error);
     }
-  };
+  }, [apiFunction, debouncedQueryParams, debouncedBodyParams, currentPage, itemsPerPage]);
 
-  useEffect(() => {
-    fetchData();
-  }, [currentPage, itemsPerPage, refresh, apiQueryParams]);
+  useMemo(() => {
+    fetchData(currentPage);
+  }, [currentPage, itemsPerPage, refresh, debouncedQueryParams, debouncedBodyParams]);
+
 
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
