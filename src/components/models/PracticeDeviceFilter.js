@@ -14,11 +14,18 @@ import {
 } from '@coreui/react-pro';
 import DateRangePicker from '../DateRangePicker';
 import { getDeviceType } from 'src/service/device'
+import Select from 'react-select';
 const PracticeDeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange,onSave }) => {
   const [deviceType,setDeviceType]=useState([])
-  const [studyStatus, setStudyStatus] = useState('');
+  // const [studyStatus, setStudyStatus] = useState('');
   const [deviceStatus, setDeviceStatus] = useState('');
 
+  const studyStatusOptions = [
+    { value: 'active', label: 'Active' },
+    { value: 'inactive', label: 'Inactive' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'terminated', label: 'Terminated' },
+  ]
 
 const fetchDeviceType = async () => {
     const res = await getDeviceType()
@@ -37,11 +44,11 @@ useEffect(() => {
     }
   }, [deviceStatus])
 
-  useEffect(() => {
-    if (studyStatus) {
-      onFilterChange({ ...filters, studyStatus })
-    }
-  }, [studyStatus])
+  // useEffect(() => {
+  //   if (studyStatus) {
+  //     onFilterChange({ ...filters, studyStatus })
+  //   }
+  // }, [studyStatus])
 
   const handleChange = (filterKey, value) => {
     onFilterChange({ ...filters, [filterKey]: value });
@@ -67,7 +74,7 @@ useEffect(() => {
             <span
              onClick={() => {
               setDeviceStatus("");  // Reset Device Status
-              setStudyStatus("");   // Reset Study Status
+              // setStudyStatus("");   // Reset Study Status
               onFilterChange({
                 deviceType:'',
                 manufactureDateRange:null,
@@ -184,7 +191,8 @@ useEffect(() => {
         </CCol>
         <CCol>
             <span className="font-weight-bold">Study Status</span>
-              <div className="study-status-toggle">
+            <br></br>
+              {/* <div className="study-status-toggle">
               <button
                 className={`toggle-btn ${studyStatus === 'active' ? 'active' : ''}`}
                 onClick={() => setStudyStatus('active')}
@@ -197,7 +205,22 @@ useEffect(() => {
               >
                 In-Active
               </button>
-            </div>
+            </div> */}
+            <Select
+            className="mt-2" 
+           options={studyStatusOptions}
+           value={studyStatusOptions.find(option => option.value === filters.studyStatus) || null}
+           onChange={(selected) => handleChange('studyStatus', selected.value)}
+           placeholder="Select Status"
+           isSearchable
+           styles={{
+             menu: (provided) => ({
+               ...provided,
+               maxHeight: 150,
+               overflow: 'auto',
+             }),
+           }}
+         />
         </CCol>
         </CRow>
 
