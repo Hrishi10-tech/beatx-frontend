@@ -109,46 +109,48 @@ const Dashboard = () => {
 
   const scopedColumns = {
     monitoringCenterName: (item) => (
-      <td className="fs-6">
-        {item.monitoringCenterName && item.monitoringCenterName.trim() !== '-'
-          ? _.startCase(item.monitoringCenterName.toLowerCase())
-          : '-'}
-      </td>
-    ),
-    monitoringCenterLocationName: (item) => (
-      <td className="fs-6">
-        {item.monitoringCenterLocationName && item.monitoringCenterLocationName.trim() !== '-'
-          ? _.startCase(item.monitoringCenterLocationName.toLowerCase())
-          : '-'}
-      </td>
-    ),
-    primaryContactName: (item) => (
-      <td className="fs-6">
-        {item.primaryContactName && item.primaryContactName.trim() !== '-'
-          ? _.startCase(item.primaryContactName.toLowerCase())
-          : '-'}
-      </td>
-    ),
-    deviceCounts: (item) => {
-      const { deviceCounts } = item // Object containing counts for devices
-      const subColumns = [
-        { key: 'iBeat Lite', label: 'iBeat Lite' },
-        { key: 'iBeat Pro', label: 'iBeat Pro' },
-        { key: 'iBeat Plus', label: 'iBeat Plus' },
-      ]
-
-      return (
-        <td style={{ textAlign: 'center' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-around' }}>
-            {subColumns.map((col) => (
-              <span key={col.key}>{deviceCounts?.[col.key] || 0}</span>
-            ))}
-          </div>
-        </td>
-      )
-    },
-    action: (item) => {
-      return (
+          <td className="fs-6">
+                  {item.monitoringCenterName && item.monitoringCenterName.trim() !== '-' 
+                    ? _.startCase(item.monitoringCenterName.toLowerCase()) 
+                    : '-'}
+                </td>
+      ),
+      monitoringCenterLocationName: (item) => (
+            <td className="fs-6">
+                    {item.monitoringCenterLocationName && item.monitoringCenterLocationName.trim() !== '-' 
+                      ? _.startCase(item.monitoringCenterLocationName.toLowerCase()) 
+                      : '-'}
+                  </td>
+          ),
+          primaryContactName: (item) => (
+                <td className="fs-6">
+                        {item.primaryContactName && item.primaryContactName.trim() !== '-' 
+                          ? _.startCase(item.primaryContactName.toLowerCase()) 
+                          : '-'}
+                      </td>
+            ),
+      deviceCounts: (item) => {
+          const { deviceCounts } = item; // Object containing counts for devices
+          const subColumns = [
+            { key: 'iBeat Lite', label: 'iBeat Lite' },
+            { key: 'iBeat Pro', label: 'iBeat Pro' },
+            { key: 'iBeat Ultra', label: 'iBeat Ultra' },
+          ];
+        
+          return (
+            <td style={{ textAlign: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-around' }}>
+                {subColumns.map((col) => (
+                  <span key={col.key}>
+                    {deviceCounts?.[col.key] || 0}
+                  </span>
+                ))}
+              </div>
+            </td>
+          );
+        },
+  action: (item) => {
+    return (
         <td>
           <CIcon
             icon={cilPencil}

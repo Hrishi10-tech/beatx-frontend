@@ -44,7 +44,7 @@ export const getBadgeBackground = (status, type) => {
         case "active":
           return  " #00008B"
         case "inactive":
-          return  "#D84315"
+          return  "#080A0C"
         case "completed":
           return "#037847";  
         case "terminated":
