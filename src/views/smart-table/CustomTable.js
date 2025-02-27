@@ -24,7 +24,7 @@ const CustomTable = ({
   };
 
    // Function to fetch data
-   const fetchData = useCallback(async (page) => {
+   const fetchData = async (page) => {
     try {
       const response = await apiFunction({
         ...apiQueryParams,
@@ -38,7 +38,7 @@ const CustomTable = ({
     } catch (error) {
       console.error('Failed to fetch data', error);
     }
-  }, [apiFunction, apiQueryParams, apiBodyParams, itemsPerPage]);
+  }
 
   // Function to check if parameters (excluding page & limit) have changed
   const hasSignificantParamChange = (prev, current) => {
@@ -60,12 +60,12 @@ const CustomTable = ({
       setCurrentPage(1);
     }
     setPrevParams({ ...apiQueryParams, ...apiBodyParams });
-  }, [apiQueryParams, apiBodyParams]);
+  }, [apiQueryParams, apiBodyParams,refresh]);
 
   // Effect to fetch data when `currentPage` or `refresh` changes
   useEffect(() => {
     fetchData(currentPage);
-  }, [currentPage, refresh]);
+  }, [currentPage, refresh,apiQueryParams]);
 
 
   const totalPages = Math.ceil(totalItems / itemsPerPage);
