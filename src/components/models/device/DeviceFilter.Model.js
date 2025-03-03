@@ -12,14 +12,20 @@ import {
   CCol,
   CFormLabel,
 } from '@coreui/react-pro'
+import Select from 'react-select';
 import { getDeviceType } from 'src/service/device'
 import DateRangePicker from '../../DateRangePicker'
 const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }) => {
-
   const [deviceType,setDeviceType]=useState([])
- 
-  const [studyStatus, setStudyStatus] = useState('');
+  // const [studyStatus, setStudyStatus] = useState([]);
   const [deviceStatus, setDeviceStatus] = useState('');
+
+  const studyStatusOptions = [
+    { value: 'active', label: 'Active' },
+    { value: 'inactive', label: 'Inactive' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'terminated', label: 'Terminated' },
+  ]
  
   const handleChange = (filterKey, value) => {
     onFilterChange({ ...filters, [filterKey]: value })
@@ -47,11 +53,11 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
     }
   }, [deviceStatus])
 
-  useEffect(() => {
-    if (studyStatus) {
-      onFilterChange({ ...filters, studyStatus })
-    }
-  }, [studyStatus])
+  // useEffect(() => {
+  //   if (studyStatus) {
+  //     onFilterChange({ ...filters, studyStatus:studyStatus.value })
+  //   }
+  // }, [studyStatus])
 
   return (
     <CModal visible={isVisible} onClose={onClose} alignment="end" size="md">
@@ -65,7 +71,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
             <span
                 onClick={() => {
                   setDeviceStatus("");  // Reset Device Status
-                  setStudyStatus("");   // Reset Study Status
+                  // setStudyStatus("");   // Reset Study Status
                   onFilterChange({});   // Clear all filters
                 }}
               style={{ cursor: 'pointer', color: '#407bff' }}
@@ -205,7 +211,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               onChange={() => handleCheckboxChange('studyStatusChecked')}
               style={{ borderColor: 'black' }}
             />
-            {filters.studyStatusChecked && (
+            {/* {filters.studyStatusChecked && (
               <div className="study-status-toggle">
               <button
                 className={`toggle-btn ${studyStatus === 'active' ? 'active' : ''}`}
@@ -220,7 +226,23 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
                 In-Active
               </button>
             </div>
-            )}
+            )} */}
+            {filters.studyStatusChecked && (
+           <Select
+           options={studyStatusOptions}
+           value={studyStatusOptions.find(option => option.value === filters.studyStatus) || null}
+           onChange={(selected) => handleChange('studyStatus', selected.value)}
+           placeholder="Select Status"
+           isSearchable
+           styles={{
+             menu: (provided) => ({
+               ...provided,
+               maxHeight: 150,
+               overflow: 'auto',
+             }),
+           }}
+         />
+          )}
         </CCol>
       </CModalFooter>
       <CModalFooter className="d-flex justify-content-between">
