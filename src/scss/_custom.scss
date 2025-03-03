@@ -54,6 +54,10 @@
   .pagination-buttons {
     text-align: right; /* Align Previous/Next buttons to the right */
   }
+
+  .c-pagination-item {
+    cursor: pointer;
+  }
   
   .CPagination {
     display: flex;
@@ -374,6 +378,51 @@ input::placeholder {
     z-index: 2; /* Higher than .sticky-cell */
   }
 
+  .green-circle {
+    width: 12px;
+    height: 12px;
+    background-color: white;
+    border-radius: 50%;
+    border: 4px solid green;
+    display: inline-block;
+  }  
+
+  .green-circle:hover{
+    border: 4px solid rgb(202, 33, 33);
+    // border: 4px solid rgb(14, 77, 212);
+  }
+
+  /* ecg loading dashboard*/ 
+  .loading svg polyline {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .loading svg polyline#back {
+    fill: none;
+    stroke: #073c6d33;
+  }
+
+  .loading svg polyline#front {
+    fill: none;
+    // stroke: #ff4d4f;
+    stroke: #1361d6;
+    stroke-dasharray: 48, 144;
+    stroke-dashoffset: 192;
+    animation: dash_682 1.4s linear infinite;
+  }
+
+  @keyframes dash_682 {
+    72.5% {
+      opacity: 0;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
 
   //  ecg graph style
   .ecg--main {
@@ -508,7 +557,7 @@ input::placeholder {
   .controls--pt2__ddl__drop {
     position: absolute;
     background: #fff;
-    min-width: 170px;
+    min-width: 160px;
     left: 0px;
     top: 33px;
     box-shadow: 0 0 3px 0px #c9cfda;
@@ -555,14 +604,18 @@ input::placeholder {
       z-index: 1;
     }
 
+    .study-label {
+      font-weight: 500;
+    }
+
     .study-badge {
       background-color: white;
       color: #3399FF;
-      padding: 4px 8px;
+      padding: 2px 8px;
       border-radius: 4px;
       display: inline-block; 
       font-weight: 600; 
-      border: 1px solid #3399FF; 
+      // border: 1px solid #779cc2; 
     }
     
     .cl-left {

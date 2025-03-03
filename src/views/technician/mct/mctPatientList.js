@@ -28,42 +28,40 @@ import PatientFilterModal from '../../../components/models/technician/Technician
 import useToast from 'src/utils/toast.js'
 import CustomTable from '../../smart-table/CustomTable'
 import { useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
 import { calculateAge } from '../../../utils/Utility'
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [refresh, setRefresh] = useState(Date.now());
   const [monitoringStatus, setMonitoringStatus] = useState('completed')
   const [pageView, setPageView] = useState('MCT')
   const [isFilterActive, setIsFilterActive] = useState(false)
-  const { renderToasts } = useToast()
-
-  const [filters, setFilters] = useState({})
+  const { showToast, renderToasts } = useToast();
+  
+  const [filters, setFilters] = useState({ monitoringStatus: 'completed' });
   const [tempFilters, setTempFilters] = useState({})
-  const debounceTimeout = useRef(null)
+
 
   const handleSearch = (e) => {
     const value = e.target.value
     setSearchQuery(value)
 
-    if (debounceTimeout.current) {
-      clearTimeout(debounceTimeout.current)
-    }
-
-    debounceTimeout.current = setTimeout(() => {
-      const updatedFilters = { ...filters, searchQuery: value }
-      setFilters(updatedFilters)
-    }, 500)
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      searchName: value.trim(),
+    }));
+    setRefresh(Date.now());
   }
 
-  useEffect(() => {
-    return () => {
-      if (debounceTimeout.current) {
-        clearTimeout(debounceTimeout.current)
-      }
-    }
-  }, [])
+  const handleMonitoringStatus = (status) => {
+    setMonitoringStatus(status)
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      monitoringStatus: status,
+    }));
+    setRefresh(Date.now());
+  }
 
   const handleFilterChange = (updatedFilters) => {
     setTempFilters(updatedFilters)
@@ -87,16 +85,6 @@ const Dashboard = () => {
       setIsFilterActive(false)
     }
   }, [searchQuery, filters])
-
-  const headingStyle = {
-    marginBottom: '0',
-    marginRight: '8px',
-    fontWeight: 600,
-    color: '#98A0B4',
-    fontSize: '15px',
-    whiteSpace: 'nowrap', // Prevent text wrapping
-    display: 'inline-block', // Change to inline-block
-  }
 
   const navigate = useNavigate()
   const [patientData, setPatientData] = useState(null)
@@ -128,30 +116,38 @@ const Dashboard = () => {
   }
 
   const fetchECGList = async (item) => {
-    const patientDatas = await processPatientData(item)
+    const patientDatas = await processPatientData(item);
+    localStorage.removeItem("currentPage");
+    localStorage.removeItem("EcgList");
+    localStorage.removeItem("selectedDate");
+    localStorage.removeItem("lastUsedIndex");
+    localStorage.removeItem("processedDateRanges");
+    
+    let allEcgData = []; // Store all fetched ECG data
     const response = await getECGList({
       studyId: patientDatas.studyId,
       patientId: patientDatas.patientId,
       physicianId: patientDatas.physicianId,
-      filter: patientDatas.startDate,
+      filter: patientDatas.startDate, // Fetch ECG strips for this date
       studyType: patientDatas.studyType,
-    })
-    localStorage.removeItem("currentPage");
+    });
     if (response.data && Array.isArray(response.data) && response.data.length > 0) {
-      navigate('/technician/mct/view', {
-        state: {
-          EcgList: response.data,
-          patientData: patientDatas,
-        },
-      })
-    } else {
-      toast.info('No data found for the selected study.')
+        allEcgData = response.data;
     }
-  }
-
+    if (allEcgData.length > 0) {
+        navigate('/technician/mct/view', {
+            state: {
+                allEcgList: allEcgData,  // Pass all fetched ECG data
+                patientData: patientDatas,
+            },
+        });
+    } else {
+        showToast('No data found for the selected study.', 'danger');
+    }
+  };
   const handleUpdateReportStatus = useCallback((updateFn) => {
     setUpdateReportStatus(() => updateFn)
-  }, []) // Empty dependency array since it never needs to change
+  }, []) 
 
   const uploadFileToS3 = async (file, presignedUrl) => {
     try {
@@ -168,7 +164,7 @@ const Dashboard = () => {
         if (updateReportStatus && patientData) {
           updateReportStatus(patientData.studyId, true)
         }
-        toast.success('Report uploaded successfully')
+        showToast('Report uploaded successfully', 'success')
       } else {
         console.error('Failed to upload file to S3:', response.statusText)
       }
@@ -193,20 +189,20 @@ const Dashboard = () => {
         const preSignedUrl = preSignedResponse.data.url
 
         if (!preSignedUrl) {
-          toast.info('Patient study not found')
+          showToast('Patient study not found', 'danger')
           return
         }
         await uploadFileToS3(file, preSignedUrl)
       } catch (error) {
         console.error('Error while uploading report:', error)
         if (error.response && error.response.data && error.response.data.message) {
-          toast.error(error.response.data.message)
+          showToast(error.response.data.message, 'danger')
         } else {
-          toast.error('An unexpected error occurred while uploading the report')
+          showToast('An unexpected error occurred while uploading the report', 'danger')
         }
       }
     } else {
-      toast.warning('Please select a file and ensure patient data is loaded.')
+      showToast('Please select a file and ensure patient data is loaded.', 'danger')
     }
     setConfirmationModalVisible(false)
   }
@@ -251,15 +247,17 @@ const Dashboard = () => {
       window.open(preSignedUrl, '_blank')
 
       if (!preSignedUrl) {
-        toast.error('Patient study not found for downloading report')
+        showToast("Patient study not found for downloading report.", 'danger')
         return
+      } else {
+        showToast('Ecg file downloaded successfully','success');
       }
     } catch (error) {
       console.error('Error while downloading report:', error)
       if (error.response && error.response.data && error.response.data.message) {
-        toast.error(error.response.data.message)
+        showToast(error.response.data.message, 'danger')
       } else {
-        toast.error('An unexpected error occurred while downloading the report')
+        showToast('An unexpected error occurred while downloading the report', 'danger')
       }
     }
   }
@@ -313,19 +311,34 @@ const Dashboard = () => {
         </CBadge>
       </td>
     ),
-    
-
     startDate: (item) => (
       <td>
-        {item.startDate.split("T")[0]}
+        {new Intl.DateTimeFormat('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+          timeZone: 'UTC',
+        }).format(new Date(item.startDate))}
       </td>
     ),
-
     endDate: (item) => (
       <td>
-        {item.endDate.split("T")[0]}
+        {new Intl.DateTimeFormat('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+          timeZone: 'UTC',
+        }).format(new Date(item.endDate))}
       </td>
-    ),
+    ),  
     ecgData: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
         <button className="Btn" onClick={() => viewEcgData(item)} style={{ margin: '0 auto' }}>
@@ -386,6 +399,7 @@ const Dashboard = () => {
 
   return (
     <>
+      {renderToasts}
       <CCard className="rounded-content-card">
         <CCardBody className="animated-content">
           <div className="d-flex justify-content-between align-items-center mb-4">
@@ -408,13 +422,13 @@ const Dashboard = () => {
                 <div className="toggle-container">
                   <div
                     className={`option ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
-                    onClick={() => setMonitoringStatus('completed')}
+                    onClick={() => handleMonitoringStatus('completed')}
                   >
                     Completed
                   </div>
                   <div
                     className={`option ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
-                    onClick={() => setMonitoringStatus('ongoing')}
+                    onClick={() => handleMonitoringStatus('ongoing')}
                   >
                     On-Going
                   </div>
@@ -423,23 +437,17 @@ const Dashboard = () => {
 
               <CButton
                 color="light"
-                className="d-flex align-items-center gap-1"
+                className="d-flex align-items-center gap-1 position-relative"
                 onClick={() => {
                   setPatientFilterModalVisible(true)
                   setTempFilters({})
                 }}
               >
-                {isFilterActive && (
-                  <span
-                    style={{
-                      width: '10px',
-                      height: '10px',
-                      backgroundColor: 'green',
-                      borderRadius: '50%',
-                    }}
-                  ></span>
-                )}
                 <CIcon icon={cilFilter} /> Filters
+                {isFilterActive && (
+                  <span 
+                  className="position-absolute top-0 end-0 filter-dot" />
+                )}
               </CButton>
               {renderToasts}
             </div>
@@ -448,9 +456,8 @@ const Dashboard = () => {
           <CustomTable
             apiFunction={getMCTPatients}
             columns={patientColumns}
-            searchQuery={searchQuery}
+            refresh={refresh}
             apiQueryParams={filters}
-            monitoringStatus={monitoringStatus}
             scopedColumns={scopedColumns}
             onUpdateReportStatus={handleUpdateReportStatus}
           />

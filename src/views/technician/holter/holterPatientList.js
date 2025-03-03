@@ -29,41 +29,29 @@ import PatientFilterModal from '../../../components/models/technician/Technician
 import useToast from 'src/utils/toast.js'
 import CustomTable from '../../smart-table/CustomTable'
 import { useNavigate } from 'react-router-dom'
-import { toast } from 'sonner'
 import { calculateAge } from '../../../utils/Utility'
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [refresh, setRefresh] = useState(Date.now());
   const [pageView, setPageView] = useState('HOLTER')
   const [isFilterActive, setIsFilterActive] = useState(false)
-  const { renderToasts } = useToast()
+  const { showToast, renderToasts } = useToast();
 
   const [filters, setFilters] = useState({})
   const [tempFilters, setTempFilters] = useState({})
-  const debounceTimeout = useRef(null)
 
   const handleSearch = (e) => {
     const value = e.target.value
     setSearchQuery(value)
 
-    if (debounceTimeout.current) {
-      clearTimeout(debounceTimeout.current)
-    }
-
-    debounceTimeout.current = setTimeout(() => {
-      const updatedFilters = { ...filters, searchQuery: value }
-      setFilters(updatedFilters)
-    }, 500)
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      searchName: value.trim(),
+    }));
+    setRefresh(Date.now());
   }
-
-  useEffect(() => {
-    return () => {
-      if (debounceTimeout.current) {
-        clearTimeout(debounceTimeout.current)
-      }
-    }
-  }, [])
 
   const handleFilterChange = (updatedFilters) => {
     setTempFilters(updatedFilters)
@@ -133,13 +121,13 @@ const Dashboard = () => {
         },
       })
     } else {
-      toast.info('No data found for the selected study.')
+      showToast('No data found for the selected study.', 'danger')
     }
   }
 
   const handleUpdateReportStatus = useCallback((updateFn) => {
     setUpdateReportStatus(() => updateFn)
-  }, []) // Empty dependency array since it never needs to change
+  }, [])
 
   const uploadFileToS3 = async (file, presignedUrl) => {
     try {
@@ -156,7 +144,7 @@ const Dashboard = () => {
         if (updateReportStatus && patientData) {
           updateReportStatus(patientData.studyId, true)
         }
-        toast.success('Report uploaded successfully')
+        showToast('Report uploaded successfully', 'success')
       } else {
         console.error('Failed to upload file to S3:', response.statusText)
       }
@@ -164,14 +152,6 @@ const Dashboard = () => {
       console.error('Error uploading file to S3:', error)
     }
   }
-
-  // const updatePatientReportStatus = (studyId, status) => {
-  //   setData((prevPatients) =>
-  //     prevPatients.map((patient) =>
-  //       patient.studyId === studyId ? { ...patient, reportStatus: status } : patient,
-  //     ),
-  //   )
-  // }
 
   const createFileUpload = async () => {
     if (reportFile && patientData) {
@@ -187,20 +167,20 @@ const Dashboard = () => {
         const preSignedUrl = preSignedResponse.data.url
 
         if (!preSignedUrl) {
-          toast.info('Patient study not found')
+          showToast('Patient study not found', 'danger')
           return
         }
         await uploadFileToS3(reportFile, preSignedUrl)
       } catch (error) {
         console.error('Error while uploading report:', error)
         if (error.response && error.response.data && error.response.data.message) {
-          toast.error(error.response.data.message)
+          showToast(error.response.data.message, 'danger')
         } else {
-          toast.error('An unexpected error occurred while uploading the report')
+          showToast('An unexpected error occurred while uploading the report', 'danger')
         }
       }
     } else {
-      toast.warning('Please select a file and ensure patient data is loaded.')
+      showToast('Please select a file and ensure patient data is loaded.', 'danger')
     }
     setConfirmationModalVisible(false)
   }
@@ -249,15 +229,15 @@ const Dashboard = () => {
       window.open(preSignedUrl, '_blank')
 
       if (!preSignedUrl) {
-        toast.error('Patient study not found for downloading report')
+        showToast('Patient study not found for downloading report', 'danger')
         return
       }
     } catch (error) {
       console.error('Error while downloading report:', error)
       if (error.response && error.response.data && error.response.data.message) {
-        toast.error(error.response.data.message)
+        showToast(error.response.data.message, 'danger')
       } else {
-        toast.error('An unexpected error occurred while downloading the report')
+        showToast('An unexpected error occurred while downloading the report', 'danger')
       }
     }
   }
@@ -399,6 +379,7 @@ const Dashboard = () => {
 
   return (
     <>
+      {renderToasts}
       <CCard className="rounded-content-card">
         <CCardBody className="animated-content">
           <div className="d-flex justify-content-between align-items-center mb-4">
@@ -436,7 +417,7 @@ const Dashboard = () => {
           <CustomTable
             apiFunction={getHolterPatients}
             columns={patientColumns}
-            searchQuery={searchQuery}
+            refresh={refresh}
             apiQueryParams={filters}
             scopedColumns={scopedColumns}
             onUpdateReportStatus={handleUpdateReportStatus}

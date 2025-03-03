@@ -10,7 +10,6 @@ import { addDataToDB, ecgList } from '../../../utils/indexDB'
 import getEcgFileData from '../../../hooks/useEcgs3'
 import useEcgValue from '../../../hooks/useEcgValue'
 import { Loader } from 'lucide-react'
-import { toast } from 'sonner'
 import { useSelectedFile } from '../../../utils/graphContext'
 // import { Magnifier } from 'react-magnifier';
 const MdNotification = React.lazy(
@@ -21,7 +20,7 @@ function EcgGraph() {
   const location = useLocation()
 
   const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex } = location.state || {}
-  const { selectedFile, setSelectedFile } = useSelectedFile();
+  const { selectedFile, setSelectedFile, selectedIndex, setSelectedIndex } = useSelectedFile();
   const startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
   const patientId = patientData.patientId
   const studyId = patientData.studyId
@@ -29,6 +28,7 @@ function EcgGraph() {
   const [isLoading, setIsLoading] = useState(false)
   const [startIndexecg, setStartIndexecg] = useState(startIndexecgs) // Current start index for ECG data
   const [firstIndex, setFirstIndex] = useState(clickedIndex)
+  const [updatedIndex, setUpdatedIndex] = useState(clickedIndex)
   const [ecgData, setEcgData] = useState(ecgValues)
   const [cacheKeysList, setCacheKeysList] = useState(cacheKeys)
   const [chunkTimes, setChunkTimes] = useState([])
@@ -43,9 +43,9 @@ function EcgGraph() {
   intervalRef.current = interval
   const [getEcgColor, setEcgColor] = useState('green')
   const [showGrid, setShowGrid] = useState(1)
-  const [mmsValue, setmmsValue] = useState(20)
+  const [mmsValue, setmmsValue] = useState(25)
   const [mmvValue, setmmvValue] = useState(10)
-  const [SelectedmmsValue, setSelectedmmsValue] = useState('20mm/s')
+  const [SelectedmmsValue, setSelectedmmsValue] = useState('25mm/s')
   const [SelectedmmvValue, setmmvSelectedmmvValue] = useState('10mm/mV')
   const mmmvArr = [10, 15, 20]
   const mmsArr = [15, 20, 25, 35]
@@ -210,14 +210,12 @@ function EcgGraph() {
 
   const decodeData = async () => {
     // Combine and process all ecgValues
-    console.log('ecgdata', ecgData)
     const combinedProcessedArray = ecgData?.flatMap((values) =>
       values
         .split(/[\s,]+/)
         .filter((val) => val.trim() !== '')
         .map(Number),
     )
-    console.log('combinedProcessedArray', combinedProcessedArray)
     const fileChunkSize = 15000
     const chunkTimes = []
     let chunkStartIndex = 0
@@ -229,13 +227,10 @@ function EcgGraph() {
       chunkStartIndex = chunkEndIndex
     }
     setChunkTimes(chunkTimes)
-
     // Set combined ECG array
     setEcgArr(combinedProcessedArray)
-
     // Pair values for graphing
     const pairValue = combinedProcessedArray.map((y, index) => [index / sample_rate, y])
-
     // Initial rendering: Divide data into chunks
     const one_sec = mmToPx(mmsValue)
     const localInterval = globalW / one_sec
@@ -308,6 +303,7 @@ function EcgGraph() {
       setFirstIndex((prevFirstIndex) => {
         const newIndex = prevFirstIndex - 1
         fetchPreviousEcgData(newIndex)
+        setUpdatedIndex(newIndex)
         return newIndex // Return the updated value
       })
     } catch (error) {
@@ -704,7 +700,7 @@ function EcgGraph() {
       episodeStartY.current = rythmStartY
 
       if (episodeEndTime.current > 0 && episodeEndTime.current < episodeStartTime.current) {
-        toast.error('Invalid selection. Start time should be lesser than End time.')
+        showToast('Invalid selection. Start time should be lesser than End time.', 'danger')
         return false
       }
 
@@ -789,7 +785,7 @@ function EcgGraph() {
 
       if (episodeEndTime.current < episodeStartTime.current) {
         // tagForward = false;
-        toast.error('Invalid selection. End time should be greater than Start time.')
+        showToast('Invalid selection. End time should be greater than Start time.', 'danger')
         return false
       }
 
@@ -1340,6 +1336,119 @@ function EcgGraph() {
   const magnifierSize = 200
   const zoomFactor = 2.5
 
+  // Function to update magnified view
+  const updateMagnifiedView = (magnifierGroup) => {
+    if (!showMagnifier || !magnifierGroup) return
+
+    magnifierGroup.attr('transform', `translate(${magnifierPosition.x}, ${magnifierPosition.y})`)
+    magnifierGroup.selectAll('*').remove()
+
+    // Create a group for clipped content
+    const clippedGroup = magnifierGroup.append('g').attr('clip-path', 'url(#magnifier-clip)')
+
+    // Create blur background
+    clippedGroup
+      .append('circle')
+      .attr('r', magnifierSize / 2)
+      .attr('fill', 'white')
+      .attr('opacity', 0.9)
+
+    // Draw magnified content within the clipped group
+    chunkValues.forEach((chunk, i) => {
+      if (chunk && chunk.length > 0) {
+        const startTime = chunk[0][0]
+        const localXScale = d3
+          .scaleLinear()
+          .domain([startTime, startTime + interval])
+          .range([0, globalW])
+        const localLineGenerator = d3
+          .line()
+          .x((d) => (localXScale(d[0]) - magnifierPosition.x) * zoomFactor)
+          .y(
+            (d) =>
+              (yScale(invertGraph === 0 ? d[1] : -d[1]) + heightOfRow * i - magnifierPosition.y) *
+              zoomFactor,
+          )
+          .curve(d3.curveLinear)
+
+        const visibleData = chunk.filter((d) => {
+          const x = localXScale(d[0])
+          const y = yScale(invertGraph === 0 ? d[1] : -d[1]) + heightOfRow * i
+          return (
+            Math.abs(x - magnifierPosition.x) < magnifierSize / 2 &&
+            Math.abs(y - magnifierPosition.y) < magnifierSize / 2
+          )
+        })
+
+        if (visibleData.length > 0) {
+          // Draw the magnified line within the clipped group
+          clippedGroup
+            .append('path')
+            .data([visibleData])
+            .attr('class', `magnified-line-${i}`)
+            .attr('d', localLineGenerator)
+            .attr('fill', 'none')
+            .attr('stroke', getEcgColor)
+            .attr('stroke-width', 2)
+
+          // If there's a hovered point in this chunk, highlight it
+          if (hoveredPoint && hoveredPoint.chunkIndex === i) {
+            const pointX = (localXScale(hoveredPoint.point[0]) - magnifierPosition.x) * zoomFactor
+            const pointY =
+              (yScale(invertGraph === 0 ? hoveredPoint.point[1] : -hoveredPoint.point[1]) +
+                heightOfRow * i -
+                magnifierPosition.y) *
+              zoomFactor
+
+            clippedGroup
+              .append('circle')
+              .attr('cx', pointX)
+              .attr('cy', pointY)
+              .attr('r', 4)
+              .attr('fill', 'red')
+              .attr('stroke', 'white')
+              .attr('stroke-width', 2)
+          }
+        }
+      }
+    })
+    // Add circle border
+    magnifierGroup
+      .append('circle')
+      .attr('r', magnifierSize / 2)
+      .attr('fill', 'none')
+      .attr('stroke', '#666')
+      .attr('stroke-width', 1)
+  }
+
+  // Function to find closest data point
+  const findClosestPoint = (mouseX, mouseY) => {
+    let closestPoint = null
+    let minDistance = Infinity
+
+    chunkValues.forEach((chunk, chunkIndex) => {
+      if (chunk && chunk.length > 0) {
+        const startTime = chunk[0][0]
+        const localXScale = d3
+          .scaleLinear()
+          .domain([startTime, startTime + interval])
+          .range([0, globalW])
+
+        chunk.forEach((point) => {
+          const x = localXScale(point[0])
+          const y = yScale(invertGraph === 0 ? point[1] : -point[1]) + chunkIndex * heightOfRow
+          const distance = Math.sqrt(Math.pow(x - mouseX, 2) + Math.pow(y - mouseY, 2))
+
+          if (distance < minDistance && distance < 10) {
+            minDistance = distance
+            closestPoint = { point, x, y, chunkIndex }
+          }
+        })
+      }
+    })
+    return closestPoint
+  }
+
   useEffect(() => {
     let zone = 0
     let w = globalWRef.current
@@ -1362,34 +1471,6 @@ function EcgGraph() {
       const y = event.clientY - svgBounds.top
       // console.log('x:', x, 'y:', y);
       setMagnifierPosition({ x, y })
-    }
-
-    // Function to find closest data point
-    const findClosestPoint = (mouseX, mouseY) => {
-      let closestPoint = null
-      let minDistance = Infinity
-
-      chunkValues.forEach((chunk, chunkIndex) => {
-        if (chunk && chunk.length > 0) {
-          const startTime = chunk[0][0]
-          const localXScale = d3
-            .scaleLinear()
-            .domain([startTime, startTime + interval])
-            .range([0, globalW])
-
-          chunk.forEach((point) => {
-            const x = localXScale(point[0])
-            const y = yScale(invertGraph === 0 ? point[1] : -point[1]) + chunkIndex * heightOfRow
-            const distance = Math.sqrt(Math.pow(x - mouseX, 2) + Math.pow(y - mouseY, 2))
-
-            if (distance < minDistance && distance < 10) {
-              minDistance = distance
-              closestPoint = { point, x, y, chunkIndex }
-            }
-          })
-        }
-      })
-      return closestPoint
     }
 
     const svg = d3
@@ -1519,95 +1600,10 @@ function EcgGraph() {
         .attr('r', magnifierSize / 2)
     }
 
-    // Function to update magnified view
-    const updateMagnifiedView = () => {
-      if (!showMagnifier || !magnifierGroup) return
-
-      magnifierGroup.attr('transform', `translate(${magnifierPosition.x}, ${magnifierPosition.y})`)
-      magnifierGroup.selectAll('*').remove()
-
-      // Create a group for clipped content
-      const clippedGroup = magnifierGroup.append('g').attr('clip-path', 'url(#magnifier-clip)')
-
-      // Create blur background
-      clippedGroup
-        .append('circle')
-        .attr('r', magnifierSize / 2)
-        .attr('fill', 'white')
-        .attr('opacity', 0.9)
-
-      // Draw magnified content within the clipped group
-      chunkValues.forEach((chunk, i) => {
-        if (chunk && chunk.length > 0) {
-          const startTime = chunk[0][0]
-          const localXScale = d3
-            .scaleLinear()
-            .domain([startTime, startTime + interval])
-            .range([0, globalW])
-          const localLineGenerator = d3
-            .line()
-            .x((d) => (localXScale(d[0]) - magnifierPosition.x) * zoomFactor)
-            .y(
-              (d) =>
-                (yScale(invertGraph === 0 ? d[1] : -d[1]) + heightOfRow * i - magnifierPosition.y) *
-                zoomFactor,
-            )
-            .curve(d3.curveLinear)
-
-          const visibleData = chunk.filter((d) => {
-            const x = localXScale(d[0])
-            const y = yScale(invertGraph === 0 ? d[1] : -d[1]) + heightOfRow * i
-            return (
-              Math.abs(x - magnifierPosition.x) < magnifierSize / 2 &&
-              Math.abs(y - magnifierPosition.y) < magnifierSize / 2
-            )
-          })
-
-          if (visibleData.length > 0) {
-            // Draw the magnified line within the clipped group
-            clippedGroup
-              .append('path')
-              .data([visibleData])
-              .attr('class', `magnified-line-${i}`)
-              .attr('d', localLineGenerator)
-              .attr('fill', 'none')
-              .attr('stroke', getEcgColor)
-              .attr('stroke-width', 2)
-
-            // If there's a hovered point in this chunk, highlight it
-            if (hoveredPoint && hoveredPoint.chunkIndex === i) {
-              const pointX = (localXScale(hoveredPoint.point[0]) - magnifierPosition.x) * zoomFactor
-              const pointY =
-                (yScale(invertGraph === 0 ? hoveredPoint.point[1] : -hoveredPoint.point[1]) +
-                  heightOfRow * i -
-                  magnifierPosition.y) *
-                zoomFactor
-
-              clippedGroup
-                .append('circle')
-                .attr('cx', pointX)
-                .attr('cy', pointY)
-                .attr('r', 4)
-                .attr('fill', 'red')
-                .attr('stroke', 'white')
-                .attr('stroke-width', 2)
-            }
-          }
-        }
-      })
-
-      // Add circle border
-      magnifierGroup
-        .append('circle')
-        .attr('r', magnifierSize / 2)
-        .attr('fill', 'none')
-        .attr('stroke', '#666')
-        .attr('stroke-width', 1)
-    }
+    updateMagnifiedView(magnifierGroup)
 
     // Draw the lines for each chunk
     chunkValues.forEach((chunk, i) => {
-      console.log('chunks', chunk)
       if (chunk && chunk.length > 0) {
         const startTime = chunk[0][0]
         const chunkEndTime = chunk[chunk.length - 1][0]
@@ -1629,7 +1625,8 @@ function EcgGraph() {
               : heightOfRow + paddingBetweenSets) +
           heightOfRow * i
 
-        svg
+        const hasNonZeroValues = chunk.some((d) => d[1] !== 0);
+        const path = svg
           .append('path')
           .data([chunk])
           .join('path')
@@ -1637,59 +1634,26 @@ function EcgGraph() {
           .attr('d', lineGenerator)
           .attr('transform', `translate(0, ${heightOfRow * i})`)
           .attr('fill', 'none')
-          .attr('stroke', getEcgColor)
-          .attr('mask', 'url(#lmask)')
+          .attr('stroke', getEcgColor);
+        
+        if (hasNonZeroValues) {
+          path.attr('mask', 'url(#lmask)');
+        }
+        // row lines
+        svg
+          .append('line')
+          .attr('x1', 0)
+          .attr('x2', globalW) 
+          .attr('y1', heightOfRow * (i + 1)) 
+          .attr('y2', heightOfRow * (i + 1))
+          .attr('stroke', '#c97869')
+          .attr('stroke-width', 1);
+          
       }
 
       const updatelinecount = i
       setLineCount(updatelinecount + 1)
     })
-
-    // Add time markers and timestamps
-    // chunkTimes.forEach((val, index) => {
-    //   const { start, end } = val
-    //   const targetTime = end
-    //   const rowNo = Math.ceil(targetTime / intervalRef.current)
-    //   const YVal = (rowNo - 1) * heightOfRow
-    //   const XValSec = targetTime % intervalRef.current
-    //   const oneSecPx = globalWRef.current / intervalRef.current
-    //   const XVal = XValSec * oneSecPx
-
-    //   const fullFileName = cacheKeysList[index] || ''
-    //   const fileNameParts = fullFileName.split('/').pop()
-    //   const timestamp = fileNameParts ? fileNameParts.split('-').slice(0, 6).join('-') : ''
-
-    //   const lineHeight = heightOfRow * 0.6
-    //   const lineCenterY = YVal + (heightOfRow - lineHeight) / 2
-
-    //   svg
-    //     .append('line')
-    //     .attr('x1', XVal)
-    //     .attr('x2', XVal)
-    //     .attr('y1', lineCenterY)
-    //     .attr('y2', lineCenterY + lineHeight)
-    //     .attr('stroke', 'red')
-    //     .attr('stroke-width', 1)
-    //     .attr('stroke-dasharray', '5,5')
-
-    //   svg
-    //     .append('text')
-    //     .attr('x', XVal)
-    //     .attr('y', lineCenterY - 23)
-    //     .attr('fill', 'blue')
-    //     .attr('font-size', '12px')
-    //     .attr('text-anchor', 'middle')
-    //     .text(timestamp)
-
-    //   svg
-    //     .append('text')
-    //     .attr('x', XVal)
-    //     .attr('y', lineCenterY - 8)
-    //     .attr('fill', 'red')
-    //     .attr('font-size', '12px')
-    //     .attr('text-anchor', 'middle')
-    //     .text(`Time: ${targetTime.toFixed(2)}s`)
-    // })
 
     chunkTimes.forEach((val, index) => {
       const { start, end } = val;
@@ -1720,7 +1684,7 @@ function EcgGraph() {
       svg
         .append('text')
         .attr('x', XVal)
-        .attr('y', lineCenterY - 23)
+        .attr('y', lineCenterY - 26)
         .attr('fill', 'blue')
         .attr('font-size', '12px')
         .attr('text-anchor', 'middle')
@@ -1745,36 +1709,25 @@ function EcgGraph() {
         .text(`Time: ${targetTime.toFixed(2)}s`);
 
       // Add Button
-      // svg
-      //   .append('circle')
-      //   .attr('cx', XVal)
-      //   .attr('cy', lineCenterY - 40)
-      //   .attr('r', 6) // Button size
-      //   .attr('fill', selectedFile === fullFileName ? 'green' : 'blue') 
-      //   .attr('stroke', 'white')
-      //   .attr('stroke-width', 2)
-      //   .style('cursor', 'pointer')
-      //   .on('click', () => {
-      //     setSelectedFile((prev) => (prev === fullFileName ? null : fullFileName)); 
-      //   });
-
       svg
       .append('circle')
       .attr('cx', XVal - 70) 
-      .attr('cy', lineCenterY - 27) 
-      .attr('r', 6) // Button size
-      .attr('fill', selectedFile === fullFileName ? 'green' : 'blue') 
-      .attr('stroke', 'white')
-      .attr('stroke-width', 2)
+      .attr('cy', lineCenterY - 30) 
+      .attr('r', 4) // Button size
+      // .attr('fill', selectedFile === fullFileName ? 'green' : 'blue') 
+      // .attr('stroke', 'white')
+      .attr('fill', 'white') 
+      .attr('stroke', selectedFile === fullFileName ? 'green' : 'blue')
+      .attr('stroke-width', 3)
       .style('cursor', 'pointer')
       .on('click', () => {
         setSelectedFile((prev) => (prev === fullFileName ? null : fullFileName)); 
+        setSelectedIndex(updatedIndex + index)
       });
 
     });
 
     // Cleanup
-    
     return () => {
       if (showMagnifier) {
         svg.on('mouseenter', null)
@@ -1783,18 +1736,7 @@ function EcgGraph() {
         svg.selectAll('.mainViewLine, .mainViewGrid').attr('filter', null)
       }
     }
-  }, [
-    chunkValues,
-    globalW,
-    mmvValue,
-    mmsValue,
-    interval,
-    invertGraph,
-    showGrid,
-    showMagnifier,
-    magnifierPosition,
-    selectedFile,
-  ])
+  }, [ chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid, showMagnifier, magnifierPosition, selectedFile, ])
 
   const ShowHideDropDown = (...args) => {
     setDropDown({
@@ -1838,10 +1780,10 @@ function EcgGraph() {
       const response = await postMDN({ mdnData: mdnDatas })
       clearTempStuff()
       if (response) {
-        toast.success('MDN sended successfully')
+        showToast('MDN sended successfully', 'success')
       }
     } catch (error) {
-      // toast.error('Error while saving MDN')
+      // showToast('Error while saving MDN', 'danger')
       console.error('Error while saving MDN:', error.response?.data || error.message)
     }
   }
@@ -1944,6 +1886,10 @@ function EcgGraph() {
               </div>
               <div className="ecg--right__top__controls__right">
                 <div className="controls--pt2">
+                  {/* Ecg-color */}
+                  <div className="controls--pt2__ddl">
+                    <Tooltip className="new-tooltip" id="ecgColor-tooltip" />
+                  </div>
                   {/* Gain */}
                   <div className="controls--pt2__ddl">
                     <Tooltip className="new-tooltip" id="gain-tooltip" />
@@ -1955,6 +1901,9 @@ function EcgGraph() {
                         ShowHideDropDown(!DropDown.MV, false, false, false, false, false)
                       }
                     >
+                      <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" class="text-xl" height="1.5em" width="1.5em" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM104.49,56.48,116,45V88a12,12,0,0,0,24,0V45l11.51,11.51a12,12,0,0,0,17-17l-32-32a12,12,0,0,0-17,0l-32,32a12,12,0,0,0,17,17Zm47,143L140,211V168a12,12,0,0,0-24,0v43l-11.51-11.52a12,12,0,0,0-17,17l32,32a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Z"></path>
+                      </svg>
                       <span>Gain({SelectedmmvValue})</span>
                       <FaCaretDown />
                     </a>
@@ -1987,6 +1936,9 @@ function EcgGraph() {
                         ShowHideDropDown(false, !DropDown.MS, false, false, false, false)
                       }
                     >
+                      <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" class="text-xl" height="1.5em" width="1.5em" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M140,40V216a12,12,0,0,1-24,0V40a12,12,0,0,1,24,0ZM88,116H45l11.52-11.51a12,12,0,0,0-17-17l-32,32a12,12,0,0,0,0,17l32,32a12,12,0,0,0,17-17L45,140H88a12,12,0,0,0,0-24Zm160.49,3.51-32-32a12,12,0,0,0-17,17L211,116H168a12,12,0,0,0,0,24h43l-11.52,11.51a12,12,0,0,0,17,17l32-32A12,12,0,0,0,248.49,119.51Z"></path>
+                      </svg>
                       <span>Speed({SelectedmmsValue})</span>
                       <FaCaretDown />
                     </a>
@@ -2021,7 +1973,7 @@ function EcgGraph() {
           <div className="clinic-details">
             <div className="cl-left mt-2">
               <div className="info-detail">
-                <span className="c-name">Study Id : </span>
+                <span className="c-name study-label">Study Id : </span>
                 <span className="c-text pntxt study-badge">
                   {patientData?.studyId}
                 </span>
@@ -2030,13 +1982,13 @@ function EcgGraph() {
 
             <div className="cl-right mt-2">
               <div className="info-detail">
-                <span className="c-name">Clinic Name : </span>
+                <span className="c-name study-label">Clinic Name : </span>
                 <span className="c-text pntxt study-badge">
                   {patientData?.practiceLocation}
                 </span>
               </div>
               <div className="info-detail">
-                <span className="c-name">Physician Name : </span>
+                <span className="c-name study-label">Physician Name : </span>
                 <span className="c-text pntxt study-badge">
                   {patientData?.physicianName}
                 </span>

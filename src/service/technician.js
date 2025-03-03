@@ -8,7 +8,7 @@ export const getMCTPatients = async ({
   monitoringStatus,
   reportStatus,
   createdDateRange,
-  searchQuery,
+  searchName,
 }) => {
 
   let createdStartDate = null;
@@ -38,7 +38,7 @@ export const getMCTPatients = async ({
       createdStartDate,
       createdEndDate,
       studyType,
-      searchQuery,
+      searchName,
     },
   })
   return {
@@ -60,7 +60,7 @@ export const getHolterPatients = async ({
   monitoringStatus,
   reportStatus,
   createdDateRange,
-  searchQuery,
+  searchName,
 }) => {
 
   let createdStartDate = null;
@@ -89,7 +89,7 @@ export const getHolterPatients = async ({
       createdStartDate,
       createdEndDate,
       studyType,
-      searchQuery,
+      searchName,
     },
   })
   return {
@@ -100,9 +100,10 @@ export const getHolterPatients = async ({
 
 export const getECGList = async ({ patientId, physicianId, filter, studyType, studyId }) => {
   const response = await apiClient.post(`/technician/ECGList/${patientId}`, {
-    filter: filter,
+    // filter: filter,
     studyType: studyType,
     studyId: studyId,
+    signedUrl: false,
   })
   return response
 }

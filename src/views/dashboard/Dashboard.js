@@ -448,13 +448,39 @@ const Dashboard = () => {
                 <CCol>
                   <CCardTitle className="fs-4 fw-semibold">{t('Practice and Monitoring Center')}</CCardTitle>
                 </CCol>
-                <CCol className="d-flex align-items-center justify-content-center">
+                {/* <CCol className="d-flex align-items-center justify-content-center">
                   <Chart key={chartData.series.join(',')} options={chartData.options} series={chartData.series} type="radialBar" width={500} height={440} />
                   <div
-              style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", fontSize: "18px", fontWeight: "bold", color: "#1876FD", }}
-            >
-              iBeat
-            </div>
+                    style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", fontSize: "18px", fontWeight: "bold", color: "#1876FD", }}
+                  >
+                    iBeat
+                  </div>
+                </CCol> */}
+                <CCol className="d-flex align-items-center justify-content-center position-relative">
+                  <Chart key={chartData.series.join(',')} options={chartData.options} series={chartData.series} type="radialBar" width={500} height={440}/>
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "50%",
+                      left: "50%",
+                      transform: "translate(-50%, -50%)",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      textAlign: "center",
+                      fontSize: "18px",
+                      fontWeight: "bold",
+                      color: "#1876FD",
+                    }}
+                  >
+                    iBeat
+                    <div className="loading" style={{ marginTop: "8px" }}>
+                      <svg width="64px" height="48px">
+                        <polyline points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24" id="back"></polyline>
+                        <polyline points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24" id="front"></polyline>
+                      </svg>
+                    </div>
+                  </div>
                 </CCol>
               </CRow>
             </CCardBody>
@@ -485,7 +511,7 @@ const Dashboard = () => {
                         <span className="position-absolute top-0 end-0 filter-dot" />
                       )}
                       <CIcon icon={cilCalendar} className="me-2" />
-                      {t('Filter Date')}
+                      {('Filter Date')}
                     </CButton>
                     <div 
                       // className={`me-2 ${isDateFiltered ? "position-absolute" : ""}`} 
