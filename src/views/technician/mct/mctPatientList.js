@@ -88,7 +88,6 @@ const Dashboard = () => {
 
   const navigate = useNavigate()
   const [patientData, setPatientData] = useState(null)
-  // const [reportFile, setReportFile] = useState(null)
   const [confirmationModalVisible, setConfirmationModalVisible] = useState(false)
   const [selectedFile, setSelectedFile] = useState(null)
   const [updateReportStatus, setUpdateReportStatus] = useState(null)
@@ -123,12 +122,12 @@ const Dashboard = () => {
     localStorage.removeItem("lastUsedIndex");
     localStorage.removeItem("processedDateRanges");
     
-    let allEcgData = []; // Store all fetched ECG data
+    let allEcgData = []; 
     const response = await getECGList({
       studyId: patientDatas.studyId,
       patientId: patientDatas.patientId,
       physicianId: patientDatas.physicianId,
-      filter: patientDatas.startDate, // Fetch ECG strips for this date
+      filter: patientDatas.startDate, 
       studyType: patientDatas.studyType,
     });
     if (response.data && Array.isArray(response.data) && response.data.length > 0) {
@@ -137,7 +136,7 @@ const Dashboard = () => {
     if (allEcgData.length > 0) {
         navigate('/technician/mct/view', {
             state: {
-                allEcgList: allEcgData,  // Pass all fetched ECG data
+                allEcgList: allEcgData, 
                 patientData: patientDatas,
             },
         });
@@ -401,7 +400,7 @@ const Dashboard = () => {
     <>
       {renderToasts}
       <CCard className="rounded-content-card">
-        <CCardBody className="animated-content">
+        <CCardBody className="animated-content d-flex flex-column">
           <div className="d-flex justify-content-between align-items-center mb-4">
             {/* Title */}
             <h2>MCT</h2>
