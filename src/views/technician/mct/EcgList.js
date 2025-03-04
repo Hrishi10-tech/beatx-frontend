@@ -24,6 +24,7 @@ import CIcon from '@coreui/icons-react'
 import { cilCalendar } from '@coreui/icons'
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
+import { Tooltip } from 'react-tooltip'
 
 const EcgList = () => {
   const user = localStorage.getItem('username')
@@ -52,6 +53,9 @@ const EcgList = () => {
   const [isDateFiltered, setIsDateFiltered] = useState(false);
   const [processedEcgList, setProcessedEcgList] = useState([]);
   const [continuousIndex, setContinuousIndex] = useState(1);
+  const [missingCount, setMissingCount] = useState(0);
+  const [duplicateCount, setDuplicateCount] = useState(0);
+  const [totalcount, setTotalCount] = useState(0)
   const itemsPerPage = 30; 
   const totalItems = processedEcgList.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
@@ -67,6 +71,22 @@ const EcgList = () => {
     }
     return null;
   };
+
+  const getHighestBlockNumber = (ecgList) => {
+    const blockNumbers = ecgList
+      .map(path => extractBlockNumber(path)) // Extract block numbers
+      .filter(num => num !== null); // Remove null values
+  
+    return blockNumbers.length > 0 ? Math.max(...blockNumbers) : null;
+  };
+  
+  // Example usage:
+  const highestBlockNumber = getHighestBlockNumber(EcgList);
+
+  useEffect(() => {
+    const highestBlockNumber = getHighestBlockNumber(allEcgList);
+    setTotalCount(highestBlockNumber)
+  }, [allEcgList])
 
   // Process ECG list to insert missing blocks and identify duplicates
   const processEcgListWithMissingBlocks = (ecgList) => {
@@ -163,6 +183,13 @@ const EcgList = () => {
       setEcgList([...allEcgList]); 
     }
   }, [selectedDate, allEcgList]);
+
+  useEffect(() => {
+    const duplicates = processedEcgList.filter(item => item.type === 'duplicate').length;
+    const missing = processedEcgList.filter(item => item.type === 'missing').length;
+    setDuplicateCount(duplicates);
+    setMissingCount(missing);
+  }, [processedEcgList]);
 
   useEffect(() => {
     const processed = processEcgListWithMissingBlocks(EcgList);
@@ -278,20 +305,54 @@ const EcgList = () => {
       <CCardBody className="animated-content">
         <CContainer className="w-full">
           <div className="d-flex justify-content-between align-items-center mb-3">
-            <span className="fw-bold text-secondary" style={{ fontSize: '16px' }}>
-              Study Date: 
-              <span className="badge bg-secondary text-white p-2 px-2 rounded ms-2" style={{ fontSize: "14px" }}>
-                {startDate ? startDate : 'start Date'}
+            <div>
+              <span className="fw-bold text-secondary" style={{ fontSize: '16px' }}>
+                Study Date: 
+                <span className="badge bg-secondary text-white p-2 px-2 rounded ms-2" style={{ fontSize: "14px" }}>
+                  {startDate ? startDate : 'start Date'}
+                </span>
+                {startDate !== endDate && (
+                  <>
+                    <ArrowBigRight />
+                    <span className="badge bg-secondary text-white p-2 px-2 rounded" style={{ fontSize: "14px" }}>
+                      {endDate ? endDate : 'End Date'}
+                    </span>
+                  </>
+                )}
               </span>
-              {startDate !== endDate && (
-                <>
-                  <ArrowBigRight />
-                  <span className="badge bg-secondary text-white p-2 px-2 rounded" style={{ fontSize: "14px" }}>
-                    {endDate ? endDate : 'End Date'}
-                  </span>
-                </>
-              )}
-            </span>
+              <span
+                data-tooltip-id="missing-tooltip"
+                data-tooltip-content="Missing Count"
+                data-tooltip-place="top"
+                className="badge p-2 px-2 rounded ms-2"
+                style={{ fontSize: "14px", backgroundColor: '#ffefef', color: '#ed2f2f' }}
+              >
+                {missingCount}
+              </span>
+              <Tooltip className="new-tooltip" id="missing-tooltip" />
+
+              <span
+                data-tooltip-id="duplicate-tooltip"
+                data-tooltip-content="Duplicate Count"
+                data-tooltip-place="top"
+                className="badge p-2 px-2 rounded ms-2"
+                style={{ fontSize: "14px", backgroundColor: '#faf4dc', color: '#d4b106' }}
+              >
+                {duplicateCount}
+              </span>
+              <Tooltip className="new-tooltip" id="duplicate-tooltip" />
+
+              <span
+                data-tooltip-id="total-tooltip"
+                data-tooltip-content="Total Count"
+                data-tooltip-place="top"
+                className="badge p-2 px-2 rounded ms-2"
+                style={{ fontSize: "14px", backgroundColor: '#e1eafa', color: '#1567eb' }}
+              >
+                {totalcount}
+              </span>
+              <Tooltip className="new-tooltip" id="total-tooltip" />
+            </div>
             {/* Filter Button with Date Picker */}
             <div className="d-flex position-relative gap-2">
               {selectedFile && (
