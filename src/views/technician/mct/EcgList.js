@@ -1,46 +1,193 @@
-import { Divide } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowBigRight, ArrowBigRightDash, Divide } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import {
   CCard,
   CCardBody,
   CButton,
   CCardHeader,
   CTable,
-  CTableHead,
   CTableBody,
   CTableRow,
   CTableDataCell,
   CContainer,
+  CPagination,
+  CPaginationItem,
 } from '@coreui/react-pro'
 import axios from 'axios'
 import React from 'react'
-import { format } from 'date-fns'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getECGFile } from '../../../service/technician'
-
 import useEcgValue from '../../../hooks/useEcgValue'
 import { formatTimestamp } from '../../../utils/Utility'
+import { useSelectedFile } from '../../../utils/graphContext'
+import CIcon from '@coreui/icons-react'
+import { cilCalendar } from '@coreui/icons'
+import DatePicker from 'react-datepicker'
+import 'react-datepicker/dist/react-datepicker.css'
 
 const EcgList = () => {
   const user = localStorage.getItem('username')
   const navigate = useNavigate()
   const location = useLocation()
-  const { EcgList = [], patientData } = location.state || {}
+  const { allEcgList = [], patientData } = location.state || {};
+  const [EcgList, setEcgList] = useState(() => {
+    const storedEcgList = localStorage.getItem("EcgList");
+    return storedEcgList ? JSON.parse(storedEcgList) : allEcgList;
+  });
+  
   const patientId = patientData.patientId
   const physicianId = patientData.physicianId
 
-  // Function to extract and format the timestamp from the file path
+  const [currentPage, setCurrentPage] = useState(() => {
+    return parseInt(localStorage.getItem("currentPage")) || 1;
+  });
+  const { selectedFile, setSelectedFile, selectedIndex, setSelectedIndex } = useSelectedFile();
+  const minDate = patientData?.startDate ? new Date(patientData.startDate) : new Date();
+  const maxDate = patientData?.endDate ? new Date(patientData.endDate) : new Date();
+  const storedDate = localStorage.getItem("selectedDate");
+  const initialDate = storedDate ? new Date(storedDate) : minDate
+  const startDate = new Date(patientData.startDate).toISOString().split('T')[0]
+  const endDate = new Date(patientData.endDate).toISOString().split('T')[0]
+  const [selectedDate, setSelectedDate] = useState(initialDate)
+  const [isDateFiltered, setIsDateFiltered] = useState(false);
+  const [processedEcgList, setProcessedEcgList] = useState([]);
+  const [continuousIndex, setContinuousIndex] = useState(1);
+  const itemsPerPage = 30; 
+  const totalItems = processedEcgList.length;
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  
+  // Extract block number from filename using the filename format
+  const extractBlockNumber = (path) => {
+    const parts = path.split('/');
+    const filename = parts[parts.length - 1];
+    const filenameParts = filename.split('-');
+    if (filenameParts.length >= 7) {
+      const blockNumber = filenameParts[6];
+      return !isNaN(blockNumber) ? parseInt(blockNumber) : null;
+    }
+    return null;
+  };
+
+  // Process ECG list to insert missing blocks and identify duplicates
+  const processEcgListWithMissingBlocks = (ecgList) => {
+    if (!ecgList || ecgList.length === 0) return [];
+    const blockMap = new Map();
+    const blockNumbers = [];
+    const duplicateBlocks = new Set();
+    // First pass: identify unique and duplicate blocks
+    ecgList.forEach(path => {
+      const blockNum = extractBlockNumber(path);
+      if (blockNum !== null) {
+        if (blockMap.has(blockNum)) {
+          // This is a duplicate
+          duplicateBlocks.add(blockNum);
+          // Store an array of paths for this block number
+          const paths = blockMap.get(blockNum);
+          paths.push(path);
+          blockMap.set(blockNum, paths);
+        } else {
+          // First occurrence of this block
+          blockMap.set(blockNum, [path]);
+          blockNumbers.push(blockNum);
+        }
+      }
+    });
+    if (blockNumbers.length === 0) return ecgList.map((path, index) => ({ 
+      type: 'real', 
+      path, 
+      blockNumber: null,
+      displayIndex: index + 1,
+      isDuplicate: false
+    }));
+    const minBlock = Math.min(...blockNumbers);
+    const maxBlock = Math.max(...blockNumbers);
+    // Create comprehensive list with real, duplicate, and missing blocks
+    const result = [];
+    for (let i = minBlock; i <= maxBlock; i++) {
+      if (blockMap.has(i)) {
+        const paths = blockMap.get(i);
+        // Add the first occurrence as real
+        result.push({
+          type: 'real',
+          path: paths[0],
+          blockNumber: i,
+          displayIndex: result.length + 1,
+          isDuplicate: false
+        });
+        
+        // Add any additional occurrences as duplicates
+        if (paths.length > 1) {
+          for (let j = 1; j < paths.length; j++) {
+            result.push({
+              type: 'duplicate',
+              path: paths[j],
+              blockNumber: i,
+              displayIndex: result.length + 1,
+              isDuplicate: true
+            });
+          }
+        }
+      } else {
+        // Missing block placeholder
+        result.push({
+          type: 'missing',
+          blockNumber: i,
+          displayIndex: result.length + 1
+        });
+      }
+    }
+    return result;
+  };
+
+  const filterEcgByDate = (date) => {
+    const formattedDate = date.toISOString().split('T')[0];
+    const filteredStrips = allEcgList.filter(strip => strip.includes(formattedDate));
+    setEcgList([...filteredStrips]); 
+    localStorage.setItem("EcgList", JSON.stringify(filteredStrips));
+  };
+
+  useEffect(() => {
+    const storedPage = localStorage.getItem("currentPage");
+    if (storedPage) {
+      setCurrentPage(parseInt(storedPage, 10));
+    }
+    const storedContinuousIndex = localStorage.getItem("continuousIndex");
+    if (storedContinuousIndex) {
+      setContinuousIndex(parseInt(storedContinuousIndex, 10));
+    }
+  }, []);
+  
+  useEffect(() => {
+    filterEcgByDate(selectedDate);
+    if (EcgList.length === 0) {
+      setEcgList([...allEcgList]); 
+    }
+  }, [selectedDate, allEcgList]);
+
+  useEffect(() => {
+    const processed = processEcgListWithMissingBlocks(EcgList);
+    setProcessedEcgList(processed);
+  }, [EcgList]);
+
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      localStorage.removeItem("currentPage");
+      localStorage.setItem("continuousIndex", continuousIndex.toString());
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [continuousIndex]);
 
   const fetchS3File = async (signedUrl) => {
     try {
       const response = await axios.get(signedUrl, { responseType: 'text' })
-      // console.log('File Content:', response);
       return response
     } catch (error) {
       console.error('Error fetching S3 file:', error)
       throw error
     }
   }
+  
   // fetching ecg file url
   const fetchEcgFileData = async (index, patientId) => {
     const response = await getECGFile({ index, patientId, physicianId })
@@ -48,117 +195,345 @@ const EcgList = () => {
     const fileContent = await fetchS3File(response.data.url)
     const ecgValues = fileContent.data
     if (!ecgValues) throw new Error(`Failed to fetch ECG values for index ${index}`)
-
     return ecgValues
   }
-  // fetching Ecg Value and redirect to graph page
-  const fetchEcgValues = async (index, patientId) => {
+
+  // Get the real index position in original EcgList
+  const getRealIndex = (path) => {
+    if (!path) return -1;
+    return EcgList.findIndex(item => item === path);
+  };
+
+  const fetchEcgValues = async (path, patientId) => {
     const { addEcgValue, getEcgValue } = useEcgValue();
-
-    // Define the batch size and calculate range
-    const batchSize = 4; // Number of items to fetch in one go
-    const startIndex = Math.max(0, index); // Ensure it doesn't go below 0
-    const endIndex = Math.min(index + batchSize, EcgList.length); // Ensure it doesn't exceed array length
-
-    try {
-        // Prepare cache keys for the selected range
-        const cacheKeys = EcgList.slice(startIndex, endIndex).map((ecg, offsetIndex) =>
-            `${ecg}`
-        );
-        console.log(cacheKeys)
-
-        // Fetch cached values
-        const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)));
-
-        // Check if all values are cached
-        if (cachedValues.every((value) => value !== null)) {
-            console.log("Using cached ECG values");
-            navigate(`/technician/mct/view/graph`, {
-                state: {
-                    ecgValues: cachedValues,
-                    patientData,
-                    cacheKeys,
-                    EcgList
-                    
-                },
-            });
-            return;
-        }
-
-        // Fetch missing data from backend
-        const fetchPromises = cacheKeys.map((key, offsetIndex) => {
-            if (!cachedValues[offsetIndex]) {                                 
-                const currentIndex = startIndex + offsetIndex;
-                if (currentIndex < EcgList.length) {
-                    return fetchEcgFileData(EcgList[currentIndex], patientId);
-                }
-            }
-            return null;
-        });
-
-        const fetchedData = await Promise.all(
-            fetchPromises.map((promise) => (promise ? promise : Promise.resolve(null)))
-        );
-
-        // Cache the fetched data
-        fetchedData.forEach(async (data, offsetIndex) => {
-            if (data) {
-                await addEcgValue(cacheKeys[offsetIndex], data);
-            }
-        });
-
-        // Combine cached and fetched data
-        const finalData = fetchedData.map((data, index) => data || cachedValues[index]);
-
-        // Navigate to the graph view
-        navigate(`/technician/mct/view/graph`, {
-            state: {
-                ecgValues: finalData,
-                patientData,
-                cacheKeys,
-            },
-        });
-    } catch (error) {
-        console.error("Error fetching ECG values:", error);
+    // Find the real index in the original EcgList
+    const index = getRealIndex(path);
+    if (index === -1) {
+      console.error("Cannot find real index for path:", path);
+      return;
     }
-};
+    const ecgSource = allEcgList.length > 0 ? allEcgList : initialEcgList;
+    if (!ecgSource || ecgSource.length === 0) {
+      console.error("No ECG data available.");
+      return;
+    }
+    const batchSize = 3;
+    const startIndex = Math.max(0, index);
+    const endIndex = Math.min(index + batchSize, ecgSource.length);
+    
+    try {
+      const cacheKeys = ecgSource.slice(startIndex, endIndex);
+      const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)));
+      if (cachedValues.every((value) => value !== null)) {
+        navigate(`/technician/mct/view/graph`, {
+          state: { ecgValues: cachedValues, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index },
+        });
+        return;
+      }
+      const fetchPromises = cacheKeys.map((key, offsetIndex) =>
+        cachedValues[offsetIndex] ? null : fetchEcgFileData(ecgSource[startIndex + offsetIndex], patientId)
+      );
+      const fetchedData = await Promise.all(fetchPromises.map((p) => p || Promise.resolve(null)));
+      fetchedData.forEach(async (data, offsetIndex) => {
+        if (data) await addEcgValue(cacheKeys[offsetIndex], data);
+      });
+      const finalData = fetchedData.map((data, idx) => data || cachedValues[idx]);
+      navigate(`/technician/mct/view/graph`, {
+        state: { ecgValues: finalData, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index },
+      });
+    } catch (error) {
+      console.error("Error fetching ECG values:", error);
+    }
+  };
+  // Paginate the processed list (including missing blocks and duplicates)
+  const paginatedProcessedList = processedEcgList.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+  const thirdIndex = Math.ceil(paginatedProcessedList.length / 3);
+  const leftColumn = paginatedProcessedList.slice(0, thirdIndex);
+  const middleColumn = paginatedProcessedList.slice(thirdIndex, 2 * thirdIndex);
+  const rightColumn = paginatedProcessedList.slice(2 * thirdIndex);
 
-
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    localStorage.setItem("currentPage", page); 
+  };
+  
+  const handleDateChange = async(date) => {
+    if (date >= minDate && date <= maxDate) {
+      setSelectedDate(date);
+      localStorage.setItem("selectedDate", date.toISOString());
+      setIsDateFiltered(!isDateFiltered);
+      setCurrentPage(1);
+      localStorage.setItem("currentPage", 1);
+    }
+  };
 
   return (
     <CCard className="rounded-content-card">
       <CCardHeader>
         <h5>{user}</h5>
       </CCardHeader>
-      <CCardBody>
-        <CContainer className="w-50">
+      <CCardBody className="animated-content">
+        <CContainer className="w-full">
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <span className="fw-bold text-secondary" style={{ fontSize: '16px' }}>
+              Study Date: 
+              <span className="badge bg-secondary text-white p-2 px-2 rounded ms-2" style={{ fontSize: "14px" }}>
+                {startDate ? startDate : 'start Date'}
+              </span>
+              {startDate !== endDate && (
+                <>
+                  <ArrowBigRight />
+                  <span className="badge bg-secondary text-white p-2 px-2 rounded" style={{ fontSize: "14px" }}>
+                    {endDate ? endDate : 'End Date'}
+                  </span>
+                </>
+              )}
+            </span>
+            {/* Filter Button with Date Picker */}
+            <div className="d-flex position-relative gap-2">
+              {selectedFile && (
+                <span 
+                  className="btn btn-light d-flex align-items-center gap-2"
+                  style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
+                  color="secondary" 
+                > 
+                  <span
+                    onClick={() => { 
+                      setSelectedFile(null); 
+                      setSelectedIndex(null); 
+                    }} 
+                  className='green-circle'></span>
+                  <span
+                  onClick={() => {
+                    fetchEcgValues(selectedFile, patientData.patientId);
+                  }} 
+                  >
+                  {`${formatTimestamp(selectedFile)}`}
+                  </span>
+                </span>
+              )}
+                <CButton 
+                  className="btn btn-light d-flex align-items-center gap-1"
+                  style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
+                  color="secondary" 
+                  onClick={() => setIsDateFiltered(!isDateFiltered)}
+                > 
+                  <CIcon icon={cilCalendar} className="me-2" />
+                  Filter Date
+                </CButton>
+                {isDateFiltered && (
+                  <div 
+                    style={{ position: "absolute", zIndex: 10, minWidth: "240px", maxWidth: "240px", top: "100%", right: 0 }}
+                  >
+                    <DatePicker
+                      selected={selectedDate}
+                      onChange={handleDateChange}
+                      minDate={minDate}
+                      maxDate={maxDate}
+                      inline
+                    />
+                  </div>
+              )}
+            </div>
+          </div>
           <CTable striped>
             <CTableBody>
-              {EcgList.map((ecgPath, index) => (
-                <CTableRow key={index}>
-                  <CTableDataCell className="text-center">
-                    <span style={{ marginRight: '14px' }}>
-                      {`${formatTimestamp(ecgPath)} ecg.txt`}
-                    </span>
-                    <CButton
-                      color="secondary"
-                      shape="rounded-pill"
-                      onClick={
-                        () => fetchEcgValues(index, patientId)
-                        // navigate('/technician/mct/view/graph')
-                      }
-                    >
-                      View
-                    </CButton>
+              {leftColumn.length === 0 && middleColumn.length === 0 && rightColumn.length === 0 ? (
+                <CTableRow>
+                  <CTableDataCell colSpan={3} className="text-center py-3">
+                    No data available for the selected date
                   </CTableDataCell>
                 </CTableRow>
-              ))}
+              ) : (
+                <CTableRow>
+                  {[leftColumn, middleColumn, rightColumn].map((column, colIndex) => (
+                    <CTableDataCell
+                      key={colIndex}
+                      className="text-left"
+                      style={{ verticalAlign: 'top', width: '33.33%', padding: '20px' }}
+                    >
+                      {column.map((item, index) => {
+                        // For missing blocks, display placeholder with red text
+                        if (item.type === 'missing') {
+                          return (
+                            <div
+                              key={`missing-${item.blockNumber}-${index}`}
+                              className="d-flex justify-content-between align-items-center mb-2 ecglist-box"
+                              style={{
+                                padding: '10px',
+                                borderRadius: '5px',
+                                backgroundColor: '#ffefef',
+                              }}
+                            >
+                              <span>
+                                <strong style={{ marginRight: '14px', color: '#808080' }}>{`${item.displayIndex}.`}</strong> 
+                                <span style={{ color: '#ed2f2f', fontWeight: '600' }}>
+                                  Missing Block ({` ${item.blockNumber} `})
+                                </span>
+                                <CButton
+                                  shape="rounded-pill"
+                                  style={{ cursor: 'pointer', color: '#ffefef' }}
+                                >
+                                  View
+                                </CButton>
+                              </span>
+                              <div style={{ width: '48px' }}></div>
+                            </div>
+                          );
+                        }
+                        // For duplicate ECG files 
+                        if (item.type === 'duplicate') {
+                          return (
+                            <div
+                              key={`duplicate-${item.blockNumber}-${index}`}
+                              className={`d-flex justify-content-between align-items-center mb-2 ecglist-box`}
+                              style={{
+                                padding: '10px',
+                                borderRadius: '5px',
+                                cursor: 'pointer',
+                                transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                                fontWeight: '500',
+                                backgroundColor: '#fffbea'
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.transform = 'scale(1.05)';
+                                e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)';
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.transform = 'scale(1)';
+                                e.currentTarget.style.boxShadow = 'none';
+                              }}
+                            >
+                              <span>
+                                <strong style={{ marginRight: '14px', color: '#808080' }}>
+                                  {`${item.displayIndex}.`}
+                                </strong> 
+                                <span style={{ color: '#d4b106', fontWeight: '600' }}>
+                                  {/* {`${formatTimestamp(item.path)}`} (Duplicate of Block {item.blockNumber}) */}
+                                  {`${formatTimestamp(item.path)}`} 
+                                </span>
+                              </span>
+                              {selectedFile === item.path && (
+                                <div>
+                                  <CButton
+                                    onClick={() => {
+                                      setSelectedFile(null);
+                                      setSelectedIndex(null);
+                                    }}
+                                  >
+                                    <span className="green-circle"></span>
+                                  </CButton>
+                                </div>
+                              )}
+                              <CButton
+                                color="secondary"
+                                shape="rounded-pill"
+                                onClick={() => {
+                                  setSelectedIndex(getRealIndex(item.path));
+                                  fetchEcgValues(item.path, patientId);
+                                }}
+                                style={{ cursor: 'pointer' }}
+                              >
+                                View
+                              </CButton>
+                            </div>
+                          );
+                        }
+                        // For regular ECG files
+                        return (
+                          <div
+                            key={`real-${item.blockNumber || index}-${index}`}
+                            className={`d-flex justify-content-between align-items-center mb-2 ecglist-box ${
+                              index % 2 === 0 ? 'even-box' : 'odd-box'
+                            }`}
+                            style={{
+                              padding: '10px',
+                              borderRadius: '5px',
+                              cursor: 'pointer',
+                              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                              fontWeight: '500'
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.transform = 'scale(1.05)';
+                              e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.transform = 'scale(1)';
+                              e.currentTarget.style.boxShadow = 'none';
+                            }}
+                          >
+                            <span>
+                              <strong style={{ marginRight: '14px', color: '#808080' }}>
+                                {`${item.displayIndex}.`}
+                              </strong> 
+                              {`${formatTimestamp(item.path)}`}
+                            </span>
+                            {selectedFile === item.path && (
+                              <div>
+                                <CButton
+                                  onClick={() => {
+                                    setSelectedFile(null);
+                                    setSelectedIndex(null);
+                                  }}
+                                >
+                                  <span className="green-circle"></span>
+                                </CButton>
+                              </div>
+                            )}
+                            <CButton
+                              color="secondary"
+                              shape="rounded-pill"
+                              onClick={() => {
+                                setSelectedIndex(getRealIndex(item.path));
+                                fetchEcgValues(item.path, patientId);
+                              }}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              View
+                            </CButton>
+                          </div>
+                        );
+                      })}
+                    </CTableDataCell>
+                  ))}
+                </CTableRow>
+              )}
             </CTableBody>
           </CTable>
         </CContainer>
+        <div className="pagination-container d-flex align-items-center justify-content-between mt-3">
+          {/* Left Side: Total Items Information */}
+          <div className="pagination-info">
+            {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
+              currentPage * itemsPerPage,
+              totalItems,
+            )} of ${totalItems} items`}
+          </div>
+
+          {/* Right Side: Pagination Controls */}
+          <CPagination align="end">
+            <CPaginationItem
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              style={{ cursor: 'pointer' }}
+            >
+              Previous
+            </CPaginationItem>
+            <CPaginationItem
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              style={{ cursor: 'pointer' }}
+            >
+              Next
+            </CPaginationItem>
+          </CPagination>
+        </div>
       </CCardBody>
     </CCard>
-  )
-}
+  );
+};
 
 export default EcgList

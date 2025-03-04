@@ -48,7 +48,7 @@ const Login = () => {
   const redirectToRolePage = useCallback(() => {
     if (role) {
       const roleRedirects = {
-        super_admin: '/superAdmin/userAccount',
+        super_admin: '/superAdmin/dashboard',
         device_admin: '/device',
         practice_admin: '/practice/patients',
         technician: '/technician/mct',

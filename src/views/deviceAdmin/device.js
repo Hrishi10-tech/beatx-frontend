@@ -7,10 +7,10 @@ import {
   CInputGroupText,
   CFormInput,
   CBadge,
-  CFormCheck
+  CFormCheck,
 } from '@coreui/react-pro'
-import { getDevices ,deleteDevices} from 'src/service/device'
-import { cilSearch, cilFilter, cilQrCode, cilPlus,cilPencil,cilTrash } from '@coreui/icons'
+import { getDevices, deleteDevices } from 'src/service/device'
+import { cilSearch, cilFilter, cilQrCode, cilPlus, cilPencil, cilTrash } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import AddDeviceModal from 'src/components/models/device/Device.Model.js'
 import DeviceFilterModal from 'src/components/models/device/DeviceFilter.Model.js'
@@ -29,11 +29,11 @@ const Dashboard = () => {
   const [refresh, setRefresh] = useState(Date.now())
   const [UserFiltermodalVisible, setUserFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const[DeviceIdToEdit,setDeviceIdToEdit]=useState(null)
-  const[Qrcode,setQrCode]=useState(null)
-  const[showAssignDeviceModal,setShowAssignDeviceModal]=useState(false)
-  const[showQrCodeModel,setShowQrCodeModal]=useState(false)
-  const [selectedRows, setSelectedRows] = useState(new Set());
+  const [DeviceIdToEdit, setDeviceIdToEdit] = useState(null)
+  const [Qrcode, setQrCode] = useState(null)
+  const [showAssignDeviceModal, setShowAssignDeviceModal] = useState(false)
+  const [showQrCodeModel, setShowQrCodeModal] = useState(false)
+  const [selectedRows, setSelectedRows] = useState(new Set())
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
   const {showToast, renderToasts } = useToast();
   const [global,setGlobal]=useState(false)
@@ -47,7 +47,7 @@ const Dashboard = () => {
     setFilters((prevFilters) => ({
       ...prevFilters,
       searchName: value, // Add the searchName field
-    }));
+    }))
 
     setRefresh(Date.now());// Trigger table refresh if needed
   };
@@ -157,18 +157,18 @@ setSelectedRows(new Set()); // This will unselect all rows
 };
 
   const handleQrCode = (qrCode) => {
-    setQrCode(qrCode)  // Store userId to edit
-    setShowQrCodeModal(true)   // Show the modal
+    setQrCode(qrCode) // Store userId to edit
+    setShowQrCodeModal(true) // Show the modal
   }
   const toggleRowSelection = (itemId) => {
     setSelectedRows((prevSelected) => {
-        const newSelected = new Set(prevSelected);
-        if (newSelected.has(itemId)) {
-            newSelected.delete(itemId);
-        } else {
-            newSelected.add(itemId);
-        }
-        return newSelected;
+      const newSelected = new Set(prevSelected)
+      if (newSelected.has(itemId)) {
+        newSelected.delete(itemId)
+      } else {
+        newSelected.add(itemId)
+      }
+      return newSelected
     })
   }
 
@@ -199,13 +199,13 @@ setSelectedRows(new Set()); // This will unselect all rows
       ),
     select: (item) => (
       <td>
-          <CFormCheck
-              checked={selectedRows.has(item.id)}
-              onChange={() => toggleRowSelection(item.id)}
-              onClick={(e) => e.stopPropagation()}
-          />
+        <CFormCheck
+          checked={selectedRows.has(item.id)}
+          onChange={() => toggleRowSelection(item.id)}
+          onClick={(e) => e.stopPropagation()}
+        />
       </td>
-  ),
+    ),
     deviceType: (item) => <td className="fw-bold">{item.deviceType}</td>,
     status: (item) => (
       <td className="fs-6 ">
@@ -231,14 +231,14 @@ setSelectedRows(new Set()); // This will unselect all rows
     },
     qrCode: (item) => (
       <td>
-      <CIcon 
-        icon={cilQrCode}
-        size="lg"
-        onClick={() => handleQrCode(item.qrCode||'')}  // Pass only the userId
-        style={{ cursor: 'pointer' }}
-       />
-</td>
-    )
+        <CIcon
+          icon={cilQrCode}
+          size="lg"
+          onClick={() => handleQrCode(item.qrCode || '')} // Pass only the userId
+          style={{ cursor: 'pointer' }}
+        />
+      </td>
+    ),
   }
   
 const handleDelete = async() => {

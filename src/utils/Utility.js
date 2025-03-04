@@ -53,7 +53,6 @@ export function ConvertSecondsIntoTimeFormat(Seconds) {
   };
 
   // format time with date 
-
   export const formatTimestamp = (path) => {
     const parts = path.split('/')
     const filename = parts[parts.length - 1]

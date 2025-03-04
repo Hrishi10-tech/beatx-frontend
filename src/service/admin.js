@@ -53,6 +53,52 @@ updatedEndDate = updatedDateRange[1]
       }
 }
 
+// Dashboard
+export const getAllUsersCount = async () => {
+  const response = await apiClient.get('/admin/usersCount')
+  return response.data
+}
+
+export const getDeviceCount = async () => {
+  const response = await apiClient.get('/admin/device/list')
+  return response.data
+}
+
+export const getPracticeCount = async () => {
+  const response = await apiClient.get('/admin/practice/list')
+  return response.data.totalCount
+}
+
+export const getMonitoringCCount = async () => {
+  const response = await apiClient.get('/admin/monitoring-center/list')
+  return response.data.totalCount
+}
+
+export const getStudyCount = async (createdDateRange) => {
+
+  let createdStartDate = null;
+  let createdEndDate = null;
+
+  if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
+    // Start Date: Only extract year, month, day
+    createdStartDate = createdDateRange[0] 
+      ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
+      : null;
+  
+    // End Date: Only extract year, month, day
+    createdEndDate = createdDateRange[1] 
+      ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
+      : null;
+  }
+  const response = await apiClient.get('/technician/study/list', {
+    params: {
+      createdStartDate,
+      createdEndDate,
+    }
+  })
+  return response.data
+}
+
 export const getPractice = async () => {
   const response = await apiClient.get('/admin/practice')
   return response.data

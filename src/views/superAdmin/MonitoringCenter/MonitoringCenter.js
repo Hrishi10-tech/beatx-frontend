@@ -1,33 +1,49 @@
-  import React, { useState,useEffect } from 'react'
-  import { CCard, CCardBody, CButton, CInputGroup, CInputGroupText, CFormInput,CFormCheck ,CTooltip} from '@coreui/react-pro'
-  import CustomTable from 'src/views/smart-table/CustomTable.js'
-  import { getUsers,getPracticeList,getPractice,getMonitoringCenter ,getMonitoringCenterList} from 'src/service/admin.js'
-  import monitoringCenterColumns from './_tableColumns'
-  import { cilSearch, cilFilter, cilTrash, cilPlus,cilInfo,cilPencil } from '@coreui/icons'
-  import CIcon from '@coreui/icons-react'
-  import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
-  import MonitoringCenterFilterModal from 'src/components/models/technician/MonitoringFilter.js'
-  import EditMonitoringCenterModal from '../../../components/models/technician/EditMonitoringCenter'
-  import DeleteModal from '../../../components/models/Delete'
-  import useToast from 'src/utils/toast.js';
-  import { searchConfig } from '../../../utils/tableFilter'
-  import _ from 'lodash';
-  import moment from 'moment';
+import React, { useState, useEffect } from 'react'
+import {
+  CCard,
+  CCardBody,
+  CButton,
+  CInputGroup,
+  CInputGroupText,
+  CFormInput,
+  CFormCheck,
+  CTooltip,
+} from '@coreui/react-pro'
+import CustomTable from 'src/views/smart-table/CustomTable.js'
+import {
+  getUsers,
+  getPracticeList,
+  getPractice,
+  getMonitoringCenter,
+  getMonitoringCenterList,
+} from 'src/service/admin.js'
+import monitoringCenterColumns from './_tableColumns'
+import { cilSearch, cilFilter, cilTrash, cilPlus, cilInfo, cilPencil } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
+import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
+import MonitoringCenterFilterModal from 'src/components/models/technician/MonitoringFilter.js'
+import EditMonitoringCenterModal from '../../../components/models/technician/EditMonitoringCenter'
+import DeleteModal from '../../../components/models/Delete'
+import useToast from 'src/utils/toast.js'
+import { searchConfig } from '../../../utils/tableFilter'
+import _ from 'lodash'
+import moment from 'moment'
 
-  const Dashboard = () => {
-    const [UsermodalVisible, setUserModalVisible] = useState(false)
-    const [MonitoringCenterModalVisible, setMonitoringCenterModalVisible] = useState(false)
-    const [monitoringCenterFiltermodalVisible, setMonitoringCenterFilterModalVisible] = useState(false)
-    const [searchQuery, setSearchQuery] = useState('');
-    const [refresh, setRefresh] = useState(Date.now());
-    const [selectedRows, setSelectedRows] = useState(new Set());
-    const {showToast, renderToasts } = useToast();
-    const[UserIdToEdit,setUserIdToEdit]=useState(null)
-    const[ShowEditModal,setShowEditModal]=useState(false)
-    const [deleteModalVisible, setDeleteModalVisible] = useState(false)
-    const handleSearch = (event) => {
-      const value = event.target.value
-      setSearchQuery(value)
+const Dashboard = () => {
+  const [UsermodalVisible, setUserModalVisible] = useState(false)
+  const [MonitoringCenterModalVisible, setMonitoringCenterModalVisible] = useState(false)
+  const [monitoringCenterFiltermodalVisible, setMonitoringCenterFilterModalVisible] =
+    useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [refresh, setRefresh] = useState(Date.now())
+  const [selectedRows, setSelectedRows] = useState(new Set())
+  const { showToast, renderToasts } = useToast()
+  const [UserIdToEdit, setUserIdToEdit] = useState(null)
+  const [ShowEditModal, setShowEditModal] = useState(false)
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false)
+  const handleSearch = (event) => {
+    const value = event.target.value
+    setSearchQuery(value)
 
       // Dynamically update filters with searchName
       setFilters((prevFilters) => ({
@@ -64,11 +80,11 @@
   }, [filters]);
     
   // import keys for fltering
-    const keys=searchConfig?.SuperAdmin;
+  const keys = searchConfig?.SuperAdmin
 
-    const handleFilterChange = (updatedFilters) => {
-      setTempFilters(updatedFilters); // Track changes within modal
-    }
+  const handleFilterChange = (updatedFilters) => {
+    setTempFilters(updatedFilters) // Track changes within modal
+  }
 
     const applyFilters = () => {
      const appliedFilters = getValidFilters(tempFilters);
@@ -76,22 +92,22 @@
       setMonitoringCenterFilterModalVisible(false); // Close modal
     }
 
-    // Handle when a new user is created
-    const handleMonitoringCenterCreated = () => {
-      setRefresh(Date.now()); // Updating refresh with a unique timestamp
-  };
+  // Handle when a new user is created
+  const handleMonitoringCenterCreated = () => {
+    setRefresh(Date.now()) // Updating refresh with a unique timestamp
+  }
 
   // Handle when a new user is created
   const handleUserUpdated = () => {
-    setRefresh(Date.now()); // Updating refresh with a unique timestamp
+    setRefresh(Date.now()) // Updating refresh with a unique timestamp
   }
 
   const handleEditUser = (userId) => {
-    setUserIdToEdit(userId)  // Store userId to edit
-    setShowEditModal(true)   // Show the modal
+    setUserIdToEdit(userId) // Store userId to edit
+    setShowEditModal(true) // Show the modal
   }
 
-  const scopedColumns={
+  const scopedColumns = {
     monitoringCenterName: (item) => (
           <td className="fs-6">
                   {item.monitoringCenterName && item.monitoringCenterName.trim() !== '-' 
@@ -136,23 +152,23 @@
   action: (item) => {
     return (
         <td>
-                <CIcon 
-                  icon={cilPencil}
-                  size="lg"
-                  onClick={() => handleEditUser(item.monitoringCenterLocationId)}  // Pass only the userId
-                  style={{ cursor: 'pointer' }}
-                />
+          <CIcon
+            icon={cilPencil}
+            size="lg"
+            onClick={() => handleEditUser(item.monitoringCenterLocationId)} // Pass only the userId
+            style={{ cursor: 'pointer' }}
+          />
         </td>
-    );
-  },
-  createdDate: (item) => {
-    const formattedDate = moment(item.createdDate).format('MM/DD/YYYY HH:mm:ss');
-    return <td>{formattedDate}</td>;
-  },
-  updatedDate: (item) => {
-    const formattedDate = moment(item.updatedDate).format('MM/DD/YYYY HH:mm:ss');
-    return <td>{formattedDate}</td>;
-  }
+      )
+    },
+    createdDate: (item) => {
+      const formattedDate = moment(item.createdDate).format('MM/DD/YYYY HH:mm:ss')
+      return <td>{formattedDate}</td>
+    },
+    updatedDate: (item) => {
+      const formattedDate = moment(item.updatedDate).format('MM/DD/YYYY HH:mm:ss')
+      return <td>{formattedDate}</td>
+    },
   }
     return (
       <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
@@ -195,19 +211,31 @@
             </div>
           </div>
 
-          {/* Table */}
-          <CustomTable apiFunction={getMonitoringCenterList} columns={monitoringCenterColumns} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys}  nonSortableColumns={[ 'action']}/>
+        {/* Table */}
+        <CustomTable
+          apiFunction={getMonitoringCenterList}
+          columns={monitoringCenterColumns}
+          apiQueryParams={filters}
+          refresh={refresh}
+          scopedColumns={scopedColumns}
+          keys={keys}
+          nonSortableColumns={['action']}
+        />
 
-          <EditMonitoringCenterModal
+        <EditMonitoringCenterModal
           isVisible={ShowEditModal}
           onClose={() => setShowEditModal(false)} // Function to close modal
-          monitoringCenterLocationId={UserIdToEdit}                  // Pass the userId to the modal
-          onMonitoringCenterUpdated={handleUserUpdated}      // Optional: handle user update if needed
+          monitoringCenterLocationId={UserIdToEdit} // Pass the userId to the modal
+          onMonitoringCenterUpdated={handleUserUpdated} // Optional: handle user update if needed
         />
         {/* Modal Component */}
-  <AddMonitoringCenterModal isVisible={MonitoringCenterModalVisible} onClose={() => setMonitoringCenterModalVisible(false)} onMonitoringCenterCreated={handleMonitoringCenterCreated}/>
+        <AddMonitoringCenterModal
+          isVisible={MonitoringCenterModalVisible}
+          onClose={() => setMonitoringCenterModalVisible(false)}
+          onMonitoringCenterCreated={handleMonitoringCenterCreated}
+        />
 
-  {/* Filter Modal */}
+        {/* Filter Modal */}
         <MonitoringCenterFilterModal
           isVisible={monitoringCenterFiltermodalVisible}
           // onClose={() => setPatientFilterModalVisible(false)}
@@ -220,10 +248,10 @@
           onSave={() => {
             applyFilters()
           }}
-        />  
-        </CCardBody>
-      </CCard>
-    )
-  }
+        />
+      </CCardBody>
+    </CCard>
+  )
+}
 
-  export default Dashboard
+export default Dashboard

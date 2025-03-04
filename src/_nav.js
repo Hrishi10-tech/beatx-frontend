@@ -22,7 +22,8 @@ import {
 } from '@coreui/icons'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react-pro'
 import { Translation } from 'react-i18next'
-import { Activity,UserCog,Hospital,HeartPulse } from 'lucide-react'
+import { Activity,UserCog,Hospital,HeartPulse, LayoutDashboard, Layers } from 'lucide-react'
+import {  CalendarClock, ClockAlert } from 'lucide-react'
 
 // const superAdminNav = [
 //   {
@@ -475,6 +476,12 @@ export const getUserNav = (userRole) => [
     ? [
         {
           component: CNavItem,
+          name: 'Dashboard',
+          to: '/superAdmin/dashboard',
+          icon:<LayoutDashboard size={20} strokeWidth={1.5} style={{marginRight:'12px'}}/>,
+        },
+        {
+          component: CNavItem,
           name: 'User Account',
           to: '/superAdmin/userAccount',
           icon:<UserCog size={20} strokeWidth={1.5} style={{marginRight:'12px'}}/>,
@@ -483,7 +490,7 @@ export const getUserNav = (userRole) => [
           component: CNavItem,
           name: 'Device',
           to: '/device',
-          icon: <CIcon icon={cilLayers} customClassName="nav-icon" />,
+          icon: <Layers size={20} strokeWidth={1.5} style={{marginRight:'12px'}} />
         },
         {
           component: CNavItem,
@@ -505,7 +512,7 @@ export const getUserNav = (userRole) => [
           component: CNavItem,
           name: 'Device',
           to: '/device',
-          icon: <CIcon icon={cilLayers} customClassName="nav-icon" />,
+          icon: <Layers size={20} strokeWidth={1.5} style={{marginRight:'12px'}} />
         },
       ]
     : []),
@@ -521,7 +528,7 @@ export const getUserNav = (userRole) => [
             component: CNavItem,
             name: 'Devices',
             to:  '/practice/devices',
-            icon: <CIcon icon={cilLayers} customClassName="nav-icon" />,
+            icon: <Layers size={20} strokeWidth={1.5} style={{marginRight:'12px'}} />
           },
         ]
       : []),
@@ -531,13 +538,13 @@ export const getUserNav = (userRole) => [
               component: CNavItem,
               name: 'MCT',
               to: '/technician/mct',
-              icon: <Activity customClassName="nav-icon" style={{ marginRight: '12px' }} />,
+              icon: <ClockAlert customClassName="nav-icon" style={{ marginRight: '12px' }} />,
             },
             {
               component: CNavItem,
               name: 'Holter',
               to: '/technician/holter',
-              icon: <Activity customClassName="nav-icon" style={{ marginRight: '12px' }} />,
+              icon: <CalendarClock customClassName="nav-icon" style={{ marginRight: '12px' }} />,
             },
           ]
         : []),

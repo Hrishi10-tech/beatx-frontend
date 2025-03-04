@@ -37,7 +37,6 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
       selectedReportOption,
       otherText,
     };
-    // console.log('selected values', selectedValues);
     onSubmit(selectedValues);
     // Reset the form fields
     setSelectedCheckbox(null);  
