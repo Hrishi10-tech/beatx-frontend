@@ -15,17 +15,11 @@ import {
 import Select from 'react-select';
 import { getDeviceType } from 'src/service/device'
 import DateRangePicker from '../../DateRangePicker'
+import { studyStatusOptions,deviceStatusOptions } from 'src/utils/Utility';
 const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }) => {
   const [deviceType,setDeviceType]=useState([])
   // const [studyStatus, setStudyStatus] = useState([]);
-  const [deviceStatus, setDeviceStatus] = useState('');
-
-  const studyStatusOptions = [
-    { value: 'active', label: 'Active' },
-    { value: 'inactive', label: 'Inactive' },
-    { value: 'completed', label: 'Completed' },
-    { value: 'terminated', label: 'Terminated' },
-  ]
+  // const [deviceStatus, setDeviceStatus] = useState('');
  
   const handleChange = (filterKey, value) => {
     onFilterChange({ ...filters, [filterKey]: value })
@@ -47,11 +41,11 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
     fetchDeviceType()
   }, [])
 
-  useEffect(() => {
-    if (deviceStatus) {
-      onFilterChange({ ...filters, deviceStatus })
-    }
-  }, [deviceStatus])
+  // useEffect(() => {
+  //   if (deviceStatus) {
+  //     onFilterChange({ ...filters, deviceStatus })
+  //   }
+  // }, [deviceStatus])
 
   // useEffect(() => {
   //   if (studyStatus) {
@@ -70,7 +64,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
           <CCol className="text-end">
             <span
                 onClick={() => {
-                  setDeviceStatus("");  // Reset Device Status
+                  // setDeviceStatus("");  // Reset Device Status
                   // setStudyStatus("");   // Reset Study Status
                   onFilterChange({});   // Clear all filters
                 }}
@@ -187,7 +181,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               onChange={() => handleCheckboxChange('deviceStatusChecked')}
               style={{ borderColor: 'black' }}
             />
-            {filters.deviceStatusChecked && (
+            {/* {filters.deviceStatusChecked && (
               <div className="study-status-toggle">
               <button
                 className={`toggle-btn ${deviceStatus === 'Assigned - Active' ? 'active' : ''}`}
@@ -202,7 +196,23 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
                 UnAssigned
               </button>
             </div>
-            )}
+            )} */}
+            {filters.deviceStatusChecked && (
+           <Select
+           options={deviceStatusOptions}
+           value={deviceStatusOptions.find(option => option.value === filters.deviceStatus) || null}
+           onChange={(selected) => handleChange('deviceStatus', selected.value)}
+           placeholder="Select Status"
+           isSearchable
+           styles={{
+             menu: (provided) => ({
+               ...provided,
+               maxHeight: 150,
+               overflow: 'auto',
+             }),
+           }}
+         />
+          )}
         </CCol>
         <CCol>
         <CFormCheck
