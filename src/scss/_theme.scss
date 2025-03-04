@@ -391,3 +391,22 @@ body {
 .animated-content {
   animation: fadeIn 0.5s ease-in-out forwards;
 }
+
+@supports (-webkit-touch-callout: none) {
+  input,
+  input::placeholder {
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+}
+
+input, textarea {
+  overflow: hidden !important;
+  resize: none !important;
+}
+
+.form-control {
+  overflow: hidden !important;
+  resize: none !important;
+}
