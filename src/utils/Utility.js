@@ -53,15 +53,22 @@ export function ConvertSecondsIntoTimeFormat(Seconds) {
   };
 
   // format time with date 
-
   export const formatTimestamp = (path) => {
-    const parts = path.split('/')
-    const filename = parts[parts.length - 1]
-    const timestampPart = filename.split('-').slice(0, 6)
-    const [year, month, day, hour, minute, second] = timestampPart.map(Number)
-    const dateObj = new Date(year, month - 1, day, hour, minute, second)
-    return format(dateObj, 'yyyy/MM/dd HH:mm:ss')
+    const parts = path.split('/');
+    const filename = parts[parts.length - 1];
+    const filenameParts = filename.split('-');
+    if (filenameParts.length < 7) return "Invalid Filename";
+    const timestampPart = filenameParts.slice(0, 6);
+    const blockNumber = filenameParts[6];
+    const [year, month, day, hour, minute, second] = timestampPart.map(Number);
+    const dateObj = new Date(year, month - 1, day, hour, minute, second);
+    let formattedDate = format(dateObj, 'yyyy/MM/dd HH:mm:ss');
+    if (!isNaN(blockNumber) && Number.isInteger(Number(blockNumber))) {
+        formattedDate += ` ( ${blockNumber} )`;
+    }
+    return formattedDate;
   }
+  
 
   export const studyStatusOptions = [
     { value: 'active', label: 'Active' },

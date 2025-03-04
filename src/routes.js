@@ -78,8 +78,8 @@ const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'));
 const routes = [
   { path: '/', exact: true, name: 'Home', element: DefaultLayout },
   {
-    path: '/dashboard',
-    name: <Translation>{(t) => t('dashboard')}</Translation>,
+    path: '/superAdmin/dashboard',
+    name: 'Admin Dashboard',
     element: Dashboard,
   },
   {

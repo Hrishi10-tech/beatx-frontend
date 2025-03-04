@@ -11,12 +11,14 @@ const CustomTable = ({
   refresh,
   scopedColumns = {},
   nonSortableColumns = [],
+  onUpdateReportStatus,
 }) => {
   const [data, setData] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
   const [currentPage, setCurrentPage] = useState(pagination.currentPage);
   const [itemsPerPage] = useState(pagination.itemsPerPage);
   const [prevParams, setPrevParams] = useState({});
+  const [key, setKey] = useState(0)
 
   // Function to handle missing values for cells
   const getCellValue = (item, key) => {
@@ -34,11 +36,33 @@ const CustomTable = ({
       });
 
       setData(response.resData);
+      setKey((prev) => prev + 1)
       setTotalItems(response.totalCount);
     } catch (error) {
       console.error('Failed to fetch data', error);
     }
   }
+
+  const updateReportStatus = useCallback ((studyId, status) => {
+    setData((prevData) =>
+      prevData.map((patient) => {
+        if (patient.studyId === studyId) {
+          return {
+            ...patient,
+            reportStatus: status,
+            reportCount: Number(patient.reportCount) + 1,
+          };
+        }
+        return patient;
+      })
+    );
+  }, []);
+
+  useEffect(() => {
+    if (onUpdateReportStatus) {
+      onUpdateReportStatus(updateReportStatus);
+    }
+  }, [updateReportStatus]);
 
   // Function to check if parameters (excluding page & limit) have changed
   const hasSignificantParamChange = (prev, current) => {
@@ -163,6 +187,7 @@ const CustomTable = ({
     <div className="table-wrapper">
       <div className="table-container">
         <CSmartTable
+          key={key}
           items={processedData}  // Use processed data
           columns={updatedColumns}
           scopedColumns={scopedColumns}
@@ -185,12 +210,14 @@ const CustomTable = ({
           <CCol className="pagination-buttons">
             <CPagination align="end">
               <CPaginationItem
+                className="c-pagination-item"
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
               >
                 Previous
               </CPaginationItem>
               <CPaginationItem
+                className="c-pagination-item"
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
               >

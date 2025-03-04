@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect,useState } from 'react'
 import { HashRouter, Route, Routes ,Navigate} from 'react-router-dom'
-import { useSelector } from 'react-redux'
-
+import { useSelector } from 'react-redux';
+import 'animate.css';
 import { CSpinner, useColorModes } from '@coreui/react-pro'
 import './scss/style.scss'
 
@@ -20,6 +20,7 @@ const ResetPassword = React.lazy(() => import('./views/pages/forgetPassword/rese
 const EmailApp = React.lazy(() => import('./views/apps/email/EmailApp'))
 
 const App = () => {
+ 
   const { isColorModeSet, setColorMode } = useColorModes(
     'coreui-pro-react-admin-template-theme-modern',
   )
@@ -54,6 +55,8 @@ const [isAuthenticated, setIsAuthenticated] = useState(!!sessionStorage.getItem(
 
     setColorMode(storedTheme)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+ 
 
   return (
     <HashRouter>

@@ -39,13 +39,13 @@ const AppSidebar = () => {
       style={{
         backgroundColor: 'white',
         boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)', // Optional: add a box shadow
-        // margin: '10px', // Add 10px margin on all sides
-        borderRadius:'20px',
-        // position: 'fixed',
-        top: '10px', // Adjust for top margin
-        left: '10px', // Adjust for left margin
-        right: '10px', // Adjust for right margin
-        bottom: '10px', // Adjust for bottom margin
+        // margin: '5px', // Add 10px margin on all sides
+        // borderRadius:'20px',
+        position: 'fixed',
+        // top: '10px', // Adjust for top margin
+        // left: '10px', // Adjust for left margin
+        // right: '10px', // Adjust for right margin
+        // bottom: '10px', // Adjust for bottom margin
         transition: 'transform 0.3s ease', // Smooth transition for opening/closing
         transform: sidebarShow ? 'translateX(0)' : 'translateX(-150%)', // Sidebar movement based on the toggle
       }}
@@ -56,7 +56,7 @@ const AppSidebar = () => {
         dispatch({ type: 'set', sidebarShow: visible })
       }}
     >
-      <CSidebarHeader>
+      <CSidebarHeader style={{ display: 'flex', justifyContent: 'center' }}>
         <CSidebarBrand as={NavLink} to="/">
           {/* <CIcon customClassName="sidebar-brand-full" icon={logo} height={32} /> */}
           <img src={logo} alt="Logo" height={32} />
