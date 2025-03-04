@@ -62,3 +62,16 @@ export function ConvertSecondsIntoTimeFormat(Seconds) {
     const dateObj = new Date(year, month - 1, day, hour, minute, second)
     return format(dateObj, 'yyyy/MM/dd HH:mm:ss')
   }
+
+  export const studyStatusOptions = [
+    { value: 'active', label: 'Active' },
+    { value: 'inactive', label: 'Inactive' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'terminated', label: 'Terminated' },
+  ]
+
+  export const deviceStatusOptions = [
+    { value: 'Assigned - Active', label: 'Assigned - Active' },
+    { value: 'Assigned', label: 'Assigned' },
+    { value: 'Un-Assigned - In-active', label: 'UnAssigned' },
+  ]

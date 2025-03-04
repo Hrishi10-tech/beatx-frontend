@@ -14,10 +14,11 @@ import {
 import DateRangePicker from '../DateRangePicker';
 import { getDeviceType } from 'src/service/device'
 import Select from 'react-select';
+import { studyStatusOptions,deviceStatusOptions } from 'src/utils/Utility';
 const PatientFilterModal = ({ isVisible, onClose, filters, onFilterChange,onSave }) => {
   const [deviceType,setDeviceType]=useState([])
   // const [studyStatus, setStudyStatus] = useState('');
-  const [deviceStatus, setDeviceStatus] = useState('');
+  // const [deviceStatus, setDeviceStatus] = useState('');
 
   const studyTypes = [
     { label: 'MCT', value: 'MCT' },
@@ -25,13 +26,6 @@ const PatientFilterModal = ({ isVisible, onClose, filters, onFilterChange,onSave
     { label: 'EX_HOLTER', value: 'EX_HOLTER' },
     { label: 'EVENT', value: 'EVENT' },
     { label: 'ELECTROCARDIOGRAM', value: 'ELECTROCARDIOGRAM' }
-  ]
-
-  const studyStatusOptions = [
-    { value: 'active', label: 'Active' },
-    { value: 'inactive', label: 'Inactive' },
-    { value: 'completed', label: 'Completed' },
-    { value: 'terminated', label: 'Terminated' },
   ]
 
 const fetchDeviceType = async () => {
@@ -45,11 +39,11 @@ useEffect(() => {
     }
 }, [isVisible])
 
-useEffect(() => {
-    if (deviceStatus) {
-      onFilterChange({ ...filters, deviceStatus })
-    }
-  }, [deviceStatus])
+// useEffect(() => {
+//     if (deviceStatus) {
+//       onFilterChange({ ...filters, deviceStatus })
+//     }
+//   }, [deviceStatus])
 
   // useEffect(() => {
   //   if (studyStatus) {
@@ -80,7 +74,7 @@ useEffect(() => {
           <CCol className="text-end">
             <span
               onClick={() => {
-                setDeviceStatus("");  // Reset Device Status
+                // setDeviceStatus("");  // Reset Device Status
                 // setStudyStatus("");   // Reset Study Status
                 onFilterChange({});   // Clear all filters
               }}
@@ -141,7 +135,7 @@ useEffect(() => {
   <CRow className="mb-3">
   <CCol>
             <span className="font-weight-bold">Device Status</span>
-              <div className="study-status-toggle">
+              {/* <div className="study-status-toggle">
               <button
                 className={`toggle-btn ${deviceStatus === 'Assigned - Active' ? 'active' : ''}`}
                 onClick={() => setDeviceStatus('Assigned - Active')}
@@ -154,7 +148,21 @@ useEffect(() => {
               >
                 UnAssigned
               </button>
-            </div>
+            </div> */}
+            <Select
+           options={deviceStatusOptions}
+           value={deviceStatusOptions.find(option => option.value === filters.deviceStatus) || null}
+           onChange={(selected) => handleChange('deviceStatus', selected.value)}
+           placeholder="Select Status"
+           isSearchable
+           styles={{
+             menu: (provided) => ({
+               ...provided,
+               maxHeight: 150,
+               overflow: 'auto',
+             }),
+           }}
+         />
         </CCol>
         <CCol>
             <span className="font-weight-bold">Study Status</span>
