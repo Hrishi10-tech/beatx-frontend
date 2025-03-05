@@ -391,3 +391,23 @@ body {
 .animated-content {
   animation: fadeIn 0.5s ease-in-out forwards;
 }
+
+/* General styles for all browsers */
+input,
+textarea,
+.form-control {
+  overflow: hidden !important; /* Hide scrollbars */
+  resize: none !important; /* Prevent resizing (for textareas) */
+  white-space: nowrap !important; /* Prevent text wrapping */
+  text-overflow: ellipsis !important; /* Add ellipsis for overflow text */
+}
+
+/* Safari-specific styles */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  .form-control {
+    overflow: hidden !important;
+    resize: none !important;
+  }
+}
