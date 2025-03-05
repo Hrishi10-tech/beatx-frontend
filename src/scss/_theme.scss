@@ -392,22 +392,39 @@ body {
   animation: fadeIn 0.5s ease-in-out forwards;
 }
 
-/* General styles for all browsers */
-input,
-textarea,
+// .c-form-input {
+//   text-overflow: ellipsis !important;
+//   white-space: nowrap !important;
+//   overflow: hidden !important;
+//   appearance: none;
+//   -webkit-appearance: none;
+//   -webkit-text-size-adjust: 100%;
+//   pointer-events: none; /* Prevents manual scrolling */
+// }
 .form-control {
-  overflow: hidden !important; /* Hide scrollbars */
-  resize: none !important; /* Prevent resizing (for textareas) */
-  white-space: nowrap !important; /* Prevent text wrapping */
-  text-overflow: ellipsis !important; /* Add ellipsis for overflow text */
-}
+  width: 100%; // Ensure input doesn't shrink
+  overflow: hidden !important;
+  resize: none !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  animation: none !important;
+  transition: none !important;
+  -webkit-text-fill-color: inherit !important;
 
-/* Safari-specific styles */
-@supports (-webkit-touch-callout: none) {
-  input,
-  textarea,
-  .form-control {
-    overflow: hidden !important;
-    resize: none !important;
+  &::placeholder {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    animation: none;
+    transition: none;
+    -webkit-text-fill-color: inherit;
+    display: block;
+  }
+
+  &::-webkit-input-placeholder {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    animation: none;
+    transition: none;
+    display: block; // Safari Fix
   }
 }
