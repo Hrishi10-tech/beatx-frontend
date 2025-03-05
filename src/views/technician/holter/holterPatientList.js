@@ -36,22 +36,34 @@ const Dashboard = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [refresh, setRefresh] = useState(Date.now());
   const [pageView, setPageView] = useState('HOLTER')
-  const [isFilterActive, setIsFilterActive] = useState(false)
+  const [filtersApplied, setFiltersApplied] = useState(false);
   const { showToast, renderToasts } = useToast();
 
   const [filters, setFilters] = useState({})
   const [tempFilters, setTempFilters] = useState({})
 
-  const handleSearch = (e) => {
-    const value = e.target.value
-    setSearchQuery(value)
-
-    setFilters((prevFilters) => ({
-      ...prevFilters,
-      searchName: value.trim(),
-    }));
-    setRefresh(Date.now());
-  }
+  const debounceSearch = useCallback(
+      (() => {
+        let timer;
+        return (value) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            setFilters((prevFilters) => ({
+              ...prevFilters,
+              searchName: value.trim(),
+            }));
+            setRefresh(Date.now());
+          }, 300);  
+        };
+      })(),
+      []
+    );
+    
+    const handleSearch = (e) => {
+      const value = e.target.value;
+      setSearchQuery(value);
+      debounceSearch(value);
+    };
 
   const handleFilterChange = (updatedFilters) => {
     setTempFilters(updatedFilters)
@@ -63,18 +75,10 @@ const Dashboard = () => {
   }
 
   useEffect(() => {
-    if (Object.keys(filters).length > 0) {
-      setIsFilterActive(true)
-    } else {
-      setIsFilterActive(false)
-    }
-  }, [filters])
-
-  useEffect(() => {
-    if (Object.keys(filters).length === 1 && searchQuery.length === 0) {
-      setIsFilterActive(false)
-    }
-  }, [searchQuery, filters])
+    const filteredKeys = ['deviceType', 'practice', 'monitoringStatus','createdDateRange','reportStatus', 'searchName'];
+    const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
+    setFiltersApplied(hasFiltersApplied);
+  }, [filters]);
 
   const navigate = useNavigate()
   const [patientData, setPatientData] = useState(null)
@@ -395,20 +399,14 @@ const Dashboard = () => {
               </CInputGroup>
               <CButton
                 color="light"
-                className="d-flex align-items-center gap-1"
+                className="d-flex align-items-center gap-1 position-relative"
                 onClick={() => setPatientFilterModalVisible(true)}
               >
-                {isFilterActive && (
-                  <span
-                    style={{
-                      width: '10px',
-                      height: '10px',
-                      backgroundColor: 'green',
-                      borderRadius: '50%',
-                    }}
-                  ></span>
-                )}
                 <CIcon icon={cilFilter} /> Filters
+                {filtersApplied && (
+                  <span 
+                  className="position-absolute top-0 end-0 filter-dot" />
+                )}
               </CButton>
               {renderToasts}
             </div>
@@ -449,7 +447,6 @@ const Dashboard = () => {
             onFilterChange={handleFilterChange}
             onSave={applyFilters}
             pageView={pageView}
-            setIsFilterActive={setIsFilterActive}
           />
         </CCardBody>
       </CCard>

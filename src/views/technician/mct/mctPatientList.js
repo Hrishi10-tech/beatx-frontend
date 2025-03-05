@@ -36,23 +36,34 @@ const Dashboard = () => {
   const [refresh, setRefresh] = useState(Date.now());
   const [monitoringStatus, setMonitoringStatus] = useState('completed')
   const [pageView, setPageView] = useState('MCT')
-  const [isFilterActive, setIsFilterActive] = useState(false)
   const { showToast, renderToasts } = useToast();
+  const [filtersApplied, setFiltersApplied] = useState(false);
   
   const [filters, setFilters] = useState({ monitoringStatus: 'completed' });
   const [tempFilters, setTempFilters] = useState({})
 
-
+  const debounceSearch = useCallback(
+    (() => {
+      let timer;
+      return (value) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          setFilters((prevFilters) => ({
+            ...prevFilters,
+            searchName: value.trim(),
+          }));
+          setRefresh(Date.now());
+        }, 300);  
+      };
+    })(),
+    []
+  );
+  
   const handleSearch = (e) => {
-    const value = e.target.value
-    setSearchQuery(value)
-
-    setFilters((prevFilters) => ({
-      ...prevFilters,
-      searchName: value.trim(),
-    }));
-    setRefresh(Date.now());
-  }
+    const value = e.target.value;
+    setSearchQuery(value);
+    debounceSearch(value);
+  };
 
   const handleMonitoringStatus = (status) => {
     setMonitoringStatus(status)
@@ -73,18 +84,10 @@ const Dashboard = () => {
   }
 
   useEffect(() => {
-    if (Object.keys(filters).length > 0) {
-      setIsFilterActive(true)
-    } else {
-      setIsFilterActive(false)
-    }
-  }, [filters])
-
-  useEffect(() => {
-    if (Object.keys(filters).length === 1 && searchQuery.length === 0) {
-      setIsFilterActive(false)
-    }
-  }, [searchQuery, filters])
+    const filteredKeys = ['deviceType', 'practice','createdDateRange','reportStatus', 'searchName'];
+    const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
+    setFiltersApplied(hasFiltersApplied);
+  }, [filters]);
 
   const navigate = useNavigate()
   const [patientData, setPatientData] = useState(null)
@@ -118,9 +121,8 @@ const Dashboard = () => {
     const patientDatas = await processPatientData(item);
     localStorage.removeItem("currentPage");
     localStorage.removeItem("EcgList");
+    localStorage.removeItem("allEcgList");
     localStorage.removeItem("selectedDate");
-    localStorage.removeItem("lastUsedIndex");
-    localStorage.removeItem("processedDateRanges");
     
     let allEcgData = []; 
     const response = await getECGList({
@@ -136,7 +138,7 @@ const Dashboard = () => {
     if (allEcgData.length > 0) {
         navigate('/technician/mct/view', {
             state: {
-                allEcgList: allEcgData, 
+                EntireEcgData: allEcgData, 
                 patientData: patientDatas,
             },
         });
@@ -144,6 +146,7 @@ const Dashboard = () => {
         showToast('No data found for the selected study.', 'danger');
     }
   };
+
   const handleUpdateReportStatus = useCallback((updateFn) => {
     setUpdateReportStatus(() => updateFn)
   }, []) 
@@ -443,7 +446,7 @@ const Dashboard = () => {
                 }}
               >
                 <CIcon icon={cilFilter} /> Filters
-                {isFilterActive && (
+                {filtersApplied && (
                   <span 
                   className="position-absolute top-0 end-0 filter-dot" />
                 )}
@@ -488,7 +491,6 @@ const Dashboard = () => {
             onSave={() => {
               applyFilters(tempFilters)
             }}
-            setIsFilterActive={setIsFilterActive}
             pageView={pageView}
           />
         </CCardBody>

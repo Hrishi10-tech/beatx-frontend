@@ -392,6 +392,47 @@ input::placeholder {
     // border: 4px solid rgb(14, 77, 212);
   }
 
+  // reload icon in EcgList
+  .button {
+    color: #000;
+    background-color: #F5F6F8;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    line-height: 1rem;
+    padding: 0.7rem;
+    cursor: pointer;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    border: none;
+  }
+  
+  .button:hover {
+    background-color: #F5F6F8;
+  }
+  
+  .button svg {
+    display: inline;
+    width: 1.3rem;
+    height: 1.3rem;
+    color: rgb(0, 0, 0);
+  }
+  
+  /* Animation for spinning effect */
+  .spin {
+    animation: spin_357 0.5s linear;
+  }
+  
+  @keyframes spin_357 {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
   /* ecg loading dashboard*/ 
   .loading svg polyline {
     fill: none;
