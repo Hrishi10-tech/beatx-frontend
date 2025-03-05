@@ -1,12 +1,13 @@
 /* Full height for the login page */
 .login-page {
     height: 100vh; /* Full viewport height */
+    width: 100vw;
   }
   
   /* Left side styling */
   .login-left {
     background-color: #003f7d; /* Optional: Background color */
-    width: 65%; /* Ensure it takes 65% of the width */
+    flex: 65%; /* Ensure it takes 65% of the width */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -21,6 +22,7 @@
     justify-content: center;
     text-align: center;
     height: 100%; /* Full height within the viewport */
+    flex:35%
   }
   
   /* Illustration image styling */
