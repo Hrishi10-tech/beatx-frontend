@@ -1449,6 +1449,8 @@ function EcgGraph() {
     return closestPoint
   }
 
+  const [showAnalysisBox, setShowAnalysisBox] = useState(true);
+
   useEffect(() => {
     let zone = 0
     let w = globalWRef.current
@@ -1655,6 +1657,201 @@ function EcgGraph() {
       setLineCount(updatelinecount + 1)
     })
 
+    // strip analys from here
+    const analyzeStrips = (fileList) => {
+      if (!fileList || fileList.length === 0) return { missing: [], duplicates: [] };
+      
+      // Extract block numbers from filenames
+      const blockInfos = fileList.map(path => {
+        const parts = path.split('/');
+        const filename = parts[parts.length - 1];
+        const filenameParts = filename.split('-');
+        if (filenameParts.length < 7) return null;
+        return {
+          path,
+          blockNumber: parseInt(filenameParts[6], 10)
+        };
+      }).filter(item => item !== null && !isNaN(item.blockNumber));
+      
+      // Sort by block number
+      blockInfos.sort((a, b) => a.blockNumber - b.blockNumber);
+      
+      // Find missing blocks
+      const missing = [];
+      for (let i = 1; i < blockInfos.length; i++) {
+        const expectedBlock = blockInfos[i-1].blockNumber + 1;
+        if (blockInfos[i].blockNumber > expectedBlock) {
+          for (let j = expectedBlock; j < blockInfos[i].blockNumber; j++) {
+            missing.push(j);
+          }
+        }
+      }
+      
+      // Find duplicates
+      const duplicates = [];
+      const seen = new Map();
+      
+      blockInfos.forEach(item => {
+        if (seen.has(item.blockNumber)) {
+          duplicates.push({
+            blockNumber: item.blockNumber,
+            paths: [seen.get(item.blockNumber), item.path]
+          });
+        } else {
+          seen.set(item.blockNumber, item.path);
+        }
+      });
+      
+      return { missing, duplicates, blockInfos };
+    };
+    
+    // Before your forEach, analyze the strips
+    const stripAnalysis = analyzeStrips(cacheKeysList);
+    
+    // Add this to create a legend for the analysis
+    const createAnalysisLegend = (svg, analysis) => {
+      const { missing, duplicates } = analysis;
+      
+      // If the box is hidden or there are no issues, don't create it
+      if (!showAnalysisBox || (missing.length === 0 && duplicates.length === 0)) return;
+      
+      // Create a background for the legend
+      const legendWidth = 300;
+      const legendHeight = 80;
+      const padding = 10;
+      
+      // Create a group for the entire legend so we can manage it easily
+      const legendGroup = svg.append('g')
+        .attr('class', 'analysis-legend');
+      
+      // Background rectangle
+      legendGroup.append('rect')
+        .attr('x', padding)
+        .attr('y', padding)
+        .attr('width', legendWidth)
+        .attr('height', legendHeight)
+        .attr('fill', 'rgba(255, 255, 255, 0.9)')
+        .attr('stroke', '#333')
+        .attr('stroke-width', 1)
+        .attr('rx', 5);
+      
+      // Title
+      legendGroup.append('text')
+        .attr('x', padding + 10)
+        .attr('y', padding + 20)
+        .attr('font-size', '14px')
+        .attr('font-weight', 'bold')
+        .text('Strip Analysis');
+      
+      // Close button (X in a circle)
+      const closeButtonRadius = 8;
+      const closeButtonX = padding + legendWidth - 15;
+      const closeButtonY = padding + 15;
+      
+      // Circle background for close button
+      legendGroup.append('circle')
+        .attr('cx', closeButtonX)
+        .attr('cy', closeButtonY)
+        .attr('r', closeButtonRadius)
+        .attr('fill', '#f0f0f0')
+        .attr('stroke', '#999')
+        .attr('stroke-width', 1)
+        .style('cursor', 'pointer')
+        .on('click', () => {
+          setShowAnalysisBox(false);
+          svg.select('.analysis-legend').remove(); // Remove the entire legend
+        });
+      
+      // X inside the circle
+      legendGroup.append('text')
+        .attr('x', closeButtonX)
+        .attr('y', closeButtonY + 4) // Adjust vertical position for centering
+        .attr('font-size', '12px')
+        .attr('text-anchor', 'middle')
+        .attr('fill', '#333')
+        .style('pointer-events', 'none') // Make text not interfere with click
+        .text('×');  // × is the multiplication symbol which looks like an X
+      
+      // Missing strips info
+      if (missing.length > 0) {
+        legendGroup.append('circle')
+          .attr('cx', padding + 15)
+          .attr('cy', padding + 40)
+          .attr('r', 5)
+          .attr('fill', 'red');
+          
+        legendGroup.append('text')
+          .attr('x', padding + 25)
+          .attr('y', padding + 44)
+          .attr('font-size', '12px')
+          .text(`Missing Strips: ${missing.length} (Blocks: ${missing.join(', ')})`);
+      }
+      
+      // Duplicate strips info
+      if (duplicates.length > 0) {
+        legendGroup.append('circle')
+          .attr('cx', padding + 15)
+          .attr('cy', padding + 60)
+          .attr('r', 5)
+          .attr('fill', 'orange');
+          
+        const duplicateBlocks = duplicates.map(d => d.blockNumber).join(', ');
+        legendGroup.append('text')
+          .attr('x', padding + 25)
+          .attr('y', padding + 64)
+          .attr('font-size', '12px')
+          .text(`Duplicate Strips: ${duplicates.length} (Blocks: ${duplicateBlocks})`);
+      }
+      
+      // Add a "Restore Analysis" button at the top of the SVG in case the box is closed
+      // This button should only be added when the box is being removed
+    };
+    
+    // Also add a button to restore the analysis box if it's been closed
+    const createRestoreButton = (svg) => {
+      if (showAnalysisBox) return; // Only show restore button when analysis box is hidden
+      
+      const buttonWidth = 120;
+      const buttonHeight = 25;
+      const buttonX = 10;
+      const buttonY = 10;
+      
+      const restoreGroup = svg.append('g')
+        .attr('class', 'restore-button')
+        .style('cursor', 'pointer')
+        .on('click', () => {
+          setShowAnalysisBox(true);
+          svg.select('.restore-button').remove();
+          createAnalysisLegend(svg, stripAnalysis); // Recreate the analysis box
+        });
+      
+      // Button background
+      restoreGroup.append('rect')
+        .attr('x', buttonX)
+        .attr('y', buttonY)
+        .attr('width', buttonWidth)
+        .attr('height', buttonHeight)
+        .attr('fill', 'rgba(255, 255, 255, 0.9)')
+        .attr('stroke', '#333')
+        .attr('stroke-width', 1)
+        .attr('rx', 5);
+      
+      // Button text
+      restoreGroup.append('text')
+        .attr('x', buttonX + buttonWidth/2)
+        .attr('y', buttonY + buttonHeight/2 + 4)
+        .attr('font-size', '12px')
+        .attr('text-anchor', 'middle')
+        .attr('fill', '#333')
+        .text('Show Strip Analysis');
+    };
+    
+    // Call this after your createAnalysisLegend function
+    createRestoreButton(svg);
+    
+    // Add this right before your forEach loop
+    createAnalysisLegend(svg, stripAnalysis);
+
     chunkTimes.forEach((val, index) => {
       const { start, end } = val;
       const targetTime = end;
@@ -1663,14 +1860,41 @@ function EcgGraph() {
       const XValSec = targetTime % intervalRef.current;
       const oneSecPx = globalWRef.current / intervalRef.current;
       const XVal = XValSec * oneSecPx;
-
+    
       const fullFileName = cacheKeysList[index] || '';
-      const fileNameParts = fullFileName.split('/').pop();
-      const timestamp = fileNameParts ? fileNameParts.split('-').slice(0, 6).join('-') : '';
-
+      const fileNameParts = fullFileName.split('/').pop().split('-');
+      
+      // Reconstruct the formatted timestamp - this was missing
+      const timestamp = fileNameParts.slice(0, 6).join('-');
+      const blockNumber = fileNameParts.length >= 7 ? parseInt(fileNameParts[6], 10) : null;
+      const number = blockNumber !== null ? `( ${blockNumber} )` : '';
+      const formattedTimestamp = `${timestamp} ${number}`;
+      
+      // Check if this strip is a duplicate
+      const isDuplicate = stripAnalysis.duplicates.some(d => d.blockNumber === blockNumber);
+      
+      // Determine the color for the timestamp container
+      let containerColor = 'white';
+      let borderColor = 'black';
+      let textColor = 'black';
+      
+      if (isDuplicate) {
+        containerColor = 'rgba(255, 165, 0, 0.2)'; // Light orange for duplicates
+        borderColor = 'orange';
+      }
+      
       const lineHeight = heightOfRow * 0.6;
       const lineCenterY = YVal + (heightOfRow - lineHeight) / 2;
-
+    
+      const textWidth = formattedTimestamp.length * 7; // Approximate text width
+      const buttonSize = 8; // Diameter of the button
+      const padding = 10; // Space between button and text
+      const containerWidth = textWidth + buttonSize; // Adjust width
+      const containerHeight = 20;
+      const containerX = XVal - containerWidth / 2;
+      const containerY = lineCenterY - 35;
+    
+      // Draw the red dashed line first (so it's behind everything)
       svg
         .append('line')
         .attr('x1', XVal)
@@ -1680,52 +1904,103 @@ function EcgGraph() {
         .attr('stroke', 'red')
         .attr('stroke-width', 1)
         .attr('stroke-dasharray', '5,5');
-
+    
+      // Background rectangle (Container for button + timestamp)
+      // NOTE: This is now being overwritten later, so we should remove this duplicate
+      // or move the colorized version here and remove the later one
+    
+      // Button (circle) on the left
+      svg
+        .append('circle')
+        .attr('cx', containerX + buttonSize / 2 + 5) // Position inside the container
+        .attr('cy', containerY + containerHeight / 2)
+        .attr('r', buttonSize / 2)
+        .attr('fill', 'white')
+        .attr('stroke', selectedFile === fullFileName ? 'green' : '#1c5ded')
+        .attr('stroke-width', 3)
+        .style('cursor', 'pointer')
+        .on('click', () => {
+          setSelectedFile((prev) => (prev === fullFileName ? null : fullFileName));
+          setSelectedIndex(updatedIndex + index);
+        });
+    
+      // Update the container with the new color (this replaces the earlier container)
+      svg
+        .append('rect')
+        .attr('x', containerX)
+        .attr('y', containerY)
+        .attr('width', containerWidth)
+        .attr('height', containerHeight)
+        .attr('fill', containerColor)
+        .attr('stroke', borderColor)
+        .attr('stroke-width', 0.5)
+        .attr('rx', 5);
+    
+      // Timestamp text (next to button)
+      svg
+        .append('text')
+        .attr('x', containerX + buttonSize + padding + 5) // Position after button
+        .attr('y', containerY + 15)
+        .attr('stroke', textColor)
+        .attr('stroke-width', 0.5)
+        .attr('font-size', '12px')
+        .attr('text-anchor', 'start') // Align text to the left
+        .text(formattedTimestamp);
+    
+      // Target time text (below timestamp)
       svg
         .append('text')
         .attr('x', XVal)
-        .attr('y', lineCenterY - 26)
-        .attr('fill', 'blue')
-        .attr('font-size', '12px')
-        .attr('text-anchor', 'middle')
-        .text(timestamp);
-
-      // svg
-      //   .append('text')
-      //   .attr('x', XVal)
-      //   .attr('y', lineCenterY - 8)
-      //   .attr('fill', 'red')
-      //   .attr('font-size', '12px')
-      //   .attr('text-anchor', 'middle')
-      //   .text(`Time: ${targetTime.toFixed(2)}s`);
-
-        svg
-        .append('text')
-        .attr('x', XVal - 8)
-        .attr('y', lineCenterY - 8)
+        .attr('y', containerY + containerHeight + 12) // Slightly below the container
         .attr('fill', 'red')
         .attr('font-size', '12px')
         .attr('text-anchor', 'middle')
         .text(`Time: ${targetTime.toFixed(2)}s`);
-
-      // Add Button
-      svg
-      .append('circle')
-      .attr('cx', XVal - 70) 
-      .attr('cy', lineCenterY - 30) 
-      .attr('r', 4) // Button size
-      // .attr('fill', selectedFile === fullFileName ? 'green' : 'blue') 
-      // .attr('stroke', 'white')
-      .attr('fill', 'white') 
-      .attr('stroke', selectedFile === fullFileName ? 'green' : 'blue')
-      .attr('stroke-width', 3)
-      .style('cursor', 'pointer')
-      .on('click', () => {
-        setSelectedFile((prev) => (prev === fullFileName ? null : fullFileName)); 
-        setSelectedIndex(updatedIndex + index)
-      });
-
+    
+      // If this is a duplicate, add an indicator
+      if (isDuplicate) {
+        svg
+          .append('text')
+          .attr('x', containerX + containerWidth - 5)
+          .attr('y', containerY - 5)
+          .attr('fill', 'orange')
+          .attr('font-size', '10px')
+          .attr('text-anchor', 'end')
+          .text('DUPLICATE');
+      }
+    
+      // Check if there's a missing strip before this one
+      if (index > 0 && blockNumber !== null) {
+        const prevFileName = cacheKeysList[index - 1].split('/').pop().split('-');
+        const prevBlockNumber = prevFileName.length >= 7 ? parseInt(prevFileName[6], 10) : null;
+        
+        if (prevBlockNumber !== null && blockNumber > prevBlockNumber + 1) {
+          // There's a missing block between the previous and current
+          const missingBlocks = [];
+          for (let i = prevBlockNumber + 1; i < blockNumber; i++) {
+            missingBlocks.push(i);
+          }
+          
+          svg
+            .append('text')
+            .attr('x', XVal)
+            .attr('y', containerY - 17)
+            .attr('fill', 'red')
+            .attr('stroke', 'red')
+            .attr('stroke-width', 0.5)
+            .attr('font-size', '10px')
+            .attr('text-anchor', 'middle')
+            .text(`Missing: ${missingBlocks.join(', ')}`);
+          
+          // Add a red indicator
+          svg
+            .append('path')
+            .attr('d', `M${XVal - 10},${containerY - 5} L${XVal},${containerY - 12} L${XVal + 10},${containerY - 5}`)
+            .attr('fill', 'red');
+        }
+      }
     });
+    
 
     // Cleanup
     return () => {

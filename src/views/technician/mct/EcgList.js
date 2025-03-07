@@ -1,4 +1,4 @@
-import { ArrowBigRight, ArrowBigRightDash, Divide, RefreshCcw } from 'lucide-react'
+ import { ArrowBigRight, ArrowBigRightDash, Clock, Divide, RefreshCcw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
   CCard,
@@ -21,7 +21,7 @@ import useEcgValue from '../../../hooks/useEcgValue'
 import { formatTimestamp } from '../../../utils/Utility'
 import { useSelectedFile } from '../../../utils/graphContext'
 import CIcon from '@coreui/icons-react'
-import { cilCalendar } from '@coreui/icons'
+import { cilCalendar, cilClock } from '@coreui/icons'
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
 import { Tooltip } from 'react-tooltip'
@@ -30,9 +30,7 @@ const EcgList = () => {
   const user = localStorage.getItem('username')
   const navigate = useNavigate()
   const location = useLocation()
-
   const { EntireEcgData = [], patientData } = location.state || {};
-
   const [allEcgList, setAllEcgList] = useState(() => {
     const storedEcgData = localStorage.getItem("allEcgList");
     return storedEcgData ? JSON.parse(storedEcgData) : EntireEcgData;
@@ -41,10 +39,8 @@ const EcgList = () => {
     const storedEcgList = localStorage.getItem("EcgList");
     return storedEcgList ? JSON.parse(storedEcgList) : allEcgList;
   });
-  
   const patientId = patientData.patientId
   const physicianId = patientData.physicianId
-
   const [currentPage, setCurrentPage] = useState(() => {
     return parseInt(localStorage.getItem("currentPage")) || 1;
   });
@@ -58,14 +54,20 @@ const EcgList = () => {
     if(storedDate) {
       return new Date(storedDate)
     } else {
-      localStorage.setItem("selectedDate", minDate.toISOString());
-      return minDate
+      return minDate;
     }
-  })
+  });
   const [isSpinning, setIsSpinning] = useState(false);
   const [isDateFiltered, setIsDateFiltered] = useState(false);
+  const [timestampFormat, setTimestampFormat] = useState(() => {
+    const storedTimeFormat = localStorage.getItem('timestampFormat');
+    return storedTimeFormat === 'true'; 
+  });
+  const [isFilterApplied, setIsFilterApplied] = useState(() => {
+    const storedFilterState = localStorage.getItem('isFilterApplied');
+    return storedFilterState === 'true'; 
+  });
   const [processedEcgList, setProcessedEcgList] = useState([]);
-  const [continuousIndex, setContinuousIndex] = useState(1);
   const [missingCount, setMissingCount] = useState(0);
   const [duplicateCount, setDuplicateCount] = useState(0);
   const [totalcount, setTotalCount] = useState(0)
@@ -87,16 +89,10 @@ const EcgList = () => {
 
   const getHighestBlockNumber = (ecgList) => {
     const blockNumbers = ecgList
-      .map(path => extractBlockNumber(path)) // Extract block numbers
-      .filter(num => num !== null); // Remove null values
-  
+      .map(path => extractBlockNumber(path)) 
+      .filter(num => num !== null); 
     return blockNumbers.length > 0 ? Math.max(...blockNumbers) : null;
   };
-
-  useEffect(() => {
-    const highestBlockNumber = getHighestBlockNumber(allEcgList);
-    setTotalCount(highestBlockNumber)
-  }, [allEcgList])
 
   // Process ECG list to insert missing blocks and identify duplicates
   const processEcgListWithMissingBlocks = (ecgList) => {
@@ -144,7 +140,6 @@ const EcgList = () => {
           displayIndex: result.length + 1,
           isDuplicate: false
         });
-        
         // Add any additional occurrences as duplicates
         if (paths.length > 1) {
           for (let j = 1; j < paths.length; j++) {
@@ -169,41 +164,22 @@ const EcgList = () => {
     return result;
   };
 
-  const filterEcgByDate = (date) => {
-    const formattedDate = date.toISOString().split('T')[0];
-    const filteredStrips = allEcgList.filter(strip => strip.includes(formattedDate));
-    setEcgList([...filteredStrips]); 
-    localStorage.setItem("EcgList", JSON.stringify(filteredStrips));
-  };
-
-  const handleReload = async() => {
-    try {
-      let allEcgData = []; 
-      const response = await getECGList({
-        studyId: patientData.studyId,
-        patientId: patientData.patientId,
-        physicianId: patientData.physicianId,
-        filter: patientData.startDate, 
-        studyType: patientData.studyType,
-      });
-      if (response.data && Array.isArray(response.data) && response.data.length > 0) {
-          allEcgData = response.data;
-      }
-      if (allEcgData.length > 0) {
-        setAllEcgList(allEcgData);
-        localStorage.setItem("allEcgList", JSON.stringify(allEcgData))
-      }
-    } catch (error) {
-      console.log('error', error)
+  const filterEcgByDate = (date, applyFilter = true) => {
+    if (applyFilter) {
+      const formattedDate = date.toISOString().split('T')[0];
+      const filteredStrips = allEcgList.filter(strip => strip.includes(formattedDate));
+      setEcgList([...filteredStrips]); 
+      localStorage.setItem("EcgList", JSON.stringify(filteredStrips));
+      localStorage.setItem("selectedDate", date.toISOString());
+      setIsFilterApplied(true);
+      localStorage.setItem("isFilterApplied", "true");
+    } else {
+      setEcgList([...allEcgList]);
+      localStorage.setItem("EcgList", JSON.stringify(allEcgList));
+      localStorage.removeItem("selectedDate"); 
+      setIsFilterApplied(false);
+      localStorage.setItem("isFilterApplied", "false");
     }
-  }
-
-  const handleClick = () => {
-    setIsSpinning(true);
-    handleReload(); 
-    setTimeout(() => {
-      setIsSpinning(false);
-    }, 500);
   };
 
   useEffect(() => {
@@ -211,20 +187,27 @@ const EcgList = () => {
     if (storedPage) {
       setCurrentPage(parseInt(storedPage, 10));
     }
-    const storedContinuousIndex = localStorage.getItem("continuousIndex");
-    if (storedContinuousIndex) {
-      setContinuousIndex(parseInt(storedContinuousIndex, 10));
+    if (!isFilterApplied) {
+      setEcgList([...allEcgList]);
+      localStorage.setItem("EcgList", JSON.stringify(allEcgList));
+    }
+    const savedFormat = localStorage.getItem("timestampFormat");
+    if (savedFormat !== null) {
+      setTimestampFormat(savedFormat === "true");
     }
   }, []);
+
+  useEffect(() => {
+    const highestBlockNumber = getHighestBlockNumber(allEcgList);
+    setTotalCount(highestBlockNumber)
+  }, [allEcgList])
   
   useEffect(() => {
-    filterEcgByDate(selectedDate);
-    if (EcgList.length === 0) {
-      setEcgList([...allEcgList]); 
+    if (isFilterApplied) {
+      filterEcgByDate(selectedDate, true);
     }
   }, [selectedDate, allEcgList]);
 
-  // taking all counts
   useEffect(() => {
     const duplicates = processedEcgList.filter(item => item.type === 'duplicate').length;
     const missing = processedEcgList.filter(item => item.type === 'missing').length;
@@ -236,15 +219,6 @@ const EcgList = () => {
     const processed = processEcgListWithMissingBlocks(EcgList);
     setProcessedEcgList(processed);
   }, [EcgList]);
-
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      localStorage.removeItem("currentPage");
-      localStorage.setItem("continuousIndex", continuousIndex.toString());
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [continuousIndex]);
 
   const fetchS3File = async (signedUrl) => {
     try {
@@ -269,12 +243,11 @@ const EcgList = () => {
   // Get the real index position in original EcgList
   const getRealIndex = (path) => {
     if (!path) return -1;
-    return EcgList.findIndex(item => item === path);
+    return allEcgList.findIndex(item => item === path);
   };
 
   const fetchEcgValues = async (path, patientId) => {
     const { addEcgValue, getEcgValue } = useEcgValue();
-    // Find the real index in the original EcgList
     const index = getRealIndex(path);
     if (index === -1) {
       console.error("Cannot find real index for path:", path);
@@ -313,6 +286,7 @@ const EcgList = () => {
       console.error("Error fetching ECG values:", error);
     }
   };
+
   // Paginate the processed list (including missing blocks and duplicates)
   const paginatedProcessedList = processedEcgList.slice(
     (currentPage - 1) * itemsPerPage,
@@ -328,15 +302,63 @@ const EcgList = () => {
     localStorage.setItem("currentPage", page); 
   };
   
-  const handleDateChange = async(date) => {
+  const toggleDateFilter = (e) => {
+    e.stopPropagation();
+    if (isFilterApplied) {
+      filterEcgByDate(selectedDate, false);
+      setIsFilterApplied(false);
+      localStorage.setItem("isFilterApplied", "false");
+      setCurrentPage(1);
+      localStorage.setItem("currentPage", 1);
+    } else {
+      filterEcgByDate(selectedDate, true);
+    }
+  };
+
+  const handleDateChange = (date) => {
     if (date >= minDate && date <= maxDate) {
       setSelectedDate(date);
-      localStorage.setItem("selectedDate", date.toISOString());
-      setIsDateFiltered(!isDateFiltered);
+      filterEcgByDate(date, true);
+      setIsDateFiltered(false); 
       setCurrentPage(1);
       localStorage.setItem("currentPage", 1);
     }
   };
+  const handleReload = async() => {
+    try {
+      let allEcgData = []; 
+      const response = await getECGList({
+        studyId: patientData.studyId,
+        patientId: patientData.patientId,
+        physicianId: patientData.physicianId,
+        filter: patientData.startDate, 
+        studyType: patientData.studyType,
+      });
+      if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+          allEcgData = response.data;
+      }
+      if (allEcgData.length > 0) {
+        setAllEcgList(allEcgData);
+        localStorage.setItem("allEcgList", JSON.stringify(allEcgData))
+      }
+    } catch (error) {
+      console.log('error', error)
+    }
+  }
+
+  const handleClick = () => {
+    setIsSpinning(true);
+    handleReload(); 
+    setTimeout(() => {
+      setIsSpinning(false);
+    }, 500);
+  };
+
+  const handleTimeStampFormat = () => {
+    const newValue = !timestampFormat;
+    setTimestampFormat(newValue);
+    localStorage.setItem("timestampFormat", newValue.toString());
+  }
 
   return (
     <CCard className="rounded-content-card">
@@ -402,12 +424,12 @@ const EcgList = () => {
                   style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
                   color="secondary" 
                 > 
-                  <span
+                  <span className='green-circle'
                     onClick={() => { 
                       setSelectedFile(null); 
                       setSelectedIndex(null); 
                     }} 
-                  className='green-circle'></span>
+                  ></span>
                   <span
                   onClick={() => {
                     fetchEcgValues(selectedFile, patientData.patientId);
@@ -417,56 +439,69 @@ const EcgList = () => {
                   </span>
                 </span>
               )}
-                <CButton 
-                  className="btn btn-light d-flex align-items-center gap-1"
-                  style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
-                  color="secondary" 
-                  onClick={() => setIsDateFiltered(!isDateFiltered)}
-                > 
-                  <CIcon icon={cilCalendar} className="me-2" />
-                  Filter Date
-                </CButton>
-                {isDateFiltered && (
-                  <div 
-                    style={{ position: "absolute", zIndex: 10, minWidth: "240px", maxWidth: "240px", top: "100%", right: 0 }}
-                  >
-                    <DatePicker
-                      selected={selectedDate}
-                      onChange={handleDateChange}
-                      minDate={minDate}
-                      maxDate={maxDate}
-                      inline
-                    />
-                  </div>
-              )}
-              {/* <CButton
+              <div
                 className="btn btn-light d-flex align-items-center gap-1"
-                style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#2b2a2a' }} 
-                color="secondary" 
-                onClick={() => handleReload()}
+                style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }}
+                color="secondary"
               >
-                <RefreshCcw size={20}/>
-              </CButton> */}
+                <Clock className="me-2 text-secondary" size={20}/>
+                <label className="switch">
+                  <input 
+                    type="checkbox" 
+                    checked={timestampFormat}
+                    onChange={() => handleTimeStampFormat()}
+                  />
+                  <span className="slider"></span>
+                </label>
+              </div>
+              <CButton 
+                className="btn btn-light d-flex align-items-center gap-1"
+                style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
+                color="secondary" 
+                onClick={() => setIsDateFiltered(!isDateFiltered)}
+              > 
+                <CIcon icon={cilCalendar} className="me-2" />
+                Filter Date
+                {isFilterApplied && (
+                  <span 
+                    className='green-circle mt-0.5 ms-1'
+                    onClick={toggleDateFilter}
+                  ></span>
+                )}
+              </CButton>
+              {isDateFiltered && (
+                <div 
+                  style={{ position: "absolute", zIndex: 10, minWidth: "240px", maxWidth: "240px", top: "100%", right: 0 }}
+                >
+                  <DatePicker
+                    selected={selectedDate}
+                    onChange={handleDateChange}
+                    minDate={minDate}
+                    maxDate={maxDate}
+                    inline
+                  />
+                </div>
+              )}
                <button
-      type="button"
-      className="button"
-      onClick={handleClick}
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
-        fill="currentColor"
-        className={`bi bi-arrow-repeat ${isSpinning ? "spin" : ""}`}
-        viewBox="0 0 16 16"
-      >
-        <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
-        <path 
-          fillRule="evenodd"
-          d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"
-        />
-      </svg>
-    </button>
+                type="button"
+                className="button"
+                onClick={handleClick}
+                >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  fill="currentColor"
+                  className={`bi bi-arrow-repeat ${isSpinning ? "spin" : ""}`}
+                  viewBox="0 0 16 16"
+                >
+                  <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
+                  <path 
+                    fillRule="evenodd"
+                    d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"
+                  />
+                </svg>
+              </button>
             </div>
           </div>
           <CTable striped>
@@ -599,7 +634,7 @@ const EcgList = () => {
                               <strong style={{ marginRight: '14px', color: '#808080' }}>
                                 {`${item.displayIndex}.`}
                               </strong> 
-                              {`${formatTimestamp(item.path)}`}
+                              {`${formatTimestamp(item.path, timestampFormat)}`}
                             </span>
                             {selectedFile === item.path && (
                               <div>

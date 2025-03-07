@@ -123,6 +123,8 @@ const Dashboard = () => {
     localStorage.removeItem("EcgList");
     localStorage.removeItem("allEcgList");
     localStorage.removeItem("selectedDate");
+    localStorage.removeItem("isFilterApplied");
+    localStorage.removeItem("timestampFormat");
     
     let allEcgData = []; 
     const response = await getECGList({
@@ -139,6 +141,7 @@ const Dashboard = () => {
         navigate('/technician/mct/view', {
             state: {
                 EntireEcgData: allEcgData, 
+                // allEcgList: allEcgData, 
                 patientData: patientDatas,
             },
         });
@@ -280,6 +283,16 @@ const Dashboard = () => {
         </CTooltip>
       </td>
     ),
+    // practiceName: (item) => (
+    //   <td>
+    //     <div className="tooltip">
+    //       <span style={{ cursor: 'pointer' }}>{item.practiceName}</span>
+    //       <div className="tooltiptext">
+    //         {`Location: ${item.practiceLocation}`}
+    //       </div>
+    //     </div>
+    //   </td>
+    // ),
     physicianAssistant: (item) => <td>{item.physicianAssistant?.trim() || '--'}</td>,
 
     monitoringStatus: (item) => (

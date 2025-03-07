@@ -211,25 +211,34 @@ const Dashboard = () => {
   
         if (!counts[type]) {
           counts[type] = {
-            total: 0,
             assigned: 0,
             unassigned: 0,
+            assignedActive: 0,
             active: 0,
             inactive: 0,
+            completed: 0,
+            terminated: 0,
+            total: 0,
           };
         }
         counts[type].total++;
         // Count Un-Assigned devices
         if (device.status === "Un-Assigned - In-active" || device.status === "Un-Assigned - Active") {
           counts[type].unassigned++;
-        } else if (device.status === "Assigned - Active" || device.status === "Assigned") {
+        } else if (device.status === "Assigned") {
           counts[type].assigned++;
+        } else if (device.status === "Assigned - Active") {
+          counts[type].assignedActive++;
         }
         // Count Active/In-Active based on studyStatus
         if (device.studyStatus === "inactive") {
           counts[type].inactive++;
         } else if (device.studyStatus === "active") {
           counts[type].active++;
+        } else if (device.studyStatus === "completed") {
+          counts[type].completed++;
+        } else if (device.studyStatus === "terminated") {
+          counts[type].terminated++;
         }
       });
       setDeviceCounts(counts);
@@ -598,9 +607,11 @@ const Dashboard = () => {
                     <CTableHeaderCell>Device Name</CTableHeaderCell>
                     <CTableHeaderCell className="text-center">Assigned</CTableHeaderCell>
                     <CTableHeaderCell className="text-center">Unassigned</CTableHeaderCell>
+                    <CTableHeaderCell className="text-center">Assigned-Active</CTableHeaderCell>
                     <CTableHeaderCell className="text-center">Active</CTableHeaderCell>
                     <CTableHeaderCell className="text-center">Inactive</CTableHeaderCell>
-                    <CTableHeaderCell className="text-center">Total</CTableHeaderCell>
+                    <CTableHeaderCell className="text-center">Completed</CTableHeaderCell>
+                    <CTableHeaderCell className="text-center">Terminated</CTableHeaderCell>
                   </CTableRow>
                 </CTableHead>
                 <CTableBody>
@@ -617,8 +628,13 @@ const Dashboard = () => {
                           </CBadge>
                         </CTableDataCell>
                         <CTableDataCell className="text-center">
-                          <CBadge style={{ backgroundColor: '#F0C674', color: 'black' }}>
+                          <CBadge style={{ backgroundColor: '#E07C7C', color: 'black' }}>
                             {counts.unassigned}
+                          </CBadge>
+                        </CTableDataCell>
+                        <CTableDataCell className="text-center">
+                          <CBadge style={{ backgroundColor: '#F0C674', color: 'black' }}>
+                            {counts.assignedActive}
                           </CBadge>
                         </CTableDataCell>
                         <CTableDataCell className="text-center">
@@ -631,9 +647,19 @@ const Dashboard = () => {
                             {counts.inactive}
                           </CBadge>
                         </CTableDataCell>
-                        <CTableDataCell className="text-center fw-semibold">
-                          {counts.total}
+                        <CTableDataCell className="text-center">
+                          <CBadge style={{ backgroundColor: '#A3D9A5', color: 'black' }}>
+                            {counts.completed}
+                          </CBadge>
                         </CTableDataCell>
+                        <CTableDataCell className="text-center">
+                          <CBadge style={{ backgroundColor: '#E07C7C', color: 'black' }}>
+                            {counts.terminated}
+                          </CBadge>
+                        </CTableDataCell>
+                        {/* <CTableDataCell className="text-center fw-semibold">
+                          {counts.total}
+                        </CTableDataCell> */}
                       </CTableRow>
                     ))
                   ) : (
