@@ -392,6 +392,47 @@ input::placeholder {
     // border: 4px solid rgb(14, 77, 212);
   }
 
+  // reload icon in EcgList
+  .button {
+    color: #000;
+    background-color: #F5F6F8;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    line-height: 1rem;
+    padding: 0.7rem;
+    cursor: pointer;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    border: none;
+  }
+  
+  .button:hover {
+    background-color: #F5F6F8;
+  }
+  
+  .button svg {
+    display: inline;
+    width: 1.3rem;
+    height: 1.3rem;
+    color: rgb(0, 0, 0);
+  }
+  
+  /* Animation for spinning effect */
+  .spin {
+    animation: spin_357 0.5s linear;
+  }
+  
+  @keyframes spin_357 {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
   /* ecg loading dashboard*/ 
   .loading svg polyline {
     fill: none;
@@ -423,6 +464,58 @@ input::placeholder {
     }
   }
 
+  // clock toggle style
+  .switch {
+    font-size: 10px;
+    position: relative;
+    display: inline-block;
+    width: 3.5em;
+    height: 2em;
+  }
+
+  /* Hide default HTML checkbox */
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  /* The slider */
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #9fccfa;
+    border-radius: 50px;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2em;
+    width: 2em;
+    inset: 0;
+    background-color: white;
+    border-radius: 50px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .switch input:checked + .slider {
+    background: #0974f1;
+  }
+
+  .switch input:focus + .slider {
+    box-shadow: 0 0 1px #0974f1;
+  }
+
+  .switch input:checked + .slider:before {
+    transform: translateX(1.6em);
+  }
 
   //  ecg graph style
   .ecg--main {

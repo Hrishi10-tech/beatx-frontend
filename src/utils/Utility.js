@@ -52,8 +52,7 @@ export function ConvertSecondsIntoTimeFormat(Seconds) {
     return age;
   };
 
-  // format time with date 
-  export const formatTimestamp = (path) => {
+  export const formatTimestamp = (path, use12HourFormat = false) => {
     const parts = path.split('/');
     const filename = parts[parts.length - 1];
     const filenameParts = filename.split('-');
@@ -62,12 +61,16 @@ export function ConvertSecondsIntoTimeFormat(Seconds) {
     const blockNumber = filenameParts[6];
     const [year, month, day, hour, minute, second] = timestampPart.map(Number);
     const dateObj = new Date(year, month - 1, day, hour, minute, second);
-    let formattedDate = format(dateObj, 'yyyy/MM/dd HH:mm:ss');
+    
+    let formattedDate = use12HourFormat 
+        ? format(dateObj, 'yyyy/MM/dd hh:mm:ss a') // 12-hour format with AM/PM
+        : format(dateObj, 'yyyy/MM/dd HH:mm:ss');  // 24-hour format
+    
     if (!isNaN(blockNumber) && Number.isInteger(Number(blockNumber))) {
         formattedDate += ` ( ${blockNumber} )`;
     }
     return formattedDate;
-  }
+}
   
 
   export const studyStatusOptions = [
