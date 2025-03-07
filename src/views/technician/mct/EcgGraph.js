@@ -1909,20 +1909,7 @@ function EcgGraph() {
       // NOTE: This is now being overwritten later, so we should remove this duplicate
       // or move the colorized version here and remove the later one
     
-      // Button (circle) on the left
-      svg
-        .append('circle')
-        .attr('cx', containerX + buttonSize / 2 + 5) // Position inside the container
-        .attr('cy', containerY + containerHeight / 2)
-        .attr('r', buttonSize / 2)
-        .attr('fill', 'white')
-        .attr('stroke', selectedFile === fullFileName ? 'green' : '#1c5ded')
-        .attr('stroke-width', 3)
-        .style('cursor', 'pointer')
-        .on('click', () => {
-          setSelectedFile((prev) => (prev === fullFileName ? null : fullFileName));
-          setSelectedIndex(updatedIndex + index);
-        });
+      
     
       // Update the container with the new color (this replaces the earlier container)
       svg
@@ -1935,6 +1922,21 @@ function EcgGraph() {
         .attr('stroke', borderColor)
         .attr('stroke-width', 0.5)
         .attr('rx', 5);
+
+        // Button (circle) on the left
+      svg
+      .append('circle')
+      .attr('cx', containerX + buttonSize / 2 + 5) // Position inside the container
+      .attr('cy', containerY + containerHeight / 2)
+      .attr('r', buttonSize / 2)
+      .attr('fill', 'white')
+      .attr('stroke', selectedFile === fullFileName ? 'green' : '#1c5ded')
+      .attr('stroke-width', 3)
+      .style('cursor', 'pointer')
+      .on('click', () => {
+        setSelectedFile((prev) => (prev === fullFileName ? null : fullFileName));
+        setSelectedIndex(updatedIndex + index);
+      });
     
       // Timestamp text (next to button)
       svg
