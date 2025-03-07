@@ -123,6 +123,8 @@ const Dashboard = () => {
     localStorage.removeItem("EcgList");
     localStorage.removeItem("allEcgList");
     localStorage.removeItem("selectedDate");
+    localStorage.removeItem("isFilterApplied");
+    localStorage.removeItem("timestampFormat");
     
     let allEcgData = []; 
     const response = await getECGList({
@@ -139,6 +141,7 @@ const Dashboard = () => {
         navigate('/technician/mct/view', {
             state: {
                 EntireEcgData: allEcgData, 
+                // allEcgList: allEcgData, 
                 patientData: patientDatas,
             },
         });
