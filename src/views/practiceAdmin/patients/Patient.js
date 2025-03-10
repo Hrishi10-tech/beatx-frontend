@@ -112,11 +112,11 @@ const scopedColumns={
       </td>
       ),
       createdAt: (item) => {
-        const formattedDate = moment(item.createdAt).format('MM/DD/YYYY HH:mm:ss');
+        const formattedDate = moment(item.createdAt).format('DD/MM/YYYY HH:mm:ss');
         return <td>{formattedDate}</td>;
       },
       updatedAt: (item) => {
-        const formattedDate = moment(item.updatedAt).format('MM/DD/YYYY HH:mm:ss');
+        const formattedDate = moment(item.updatedAt).format('DD/MM/YYYY HH:mm:ss');
         return <td>{formattedDate}</td>;
       },
       phone: (item) => {

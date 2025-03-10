@@ -106,107 +106,110 @@ useEffect(() => {
   const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
   setFiltersApplied(hasFiltersApplied);
 }, [filters]);
-
-const scopedColumns={
-  firstname: (item) => (
-       <td className="fs-6">
-               {item.firstname && item.firstname.trim() !== '-' 
-                 ? _.startCase(item.firstname.toLowerCase()) 
-                 : '-'}
-             </td>
-    ),
-    lastname: (item) => (
-       <td className="fs-6">
-               {item.lastname && item.lastname.trim() !== '-' 
-                 ? _.startCase(item.lastname.toLowerCase()) 
-                 : '-'}
-             </td>
-    ),
+const scopedColumns = {
   select: (item) => (
-      <td>
-          <CFormCheck
-              checked={selectedRows.has(item.id)}
-              onChange={() => toggleRowSelection(item.id)}
-              onClick={(e) => e.stopPropagation()}
-          />
-      </td>
+    <td style={{ position: 'sticky', left: 0, zIndex: 1, backgroundColor: 'white' }}>
+      <CFormCheck
+        checked={selectedRows.has(item.id)}
+        onChange={() => toggleRowSelection(item.id)}
+        onClick={(e) => e.stopPropagation()}
+      />
+    </td>
   ),
   role: (item) => (
-    <td className="fs-6" style={{ fontWeight: 'bold' }}>
-            {item.role && item.role.trim() !== '-' 
-              ? _.startCase(item.role.toLowerCase()) 
-              : '-'}
-          </td>
- ),
-  info:(item) => {
+    <td style={{ position: 'sticky', left: '40px', zIndex: 1, backgroundColor: 'white', fontWeight: 'bold' }}>
+      {item.role && item.role.trim() !== '-' 
+        ? _.startCase(item.role.toLowerCase()) 
+        : '-'}
+    </td>
+  ),
+  firstname: (item) => (
+    <td style={{ position: 'sticky', left: '198px', zIndex: 1, backgroundColor: 'white' }}>
+      {item.firstname && item.firstname.trim() !== '-' 
+        ? _.startCase(item.firstname.toLowerCase()) 
+        : '-'}
+    </td>
+  ),
+  lastname: (item) => (
+    <td style={{ position: 'sticky', left: '308px', zIndex: 1, backgroundColor: 'white' }}>
+      {item.lastname && item.lastname.trim() !== '-' 
+        ? _.startCase(item.lastname.toLowerCase()) 
+        : '-'}
+    </td>
+  ),
+  username: (item) => (
+    <td style={{ position: 'sticky', left: '417px', zIndex: 1, backgroundColor: 'white' }}>
+      {item.username}
+    </td>
+  ),
+  info: (item) => {
     const tooltipContent = [
       item.practice && `<strong>Practice:</strong> ${item.practice}`,
-        item.practiceLocation && `<strong>Practice Location:</strong> ${item.practiceLocation}`,
-        item.monitoringCenter && `<strong>Monitoring Center:</strong> ${item.monitoringCenter}`,
-        item.monitoringCenterLocation && `<strong>Monitoring Center Location:</strong> ${item.monitoringCenterLocation}`,
+      item.practiceLocation && `<strong>Practice Location:</strong> ${item.practiceLocation}`,
+      item.monitoringCenter && `<strong>Monitoring Center:</strong> ${item.monitoringCenter}`,
+      item.monitoringCenterLocation && `<strong>Monitoring Center Location:</strong> ${item.monitoringCenterLocation}`,
     ]
-        .filter(Boolean)
-        .join('<br />')// Use '\n' for new lines in plain text, or '<br />' for HTML
+      .filter(Boolean)
+      .join('<br />');
 
     return (
-        <td>
-            {tooltipContent.length > 0 ? (
-                <CPopover
-                content={<div dangerouslySetInnerHTML={{ __html: tooltipContent }} />}
-                    trigger="hover click focus" // Ensure the tooltip is triggered on click
-                    placement="left" 
-                    visible={activeTooltipId === item.id} 
-                    onToggle={(visible) => { 
-                      if (!visible) { 
-                        setActiveTooltipId(null); 
-                      } 
-                    }}
-                >
-                    <Info
-                        size={20}
-                        strokeWidth={1.5}
-                        style={{ marginRight: '12px', cursor: 'pointer' }}
-                        onClick={() => setActiveTooltipId(item.id)} 
-                    />
-                </CPopover>
-            ) : (
-                <Info size={20} strokeWidth={1.5} style={{ marginRight: '12px',color:'gray' }} aria-disabled={true}/>
-            )}
-        </td>
-    );
-},
-action: (item) => {
-  return (
       <td>
-              <CIcon 
-                icon={cilPencil}
-                size="lg"
-                onClick={() => handleEditUser(item.id)}  // Pass only the userId
-                style={{ cursor: 'pointer' }}
-               />
+        {tooltipContent.length > 0 ? (
+          <CPopover
+            content={<div dangerouslySetInnerHTML={{ __html: tooltipContent }} />}
+            trigger="hover click focus"
+            placement="left"
+            visible={activeTooltipId === item.id}
+            onToggle={(visible) => { 
+              if (!visible) { 
+                setActiveTooltipId(null); 
+              } 
+            }}
+          >
+            <Info
+              size={20}
+              strokeWidth={1.5}
+              style={{ marginRight: '12px', cursor: 'pointer' }}
+              onClick={() => setActiveTooltipId(item.id)} 
+            />
+          </CPopover>
+        ) : (
+          <Info size={20} strokeWidth={1.5} style={{ marginRight: '12px', color: 'gray' }} aria-disabled={true}/>
+        )}
       </td>
-  );
-},
+    );
+  },
+  action: (item) => {
+    return (
+      <td>
+        <CIcon 
+          icon={cilPencil}
+          size="lg"
+          onClick={() => handleEditUser(item.id)}
+          style={{ cursor: 'pointer' }}
+        />
+      </td>
+    );
+  },
+  createdAt: (item) => {
+    const formattedDate = moment(item.createdAt).format('DD/MM/YYYY HH:mm:ss');
+    return <td>{formattedDate}</td>;
+  },
+  updatedAt: (item) => {
+    const formattedDate = moment(item.updatedAt).format('DD/MM/YYYY HH:mm:ss');
+    return <td>{formattedDate}</td>;
+  },
+  phone: (item) => {
+    const phoneNumber = item.phone && item.phone.trim() !== '-' ? item.phone.trim() : '-';
+    const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
 
-createdAt: (item) => {
-  const formattedDate = moment(item.createdAt).format('MM/DD/YYYY HH:mm:ss');
-  return <td>{formattedDate}</td>;
-},
-updatedAt: (item) => {
-  const formattedDate = moment(item.updatedAt).format('MM/DD/YYYY HH:mm:ss');
-  return <td>{formattedDate}</td>;
-},
-phone: (item) => {
-  const phoneNumber = item.phone && item.phone.trim() !== '-' ? item.phone.trim() : '-';
-  const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
-
-  return (
-    <td>
-      {formattedPhone}
-    </td>
-  );
-}
-}
+    return (
+      <td>
+        {formattedPhone}
+      </td>
+    );
+  }
+};
 
 const handleDelete = () => {
   if (selectedRows.size === 0) {

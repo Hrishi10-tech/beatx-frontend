@@ -152,11 +152,11 @@ action: (item) => {
   );
 },
 createdDate: (item) => {
-  const formattedDate = moment(item.createdDate).format('MM/DD/YYYY HH:mm:ss');
+  const formattedDate = moment(item.createdDate).format('DD/MM/YYYY HH:mm:ss');
   return <td>{formattedDate}</td>;
 },
 updatedDate: (item) => {
-  const formattedDate = moment(item.updatedDate).format('MM/DD/YYYY HH:mm:ss');
+  const formattedDate = moment(item.updatedDate).format('DD/MM/YYYY HH:mm:ss');
   return <td>{formattedDate}</td>;
 }
 }

@@ -130,7 +130,7 @@ const CustomTable = ({
     setData(sortedData);
   };
 
-  const updatedColumns = columns.map((col) => {
+  const updatedColumns = columns.map((col,index) => {
     if (col.subColumns) {
       return {
         ...col,
@@ -162,8 +162,12 @@ const CustomTable = ({
     } else if (!sortConfig.key) {
       sortDirection = ' ↑';
     }
+    const isSticky = col._props?.className === 'sticky-header';
     return {
       ...col,
+      _props: {
+        className: isSticky ? 'sticky-header' : '', // Ensure the sticky class is applied
+    },
       label: isSortable ? (
         <span
           onClick={() => handleSort(col.key)}
