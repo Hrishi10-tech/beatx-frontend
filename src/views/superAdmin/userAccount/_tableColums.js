@@ -1,14 +1,11 @@
-import CIcon from '@coreui/icons-react'
-import { cilInfo } from '@coreui/icons';
-
 const userColumns=[
-    {key: 'select', label: '' },
-    {key:'role', label:'User role'},
-    {key:'firstname',label:'First Name'},
+    {key: 'select', label: '', _props: { className: 'sticky-header' }},
+    {key:'role', label:'User role', _props: { className: 'sticky-header' }},
+    {key:'firstname',label:'First Name', _props: { className: 'sticky-header' }},
     // {key:'middlename',label:'Middle Name'},
-    {key:'lastname',label:'Last Name'},
-    {key:'username',label:'User Name'},
-    {key:'contactEmail',label:'Email ID'},
+    {key:'lastname',label:'Last Name', _props: { className: 'sticky-header' }},
+    {key:'username',label:'User Name', _props: { className: 'sticky-header' }},
+    // {key:'contactEmail',label:'Email ID'},
     {key:'phone',label:'Contact Number'},
     {key:'createdAt',label:'Created Date'},
     {key:'updatedAt',label:'Modified Date'},
@@ -17,7 +14,7 @@ const userColumns=[
         label: 'Info'
     },
     {
-        key:'action',
+        key:'action',   
         label:'Action'
     }
 ]

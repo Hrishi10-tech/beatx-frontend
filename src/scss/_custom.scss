@@ -364,19 +364,51 @@ input::placeholder {
   .sticky-cell {
     position: sticky;
     left: 0;
-    background: white;
     z-index: 1; /* For data cells */
     text-align: center;
     vertical-align: middle;
   }
 
-  .sticky-header {
+  .csmart-table thead tr th.sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Sticky first column */
+  .csmart-table th.sticky-header:first-child {
     position: sticky;
     left: 0;
-    top: 0;
-    background: #f8f9fa; 
-    z-index: 2; /* Higher than .sticky-cell */
+    z-index: 1;
   }
+  
+  /* Sticky second column */
+  .csmart-table th.sticky-header:nth-child(2) {
+    position: sticky;
+    left: 40px; /* Adjust based on column width */
+    z-index: 1;
+  }
+
+  /* Sticky second column */
+  .csmart-table th.sticky-header:nth-child(3) {
+    position: sticky;
+    left: 198px; /* Adjust based on column width */
+    z-index: 1;
+  }
+
+    /* Sticky second column */
+    .csmart-table th.sticky-header:nth-child(4) {
+      position: sticky;
+      left: 308px; /* Adjust based on column width */
+      z-index: 1;
+    }
+
+    .csmart-table th.sticky-header:nth-child(5) {
+      position: sticky;
+      left: 417px; /* Adjust based on column width */
+      z-index: 1;
+    }
 
   .green-circle {
     width: 12px;
