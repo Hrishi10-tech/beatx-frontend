@@ -108,7 +108,7 @@ useEffect(() => {
 }, [filters]);
 const scopedColumns = {
   select: (item) => (
-    <td style={{ position: 'sticky', left: 0, zIndex: 1, backgroundColor: 'white' }}>
+    <td style={{ position: 'sticky', left: 0, zIndex: 1 }}>
       <CFormCheck
         checked={selectedRows.has(item.id)}
         onChange={() => toggleRowSelection(item.id)}
@@ -117,28 +117,28 @@ const scopedColumns = {
     </td>
   ),
   role: (item) => (
-    <td style={{ position: 'sticky', left: '40px', zIndex: 1, backgroundColor: 'white', fontWeight: 'bold' }}>
+    <td style={{ position: 'sticky', left: '40px', zIndex: 1, fontWeight: 'bold' }}>
       {item.role && item.role.trim() !== '-' 
         ? _.startCase(item.role.toLowerCase()) 
         : '-'}
     </td>
   ),
   firstname: (item) => (
-    <td style={{ position: 'sticky', left: '198px', zIndex: 1, backgroundColor: 'white' }}>
+    <td style={{ position: 'sticky', left: '198px', zIndex: 1 }}>
       {item.firstname && item.firstname.trim() !== '-' 
         ? _.startCase(item.firstname.toLowerCase()) 
         : '-'}
     </td>
   ),
   lastname: (item) => (
-    <td style={{ position: 'sticky', left: '308px', zIndex: 1, backgroundColor: 'white' }}>
+    <td style={{ position: 'sticky', left: '308px', zIndex: 1 }}>
       {item.lastname && item.lastname.trim() !== '-' 
         ? _.startCase(item.lastname.toLowerCase()) 
         : '-'}
     </td>
   ),
   username: (item) => (
-    <td style={{ position: 'sticky', left: '417px', zIndex: 1, backgroundColor: 'white' }}>
+    <td style={{ position: 'sticky', left: '417px', zIndex: 1 }}>
       {item.username}
     </td>
   ),
