@@ -96,7 +96,7 @@
 }
 
 .csmart-table tbody td {
-    overflow: hidden;
+    // overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     padding: 8px 13px; /* Adjust padding for shorter rows */
@@ -135,7 +135,7 @@
 
 .table-header th {
     white-space: nowrap; /* Prevent header text from wrapping */
-    overflow: hidden;    /* Hide overflow */
+    // overflow: hidden;    /* Hide overflow */
     text-overflow: ellipsis; /* Add ellipsis for overflowed text */
     // color: gray;
     // background-color:	#F5F5F5
@@ -369,6 +369,15 @@ input::placeholder {
     vertical-align: middle;
   }
 
+  .popover-content {
+    position: absolute !important;
+    top: 50% !important;
+    left: 100% !important;
+    // transform: translateY(-50%);
+    // z-index: 999;
+  }
+  
+
   .csmart-table thead tr th.sticky-header {
     position: sticky;
     top: 0;
@@ -386,28 +395,32 @@ input::placeholder {
   /* Sticky second column */
   .csmart-table th.sticky-header:nth-child(2) {
     position: sticky;
-    left: 40px; /* Adjust based on column width */
+    left: 39px; /* Adjust based on column width */
     z-index: 1;
+    min-width: 150px;
   }
 
   /* Sticky second column */
   .csmart-table th.sticky-header:nth-child(3) {
     position: sticky;
-    left: 198px; /* Adjust based on column width */
+    left: 197px; /* Adjust based on column width */
     z-index: 1;
+    min-width: 150px;
   }
 
     /* Sticky second column */
     .csmart-table th.sticky-header:nth-child(4) {
       position: sticky;
-      left: 308px; /* Adjust based on column width */
+      left: 347px; /* Adjust based on column width */
       z-index: 1;
+      min-width: 150px;
     }
 
     .csmart-table th.sticky-header:nth-child(5) {
       position: sticky;
-      left: 417px; /* Adjust based on column width */
+      left: 497px; /* Adjust based on column width */
       z-index: 1;
+      min-width: 150px;
     }
 
   .green-circle {
