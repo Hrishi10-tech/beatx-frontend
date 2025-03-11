@@ -199,11 +199,13 @@ setSelectedRows(new Set()); // This will unselect all rows
       ),
     select: (item) => (
       <td>
-        <CFormCheck
-          checked={selectedRows.has(item.id)}
-          onChange={() => toggleRowSelection(item.id)}
-          onClick={(e) => e.stopPropagation()}
-        />
+       <input
+    type="checkbox"
+    checked={selectedRows.has(item.id)}
+    onChange={() => {
+      toggleRowSelection(item.id);
+    }}
+  />
       </td>
     ),
     deviceType: (item) => <td className="fw-bold">{item.deviceType}</td>,

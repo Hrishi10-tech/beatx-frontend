@@ -109,36 +109,38 @@ useEffect(() => {
 const scopedColumns = {
   select: (item) => (
     <td style={{ position: 'sticky', left: 0, zIndex: 1 }}>
-      <CFormCheck
-        checked={selectedRows.has(item.id)}
-        onChange={() => toggleRowSelection(item.id)}
-        onClick={(e) => e.stopPropagation()}
-      />
+   <input
+    type="checkbox"
+    checked={selectedRows.has(item.id)}
+    onChange={() => {
+      toggleRowSelection(item.id);
+    }}
+  />
     </td>
   ),
   role: (item) => (
-    <td style={{ position: 'sticky', left: '40px', zIndex: 1, fontWeight: 'bold' }}>
+    <td style={{ position: 'sticky', left: '39px', zIndex: 1, fontWeight: 'bold' }}>
       {item.role && item.role.trim() !== '-' 
         ? _.startCase(item.role.toLowerCase()) 
         : '-'}
     </td>
   ),
   firstname: (item) => (
-    <td style={{ position: 'sticky', left: '198px', zIndex: 1 }}>
+    <td style={{ position: 'sticky', left: '197px', zIndex: 1 }}>
       {item.firstname && item.firstname.trim() !== '-' 
         ? _.startCase(item.firstname.toLowerCase()) 
         : '-'}
     </td>
   ),
   lastname: (item) => (
-    <td style={{ position: 'sticky', left: '308px', zIndex: 1 }}>
+    <td style={{ position: 'sticky', left: '347px', zIndex: 1 }}>
       {item.lastname && item.lastname.trim() !== '-' 
         ? _.startCase(item.lastname.toLowerCase()) 
         : '-'}
     </td>
   ),
   username: (item) => (
-    <td style={{ position: 'sticky', left: '417px', zIndex: 1 }}>
+    <td style={{ position: 'sticky', left: '497px', zIndex: 1 }}>
       {item.username}
     </td>
   ),
@@ -153,11 +155,11 @@ const scopedColumns = {
       .join('<br />');
 
     return (
-      <td>
+      <td style={{ minWidth:"100px" }}>
         {tooltipContent.length > 0 ? (
           <CPopover
             content={<div dangerouslySetInnerHTML={{ __html: tooltipContent }} />}
-            trigger="hover click focus"
+            trigger="click"
             placement="left"
             visible={activeTooltipId === item.id}
             onToggle={(visible) => { 
@@ -165,6 +167,10 @@ const scopedColumns = {
                 setActiveTooltipId(null); 
               } 
             }}
+            style={
+              {position:'absolute'}
+            }
+            delay={{ show: 500, hide: 300 }}
           >
             <Info
               size={20}
