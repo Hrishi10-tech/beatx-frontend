@@ -122,6 +122,7 @@ const Dashboard = () => {
     localStorage.removeItem("currentPage");
     localStorage.removeItem("EcgList");
     localStorage.removeItem("allEcgList");
+    localStorage.removeItem("patientData");
     localStorage.removeItem("selectedDate");
     localStorage.removeItem("isFilterApplied");
     localStorage.removeItem("timestampFormat");
@@ -141,8 +142,7 @@ const Dashboard = () => {
         navigate('/technician/mct/view', {
             state: {
                 EntireEcgData: allEcgData, 
-                // allEcgList: allEcgData, 
-                patientData: patientDatas,
+                AllpatientData: patientDatas,
             },
         });
     } else {
@@ -268,20 +268,19 @@ const Dashboard = () => {
   }
 
   const scopedColumns = {
-    studyId: (item) => <td className="sticky-cell">{item.studyId}</td>,
+    studyId: (item) => (
+      <td style={{ position: 'sticky', left: 0, zIndex: 1 }}>{item.studyId}</td>
+     ),
     fullname: (item) => (
-      <td>
+      <td >
         <strong>{item.fullname}</strong>
       </td>
     ),
+    physicianName: (item) => (
+      <td >{item.physicianName}</td>
+    ),
     practiceName: (item) => (
-      <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-        <CTooltip content={`Location: ${item.practiceLocation}`}>
-          <span style={{ cursor: 'pointer'}}>
-            {item.practiceName}
-          </span>
-        </CTooltip>
-      </td>
+      <td >{item.practiceName}</td>
     ),
     physicianAssistant: (item) => <td>{item.physicianAssistant?.trim() || '--'}</td>,
 
@@ -383,8 +382,9 @@ const Dashboard = () => {
       </td>
     ),
     reportUpload: (item) => (
-      <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-        <CTooltip content={`Report count: ${item.reportCount}`}>
+      <td style={{ textAlign: 'center', verticalAlign: 'middle' }}
+      title={item.reportCount}>
+        {/* <CTooltip content={`Report count: ${item.reportCount}`}> */}
           <CBadge
             shape="rounded-pill"
             style={{
@@ -399,7 +399,7 @@ const Dashboard = () => {
           >
             {'Upload report'}
           </CBadge>
-        </CTooltip>
+        {/* </CTooltip> */}
         <input
           type="file"
           id="file-upload"

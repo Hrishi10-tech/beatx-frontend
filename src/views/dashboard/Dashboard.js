@@ -270,20 +270,12 @@ const Dashboard = () => {
 
   const getStudy = async () => {
     try {
-
-    
-
       if(createdDateRange[0] === null && createdDateRange[1] === null) {
         const createdDateRange = [null, null]
       }
-
-
       const response = await getStudyCount(createdDateRange);
-      
-      if (response.data.length > 0) {
-        setStudyCounts(response.data[0]); // Store as an object
-      } else {
-        setStudyCounts({}); // Reset if no data found
+      if(response.data) {
+        setStudyCounts(response.data)
       }
     } catch (error) {
       console.error('Error fetching study count:', error);

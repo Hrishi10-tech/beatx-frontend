@@ -30,7 +30,11 @@ const EcgList = () => {
   const user = localStorage.getItem('username')
   const navigate = useNavigate()
   const location = useLocation()
-  const { EntireEcgData = [], patientData } = location.state || {};
+  const { EntireEcgData = [], AllpatientData } = location.state || {};
+  const [patientData, setpatientData] = useState(() => {
+    const storedPatientData = localStorage.getItem("patientData");
+    return storedPatientData ? JSON.parse(storedPatientData) : AllpatientData;
+  });
   const [allEcgList, setAllEcgList] = useState(() => {
     const storedEcgData = localStorage.getItem("allEcgList");
     return storedEcgData ? JSON.parse(storedEcgData) : EntireEcgData;
@@ -74,6 +78,30 @@ const EcgList = () => {
   const itemsPerPage = 30; 
   const totalItems = processedEcgList.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+  useEffect(() => {
+    getHighestBlockNumber(allEcgList)
+    const storedPage = localStorage.getItem("currentPage");
+    if (storedPage) {
+      setCurrentPage(parseInt(storedPage, 10));
+    }
+    if (!isFilterApplied) {
+      setEcgList([...allEcgList]);
+      localStorage.setItem("EcgList", JSON.stringify(allEcgList));
+    }
+    const savedFormat = localStorage.getItem("timestampFormat");
+    if (savedFormat !== null) {
+      setTimestampFormat(savedFormat === "true");
+    }
+    if (AllpatientData) {
+      localStorage.setItem("patientData", JSON.stringify(AllpatientData));
+      setpatientData(AllpatientData);
+    }
+    if(EntireEcgData.length > 0) {
+      localStorage.setItem("allEcgList", JSON.stringify(EntireEcgData));
+      setAllEcgList(EntireEcgData)
+    }
+  }, []);
   
   // Extract block number from filename using the filename format
   const extractBlockNumber = (path) => {
@@ -182,20 +210,7 @@ const EcgList = () => {
     }
   };
 
-  useEffect(() => {
-    const storedPage = localStorage.getItem("currentPage");
-    if (storedPage) {
-      setCurrentPage(parseInt(storedPage, 10));
-    }
-    if (!isFilterApplied) {
-      setEcgList([...allEcgList]);
-      localStorage.setItem("EcgList", JSON.stringify(allEcgList));
-    }
-    const savedFormat = localStorage.getItem("timestampFormat");
-    if (savedFormat !== null) {
-      setTimestampFormat(savedFormat === "true");
-    }
-  }, []);
+  
 
   useEffect(() => {
     const highestBlockNumber = getHighestBlockNumber(allEcgList);
@@ -267,7 +282,7 @@ const EcgList = () => {
       const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)));
       if (cachedValues.every((value) => value !== null)) {
         navigate(`/technician/mct/view/graph`, {
-          state: { ecgValues: cachedValues, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index },
+          state: { ecgValues: cachedValues, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat },
         });
         return;
       }
@@ -280,7 +295,7 @@ const EcgList = () => {
       });
       const finalData = fetchedData.map((data, idx) => data || cachedValues[idx]);
       navigate(`/technician/mct/view/graph`, {
-        state: { ecgValues: finalData, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index },
+        state: { ecgValues: finalData, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat },
       });
     } catch (error) {
       console.error("Error fetching ECG values:", error);
@@ -339,6 +354,8 @@ const EcgList = () => {
       }
       if (allEcgData.length > 0) {
         setAllEcgList(allEcgData);
+        setEcgList(allEcgData);
+        localStorage.setItem("EcgList", JSON.stringify(allEcgData))
         localStorage.setItem("allEcgList", JSON.stringify(allEcgData))
       }
     } catch (error) {
@@ -681,6 +698,13 @@ const EcgList = () => {
           {/* Right Side: Pagination Controls */}
           <CPagination align="end">
             <CPaginationItem
+              onClick={() => handlePageChange(1)}
+              disabled={currentPage === 1}
+              style={{ cursor: 'pointer' }}
+            >
+              First
+            </CPaginationItem>
+            <CPaginationItem
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
               style={{ cursor: 'pointer' }}
@@ -693,6 +717,13 @@ const EcgList = () => {
               style={{ cursor: 'pointer' }}
             >
               Next
+            </CPaginationItem>
+            <CPaginationItem
+              onClick={() => handlePageChange(totalPages)}
+              disabled={currentPage === totalPages}
+              style={{ cursor: 'pointer' }}
+            >
+              Last
             </CPaginationItem>
           </CPagination>
         </div>
