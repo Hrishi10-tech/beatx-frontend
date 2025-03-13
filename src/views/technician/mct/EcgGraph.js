@@ -19,7 +19,7 @@ const MdNotification = React.lazy(
 function EcgGraph() {
   const location = useLocation()
 
-  const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex } = location.state || {}
+  const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex, timestampFormat } = location.state || {}
   const { selectedFile, setSelectedFile, selectedIndex, setSelectedIndex } = useSelectedFile();
   const startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
   const patientId = patientData.patientId
@@ -47,7 +47,7 @@ function EcgGraph() {
   const [mmvValue, setmmvValue] = useState(10)
   const [SelectedmmsValue, setSelectedmmsValue] = useState('25mm/s')
   const [SelectedmmvValue, setmmvSelectedmmvValue] = useState('10mm/mV')
-  const mmmvArr = [10, 15, 20]
+  const mmmvArr = [2.5, 5, 10, 15, 20]
   const mmsArr = [15, 20, 25, 35]
   const [DropDown, setDropDown] = useState({
     MV: false,
@@ -1865,7 +1865,32 @@ function EcgGraph() {
       const fileNameParts = fullFileName.split('/').pop().split('-');
       
       // Reconstruct the formatted timestamp - this was missing
-      const timestamp = fileNameParts.slice(0, 6).join('-');
+      // const timestamp = fileNameParts.slice(0, 6).join('-');
+      // const blockNumber = fileNameParts.length >= 7 ? parseInt(fileNameParts[6], 10) : null;
+      // const number = blockNumber !== null ? `( ${blockNumber} )` : '';
+      // const formattedTimestamp = `${timestamp} ${number}`;
+
+      let timestamp;
+      if (timestampFormat) {
+        // Convert YYYY-MM-DD-HH-MM-SS to YYYY/MM/DD HH:MM:SS AM/PM
+        const year = fileNameParts[0];
+        const month = fileNameParts[1];
+        const day = fileNameParts[2];
+        const hour = parseInt(fileNameParts[3], 10);
+        const minute = fileNameParts[4];
+        const second = fileNameParts[5];
+        
+        // Convert 24-hour format to 12-hour format with AM/PM
+        const period = hour >= 12 ? 'PM' : 'AM';
+        const hour12 = hour % 12 || 12; // Convert 0 to 12 for 12 AM
+        
+        // Format as YYYY/MM/DD HH:MM:SS AM/PM
+        timestamp = `${year}/${month}/${day} ${hour12.toString().padStart(2, '0')}:${minute}:${second} ${period}`;
+      } else {
+        // Keep original format YYYY-MM-DD-HH-MM-SS
+        timestamp = fileNameParts.slice(0, 6).join('-');
+      }
+
       const blockNumber = fileNameParts.length >= 7 ? parseInt(fileNameParts[6], 10) : null;
       const number = blockNumber !== null ? `( ${blockNumber} )` : '';
       const formattedTimestamp = `${timestamp} ${number}`;

@@ -408,20 +408,59 @@ input::placeholder {
     min-width: 150px;
   }
 
-    /* Sticky second column */
-    .csmart-table th.sticky-header:nth-child(4) {
-      position: sticky;
-      left: 347px; /* Adjust based on column width */
-      z-index: 1;
-      min-width: 150px;
-    }
+  /* Sticky second column */
+  .csmart-table th.sticky-header:nth-child(4) {
+    position: sticky;
+    left: 347px; /* Adjust based on column width */
+    z-index: 1;
+    min-width: 150px;
+  }
 
-    .csmart-table th.sticky-header:nth-child(5) {
-      position: sticky;
-      left: 497px; /* Adjust based on column width */
-      z-index: 1;
-      min-width: 150px;
-    }
+  .csmart-table th.sticky-header:nth-child(5) {
+    position: sticky;
+    left: 497px; /* Adjust based on column width */
+    z-index: 1;
+    min-width: 150px;
+  }
+
+  // technician sticky header
+  .csmart-table thead tr th.sticky-header-tech {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Sticky first column */
+  .csmart-table th.sticky-header-tech:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+  
+  /* Sticky second column */
+  .csmart-table th.sticky-header-tech:nth-child(2) {
+    position: sticky;
+    left: 95px; /* Adjust based on column width */
+    z-index: 1;
+    min-width: 150px;
+  }
+
+  /* Sticky second column */
+  .csmart-table th.sticky-header-tech:nth-child(3) {
+    position: sticky;
+    left: 245px; /* Adjust based on column width */
+    z-index: 1;
+    min-width: 150px;
+  }
+
+  /* Sticky second column */
+  .csmart-table th.sticky-header-tech:nth-child(4) {
+    position: sticky;
+    left: 395px; /* Adjust based on column width */
+    z-index: 1;
+    min-width: 150px;
+  }
 
   .green-circle {
     width: 12px;
@@ -562,6 +601,30 @@ input::placeholder {
     transform: translateX(1.6em);
   }
 
+  .round-button {
+    width: 30px;
+    height: 30px;
+    background-color: white;
+    cursor: pointer;
+    margin-right: 18px;
+    border: none;
+    outline: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+  }
+
+  .round-button:hover {
+      background-color: #e0ecff; /* Softer hover color */
+  }
+
+  .round-button:active {
+      transform: scale(0.9); /* Pressing effect */
+      box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.15);
+  }
+  
   //  ecg graph style
   .ecg--main {
     width: 100%;
