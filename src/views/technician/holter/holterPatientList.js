@@ -253,15 +253,6 @@ const Dashboard = () => {
         <strong>{item.fullname}</strong>
       </td>
     ),
-    practiceName: (item) => (
-      <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-        <CTooltip content={`Location: ${item.practiceLocation}`}>
-          <span style={{ cursor: 'pointer'}}>
-            {item.practiceName}
-          </span>
-        </CTooltip>
-      </td>
-    ),
     physicianAssistant: (item) => <td>{item.physicianAssistant?.trim() || '--'}</td>,
     monitoringStatus: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>

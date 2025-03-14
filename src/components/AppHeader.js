@@ -44,10 +44,19 @@ import {
 
 import AppPageTitle from './AppPageTitle'
 import _ from 'lodash';
+import { ArrowBigLeft } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
 const AppHeader = () => {
   const headerRef = useRef()
   const { colorMode, setColorMode } = useColorModes('coreui-pro-react-admin-template-theme-modern')
   const { i18n, t } = useTranslation()
+  const navigate = useNavigate()
+  const location = useLocation();
+  const navigatePathMap = {
+    '/technician/mct/view': '/technician/mct',
+    '/technician/mct/view/graph': '/technician/mct/view',
+  };
+  const navigatePath = navigatePathMap[location.pathname];
 
   const dispatch = useDispatch()
   const asideShow = useSelector((state) => state.asideShow)
@@ -63,8 +72,16 @@ const AppHeader = () => {
   return (
     <CHeader position="sticky"  style={{ backgroundColor: 'var(--cui-tertiary-bg)', border: 'none' }} className="p-0" ref={headerRef}>
       <CContainer className="px-4" fluid>
-     {/* Sidebar Toggle Button */}
-     <div className="d-flex align-items-center">
+        <div className="d-flex align-items-center">
+          {navigatePath && (
+            <div 
+              className="rounded-circle d-flex align-items-center justify-content-center round-button" 
+              onClick={() => navigate(navigatePath)}
+            >
+              <ArrowBigLeft color='#424242' />
+            </div>
+          )}
+            {/* Sidebar Toggle Button */}
             <CHeaderToggler
                 onClick={() => dispatch({ type: 'set', sidebarShow: !sidebarShow })}
                 style={{ marginInlineStart: '-14px' }}
