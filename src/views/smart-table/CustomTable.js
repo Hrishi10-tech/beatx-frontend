@@ -54,12 +54,9 @@ const CustomTable = ({
   
     headers.forEach((header, index) => {
       const width = header.offsetWidth;
-      console.log(`Column ${index + 1} width: ${width}px`); // Log column width
       cumulativeWidths[index] = cumulativeWidth;
       cumulativeWidth += width;
     });
-  
-    console.log('Cumulative Widths:', cumulativeWidths); // Log cumulative widths
     return cumulativeWidths;
   };
   const makeStickyColumns = () => {
