@@ -159,7 +159,7 @@ const scopedColumns = {
         {tooltipContent.length > 0 ? (
           <CPopover
             content={<div dangerouslySetInnerHTML={{ __html: tooltipContent }} />}
-            trigger="click"
+            trigger="hover"
             placement="left"
             visible={activeTooltipId === item.id}
             onToggle={(visible) => { 
