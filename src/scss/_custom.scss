@@ -422,19 +422,19 @@ input::placeholder {
   // }
 
     /* Sticky second column */
-    .csmart-table th.sticky-header:nth-child(4) {
-      position: sticky;
-      left: 347px; /* Adjust based on column width */
-      z-index: 1;
-      min-width: 150px;
-    }
+    // .csmart-table th.sticky-header:nth-child(4) {
+    //   position: sticky;
+    //   left: 347px; /* Adjust based on column width */
+    //   z-index: 1;
+    //   min-width: 150px;
+    // }
 
-    .csmart-table th.sticky-header:nth-child(5) {
-      position: sticky;
-      left: 497px; /* Adjust based on column width */
-      z-index: 1;
-      min-width: 150px;
-    }
+    // .csmart-table th.sticky-header:nth-child(5) {
+    //   position: sticky;
+    //   left: 497px; /* Adjust based on column width */
+    //   z-index: 1;
+    //   min-width: 150px;
+    // }
 
   // technician sticky header
   .csmart-table thead tr th.sticky-header-tech {
