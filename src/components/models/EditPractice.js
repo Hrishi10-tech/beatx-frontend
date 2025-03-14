@@ -330,7 +330,10 @@ const fetchCountries = async () => {
             <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>Pin Code<span className="text-danger">*</span></CFormLabel>
                <CFormInput  required name="pincode" value={formData.pincode} onChange={handleInputChange}
-       onBlur={handleZipChange}  />
+       onBlur={handleZipChange} 
+       maxLength={6} // Limit to 6 characters
+       disabled={!formData.country} // Disable if country is not selected
+        />
               </CCol>
             </CRow>
 

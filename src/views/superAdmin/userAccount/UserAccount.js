@@ -108,7 +108,7 @@ useEffect(() => {
 }, [filters]);
 const scopedColumns = {
   select: (item) => (
-    <td style={{ position: 'sticky', left: 0, zIndex: 1 }}>
+    <td className='sticky-column'>
    <input
     type="checkbox"
     checked={selectedRows.has(item.id)}
@@ -119,28 +119,28 @@ const scopedColumns = {
     </td>
   ),
   role: (item) => (
-    <td style={{ position: 'sticky', left: '39px', zIndex: 1, fontWeight: 'bold' }}>
+    <td style={{fontWeight: 'bold' }} className='sticky-column'>
       {item.role && item.role.trim() !== '-' 
         ? _.startCase(item.role.toLowerCase()) 
         : '-'}
     </td>
   ),
   firstname: (item) => (
-    <td style={{ position: 'sticky', left: '197px', zIndex: 1 }}>
+    <td className='sticky-column' >
       {item.firstname && item.firstname.trim() !== '-' 
         ? _.startCase(item.firstname.toLowerCase()) 
         : '-'}
     </td>
   ),
   lastname: (item) => (
-    <td style={{ position: 'sticky', left: '347px', zIndex: 1 }}>
+    <td className='sticky-column'>
       {item.lastname && item.lastname.trim() !== '-' 
         ? _.startCase(item.lastname.toLowerCase()) 
         : '-'}
     </td>
   ),
   username: (item) => (
-    <td style={{ position: 'sticky', left: '497px', zIndex: 1 }}>
+    <td className='sticky-column'>
       {item.username}
     </td>
   ),
@@ -159,7 +159,7 @@ const scopedColumns = {
         {tooltipContent.length > 0 ? (
           <CPopover
             content={<div dangerouslySetInnerHTML={{ __html: tooltipContent }} />}
-            trigger="click"
+            trigger="hover"
             placement="left"
             visible={activeTooltipId === item.id}
             onToggle={(visible) => { 
@@ -285,7 +285,7 @@ const cancelDelete = () => {
         </div>
 
         {/* Table */}
-        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys} nonSortableColumns={['select', 'action','info']} />
+        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys} nonSortableColumns={['select', 'action','info']} stickyColumns={[0,1,2,3,4]}/>
 
         
       {/* Modal Component */}
