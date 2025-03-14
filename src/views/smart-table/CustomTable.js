@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback,useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { CSmartTable, CPagination, CPaginationItem, CRow, CCol } from '@coreui/react-pro';
 import { useDebounce } from '../../utils/debounce';
 
@@ -12,21 +12,22 @@ const CustomTable = ({
   scopedColumns = {},
   nonSortableColumns = [],
   onUpdateReportStatus,
+  stickyColumns=[]
 }) => {
   const [data, setData] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
   const [currentPage, setCurrentPage] = useState(pagination.currentPage);
   const [itemsPerPage] = useState(pagination.itemsPerPage);
   const [prevParams, setPrevParams] = useState({});
-  const [key, setKey] = useState(0)
+  const [key, setKey] = useState(0);
+  const tableRef = useRef(null); // Ref for the table
 
   // Function to handle missing values for cells
   const getCellValue = (item, key) => {
     return item[key] === null || item[key] === undefined || item[key] === '' ? '-' : item[key];
   };
-
-   // Function to fetch data
-   const fetchData = async (page) => {
+  // Function to fetch data
+  const fetchData = async (page) => {
     try {
       const response = await apiFunction({
         ...apiQueryParams,
@@ -36,14 +37,90 @@ const CustomTable = ({
       });
 
       setData(response.resData);
-      setKey((prev) => prev + 1)
+      setKey((prev) => prev + 1);
       setTotalItems(response.totalCount);
     } catch (error) {
       console.error('Failed to fetch data', error);
     }
-  }
+  };
+  const calculateCumulativeWidths = () => {
+    const table = tableRef.current;
+    if (!table) return [];
+  
+    const headers = table.querySelectorAll('th');
+    const cumulativeWidths = [];
+  
+    let cumulativeWidth = 0;
+  
+    headers.forEach((header, index) => {
+      const width = header.offsetWidth;
+      console.log(`Column ${index + 1} width: ${width}px`); // Log column width
+      cumulativeWidths[index] = cumulativeWidth;
+      cumulativeWidth += width;
+    });
+  
+    console.log('Cumulative Widths:', cumulativeWidths); // Log cumulative widths
+    return cumulativeWidths;
+  };
+  const makeStickyColumns = () => {
+    const table = tableRef.current;
+    if (!table) return;
+  
+    const headers = table.querySelectorAll('th');
+    const rows = table.querySelectorAll('tbody tr');
+    const cumulativeWidths = calculateCumulativeWidths();
+  
+    headers.forEach((header, index) => {
+      if (stickyColumns.includes(index)) {
+        // Set left position for sticky headers
+        header.style.left = `${cumulativeWidths[index]}px`;
+  
+        // Set left position for corresponding data cells
+        rows.forEach((row) => {
+          const cell = row.querySelector(`td:nth-child(${index + 1})`);
+          if (cell) {
+            cell.style.left = `${cumulativeWidths[index]}px`;
+            cell.classList.add('sticky-column'); // Add sticky class to data cells
+          }
+        });
+      }
+    });
+  };
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      makeStickyColumns();
+    }, 100); // Allow time for layout stabilization
+  
+    return () => clearTimeout(timeout);
+  }, [data]);
+  
+  useEffect(() => {
+    const handleResize = () => {
+      makeStickyColumns(); // Recalculate when window resizes
+    };
+  
+    const handleScroll = () => {
+      makeStickyColumns(); // Recalculate when scrolling
+    };
+  
+    window.addEventListener("resize", handleResize);
+  
+    // Apply scroll listener to the table's parent container (adjust selector as needed)
+    const tableContainer = tableRef.current?.parentElement;
+    if (tableContainer) {
+      tableContainer.addEventListener("scroll", handleScroll);
+    }
+  
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      if (tableContainer) {
+        tableContainer.removeEventListener("scroll", handleScroll);
+      }
+    };
+  }, [data]);
+  
 
-  const updateReportStatus = useCallback ((studyId, status) => {
+  const updateReportStatus = useCallback((studyId, status) => {
     setData((prevData) =>
       prevData.map((patient) => {
         if (patient.studyId === studyId) {
@@ -84,13 +161,12 @@ const CustomTable = ({
       setCurrentPage(1);
     }
     setPrevParams({ ...apiQueryParams, ...apiBodyParams });
-  }, [apiQueryParams, apiBodyParams,refresh]);
+  }, [apiQueryParams, apiBodyParams, refresh]);
 
   // Effect to fetch data when `currentPage` or `refresh` changes
   useEffect(() => {
     fetchData(currentPage);
-  }, [currentPage, refresh,apiQueryParams]);
-
+  }, [currentPage, refresh, apiQueryParams]);
 
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
@@ -110,7 +186,7 @@ const CustomTable = ({
     });
   }, [data, columns]);
 
-  // Sorting and column logic (remains the same)
+  // Sorting and column logic
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
 
   const handleSort = (columnKey) => {
@@ -130,7 +206,7 @@ const CustomTable = ({
     setData(sortedData);
   };
 
-  const updatedColumns = columns.map((col,index) => {
+  const updatedColumns = columns.map((col, index) => {
     if (col.subColumns) {
       return {
         ...col,
@@ -167,7 +243,7 @@ const CustomTable = ({
       ...col,
       _props: {
         className: isSticky ? 'sticky-header' : '', // Ensure the sticky class is applied
-    },
+      },
       label: isSortable ? (
         <span
           onClick={() => handleSort(col.key)}
@@ -192,11 +268,12 @@ const CustomTable = ({
       <div className="table-container">
         <CSmartTable
           key={key}
-          items={processedData}  // Use processed data
+          items={processedData} // Use processed data
           columns={updatedColumns}
           scopedColumns={scopedColumns}
           tableProps={{
             className: 'csmart-table table-header',
+            ref: tableRef, // Attach the ref to the table
           }}
         />
       </div>

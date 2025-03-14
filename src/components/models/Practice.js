@@ -15,6 +15,7 @@ const AddPracticeModal = ({ isVisible, onClose,fetchPracticesList,onPracticeCrea
   const[countriesOptions,setCountriesOptions]=useState([])
   const { showToast, renderToasts } = useToast();
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isZipEnabled,setIsZipEnabled]=useState(false)
   const initialFormData={
     name:'',
     phone:'',
@@ -420,6 +421,7 @@ const handleClose = () => {
         }))}
         onChange={(selectedOption) => {
             setFormData({ ...formData, country: selectedOption.value, isoCode: selectedOption.isoCode });
+            setIsZipEnabled(true);
         }}
         placeholder="Select Location"
         isSearchable
@@ -435,7 +437,14 @@ const handleClose = () => {
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>Zip Code <span className="text-danger">*</span></CFormLabel>
-                <CFormInput  required name="zipcode" onChange={handleInputChange} onBlur={handleZipChange}  />
+                <CFormInput
+                  required 
+                  disabled={!isZipEnabled} // Disable until a country is selected
+                  maxLength={6}
+                  name="zipcode"
+                  onChange={handleInputChange}
+                  onBlur={handleZipChange} 
+                   />
               </CCol>
             </CRow>
 

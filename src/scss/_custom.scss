@@ -376,52 +376,65 @@ input::placeholder {
     // transform: translateY(-50%);
     // z-index: 999;
   }
-  
 
-  .csmart-table thead tr th.sticky-header {
+  .csmart-table th.sticky-header,
+  .csmart-table td.sticky-column {
     position: sticky;
-    top: 0;
-    z-index: 10;
-    box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.1);
+    z-index: 2; /* Higher than the scrolling content */
   }
   
-  /* Sticky first column */
-  .csmart-table th.sticky-header:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 1;
+  .csmart-table th.sticky-header {
+    z-index: 3; /* Ensure headers are above data cells */
   }
   
-  /* Sticky second column */
-  .csmart-table th.sticky-header:nth-child(2) {
-    position: sticky;
-    left: 39px; /* Adjust based on column width */
-    z-index: 1;
-    min-width: 150px;
+  .csmart-table thead {
+    z-index: 4; /* Ensure the header is above everything */
   }
 
-  /* Sticky second column */
-  .csmart-table th.sticky-header:nth-child(3) {
-    position: sticky;
-    left: 197px; /* Adjust based on column width */
-    z-index: 1;
-    min-width: 150px;
-  }
+  // .csmart-table thead tr th.sticky-header {
+  //   position: sticky;
+  //   top: 0;
+  //   z-index: 10;
+  //   box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.1);
+  // }
+  
+  // /* Sticky first column */
+  // .csmart-table th.sticky-header:first-child {
+  //   position: sticky;
+  //   left: 0;
+  //   z-index: 1;
+  // }
+  
+  // /* Sticky second column */
+  // .csmart-table th.sticky-header:nth-child(2) {
+  //   position: sticky;
+  //   left: 38px; /* Adjust based on column width */
+  //   z-index: 1;
+  //   min-width: 157px;
+  // }
 
-    /* Sticky second column */
-    .csmart-table th.sticky-header:nth-child(4) {
-      position: sticky;
-      left: 347px; /* Adjust based on column width */
-      z-index: 1;
-      min-width: 150px;
-    }
+  // /* Sticky second column */
+  // .csmart-table th.sticky-header:nth-child(3) {
+  //   position: sticky;
+  //   left: 195px; /* Adjust based on column width */
+  //   z-index: 1;
+  //   min-width: 151px;
+  // }
 
-    .csmart-table th.sticky-header:nth-child(5) {
-      position: sticky;
-      left: 497px; /* Adjust based on column width */
-      z-index: 1;
-      min-width: 150px;
-    }
+  //   /* Sticky second column */
+  //   .csmart-table th.sticky-header:nth-child(4) {
+  //     position: sticky;
+  //     left: 346px; /* Adjust based on column width */
+  //     z-index: 1;
+  //     min-width: 150px;
+  //   }
+
+  //   .csmart-table th.sticky-header:nth-child(5) {
+  //     position: sticky;
+  //     left: 496px; /* Adjust based on column width */
+  //     z-index: 1;
+  //     min-width: 150px;
+  //   }
 
   .green-circle {
     width: 12px;

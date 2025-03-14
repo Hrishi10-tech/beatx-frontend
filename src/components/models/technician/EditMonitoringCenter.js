@@ -394,6 +394,8 @@ const EditMonitoringCenterModal = ({
                   value={formData.pincode}
                   onChange={handleInputChange}
                   onBlur={handleZipChange}
+                  maxLength={6} // Limit to 6 characters
+                  disabled={!formData.country} // Disable if country is not selected
                 />
               </CCol>
             </CRow>
