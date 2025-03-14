@@ -313,15 +313,32 @@ const Dashboard = () => {
 
     startDate: (item) => (
       <td>
-        {item.startDate.split("T")[0]}
+        {new Intl.DateTimeFormat('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+          timeZone: 'Asia/Kolkata',
+        }).format(new Date(item.startDate))}
       </td>
     ),
-
     endDate: (item) => (
       <td>
-        {item.endDate.split("T")[0]}
+        {new Intl.DateTimeFormat('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+          timeZone: 'Asia/Kolkata',
+        }).format(new Date(item.endDate))}
       </td>
-    ),
+    ),  
 
     ecgData: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>

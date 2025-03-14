@@ -25,11 +25,13 @@ import { cilCalendar, cilClock } from '@coreui/icons'
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
 import { Tooltip } from 'react-tooltip'
+import Loader from '../../../utils/pageLoader'
 
 const EcgList = () => {
   const user = localStorage.getItem('username')
   const navigate = useNavigate()
   const location = useLocation()
+  const [loading, setLoading] = useState(false);
   const { EntireEcgData = [], AllpatientData } = location.state || {};
   const [patientData, setpatientData] = useState(() => {
     const storedPatientData = localStorage.getItem("patientData");
@@ -262,6 +264,7 @@ const EcgList = () => {
   };
 
   const fetchEcgValues = async (path, patientId) => {
+    setLoading(true);
     const { addEcgValue, getEcgValue } = useEcgValue();
     const index = getRealIndex(path);
     if (index === -1) {
@@ -281,6 +284,7 @@ const EcgList = () => {
       const cacheKeys = ecgSource.slice(startIndex, endIndex);
       const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)));
       if (cachedValues.every((value) => value !== null)) {
+        setLoading(false);
         navigate(`/technician/mct/view/graph`, {
           state: { ecgValues: cachedValues, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat },
         });
@@ -294,6 +298,7 @@ const EcgList = () => {
         if (data) await addEcgValue(cacheKeys[offsetIndex], data);
       });
       const finalData = fetchedData.map((data, idx) => data || cachedValues[idx]);
+      setLoading(false);
       navigate(`/technician/mct/view/graph`, {
         state: { ecgValues: finalData, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat },
       });
@@ -378,357 +383,363 @@ const EcgList = () => {
   }
 
   return (
-    <CCard className="rounded-content-card">
-      <CCardHeader>
-        <h5>{user}</h5>
-      </CCardHeader>
-      <CCardBody className="animated-content">
-        <CContainer className="w-full">
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <div>
-              <span className="fw-bold text-secondary" style={{ fontSize: '16px' }}>
-                Study Date: 
-                <span className="badge bg-secondary text-white p-2 px-2 rounded ms-2" style={{ fontSize: "14px" }}>
-                  {startDate ? startDate : 'start Date'}
-                </span>
-                {startDate !== endDate && (
-                  <>
-                    <ArrowBigRight />
-                    <span className="badge bg-secondary text-white p-2 px-2 rounded" style={{ fontSize: "14px" }}>
-                      {endDate ? endDate : 'End Date'}
+    <>
+      {loading ? (<Loader/>) : (
+        <>
+          <CCard className="rounded-content-card">
+            <CCardHeader>
+              <h5>{user}</h5>
+            </CCardHeader>
+            <CCardBody className="animated-content">
+              <CContainer className="w-full">
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                  <div>
+                    <span className="fw-bold text-secondary" style={{ fontSize: '16px' }}>
+                      Study Date: 
+                      <span className="badge bg-secondary text-white p-2 px-2 rounded ms-2" style={{ fontSize: "14px" }}>
+                        {startDate ? startDate : 'start Date'}
+                      </span>
+                      {startDate !== endDate && (
+                        <>
+                          <ArrowBigRight />
+                          <span className="badge bg-secondary text-white p-2 px-2 rounded" style={{ fontSize: "14px" }}>
+                            {endDate ? endDate : 'End Date'}
+                          </span>
+                        </>
+                      )}
                     </span>
-                  </>
-                )}
-              </span>
-              <span
-                data-tooltip-id="missing-tooltip"
-                data-tooltip-content="Missing Count"
-                data-tooltip-place="top"
-                className="badge p-2 px-2 rounded ms-2"
-                style={{ fontSize: "14px", backgroundColor: '#ffefef', color: '#ed2f2f' }}
-              >
-                {missingCount}
-              </span>
-              <Tooltip className="new-tooltip" id="missing-tooltip" />
-
-              <span
-                data-tooltip-id="duplicate-tooltip"
-                data-tooltip-content="Duplicate Count"
-                data-tooltip-place="top"
-                className="badge p-2 px-2 rounded ms-2"
-                style={{ fontSize: "14px", backgroundColor: '#faf4dc', color: '#d4b106' }}
-              >
-                {duplicateCount}
-              </span>
-              <Tooltip className="new-tooltip" id="duplicate-tooltip" />
-
-              <span
-                data-tooltip-id="total-tooltip"
-                data-tooltip-content="Total Count"
-                data-tooltip-place="top"
-                className="badge p-2 px-2 rounded ms-2"
-                style={{ fontSize: "14px", backgroundColor: '#e1eafa', color: '#1567eb' }}
-              >
-                {totalcount}
-              </span>
-              <Tooltip className="new-tooltip" id="total-tooltip" />
-            </div>
-            {/* Filter Button with Date Picker */}
-            <div className="d-flex position-relative gap-2">
-              {selectedFile && (
-                <span 
-                  className="btn btn-light d-flex align-items-center gap-2"
-                  style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
-                  color="secondary" 
-                > 
-                  <span className='green-circle'
-                    onClick={() => { 
-                      setSelectedFile(null); 
-                      setSelectedIndex(null); 
-                    }} 
-                  ></span>
-                  <span
-                  onClick={() => {
-                    fetchEcgValues(selectedFile, patientData.patientId);
-                  }} 
-                  >
-                  {`${formatTimestamp(selectedFile)}`}
-                  </span>
-                </span>
-              )}
-              <div
-                className="btn btn-light d-flex align-items-center gap-1"
-                style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }}
-                color="secondary"
-              >
-                <Clock className="me-2 text-secondary" size={20}/>
-                <label className="switch">
-                  <input 
-                    type="checkbox" 
-                    checked={timestampFormat}
-                    onChange={() => handleTimeStampFormat()}
-                  />
-                  <span className="slider"></span>
-                </label>
-              </div>
-              <CButton 
-                className="btn btn-light d-flex align-items-center gap-1"
-                style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
-                color="secondary" 
-                onClick={() => setIsDateFiltered(!isDateFiltered)}
-              > 
-                <CIcon icon={cilCalendar} className="me-2" />
-                Filter Date
-                {isFilterApplied && (
-                  <span 
-                    className='green-circle mt-0.5 ms-1'
-                    onClick={toggleDateFilter}
-                  ></span>
-                )}
-              </CButton>
-              {isDateFiltered && (
-                <div 
-                  style={{ position: "absolute", zIndex: 10, minWidth: "240px", maxWidth: "240px", top: "100%", right: 0 }}
-                >
-                  <DatePicker
-                    selected={selectedDate}
-                    onChange={handleDateChange}
-                    minDate={minDate}
-                    maxDate={maxDate}
-                    inline
-                  />
-                </div>
-              )}
-               <button
-                type="button"
-                className="button"
-                onClick={handleClick}
-                >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  fill="currentColor"
-                  className={`bi bi-arrow-repeat ${isSpinning ? "spin" : ""}`}
-                  viewBox="0 0 16 16"
-                >
-                  <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
-                  <path 
-                    fillRule="evenodd"
-                    d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
-          <CTable striped>
-            <CTableBody>
-              {leftColumn.length === 0 && middleColumn.length === 0 && rightColumn.length === 0 ? (
-                <CTableRow>
-                  <CTableDataCell colSpan={3} className="text-center py-3">
-                    No data available for the selected date
-                  </CTableDataCell>
-                </CTableRow>
-              ) : (
-                <CTableRow>
-                  {[leftColumn, middleColumn, rightColumn].map((column, colIndex) => (
-                    <CTableDataCell
-                      key={colIndex}
-                      className="text-left"
-                      style={{ verticalAlign: 'top', width: '33.33%', padding: '20px' }}
+                    <span
+                      data-tooltip-id="missing-tooltip"
+                      data-tooltip-content="Missing Count"
+                      data-tooltip-place="top"
+                      className="badge p-2 px-2 rounded ms-2"
+                      style={{ fontSize: "14px", backgroundColor: '#ffefef', color: '#ed2f2f' }}
                     >
-                      {column.map((item, index) => {
-                        // For missing blocks, display placeholder with red text
-                        if (item.type === 'missing') {
-                          return (
-                            <div
-                              key={`missing-${item.blockNumber}-${index}`}
-                              className="d-flex justify-content-between align-items-center mb-2 ecglist-box"
-                              style={{
-                                padding: '10px',
-                                borderRadius: '5px',
-                                backgroundColor: '#ffefef',
-                              }}
-                            >
-                              <span>
-                                <strong style={{ marginRight: '14px', color: '#808080' }}>{`${item.displayIndex}.`}</strong> 
-                                <span style={{ color: '#ed2f2f', fontWeight: '600' }}>
-                                  Missing Block ({` ${item.blockNumber} `})
-                                </span>
-                                <CButton
-                                  shape="rounded-pill"
-                                  style={{ cursor: 'pointer', color: '#ffefef' }}
-                                >
-                                  View
-                                </CButton>
-                              </span>
-                              <div style={{ width: '48px' }}></div>
-                            </div>
-                          );
-                        }
-                        // For duplicate ECG files 
-                        if (item.type === 'duplicate') {
-                          return (
-                            <div
-                              key={`duplicate-${item.blockNumber}-${index}`}
-                              className={`d-flex justify-content-between align-items-center mb-2 ecglist-box`}
-                              style={{
-                                padding: '10px',
-                                borderRadius: '5px',
-                                cursor: 'pointer',
-                                transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-                                fontWeight: '500',
-                                backgroundColor: '#fffbea'
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.transform = 'scale(1.05)';
-                                e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)';
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.transform = 'scale(1)';
-                                e.currentTarget.style.boxShadow = 'none';
-                              }}
-                            >
-                              <span>
-                                <strong style={{ marginRight: '14px', color: '#808080' }}>
-                                  {`${item.displayIndex}.`}
-                                </strong> 
-                                <span style={{ color: '#d4b106', fontWeight: '600' }}>
-                                  {/* {`${formatTimestamp(item.path)}`} (Duplicate of Block {item.blockNumber}) */}
-                                  {`${formatTimestamp(item.path)}`} 
-                                </span>
-                              </span>
-                              {selectedFile === item.path && (
-                                <div>
-                                  <CButton
-                                    onClick={() => {
-                                      setSelectedFile(null);
-                                      setSelectedIndex(null);
+                      {missingCount}
+                    </span>
+                    <Tooltip className="new-tooltip" id="missing-tooltip" />
+
+                    <span
+                      data-tooltip-id="duplicate-tooltip"
+                      data-tooltip-content="Duplicate Count"
+                      data-tooltip-place="top"
+                      className="badge p-2 px-2 rounded ms-2"
+                      style={{ fontSize: "14px", backgroundColor: '#faf4dc', color: '#d4b106' }}
+                    >
+                      {duplicateCount}
+                    </span>
+                    <Tooltip className="new-tooltip" id="duplicate-tooltip" />
+
+                    <span
+                      data-tooltip-id="total-tooltip"
+                      data-tooltip-content="Total Count"
+                      data-tooltip-place="top"
+                      className="badge p-2 px-2 rounded ms-2"
+                      style={{ fontSize: "14px", backgroundColor: '#e1eafa', color: '#1567eb' }}
+                    >
+                      {totalcount}
+                    </span>
+                    <Tooltip className="new-tooltip" id="total-tooltip" />
+                  </div>
+                  {/* Filter Button with Date Picker */}
+                  <div className="d-flex position-relative gap-2">
+                    {selectedFile && (
+                      <span 
+                        className="btn btn-light d-flex align-items-center gap-2"
+                        style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
+                        color="secondary" 
+                      > 
+                        <span className='green-circle'
+                          onClick={() => { 
+                            setSelectedFile(null); 
+                            setSelectedIndex(null); 
+                          }} 
+                        ></span>
+                        <span
+                        onClick={() => {
+                          fetchEcgValues(selectedFile, patientData.patientId);
+                        }} 
+                        >
+                        {`${formatTimestamp(selectedFile)}`}
+                        </span>
+                      </span>
+                    )}
+                    <div
+                      className="btn btn-light d-flex align-items-center gap-1"
+                      style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }}
+                      color="secondary"
+                    >
+                      <Clock className="me-2 text-secondary" size={20}/>
+                      <label className="switch">
+                        <input 
+                          type="checkbox" 
+                          checked={timestampFormat}
+                          onChange={() => handleTimeStampFormat()}
+                        />
+                        <span className="slider"></span>
+                      </label>
+                    </div>
+                    <CButton 
+                      className="btn btn-light d-flex align-items-center gap-1"
+                      style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
+                      color="secondary" 
+                      onClick={() => setIsDateFiltered(!isDateFiltered)}
+                    > 
+                      <CIcon icon={cilCalendar} className="me-2" />
+                      Filter Date
+                      {isFilterApplied && (
+                        <span 
+                          className='green-circle mt-0.5 ms-1'
+                          onClick={toggleDateFilter}
+                        ></span>
+                      )}
+                    </CButton>
+                    {isDateFiltered && (
+                      <div 
+                        style={{ position: "absolute", zIndex: 10, minWidth: "240px", maxWidth: "240px", top: "100%", right: 0 }}
+                      >
+                        <DatePicker
+                          selected={selectedDate}
+                          onChange={handleDateChange}
+                          minDate={minDate}
+                          maxDate={maxDate}
+                          inline
+                        />
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={handleClick}
+                      >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        fill="currentColor"
+                        className={`bi bi-arrow-repeat ${isSpinning ? "spin" : ""}`}
+                        viewBox="0 0 16 16"
+                      >
+                        <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
+                        <path 
+                          fillRule="evenodd"
+                          d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <CTable striped>
+                  <CTableBody>
+                    {leftColumn.length === 0 && middleColumn.length === 0 && rightColumn.length === 0 ? (
+                      <CTableRow>
+                        <CTableDataCell colSpan={3} className="text-center py-3">
+                          No data available for the selected date
+                        </CTableDataCell>
+                      </CTableRow>
+                    ) : (
+                      <CTableRow>
+                        {[leftColumn, middleColumn, rightColumn].map((column, colIndex) => (
+                          <CTableDataCell
+                            key={colIndex}
+                            className="text-left"
+                            style={{ verticalAlign: 'top', width: '33.33%', padding: '20px' }}
+                          >
+                            {column.map((item, index) => {
+                              // For missing blocks, display placeholder with red text
+                              if (item.type === 'missing') {
+                                return (
+                                  <div
+                                    key={`missing-${item.blockNumber}-${index}`}
+                                    className="d-flex justify-content-between align-items-center mb-2 ecglist-box"
+                                    style={{
+                                      padding: '10px',
+                                      borderRadius: '5px',
+                                      backgroundColor: '#ffefef',
                                     }}
                                   >
-                                    <span className="green-circle"></span>
-                                  </CButton>
-                                </div>
-                              )}
-                              <CButton
-                                color="secondary"
-                                shape="rounded-pill"
-                                onClick={() => {
-                                  setSelectedIndex(getRealIndex(item.path));
-                                  fetchEcgValues(item.path, patientId);
-                                }}
-                                style={{ cursor: 'pointer' }}
-                              >
-                                View
-                              </CButton>
-                            </div>
-                          );
-                        }
-                        // For regular ECG files
-                        return (
-                          <div
-                            key={`real-${item.blockNumber || index}-${index}`}
-                            className={`d-flex justify-content-between align-items-center mb-2 ecglist-box ${
-                              index % 2 === 0 ? 'even-box' : 'odd-box'
-                            }`}
-                            style={{
-                              padding: '10px',
-                              borderRadius: '5px',
-                              cursor: 'pointer',
-                              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-                              fontWeight: '500'
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.transform = 'scale(1.05)';
-                              e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.transform = 'scale(1)';
-                              e.currentTarget.style.boxShadow = 'none';
-                            }}
-                          >
-                            <span>
-                              <strong style={{ marginRight: '14px', color: '#808080' }}>
-                                {`${item.displayIndex}.`}
-                              </strong> 
-                              {`${formatTimestamp(item.path, timestampFormat)}`}
-                            </span>
-                            {selectedFile === item.path && (
-                              <div>
-                                <CButton
-                                  onClick={() => {
-                                    setSelectedFile(null);
-                                    setSelectedIndex(null);
+                                    <span>
+                                      <strong style={{ marginRight: '14px', color: '#808080' }}>{`${item.displayIndex}.`}</strong> 
+                                      <span style={{ color: '#ed2f2f', fontWeight: '600' }}>
+                                        Missing Block ({` ${item.blockNumber} `})
+                                      </span>
+                                      <CButton
+                                        shape="rounded-pill"
+                                        style={{ cursor: 'pointer', color: '#ffefef' }}
+                                      >
+                                        View
+                                      </CButton>
+                                    </span>
+                                    <div style={{ width: '48px' }}></div>
+                                  </div>
+                                );
+                              }
+                              // For duplicate ECG files 
+                              if (item.type === 'duplicate') {
+                                return (
+                                  <div
+                                    key={`duplicate-${item.blockNumber}-${index}`}
+                                    className={`d-flex justify-content-between align-items-center mb-2 ecglist-box`}
+                                    style={{
+                                      padding: '10px',
+                                      borderRadius: '5px',
+                                      cursor: 'pointer',
+                                      transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                                      fontWeight: '500',
+                                      backgroundColor: '#fffbea'
+                                    }}
+                                    onMouseEnter={(e) => {
+                                      e.currentTarget.style.transform = 'scale(1.05)';
+                                      e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                      e.currentTarget.style.transform = 'scale(1)';
+                                      e.currentTarget.style.boxShadow = 'none';
+                                    }}
+                                  >
+                                    <span>
+                                      <strong style={{ marginRight: '14px', color: '#808080' }}>
+                                        {`${item.displayIndex}.`}
+                                      </strong> 
+                                      <span style={{ color: '#d4b106', fontWeight: '600' }}>
+                                        {/* {`${formatTimestamp(item.path)}`} (Duplicate of Block {item.blockNumber}) */}
+                                        {`${formatTimestamp(item.path)}`} 
+                                      </span>
+                                    </span>
+                                    {selectedFile === item.path && (
+                                      <div>
+                                        <CButton
+                                          onClick={() => {
+                                            setSelectedFile(null);
+                                            setSelectedIndex(null);
+                                          }}
+                                        >
+                                          <span className="green-circle"></span>
+                                        </CButton>
+                                      </div>
+                                    )}
+                                    <CButton
+                                      color="secondary"
+                                      shape="rounded-pill"
+                                      onClick={() => {
+                                        setSelectedIndex(getRealIndex(item.path));
+                                        fetchEcgValues(item.path, patientId);
+                                      }}
+                                      style={{ cursor: 'pointer' }}
+                                    >
+                                      View
+                                    </CButton>
+                                  </div>
+                                );
+                              }
+                              // For regular ECG files
+                              return (
+                                <div
+                                  key={`real-${item.blockNumber || index}-${index}`}
+                                  className={`d-flex justify-content-between align-items-center mb-2 ecglist-box ${
+                                    index % 2 === 0 ? 'even-box' : 'odd-box'
+                                  }`}
+                                  style={{
+                                    padding: '10px',
+                                    borderRadius: '5px',
+                                    cursor: 'pointer',
+                                    transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                                    fontWeight: '500'
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.transform = 'scale(1.05)';
+                                    e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.transform = 'scale(1)';
+                                    e.currentTarget.style.boxShadow = 'none';
                                   }}
                                 >
-                                  <span className="green-circle"></span>
-                                </CButton>
-                              </div>
-                            )}
-                            <CButton
-                              color="secondary"
-                              shape="rounded-pill"
-                              onClick={() => {
-                                setSelectedIndex(getRealIndex(item.path));
-                                fetchEcgValues(item.path, patientId);
-                              }}
-                              style={{ cursor: 'pointer' }}
-                            >
-                              View
-                            </CButton>
-                          </div>
-                        );
-                      })}
-                    </CTableDataCell>
-                  ))}
-                </CTableRow>
-              )}
-            </CTableBody>
-          </CTable>
-        </CContainer>
-        <div className="pagination-container d-flex align-items-center justify-content-between mt-3">
-          {/* Left Side: Total Items Information */}
-          <div className="pagination-info">
-            {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
-              currentPage * itemsPerPage,
-              totalItems,
-            )} of ${totalItems} items`}
-          </div>
+                                  <span>
+                                    <strong style={{ marginRight: '14px', color: '#808080' }}>
+                                      {`${item.displayIndex}.`}
+                                    </strong> 
+                                    {`${formatTimestamp(item.path, timestampFormat)}`}
+                                  </span>
+                                  {selectedFile === item.path && (
+                                    <div>
+                                      <CButton
+                                        onClick={() => {
+                                          setSelectedFile(null);
+                                          setSelectedIndex(null);
+                                        }}
+                                      >
+                                        <span className="green-circle"></span>
+                                      </CButton>
+                                    </div>
+                                  )}
+                                  <CButton
+                                    color="secondary"
+                                    shape="rounded-pill"
+                                    onClick={() => {
+                                      setSelectedIndex(getRealIndex(item.path));
+                                      fetchEcgValues(item.path, patientId);
+                                    }}
+                                    style={{ cursor: 'pointer' }}
+                                  >
+                                    View
+                                  </CButton>
+                                </div>
+                              );
+                            })}
+                          </CTableDataCell>
+                        ))}
+                      </CTableRow>
+                    )}
+                  </CTableBody>
+                </CTable>
+              </CContainer>
+              <div className="pagination-container d-flex align-items-center justify-content-between mt-3">
+                {/* Left Side: Total Items Information */}
+                <div className="pagination-info">
+                  {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
+                    currentPage * itemsPerPage,
+                    totalItems,
+                  )} of ${totalItems} items`}
+                </div>
 
-          {/* Right Side: Pagination Controls */}
-          <CPagination align="end">
-            <CPaginationItem
-              onClick={() => handlePageChange(1)}
-              disabled={currentPage === 1}
-              style={{ cursor: 'pointer' }}
-            >
-              First
-            </CPaginationItem>
-            <CPaginationItem
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              style={{ cursor: 'pointer' }}
-            >
-              Previous
-            </CPaginationItem>
-            <CPaginationItem
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              style={{ cursor: 'pointer' }}
-            >
-              Next
-            </CPaginationItem>
-            <CPaginationItem
-              onClick={() => handlePageChange(totalPages)}
-              disabled={currentPage === totalPages}
-              style={{ cursor: 'pointer' }}
-            >
-              Last
-            </CPaginationItem>
-          </CPagination>
-        </div>
-      </CCardBody>
-    </CCard>
+                {/* Right Side: Pagination Controls */}
+                <CPagination align="end">
+                  <CPaginationItem
+                    onClick={() => handlePageChange(1)}
+                    disabled={currentPage === 1}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    First
+                  </CPaginationItem>
+                  <CPaginationItem
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    Previous
+                  </CPaginationItem>
+                  <CPaginationItem
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    Next
+                  </CPaginationItem>
+                  <CPaginationItem
+                    onClick={() => handlePageChange(totalPages)}
+                    disabled={currentPage === totalPages}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    Last
+                  </CPaginationItem>
+                </CPagination>
+              </div>
+            </CCardBody>
+          </CCard>
+        </>
+      )}
+    </>
   );
 };
 

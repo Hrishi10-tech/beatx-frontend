@@ -6,11 +6,10 @@ import { Tooltip } from 'react-tooltip'
 import NotificationCriteria from '../../../components/models/technician/NotificationCriteria'
 import { calculateBpm, postMDN } from '../../../service/technician'
 import useToast from 'src/utils/toast.js'
-import { addDataToDB, ecgList } from '../../../utils/indexDB'
 import getEcgFileData from '../../../hooks/useEcgs3'
 import useEcgValue from '../../../hooks/useEcgValue'
-import { Loader } from 'lucide-react'
 import { useSelectedFile } from '../../../utils/graphContext'
+import { VscColorMode } from 'react-icons/vsc'
 // import { Magnifier } from 'react-magnifier';
 const MdNotification = React.lazy(
   () => import('../../../components/models/technician/MdNotification'),
@@ -49,6 +48,7 @@ function EcgGraph() {
   const [SelectedmmvValue, setmmvSelectedmmvValue] = useState('10mm/mV')
   const mmmvArr = [2.5, 5, 10, 15, 20]
   const mmsArr = [15, 20, 25, 35]
+  const ecgColors = ["green","black"];
   const [DropDown, setDropDown] = useState({
     MV: false,
     MS: false,
@@ -160,6 +160,10 @@ function EcgGraph() {
 
   const mmToPx = (mm, dpi = 96) => mm * (dpi / 25.4)
 
+  function ChangeColor() {
+    ShowHideDropDown(false, false, false, false, false, false);
+  }
+
   function getAndUpdateInterval(width, splitVisible, localMMSValue) {
     let oneMMperSec = heightOfRow / 20
     let widthOfOneSecond = localMMSValue * oneMMperSec
@@ -179,8 +183,8 @@ function EcgGraph() {
   }
 
   const setMainDimensions = async () => {
-    const BottomDivWidth =
-      document.getElementById('MainSVGContainer')?.clientWidth || window.innerWidth
+    const BottomDivWidth = document.getElementById('MainSVGContainer')?.clientWidth || window.innerWidth
+    // const BottomDivWidth = document.getElementById('MainSVGContainer')?.getBoundingClientRect().width || window.innerWidth
 
     let w = globalW
     if (BottomDivWidth) {
@@ -207,6 +211,25 @@ function EcgGraph() {
     setdimensionsDone(true)
     return returnObj
   }
+
+  // useEffect(() => {
+  //   const resizeObserver = new ResizeObserver(entries => {
+  //     for (let entry of entries) {
+  //       if (entry.target.id === 'MainSVGContainer') {
+  //         setglobalW(entry.contentRect.width);
+  //       }
+  //     }
+  //   });
+  //   const container = document.getElementById('MainSVGContainer');
+  //   if (container) {
+  //     resizeObserver.observe(container);
+  //   }
+  //   return () => {
+  //     if (container) {
+  //       resizeObserver.unobserve(container);
+  //     }
+  //   };
+  // }, []);
 
   const decodeData = async () => {
     // Combine and process all ecgValues
@@ -2038,7 +2061,7 @@ function EcgGraph() {
         svg.selectAll('.mainViewLine, .mainViewGrid').attr('filter', null)
       }
     }
-  }, [ chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid, showMagnifier, magnifierPosition, selectedFile, ])
+  }, [ chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid, showMagnifier, magnifierPosition, selectedFile, getEcgColor ])
 
   const ShowHideDropDown = (...args) => {
     setDropDown({
@@ -2189,8 +2212,35 @@ function EcgGraph() {
               <div className="ecg--right__top__controls__right">
                 <div className="controls--pt2">
                   {/* Ecg-color */}
-                  <div className="controls--pt2__ddl">
-                    <Tooltip className="new-tooltip" id="ecgColor-tooltip" />
+                  <div className="controls--pt2__ddl drop_down_controls" >
+                    <Tooltip className="new-tooltip" id="ecgcolor-tooltip" />
+                    <a 
+                      data-tooltip-id="ecgcolor-tooltip"
+                      data-tooltip-content="ECG Color"
+                      data-tooltip-place="bottom"
+                      onClick={() => ShowHideDropDown( false, false, false, false, !DropDown.Color, false)}  
+                    >
+                      <VscColorMode fontSize="22px"/>
+                      <span style={{backgroundColor:`${getEcgColor}`}}></span>
+                      <FaCaretDown />
+                    </a>
+                    {DropDown.Color && (
+                      <div className="drop_down_color">
+                        {ecgColors.map((ecgColor,idx)=>{
+                          return (
+                            <button
+                              key={idx}
+                              style={{backgroundColor:`${ecgColor}`}}
+                              onClick={() => {
+                                setEcgColor(ecgColor);
+                                ChangeColor();
+                              }}
+                            ></button>
+                          )
+                        })}
+                      </div>
+                    )}
+
                   </div>
                   {/* Gain */}
                   <div className="controls--pt2__ddl">

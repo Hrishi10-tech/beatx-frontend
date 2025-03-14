@@ -590,7 +590,130 @@ input::placeholder {
       transform: scale(0.9); /* Pressing effect */
       box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.15);
   }
-  
+
+  // tooltip for reportcount
+  .tooltip-container {
+    position: relative;
+    display: inline-block;
+  }
+
+  .styled-badge {
+      font-size: 0.80em;
+      padding: 6px 12px;
+      display: inline-block;
+      cursor: pointer;
+      background-color: #E9EDFE;
+      color: #000000;
+      transition: background-color 0.2s ease;
+  }
+
+  .styled-badge:hover {
+      background-color: #D0DAFC;
+  }
+
+  .tooltip-text {
+      visibility: hidden;
+      background-color: black;
+      color: white;
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 4px;
+      position: absolute;
+      bottom: 150%;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.2s ease-in-out;
+  }
+
+  .tooltip-container:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+  }
+
+  // pageloader style
+  .loader-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    margin-top: -65px; /* Adjust for header height */
+  }
+
+  /* Loader container styles */
+  .loader-container {
+    background: #F3F4F7 none repeat scroll 0 0;
+    color: #f8f8f8;
+    font-size: 100%;
+    line-height: 24px;
+    margin: 0;
+    padding: 0;
+    font-family: sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Specific styles for .heart-rate loader-container */
+  .loader-container .heart-rate {
+    width: 150px;
+    height: 73px;
+    position: relative;
+    margin: 20px auto;
+  }
+
+  /* Styles for the fade-in animation */
+  .loader-container .heart-rate .fade-in {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: #F3F4F7;
+    top: 0;
+    right: 0;
+    animation: heartRateIn 2.5s linear infinite;
+  }
+
+  /* Styles for the fade-out animation */
+  .loader-container .heart-rate .fade-out {
+    position: absolute;
+    width: 120%; /* Adjusted width to ensure animation space */
+    height: 100%;
+    background-color: #F3F4F7;
+    top: 0;
+    right: -120%;
+    animation: heartRateOut 2.5s linear infinite;
+  }
+
+  /* Keyframes for the heartRateIn animation */
+  @keyframes heartRateIn {
+    0% {
+      width: 100%;
+    }
+    50% {
+      width: 0;
+    }
+    100% {
+      width: 0;
+    }
+  }
+
+  /* Keyframes for the heartRateOut animation */
+  @keyframes heartRateOut {
+    0% {
+      left: -120%;
+    }
+    30% {
+      left: -120%;
+    }
+    100% {
+      left: 0;
+    }
+  }
+
   //  ecg graph style
   .ecg--main {
     width: 100%;
@@ -747,8 +870,33 @@ input::placeholder {
   .controls--pt2__ddl__drop a:hover {
     background: #E6E6E6;
   }
+
+  .drop_down_controls span {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+  }
   
+  .drop_down_controls .drop_down_color {
+    position: absolute;
+    background: #fff;
+    min-width: 95px;
+    left: 0px;
+    top: 33px;
+    box-shadow: 0 0 3px 0px #c9cfda;
+    border-radius: 3px;
+    padding: 10px 15px;
+    z-index: 501;
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
+  }
   
+  .drop_down_controls .drop_down_color button {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+  }
   
   
   /* previos css */

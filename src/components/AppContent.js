@@ -4,6 +4,7 @@ import { CContainer, CSpinner } from '@coreui/react-pro';
 import routes from '../routes';
 import AppPageTitle from './AppPageTitle'
 import { clearDBBasedOnPath } from '../utils/indexDB';
+import Loader from '../utils/pageLoader';
 
 const AppContent = () => {
   const location = useLocation();
@@ -38,7 +39,7 @@ const AppContent = () => {
   return (
     <>
       {isFullScreen ? (
-        <Suspense fallback={<CSpinner color="primary" />}>
+        <Suspense fallback={<Loader />}>
           <Routes>
             {routes.map((route, idx) => {
               return (
@@ -59,7 +60,7 @@ const AppContent = () => {
       ) : (
         <CContainer lg className="px-4">
           {/* <AppPageTitle /> */}
-          <Suspense fallback={<CSpinner color="primary" />}>
+          <Suspense fallback={<Loader />}>
             <Routes>
               {routes.map((route, idx) => {
                 return (
