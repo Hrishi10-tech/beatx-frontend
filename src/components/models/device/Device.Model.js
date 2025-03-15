@@ -126,7 +126,7 @@ const validateFields = () => {
       manufactureDt: manufactureDate?.toISOString().split('T')[0],
       createdBy: adminId,
       updatedBy: adminId,
-      status: 'Un-Assigned - In -active',
+      status: 'Un-Assigned - In-active',
     };
     try {
       await createDevice(payload);
