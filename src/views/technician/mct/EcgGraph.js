@@ -2352,7 +2352,7 @@ function EcgGraph() {
               <svg
                 id="mainSVG"
                 ref={svgRef}
-                style={{ width: '100%', overflow: 'scroll', marginTop: '112px' }}
+                style={{ width: '100%', overflow: 'scroll' }}
               />
             </div>
           </div>

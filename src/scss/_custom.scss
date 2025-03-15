@@ -733,7 +733,7 @@ input::placeholder {
     background: #767475;
     padding-left: 10px;
     padding-right: 10px;
-    position: fixed;
+    position: sticky;
     top: 65px;
     z-index: 9;
     width: -webkit-fill-available;
@@ -912,7 +912,7 @@ input::placeholder {
       gap: 15px;
       /* position:sticky; */
       /* top:130px; */
-      position: fixed;
+      position: sticky;
       top: 135px;
       z-index: 9;
       width: -webkit-fill-available;
