@@ -1,9 +1,9 @@
 const patientColumns=[
     // {key: 'select', label: '' },
     {key:'studyId',label:'Study ID', _props: { className: 'sticky-header' }},
-    {key:'fullname', label:'Patient Name',},
-    {key:'physicianName',label:'Physician',},
-    {key:'practiceName',label:'Practice Name',},
+    {key:'fullname', label:'Patient Name', _props: { className: 'sticky-header' }},
+    {key:'physicianName',label:'Physician', _props: { className: 'sticky-header' }},
+    {key:'practiceName',label:'Practice Name', _props: { className: 'sticky-header' }},
     {key:'practiceLocation',label:'Practice Location'},
     {key:'practiceContact',label:'Practice Contact No'},
     {key:'physicianAssistant',label:'Physician Assistant'},

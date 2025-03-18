@@ -29,6 +29,7 @@ import useToast from 'src/utils/toast.js'
 import CustomTable from '../../smart-table/CustomTable'
 import { useNavigate } from 'react-router-dom'
 import { calculateAge } from '../../../utils/Utility'
+import Loader from '../../../utils/pageLoader'
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
@@ -41,6 +42,7 @@ const Dashboard = () => {
   
   const [filters, setFilters] = useState({ monitoringStatus: 'completed' });
   const [tempFilters, setTempFilters] = useState({})
+  const [loading, setLoading] = useState(false);
 
   const debounceSearch = useCallback(
     (() => {
@@ -118,6 +120,7 @@ const Dashboard = () => {
   }
 
   const fetchECGList = async (item) => {
+    setLoading(true)
     const patientDatas = await processPatientData(item);
     localStorage.removeItem("currentPage");
     localStorage.removeItem("EcgList");
@@ -138,6 +141,7 @@ const Dashboard = () => {
     if (response.data && Array.isArray(response.data) && response.data.length > 0) {
         allEcgData = response.data;
     }
+    setLoading(false);
     if (allEcgData.length > 0) {
         navigate('/technician/mct/view', {
             state: {
@@ -268,19 +272,17 @@ const Dashboard = () => {
   }
 
   const scopedColumns = {
-    studyId: (item) => (
-      <td style={{ position: 'sticky', left: 0, zIndex: 1 }}>{item.studyId}</td>
-     ),
+    studyId: (item) => <td className='sticky-column'>{item.studyId}</td>,
     fullname: (item) => (
-      <td >
+      <td className='sticky-column'>
         <strong>{item.fullname}</strong>
       </td>
     ),
     physicianName: (item) => (
-      <td >{item.physicianName}</td>
+      <td className='sticky-column'>{item.physicianName}</td>
     ),
     practiceName: (item) => (
-      <td >{item.practiceName}</td>
+      <td className='sticky-column'>{item.practiceName}</td>
     ),
     physicianAssistant: (item) => <td>{item.physicianAssistant?.trim() || '--'}</td>,
 
@@ -334,7 +336,7 @@ const Dashboard = () => {
           minute: '2-digit',
           second: '2-digit',
           hour12: true,
-          timeZone: 'UTC',
+          timeZone: 'Asia/Kolkata',
         }).format(new Date(item.startDate))}
       </td>
     ),
@@ -348,7 +350,7 @@ const Dashboard = () => {
           minute: '2-digit',
           second: '2-digit',
           hour12: true,
-          timeZone: 'UTC',
+          timeZone: 'Asia/Kolkata',
         }).format(new Date(item.endDate))}
       </td>
     ),  
@@ -382,24 +384,18 @@ const Dashboard = () => {
       </td>
     ),
     reportUpload: (item) => (
-      <td style={{ textAlign: 'center', verticalAlign: 'middle' }}
-      title={item.reportCount}>
-        {/* <CTooltip content={`Report count: ${item.reportCount}`}> */}
+      <td>
+        <div className="tooltip-container">
           <CBadge
             shape="rounded-pill"
-            style={{
-              fontSize: '.80em',
-              padding: '6px 12px',
-              display: 'inline-block',
-              cursor: 'pointer',
-              backgroundColor: '#E9EDFE',
-              color: '#000000',
-            }}
+            className="styled-badge"
             onClick={() => handleFileUpload(item)}
           >
             {'Upload report'}
           </CBadge>
-        {/* </CTooltip> */}
+          <span className="tooltip-text">{`Report count: ${item.reportCount}`}</span>
+        </div>
+
         <input
           type="file"
           id="file-upload"
@@ -408,105 +404,113 @@ const Dashboard = () => {
           onChange={(event) => handleFileSelect(event, item)}
         />
       </td>
+
     ),
   }
 
   return (
     <>
-      {renderToasts}
-      <CCard className="rounded-content-card">
-        <CCardBody className="animated-content d-flex flex-column">
-          <div className="d-flex justify-content-between align-items-center mb-4">
-            {/* Title */}
-            <h2>MCT</h2>
+      {loading && <Loader/>}
+      {!loading && (
+        <>
+          {renderToasts}
+          <CCard className="rounded-content-card">
+            <CCardBody className="animated-content d-flex flex-column">
+              <div className="d-flex justify-content-between align-items-center mb-4">
+                {/* Title */}
+                <h2>MCT</h2>
 
-            <div className="d-flex gap-3 align-items-center">
-              <CInputGroup style={{ maxWidth: '250px' }}>
-                <CInputGroupText>
-                  <CIcon icon={cilSearch} />
-                </CInputGroupText>
-                <CFormInput
-                  placeholder="Patient Name"
-                  value={searchQuery}
-                  onChange={handleSearch}
-                />
-              </CInputGroup>
+                <div className="d-flex gap-3 align-items-center">
+                  <CInputGroup style={{ maxWidth: '250px' }}>
+                    <CInputGroupText>
+                      <CIcon icon={cilSearch} />
+                    </CInputGroupText>
+                    <CFormInput
+                      placeholder="Patient Name"
+                      value={searchQuery}
+                      onChange={handleSearch}
+                    />
+                  </CInputGroup>
 
-              <div className="d-flex align-items-center">
-                <div className="toggle-container">
-                  <div
-                    className={`option ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
-                    onClick={() => handleMonitoringStatus('completed')}
-                  >
-                    Completed
+                  <div className="d-flex align-items-center">
+                    <div className="toggle-container">
+                      <div
+                        className={`option ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
+                        onClick={() => handleMonitoringStatus('completed')}
+                      >
+                        Completed
+                      </div>
+                      <div
+                        className={`option ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
+                        onClick={() => handleMonitoringStatus('ongoing')}
+                      >
+                        On-Going
+                      </div>
+                    </div>
                   </div>
-                  <div
-                    className={`option ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
-                    onClick={() => handleMonitoringStatus('ongoing')}
+
+                  <CButton
+                    color="light"
+                    className="d-flex align-items-center gap-1 position-relative"
+                    onClick={() => {
+                      setPatientFilterModalVisible(true)
+                      setTempFilters({})
+                    }}
                   >
-                    On-Going
-                  </div>
+                    <CIcon icon={cilFilter} /> Filters
+                    {filtersApplied && (
+                      <span 
+                      className="position-absolute top-0 end-0 filter-dot" />
+                    )}
+                  </CButton>
+                  {renderToasts}
                 </div>
               </div>
+              {/* Table */}
+              <CustomTable
+                apiFunction={getMCTPatients}
+                columns={patientColumns}
+                refresh={refresh}
+                apiQueryParams={filters}
+                scopedColumns={scopedColumns}
+                onUpdateReportStatus={handleUpdateReportStatus}
+                stickyColumns={[0,1,2,3]}
+              />
 
-              <CButton
-                color="light"
-                className="d-flex align-items-center gap-1 position-relative"
-                onClick={() => {
-                  setPatientFilterModalVisible(true)
-                  setTempFilters({})
+              <CModal visible={confirmationModalVisible} onClose={cancelFileUpload} alignment="center">
+                <CModalHeader style={{ fontSize: '20px' }}>Confirm Upload</CModalHeader>
+                <CModalBody className="d-flex justify-content-center">
+                  Are you sure you want to upload this report?
+                </CModalBody>
+                <div
+                  className="d-flex justify-content-center"
+                  style={{ gap: '16px', padding: 8, marginBottom: '10px' }}
+                >
+                  <CButton style={{ padding: '4px 8px' }} color="secondary" onClick={cancelFileUpload}>
+                    Cancel
+                  </CButton>
+                  <CButton style={{ padding: '4px 8px' }} color="primary" onClick={confirmFileUpload}>
+                    Yes, Upload
+                  </CButton>
+                </div>
+              </CModal>
+
+              {/* Filter Modal */}
+              <PatientFilterModal
+                isVisible={PatientFiltermodalVisible}
+                onClose={() => setPatientFilterModalVisible(false)}
+                filters={tempFilters}
+                onFilterChange={handleFilterChange}
+                onSave={() => {
+                  applyFilters(tempFilters)
                 }}
-              >
-                <CIcon icon={cilFilter} /> Filters
-                {filtersApplied && (
-                  <span 
-                  className="position-absolute top-0 end-0 filter-dot" />
-                )}
-              </CButton>
-              {renderToasts}
-            </div>
-          </div>
-          {/* Table */}
-          <CustomTable
-            apiFunction={getMCTPatients}
-            columns={patientColumns}
-            refresh={refresh}
-            apiQueryParams={filters}
-            scopedColumns={scopedColumns}
-            onUpdateReportStatus={handleUpdateReportStatus}
-          />
-
-          <CModal visible={confirmationModalVisible} onClose={cancelFileUpload} alignment="center">
-            <CModalHeader style={{ fontSize: '20px' }}>Confirm Upload</CModalHeader>
-            <CModalBody className="d-flex justify-content-center">
-              Are you sure you want to upload this report?
-            </CModalBody>
-            <div
-              className="d-flex justify-content-center"
-              style={{ gap: '16px', padding: 8, marginBottom: '10px' }}
-            >
-              <CButton style={{ padding: '4px 8px' }} color="secondary" onClick={cancelFileUpload}>
-                Cancel
-              </CButton>
-              <CButton style={{ padding: '4px 8px' }} color="primary" onClick={confirmFileUpload}>
-                Yes, Upload
-              </CButton>
-            </div>
-          </CModal>
-
-          {/* Filter Modal */}
-          <PatientFilterModal
-            isVisible={PatientFiltermodalVisible}
-            onClose={() => setPatientFilterModalVisible(false)}
-            filters={tempFilters}
-            onFilterChange={handleFilterChange}
-            onSave={() => {
-              applyFilters(tempFilters)
-            }}
-            pageView={pageView}
-          />
-        </CCardBody>
-      </CCard>
+                pageView={pageView}
+              />
+            </CCardBody>
+          </CCard>
+        </>
+      )}
+      
     </>
   )
 }
