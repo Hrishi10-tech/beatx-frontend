@@ -376,6 +376,13 @@ const EcgList = () => {
     }, 500);
   };
 
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      handleClick();
+    }, 60000);
+    return () => clearInterval(intervalId);
+  }, []);
+
   const handleTimeStampFormat = () => {
     const newValue = !timestampFormat;
     setTimestampFormat(newValue);
