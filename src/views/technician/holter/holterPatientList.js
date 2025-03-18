@@ -247,11 +247,17 @@ const Dashboard = () => {
   }
 
   const scopedColumns = {
-    studyId: (item) => <td className="sticky-cell">{item.studyId}</td>,
+    studyId: (item) => <td className='sticky-column'>{item.studyId}</td>,
     fullname: (item) => (
-      <td>
+      <td className='sticky-column'>
         <strong>{item.fullname}</strong>
       </td>
+    ),
+    physicianName: (item) => (
+      <td className='sticky-column'>{item.physicianName}</td>
+    ),
+    practiceName: (item) => (
+      <td className='sticky-column'>{item.practiceName}</td>
     ),
     physicianAssistant: (item) => <td>{item.physicianAssistant?.trim() || '--'}</td>,
     monitoringStatus: (item) => (
@@ -436,6 +442,7 @@ const Dashboard = () => {
             apiQueryParams={filters}
             scopedColumns={scopedColumns}
             onUpdateReportStatus={handleUpdateReportStatus}
+            stickyColumns={[0,1,2,3]}
           />
 
           <CModal visible={confirmationModalVisible} onClose={cancelFileUpload} alignment="center">
