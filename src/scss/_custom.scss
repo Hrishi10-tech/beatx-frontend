@@ -170,34 +170,34 @@
   
   /* Individual toggle buttons */
   .toggle-btn {
-    flex: 1; /* Equal width for both buttons */
+    flex: 1; 
     text-align: center;
-    line-height: 40px; /* Vertically align text */
+    line-height: 40px;
     font-size: 14px;
     font-weight: bold;
-    border: none; /* No border */
-    outline: none; /* Remove focus outline */
-    background-color: transparent; /* Default background is transparent */
-    color: #333; /* Default text color */
+    border: none; 
+    outline: none; 
+    background-color: transparent; 
+    color: #333; 
     cursor: pointer;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
   
   /* Active button styling */
   .toggle-btn.active {
-    background-color: #407bff; /* Fill with blue for Active */
-    color: #ffffff; /* White text for better visibility */
+    background-color: #407bff; 
+    color: #ffffff; 
   }
   
   /* Inactive button styling */
   .toggle-btn.inactive {
-    background-color: #6c757d; /* Fill with grey for Inactive */
-    color: #ffffff; /* White text for better visibility */
+    background-color: #6c757d; 
+    color: #ffffff; 
   }
   
   /* Button hover effect */
   .toggle-btn:hover {
-    opacity: 0.9; /* Slight opacity change on hover */
+    opacity: 0.9;
   }
   
   .custom-avatar {
@@ -212,27 +212,27 @@
 
   .user-info-container {
     display: flex;
-    flex-direction: column; /* Align icon and username vertically */
-    align-items: center; /* Center items horizontally */
-    justify-content: center; /* Center items vertically */
-    padding: 15px 0; /* Add spacing around the container */
-    background-color: #f8f9fa; /* Optional: Background color */
-    border-bottom: 1px solid #dee2e6; /* Optional: Divider line */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center; 
+    padding: 15px 0; 
+    background-color: #f8f9fa; 
+    border-bottom: 1px solid #dee2e6; 
   }
   
   .user-icon {
-    margin-bottom: 10px; /* Space between icon and username */
+    margin-bottom: 10px;
   }
   
   .username {
     font-weight: bold;
     color: #333;
-    font-size: 1rem; /* Adjust font size as needed */
+    font-size: 1rem; 
     text-align: center;
   }
 
   .custom-dropdown-menu {
-    min-width: 250px; /* Adjust width as needed */
+    min-width: 250px;
   }
 
   .c-form-label {
@@ -247,10 +247,10 @@
   }
 
   .custom-badge {
-    font-size: 0.75rem; /* Small font size */
-    padding: 0.2rem 0.4rem; /* Compact padding */
+    font-size: 0.75rem; 
+    padding: 0.2rem 0.4rem;
     // border-radius: 1rem; /* Fully rounded */
-    line-height: 1; /* Avoid height increase */
+    line-height: 1;
   }
 
   .fs-t {
@@ -258,7 +258,7 @@
   }
   
   .toast-container {
-    border-radius: 10px; /* General rounding for the container */
+    border-radius: 10px;
 }
 
 .close-btn-container {
@@ -268,8 +268,8 @@
     background-color: white;
     width: 32px;
     height: 32px;
-    border-radius: 50%; /* Circle shape */
-    margin-left: -8px; /* Pull it slightly out of the container for rounded effect */
+    border-radius: 50%;
+    margin-left: -8px; 
     box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
 }
 
@@ -279,13 +279,12 @@
 }
 
 .close-btn-container:hover {
-    background-color: #e6e6e6; /* Hover effect */
+    background-color: #e6e6e6; 
 }
 
 .ctoast{
-  max-width: fit-content; // Adjust the width to fit the message
-  // padding: '8px 12px', // Minimal padding for a clean look
-  display: inline-block; // Ensure it wraps tightly around content
+  max-width: fit-content; 
+  display: inline-block; 
   border-radius:5px;
   margin-right:10px;
   margin-top:10px
@@ -325,21 +324,20 @@ input::placeholder {
 }
 
 /* Keyframes to animate the scrolling of placeholder text */
-
 @keyframes scrollPlaceholder {
   0% {
-    transform: translateX(100%); /* Start from the right */
+    transform: translateX(100%); 
   }
   100% {
-    transform: translateX(-100%); /* End at the left */
+    transform: translateX(-100%); 
   }
 }
 
 .filter-dot{
-  background-color: green; // Customize dot color
+  background-color: green; 
   border-radius: 50%; 
-  width: 8px; // Adjust size of the dot
-  height: 8px;// Adjust size of the dot
+  width: 8px;
+  height: 8px;
   margin-top: -0.1rem !important;
   display: inline-block;
 }
@@ -358,15 +356,6 @@ input::placeholder {
   .csmart-table tbody tr td {
     animation: fadeIn 0.5s ease-in-out forwards;
     opacity: 0;
-  }
-
-  /* study Id */
-  .sticky-cell {
-    position: sticky;
-    left: 0;
-    z-index: 1; /* For data cells */
-    text-align: center;
-    vertical-align: middle;
   }
 
   .popover-content {
@@ -391,43 +380,7 @@ input::placeholder {
     z-index: 4;
   }
 
-  // technician sticky header
-  .csmart-table thead tr th.sticky-header-tech {
-    position: sticky;
-    z-index: 2; /* Higher than the scrolling content */
-  }
-  
-  /* Sticky first column */
-  .csmart-table th.sticky-header-tech:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-  }
-  
-  /* Sticky second column */
-  .csmart-table th.sticky-header-tech:nth-child(2) {
-    position: sticky;
-    left: 95px; /* Adjust based on column width */
-    z-index: 1;
-    min-width: 150px;
-  }
-
-  /* Sticky second column */
-  .csmart-table th.sticky-header-tech:nth-child(3) {
-    position: sticky;
-    left: 245px; /* Adjust based on column width */
-    z-index: 1;
-    min-width: 150px;
-  }
-
-  /* Sticky second column */
-  .csmart-table th.sticky-header-tech:nth-child(4) {
-    position: sticky;
-    left: 395px; /* Adjust based on column width */
-    z-index: 1;
-    min-width: 150px;
-  }
-
+  // ecgStrip circle button
   .green-circle {
     width: 12px;
     height: 12px;
@@ -583,14 +536,137 @@ input::placeholder {
   }
 
   .round-button:hover {
-      background-color: #e0ecff; /* Softer hover color */
+      background-color: #e0ecff;
   }
 
   .round-button:active {
-      transform: scale(0.9); /* Pressing effect */
+      transform: scale(0.9);
       box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.15);
   }
-  
+
+  // tooltip for reportcount
+  .tooltip-container {
+    position: relative;
+    display: inline-block;
+  }
+
+  .styled-badge {
+      font-size: 0.80em;
+      padding: 6px 12px;
+      display: inline-block;
+      cursor: pointer;
+      background-color: #E9EDFE;
+      color: #000000;
+      transition: background-color 0.2s ease;
+  }
+
+  .styled-badge:hover {
+      background-color: #D0DAFC;
+  }
+
+  .tooltip-text {
+      visibility: hidden;
+      background-color: black;
+      color: white;
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 4px;
+      position: absolute;
+      bottom: 150%;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.2s ease-in-out;
+  }
+
+  .tooltip-container:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+  }
+
+  // pageloader style
+  .loader-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    margin-top: -65px;
+  }
+
+  /* Loader container styles */
+  .loader-container {
+    background: #F3F4F7 none repeat scroll 0 0;
+    color: #f8f8f8;
+    font-size: 100%;
+    line-height: 24px;
+    margin: 0;
+    padding: 0;
+    font-family: sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Specific styles for .heart-rate loader-container */
+  .loader-container .heart-rate {
+    width: 150px;
+    height: 73px;
+    position: relative;
+    margin: 20px auto;
+  }
+
+  /* Styles for the fade-in animation */
+  .loader-container .heart-rate .fade-in {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: #F3F4F7;
+    top: 0;
+    right: 0;
+    animation: heartRateIn 2.5s linear infinite;
+  }
+
+  /* Styles for the fade-out animation */
+  .loader-container .heart-rate .fade-out {
+    position: absolute;
+    width: 120%;
+    height: 100%;
+    background-color: #F3F4F7;
+    top: 0;
+    right: -120%;
+    animation: heartRateOut 2.5s linear infinite;
+  }
+
+  /* Keyframes for the heartRateIn animation */
+  @keyframes heartRateIn {
+    0% {
+      width: 100%;
+    }
+    50% {
+      width: 0;
+    }
+    100% {
+      width: 0;
+    }
+  }
+
+  /* Keyframes for the heartRateOut animation */
+  @keyframes heartRateOut {
+    0% {
+      left: -120%;
+    }
+    30% {
+      left: -120%;
+    }
+    100% {
+      left: 0;
+    }
+  }
+
   //  ecg graph style
   .ecg--main {
     width: 100%;
@@ -610,7 +686,7 @@ input::placeholder {
     background: #767475;
     padding-left: 10px;
     padding-right: 10px;
-    position: fixed;
+    position: sticky;
     top: 65px;
     z-index: 9;
     width: -webkit-fill-available;
@@ -747,8 +823,33 @@ input::placeholder {
   .controls--pt2__ddl__drop a:hover {
     background: #E6E6E6;
   }
+
+  .drop_down_controls span {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+  }
   
+  .drop_down_controls .drop_down_color {
+    position: absolute;
+    background: #fff;
+    min-width: 95px;
+    left: 0px;
+    top: 33px;
+    box-shadow: 0 0 3px 0px #c9cfda;
+    border-radius: 3px;
+    padding: 10px 15px;
+    z-index: 501;
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
+  }
   
+  .drop_down_controls .drop_down_color button {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+  }
   
   
   /* previos css */
@@ -764,7 +865,7 @@ input::placeholder {
       gap: 15px;
       /* position:sticky; */
       /* top:130px; */
-      position: fixed;
+      position: sticky;
       top: 135px;
       z-index: 9;
       width: -webkit-fill-available;
