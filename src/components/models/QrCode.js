@@ -1,5 +1,6 @@
 import { CModal, CModalHeader, CModalBody } from "@coreui/react-pro";
 import { QRCode } from "react-qrcode-logo";
+import Logo from "src/assets/images/Logo.png"
 
 const QrCodeModal = ({ isVisible, onClose, value }) => {
   return (
@@ -11,7 +12,7 @@ const QrCodeModal = ({ isVisible, onClose, value }) => {
         <QRCode
           value={value}
           size={150}
-          logoImage="src/assets/images/Logo.png"
+          logoImage={Logo}
           logoWidth={40}
           logoHeight={40}
           logoOpacity={1}
