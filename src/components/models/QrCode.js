@@ -13,8 +13,8 @@ const QrCodeModal = ({ isVisible, onClose, value }) => {
           value={value}
           size={150}
           logoImage={Logo}
-          logoWidth={45}
-          logoHeight={45}
+          logoWidth={40}
+          logoHeight={40}
           logoOpacity={1}
           qrStyle="dots"
           removeQrCodeBehindLogo={true}
