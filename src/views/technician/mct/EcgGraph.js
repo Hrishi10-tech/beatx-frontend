@@ -113,6 +113,11 @@ function EcgGraph() {
   let rythmEndX = 0
   let rythmEndY = 0
 
+  let caliperStartX = 0
+  let caliperStartY = 0
+  let caliperEndX = 0
+  let caliperEndY = 0
+
   const episodeStartTime = useRef(0)
   const episodeEndTime = useRef(0)
   const episodeStarted = useRef(false)
@@ -211,25 +216,6 @@ function EcgGraph() {
     setdimensionsDone(true)
     return returnObj
   }
-
-  // useEffect(() => {
-  //   const resizeObserver = new ResizeObserver(entries => {
-  //     for (let entry of entries) {
-  //       if (entry.target.id === 'MainSVGContainer') {
-  //         setglobalW(entry.contentRect.width);
-  //       }
-  //     }
-  //   });
-  //   const container = document.getElementById('MainSVGContainer');
-  //   if (container) {
-  //     resizeObserver.observe(container);
-  //   }
-  //   return () => {
-  //     if (container) {
-  //       resizeObserver.unobserve(container);
-  //     }
-  //   };
-  // }, []);
 
   const decodeData = async () => {
     // Combine and process all ecgValues
@@ -431,9 +417,7 @@ function EcgGraph() {
     Pointer: 1,
     Caliper: 2,
     StripTool: 3,
-    // TagTool: 4,
     invertTool: 4,
-    // AnnotationTool: 5,
     gridTool: 5,
     SplitBox: 6,
     magnifier: 7,
@@ -479,7 +463,6 @@ function EcgGraph() {
     episodeStarted.current = true
     // let lx = x - 3 * (globalW / intervalRef.current);
     let lx = x < 6 * (globalW / intervalRef.current) ? 1 : x - 3 * (globalW / intervalRef.current)
-
     episodeStartTime.current = timeDifferenceFixedY(0, 0, lx, y) + GraphStartTimeRef.current
     let zone = getZoneFromY(y)
     if (lx < 0) {
@@ -490,13 +473,11 @@ function EcgGraph() {
     episodeStartX.current = lx
     rythmStartY = zone * heightOfRow
     episodeStartY.current = rythmStartY
-
     // Start a new record
     rythmStarted = false
     episodeStarted.current = false
     // let rx = x + 3 * (globalW / intervalRef.current)
     let rx = lx + 6 * (globalW / intervalRef.current)
-
     if (x < 6 * (globalW / intervalRef.current)) {
       rx = 6 * (globalW / intervalRef.current)
       rythmStartX = 0 // adjust rythmStartX to 0
@@ -517,7 +498,6 @@ function EcgGraph() {
     rythmStartX = episodeStartX.current
     rythmStartY =
       Math.floor((episodeStartTime.current - GraphStartTimeRef.current) / interval) * heightOfRow
-
     if (episodeStartTime.current > GraphStartTimeRef.current) {
       // Make the Start Line
       svg
@@ -619,7 +599,6 @@ function EcgGraph() {
 
       const startindexvalue = Math.ceil(episodeStartTime.current * sample_rate)
       const endindexvalue = Math.ceil(episodeEndTime.current * sample_rate)
-
       const selectedStartSecond = startindexvalue / sample_rate
       const selectedEndSecond = endindexvalue / sample_rate
       onsetSecond(selectedStartSecond)
@@ -627,11 +606,9 @@ function EcgGraph() {
 
       const startSecond = Math.max(selectedStartSecond - 2, 0)
       const endSecond = Math.min(startSecond + 10, ecgArr.length / sample_rate)
-
       const startIndex = Math.floor(startSecond * sample_rate)
       const endIndex = Math.ceil(endSecond * sample_rate)
       const ecgValueForBpm = ecgArr?.slice(startIndex, endIndex + 1)
-
       if (Array.isArray(ecgValueForBpm) && ecgValueForBpm.length > 0) {
         setProcessBpm(ecgValueForBpm)
       }
@@ -672,22 +649,19 @@ function EcgGraph() {
           const rawData = res.data.toString()
           const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, 'null')
           const parseData = JSON.parse(sanitizedData)
-          const data = parseData.beats.flatMap((beats) => {
-            return beats.blips
-              .filter((b) => {
-                return (
+          const data = parseData.beats.flatMap((beats) =>
+            beats.blips
+              .filter(
+                (b) =>
                   ['R'].includes(b.type) &&
                   b.top.x / sample_rate + startSecond >= startSecond &&
-                  b.top.x / sample_rate + startSecond <= endSecond
-                )
-              })
-              .map((blips) => {
-                return {
-                  ...blips,
-                  bpm: beats.bpm,
-                }
-              })
-          })
+                  b.top.x / sample_rate + startSecond <= endSecond,
+              )
+              .map((blips) => ({
+                ...blips,
+                bpm: beats.bpm,
+              })),
+          )
           const averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length
           setAverageBpm(averageBpm)
         } catch (error) {
@@ -1040,18 +1014,6 @@ function EcgGraph() {
     handleAnnotationOpen(false)
   }
 
-  function TagTool() {
-    resetVariables()
-    handleAnnotationOpen(false)
-    if (currentControl !== CurrentTool.TagTool) {
-      changeCurrentControl(CurrentTool.TagTool)
-    } else {
-      changeCurrentControl(CurrentTool.Pointer)
-    }
-    ShowHideBottomDiv(false, false, false)
-    setBeatDiv(false)
-  }
-
   function HorizontalCaliperTool() {
     handleAnnotationOpen(false)
     if (currentControl !== CurrentTool.Caliper) {
@@ -1096,205 +1058,291 @@ function EcgGraph() {
     return y - svgScrollTopRef.current
   }
 
-  async function handleHorizontalCaliper(start, x, y, finish) {
-    d3.selectAll('.currentCaliperSplitView').remove()
+ async function handleHorizontalCaliper(start, x, y, finish) {
+     d3.selectAll('.currentCaliperSplitView').remove()
+ 
+     if (start || finish) {
+        dragStarted = true
+        episodeStarted.current = true
+        let lx = x < 6 * (globalW / intervalRef.current) ? 1 : x - 3 * (globalW / intervalRef.current)
+        episodeStartTime.current = timeDifferenceFixedY(0, 0, lx, y) + GraphStartTimeRef.current
+        let zone = getZoneFromY(y)
+        if (lx < 0) {
+          lx = globalW + lx
+          zone--
+        }
+  
+        caliperStartX = lx
+        episodeStartX.current = lx
+        caliperStartY = zone * heightOfRow
+        episodeStartY.current = caliperStartY
+        episodeStarted.current = false
+        
+        let rx = lx + 6 * (globalW / intervalRef.current)
+        if (x < 6 * (globalW / intervalRef.current)) {
+          rx = 6 * (globalW / intervalRef.current)
+          caliperStartX = 0 // adjust rythmStartX to 0
+        }
 
-    if (start) {
-      dragStarted = true
-      let lx = x < 6 * (globalW / intervalRef.current) ? 1 : x - 3 * (globalW / intervalRef.current)
-      episodeStartTime.current = timeDifferenceFixedY(0, 0, lx, y) + GraphStartTimeRef.current
-      let zone = getZoneFromY(y)
-      if (lx < 0) {
-        lx = globalW + lx
-        zone--
-      }
-
-      dragStartX = lx
-      dragStartY = zone * heightOfRow
-    } else if (dragStarted || finish) {
-      let caliperEndX = x
-      let endZone = getZoneFromY(y)
-      let caliperEndY = endZone * heightOfRow
-
-      let dragForward =
-        caliperEndY === dragStartY ? caliperEndX >= dragStartX : caliperEndY > dragStartY
-
-      let caliperStartX = dragForward ? dragStartX : caliperEndX
-      let caliperStartY = dragForward ? dragStartY : caliperEndY
-      caliperEndX = dragForward ? caliperEndX : dragStartX
-      caliperEndY = dragForward ? caliperEndY : dragStartY
+        episodeEndTime.current = timeDifferenceFixedY(0, 0, rx, y) + GraphStartTimeRef.current
+        let zoneY = getZoneFromY(y)
+        if (rx > globalW) {
+          rx = rx - globalW
+          zoneY++
+        }
+        caliperEndY = zoneY * heightOfRow
+        caliperEndX = rx
+ 
+       let pixelDifference = caliperEndX - caliperStartX
+       let timeDifference = (pixelDifference / globalW) * secondsInSplit
+ 
+       drawHorizontalCaliper(
+         caliperStartX,
+         caliperStartY,
+         caliperEndX,
+         caliperEndY,
+         parseFloat(timeDifference.toFixed(2)),
+         finish ? 'Calculating...' : null, // Show "Calculating..." only when finishing
+         'currentCaliperSplitView',
+       )
+       if (finish) {
+         // Trigger API call only on mouse release or click
+         const startindexvalue = Math.ceil(episodeStartTime.current * sample_rate)
+        const endindexvalue = Math.ceil(episodeEndTime.current * sample_rate)
+         const caliperStartTimeInSec = startindexvalue / sample_rate
+         const caliperEndTimeInSec = endindexvalue / sample_rate
+         onsetSecond(caliperStartTimeInSec)
+         offsetSecond(caliperEndTimeInSec)
+ 
+         const startSecond = Math.max(caliperStartTimeInSec - 2, 0)
+         const endSecond = Math.min(startSecond + 10, ecgArr.length / sample_rate)
+ 
+         const startIndex = Math.floor(startSecond * sample_rate)
+         const endIndex = Math.ceil(endSecond * sample_rate)
+         const ecgValueForBpm = ecgArr?.slice(startIndex, endIndex + 1)
+ 
+         if (Array.isArray(ecgValueForBpm) && ecgValueForBpm.length > 0) {
+           try {
+             const res = await calculateBpm({ ecgData: ecgValueForBpm })
+             const rawData = res.data.toString()
+             const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, 'null')
+             const parseData = JSON.parse(sanitizedData)
+             const data = parseData.beats.flatMap((beats) =>
+               beats.blips
+                 .filter(
+                   (b) =>
+                     ['R'].includes(b.type) &&
+                     b.top.x / sample_rate + caliperStartTimeInSec >= caliperStartTimeInSec &&
+                     b.top.x / sample_rate + caliperStartTimeInSec <= caliperEndTimeInSec,
+                 )
+                 .map((blips) => ({
+                   ...blips,
+                   bpm: beats.bpm,
+                 })),
+             )
+             let averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length
+             let roundedBPM = Math.round(averageBpm)
+             // Redraw the caliper with the actual BPM
+             d3.selectAll('.currentCaliperSplitView').remove()
+             drawHorizontalCaliper(
+               caliperStartX,
+               caliperStartY,
+               caliperEndX,
+               caliperEndY,
+               parseFloat(timeDifference.toFixed(2)),
+               roundedBPM,
+               'currentCaliperSplitView',
+             )
+ 
+             // Store the measurement
+             PushMeasurementInArray(
+               parseFloat(caliperStartTimeInSec.toFixed(2)),
+               parseFloat(timeDifference.toFixed(2)),
+               roundedBPM,
+             )
+           } catch (error) {
+             console.error('Error calculating BPM:', error)
+           }
+         }
+       }
+     }
+   }
+ 
+   function drawHorizontalCaliper(
+     caliperStartX,
+     caliperStartY,
+     caliperEndX,
+     caliperEndY,
+     duration,
+     bpm = 70,
+     className,
+   ) {
+     if (duration > 6 || duration < 0) {
+      //  caliperEndX = caliperStartX + (caliperEndX - caliperStartX) * (6 / duration)
       if (caliperEndX >= globalW) {
         caliperStartX = globalW - (globalW / intervalRef.current) * 6
         caliperEndX = globalW
       }
-
-      let pixelDifference = caliperEndX - caliperStartX
-      let timeDifference = (pixelDifference / globalW) * secondsInSplit
-
-      drawHorizontalCaliper(
-        caliperStartX,
-        caliperStartY,
-        caliperEndX,
-        caliperEndY,
-        parseFloat(timeDifference.toFixed(2)),
-        finish ? 'Calculating...' : null, // Show "Calculating..." only when finishing
-        'currentCaliperSplitView',
-      )
-      if (finish) {
-        if (caliperEndX >= globalW) {
-          caliperStartX = globalW - (globalW / intervalRef.current) * 6
-          caliperEndX = globalW
-        }
-        // Trigger API call only on mouse release or click
-        const caliperStartTimeInSec = caliperStartX / sample_rate
-        const caliperEndTimeInSec = caliperEndX / sample_rate
-        onsetSecond(caliperStartTimeInSec)
-        offsetSecond(caliperEndTimeInSec)
-
-        const startSecond = Math.max(caliperStartTimeInSec - 2, 0)
-        const endSecond = Math.min(startSecond + 10, ecgArr.length / sample_rate)
-
-        const startIndex = Math.floor(startSecond * sample_rate)
-        const endIndex = Math.ceil(endSecond * sample_rate)
-        const ecgValueForBpm = ecgArr?.slice(startIndex, endIndex + 1)
-
-        if (Array.isArray(ecgValueForBpm) && ecgValueForBpm.length > 0) {
-          try {
-            const res = await calculateBpm({ ecgData: ecgValueForBpm })
-            const rawData = res.data.toString()
-            const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, 'null')
-            const parseData = JSON.parse(sanitizedData)
-
-            const data = parseData.beats.flatMap((beats) =>
-              beats.blips
-                .filter(
-                  (b) =>
-                    ['R'].includes(b.type) &&
-                    b.top.x / sample_rate + startSecond >= startSecond &&
-                    b.top.x / sample_rate + startSecond <= endSecond,
-                )
-                .map((blips) => ({
-                  ...blips,
-                  bpm: beats.bpm,
-                })),
-            )
-
-            let averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length
-            let roundedBPM = Math.round(averageBpm)
-
-            // Redraw the caliper with the actual BPM
-            d3.selectAll('.currentCaliperSplitView').remove()
-            drawHorizontalCaliper(
-              caliperStartX,
-              caliperStartY,
-              caliperEndX,
-              caliperEndY,
-              parseFloat(timeDifference.toFixed(2)),
-              roundedBPM,
-              'currentCaliperSplitView',
-            )
-
-            // Store the measurement
-            PushMeasurementInArray(
-              parseFloat(caliperStartTimeInSec.toFixed(2)),
-              parseFloat(timeDifference.toFixed(2)),
-              roundedBPM,
-            )
-          } catch (error) {
-            console.error('Error calculating BPM:', error)
+      duration = 6
+     }
+ 
+     let cpercolor = 'blue'
+     // if(darkmode){
+     //   cpercolor = "#c6ff0ffa";
+     // }
+     let timeDisplayText = duration + ' s'
+     let fulldisplayText = timeDisplayText + ', ' + bpm + ' bpm'
+ 
+     // Create a group for the caliper lines
+     let caliperGroup = svg.append('g').attr('class', className)
+ 
+     // Draw the Start Bar
+     caliperGroup
+       .append('line')
+       .attr('class', className)
+       .style('stroke', cpercolor)
+       .style('stroke-width', 2)
+       .attr('x1', caliperStartX)
+       .attr('y1', caliperStartY - -10)
+       .attr('x2', caliperStartX)
+       .attr('y2', caliperStartY + 40)
+ 
+     // Draw the End Bar
+     caliperGroup
+       .append('line')
+       .attr('class', className)
+       .style('stroke', cpercolor)
+       .style('stroke-width', 2)
+       .attr('x1', caliperEndX)
+       .attr('y1', caliperEndY - -10)
+       .attr('x2', caliperEndX)
+       .attr('y2', caliperEndY + 40)
+ 
+      if (caliperStartY === caliperEndY) {
+       // If drag is in the same row, draw a line
+       caliperGroup
+         .append('line')
+         .attr('class', className)
+         .style('stroke', cpercolor)
+         .style('stroke-width', 2)
+         .attr('x1', caliperStartX)
+         .attr('y1', caliperStartY + 25)
+         .attr('x2', caliperEndX)
+         .attr('y2', caliperEndY + 25)
+ 
+       var caliperText = caliperGroup
+         .append('text')
+         .attr('class', className)
+         .text(fulldisplayText)
+         .attr('fill', cpercolor)
+         .attr('font-size', '12px')
+         .attr('x', -1000)
+         .attr('y', 0)
+ 
+       var textWidth = caliperText.node().getComputedTextLength()
+       // Append a rect element for the background
+       caliperGroup
+         .insert('rect', 'text')
+         .attr('x', (caliperStartX + caliperEndX - textWidth) / 2 - 2)
+         .attr('y', caliperStartY - -5)
+         .attr('width', textWidth + 4)
+         .attr('height', 16)
+         .attr('fill', 'white')
+ 
+       caliperText
+         .attr('x', (caliperStartX + caliperEndX - textWidth) / 2)
+         .attr('y', caliperStartY - -17)
+      
+      } 
+      else {
+        // Since the drag is to another line, draw a line to the end of this row
+        // First draw a line from start to end of row
+        caliperGroup
+          .append("line")
+          .attr("class", className)
+          .style("stroke", cpercolor)
+          .style("stroke-width", 2)
+          .attr("x1", caliperStartX)
+          .attr("y1", caliperStartY + 25)
+          .attr("x2", globalW)
+          .attr("y2", caliperStartY + 25);
+  
+        var caliperTextFirst = caliperGroup
+          .append("text")
+          .attr("class", className)
+          .text(fulldisplayText)
+          .attr("fill", cpercolor)
+          .attr("font-size", "12px")
+          .attr("x", -1000)
+          .attr("y", 0);
+  
+        var textWidthFirst = caliperTextFirst.node().getComputedTextLength();
+  
+        caliperTextFirst
+          .attr("x", (caliperStartX + globalW - textWidthFirst) / 2)
+          .attr("y", caliperStartY - -17);
+  
+        // First draw a line from start of the last row to the end of the caliper
+        caliperGroup
+          .append("line")
+          .attr("class", className)
+          .style("stroke", cpercolor)
+          .style("stroke-width", 2)
+          .attr("x1", 0)
+          .attr("y1", caliperEndY + 25)
+          .attr("x2", caliperEndX)
+          .attr("y2", caliperEndY + 25);
+  
+        var caliperTextLast = caliperGroup
+          .append("text")
+          .attr("class", className)
+          .text(fulldisplayText)
+          .attr("fill", cpercolor)
+          .attr("font-size", "12px")
+          .attr("x", -1000)
+          .attr("y", 0);
+  
+        var textWidthLast = caliperTextLast.node().getComputedTextLength();
+  
+        caliperTextLast
+          .attr("x", (0 + caliperEndX - textWidthLast) / 2)
+          .attr("y", caliperEndY - -17);
+  
+        // Check if there are rows between the two
+        if (caliperEndY - caliperStartY > heightOfRow) {
+          let numberOfRowsBetween =
+            (caliperEndY - caliperStartY) / heightOfRow - 1;
+          for (let i = 0; i < numberOfRowsBetween; i++) {
+            caliperGroup
+              .append("line")
+              .attr("class", className)
+              .style("stroke", cpercolor)
+              .style("stroke-width", 2)
+              .attr("x1", 0)
+              .attr("y1", caliperStartY + (i + 1) * heightOfRow)
+              .attr("x2", globalW)
+              .attr("y2", caliperStartY + (i + 1) * heightOfRow);
+  
+            var caliperTextMiddle = caliperGroup
+              .append("text")
+              .attr("class", className)
+              .text(fulldisplayText)
+              .attr("fill", cpercolor)
+              .attr("font-size", "12px")
+              .attr("x", -1000)
+              .attr("y", 0);
+  
+            var textWidthMiddle = caliperTextMiddle
+              .node()
+              .getComputedTextLength();
+  
+            caliperTextMiddle
+              .attr("x", (0 + globalW - textWidthMiddle) / 2)
+              .attr("y", caliperStartY + (i + 1) * heightOfRow - 5);
           }
         }
       }
-    }
-  }
-
-  function drawHorizontalCaliper(
-    caliperStartX,
-    caliperStartY,
-    caliperEndX,
-    caliperEndY,
-    duration,
-    bpm = 70,
-    className,
-  ) {
-    // if (duration > 6) {
-
-    caliperEndX = caliperStartX + (caliperEndX - caliperStartX) * (6 / duration)
-    if (caliperEndX >= globalW) {
-      caliperStartX = globalW - (globalW / intervalRef.current) * 6
-      caliperEndX = globalW
-    }
-    duration = 6
-    // }
-
-    let cpercolor = 'blue'
-    // if(darkmode){
-    //   cpercolor = "#c6ff0ffa";
-    // }
-    let timeDisplayText = duration + ' s'
-    let fulldisplayText = timeDisplayText + ', ' + bpm + ' bpm'
-
-    // Create a group for the caliper lines
-    let caliperGroup = svg.append('g').attr('class', className)
-
-    // Draw the Start Bar
-    caliperGroup
-      .append('line')
-      .attr('class', className)
-      .style('stroke', cpercolor)
-      .style('stroke-width', 2)
-      .attr('x1', caliperStartX)
-      .attr('y1', caliperStartY - -10)
-      .attr('x2', caliperStartX)
-      .attr('y2', caliperStartY + 40)
-
-    // Drwa the End Bar
-    caliperGroup
-      .append('line')
-      .attr('class', className)
-      .style('stroke', cpercolor)
-      .style('stroke-width', 2)
-      .attr('x1', caliperEndX)
-      .attr('y1', caliperEndY - -10)
-      .attr('x2', caliperEndX)
-      .attr('y2', caliperEndY + 40)
-
-    if (caliperStartY === caliperEndY) {
-      // If drag is in the same row, draw a line
-      caliperGroup
-        .append('line')
-        .attr('class', className)
-        .style('stroke', cpercolor)
-        .style('stroke-width', 2)
-        .attr('x1', caliperStartX)
-        .attr('y1', caliperStartY + 25)
-        .attr('x2', caliperEndX)
-        .attr('y2', caliperEndY + 25)
-
-      var caliperText = caliperGroup
-        .append('text')
-        .attr('class', className)
-        .text(fulldisplayText)
-        .attr('fill', cpercolor)
-        .attr('font-size', '12px')
-        .attr('x', -1000)
-        .attr('y', 0)
-
-      var textWidth = caliperText.node().getComputedTextLength()
-      // Append a rect element for the background
-      caliperGroup
-        .insert('rect', 'text')
-        .attr('x', (caliperStartX + caliperEndX - textWidth) / 2 - 2)
-        .attr('y', caliperStartY - -5)
-        .attr('width', textWidth + 4)
-        .attr('height', 16)
-        .attr('fill', 'white')
-
-      caliperText
-        .attr('x', (caliperStartX + caliperEndX - textWidth) / 2)
-        .attr('y', caliperStartY - -17)
-    }
-  }
+   }
 
   function PushMeasurementInArray(StartTime, Duration, Beats, BPM) {
     let Measurementobject = {}
@@ -1494,7 +1542,6 @@ function EcgGraph() {
       const svgBounds = svgRef.current.getBoundingClientRect()
       const x = event.clientX - svgBounds.left
       const y = event.clientY - svgBounds.top
-      // console.log('x:', x, 'y:', y);
       setMagnifierPosition({ x, y })
     }
 
@@ -1825,9 +1872,6 @@ function EcgGraph() {
           .attr('font-size', '12px')
           .text(`Duplicate Strips: ${duplicates.length} (Blocks: ${duplicateBlocks})`);
       }
-      
-      // Add a "Restore Analysis" button at the top of the SVG in case the box is closed
-      // This button should only be added when the box is being removed
     };
     
     // Also add a button to restore the analysis box if it's been closed
@@ -1952,13 +1996,7 @@ function EcgGraph() {
         .attr('stroke', 'red')
         .attr('stroke-width', 1)
         .attr('stroke-dasharray', '5,5');
-    
-      // Background rectangle (Container for button + timestamp)
-      // NOTE: This is now being overwritten later, so we should remove this duplicate
-      // or move the colorized version here and remove the later one
-    
       
-    
       // Update the container with the new color (this replaces the earlier container)
       svg
         .append('rect')
@@ -2312,12 +2350,6 @@ function EcgGraph() {
                       </div>
                     )}
                   </div>
-                  {/* <div className="controls--pt2__ddl">
-                    <a>
-                      <span>Channel</span>
-                      <FaCaretDown />
-                    </a>
-                  </div> */}
                 </div>
               </div>
             </div>

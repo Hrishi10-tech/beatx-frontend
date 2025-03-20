@@ -23,7 +23,7 @@ function Loader() {
               63.729 84.122,45.486 97.297,45.486 103.379,40.419 110.473,45.486 150,45.486"
                     stroke-miterlimit="10"
                     stroke-width="3"
-                    stroke="#009B9E"
+                    stroke="#407BFF"
                     fill="none"
                   ></polyline>
                 </svg>
