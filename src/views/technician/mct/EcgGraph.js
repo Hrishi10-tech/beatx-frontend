@@ -18,7 +18,7 @@ const MdNotification = React.lazy(
 function EcgGraph() {
   const location = useLocation()
 
-  const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex, timestampFormat } = location.state || {}
+  const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex, timestampFormat, denoiseEnabled } = location.state || {}
   const { selectedFile, setSelectedFile, selectedIndex, setSelectedIndex } = useSelectedFile();
   const startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
   const patientId = patientData.patientId
@@ -74,7 +74,6 @@ function EcgGraph() {
   const [selectedMeasurementIndex, setSelectedMeasurementIndex] = useState(-1)
   const [selectedAnnotationIndex, setSelectedAnnotationIndex] = useState(-1)
   const [LineCount, setLineCount] = useState(0)
-  const [intervalSplitView, setintervalSplitView] = useState(10)
   const [invertGraph, setInvertGraph] = useState(0)
   const [GraphStartTime, setGraphStartTime] = useState(0)
   const [ecgArr, setEcgArr] = useState()
@@ -218,13 +217,29 @@ function EcgGraph() {
   }
 
   const decodeData = async () => {
-    // Combine and process all ecgValues
-    const combinedProcessedArray = ecgData?.flatMap((values) =>
-      values
-        .split(/[\s,]+/)
-        .filter((val) => val.trim() !== '')
-        .map(Number),
-    )
+    let combinedProcessedArray = [];
+
+    if (!denoiseEnabled) {
+      combinedProcessedArray = ecgData?.flatMap((values) =>
+        String(values)  // Convert to string (if not already)
+          .split(/[\s,]+/)
+          .filter((val) => val.trim() !== '')
+          .map(Number),
+      );
+    } else {
+      try {
+        const parsedDataArray = ecgData.map((item) => {
+          const rawData = item.toString().replace(/NaN|Infinity|-Infinity/g, 'null').trim();
+          return JSON.parse(rawData);
+        });
+        combinedProcessedArray = parsedDataArray.flatMap((data) =>
+          data.denoised_signal?.map(Number) || []
+        );
+      } catch (error) {
+        console.error('JSON Parsing Error:', error);
+      }
+    }
+
     const fileChunkSize = 15000
     const chunkTimes = []
     let chunkStartIndex = 0
@@ -1401,6 +1416,7 @@ function EcgGraph() {
     }
   }, [mmsValue, interval, ecgData])
 
+  const [showAnalysisBox, setShowAnalysisBox] = useState(true);
   const [showMagnifier, setShowMagnifier] = useState(false)
   const [magnifierPosition, setMagnifierPosition] = useState({ x: 0, y: 0 })
   const [hoveredPoint, setHoveredPoint] = useState(null)
@@ -1520,7 +1536,188 @@ function EcgGraph() {
     return closestPoint
   }
 
-  const [showAnalysisBox, setShowAnalysisBox] = useState(true);
+  // strip analys from here
+  const analyzeStrips = (fileList) => {
+    if (!fileList || fileList.length === 0) return { missing: [], duplicates: [] };
+    
+    // Extract block numbers from filenames
+    const blockInfos = fileList.map(path => {
+      const parts = path.split('/');
+      const filename = parts[parts.length - 1];
+      const filenameParts = filename.split('-');
+      if (filenameParts.length < 7) return null;
+      return {
+        path,
+        blockNumber: parseInt(filenameParts[6], 10)
+      };
+    }).filter(item => item !== null && !isNaN(item.blockNumber));
+    
+    // Sort by block number
+    blockInfos.sort((a, b) => a.blockNumber - b.blockNumber);
+    
+    // Find missing blocks
+    const missing = [];
+    for (let i = 1; i < blockInfos.length; i++) {
+      const expectedBlock = blockInfos[i-1].blockNumber + 1;
+      if (blockInfos[i].blockNumber > expectedBlock) {
+        for (let j = expectedBlock; j < blockInfos[i].blockNumber; j++) {
+          missing.push(j);
+        }
+      }
+    }
+    
+    // Find duplicates
+    const duplicates = [];
+    const seen = new Map();
+    
+    blockInfos.forEach(item => {
+      if (seen.has(item.blockNumber)) {
+        duplicates.push({
+          blockNumber: item.blockNumber,
+          paths: [seen.get(item.blockNumber), item.path]
+        });
+      } else {
+        seen.set(item.blockNumber, item.path);
+      }
+    });
+    
+    return { missing, duplicates, blockInfos };
+  };
+
+  // Add this to create a legend for the analysis
+  const createAnalysisLegend = (svg, analysis) => {
+    const { missing, duplicates } = analysis;
+    
+    // If the box is hidden or there are no issues, don't create it
+    if (!showAnalysisBox || (missing.length === 0 && duplicates.length === 0)) return;
+    
+    // Create a background for the legend
+    const legendWidth = 300;
+    const legendHeight = 80;
+    const padding = 10;
+    
+    // Create a group for the entire legend so we can manage it easily
+    const legendGroup = svg.append('g')
+      .attr('class', 'analysis-legend');
+    
+    // Background rectangle
+    legendGroup.append('rect')
+      .attr('x', padding)
+      .attr('y', padding)
+      .attr('width', legendWidth)
+      .attr('height', legendHeight)
+      .attr('fill', 'rgba(255, 255, 255, 0.9)')
+      .attr('stroke', '#333')
+      .attr('stroke-width', 1)
+      .attr('rx', 5);
+    
+    // Title
+    legendGroup.append('text')
+      .attr('x', padding + 10)
+      .attr('y', padding + 20)
+      .attr('font-size', '14px')
+      .attr('font-weight', 'bold')
+      .text('Strip Analysis');
+    
+    // Close button (X in a circle)
+    const closeButtonRadius = 8;
+    const closeButtonX = padding + legendWidth - 15;
+    const closeButtonY = padding + 15;
+    
+    // Circle background for close button
+    legendGroup.append('circle')
+      .attr('cx', closeButtonX)
+      .attr('cy', closeButtonY)
+      .attr('r', closeButtonRadius)
+      .attr('fill', '#f0f0f0')
+      .attr('stroke', '#999')
+      .attr('stroke-width', 1)
+      .style('cursor', 'pointer')
+      .on('click', () => {
+        setShowAnalysisBox(false);
+        svg.select('.analysis-legend').remove(); // Remove the entire legend
+      });
+    
+    // X inside the circle
+    legendGroup.append('text')
+      .attr('x', closeButtonX)
+      .attr('y', closeButtonY + 4) // Adjust vertical position for centering
+      .attr('font-size', '12px')
+      .attr('text-anchor', 'middle')
+      .attr('fill', '#333')
+      .style('pointer-events', 'none') // Make text not interfere with click
+      .text('×');  // × is the multiplication symbol which looks like an X
+    
+    // Missing strips info
+    if (missing.length > 0) {
+      legendGroup.append('circle')
+        .attr('cx', padding + 15)
+        .attr('cy', padding + 40)
+        .attr('r', 5)
+        .attr('fill', 'red');
+        
+      legendGroup.append('text')
+        .attr('x', padding + 25)
+        .attr('y', padding + 44)
+        .attr('font-size', '12px')
+        .text(`Missing Strips: ${missing.length} (Blocks: ${missing.join(', ')})`);
+    }
+    
+    // Duplicate strips info
+    if (duplicates.length > 0) {
+      legendGroup.append('circle')
+        .attr('cx', padding + 15)
+        .attr('cy', padding + 60)
+        .attr('r', 5)
+        .attr('fill', 'orange');
+        
+      const duplicateBlocks = duplicates.map(d => d.blockNumber).join(', ');
+      legendGroup.append('text')
+        .attr('x', padding + 25)
+        .attr('y', padding + 64)
+        .attr('font-size', '12px')
+        .text(`Duplicate Strips: ${duplicates.length} (Blocks: ${duplicateBlocks})`);
+    }
+  };
+  
+  // Also add a button to restore the analysis box if it's been closed
+  const createRestoreButton = (svg) => {
+    if (showAnalysisBox) return; // Only show restore button when analysis box is hidden
+    
+    const buttonWidth = 120;
+    const buttonHeight = 25;
+    const buttonX = 10;
+    const buttonY = 10;
+    
+    const restoreGroup = svg.append('g')
+      .attr('class', 'restore-button')
+      .style('cursor', 'pointer')
+      .on('click', () => {
+        setShowAnalysisBox(true);
+        svg.select('.restore-button').remove();
+        createAnalysisLegend(svg, stripAnalysis); // Recreate the analysis box
+      });
+    
+    // Button background
+    restoreGroup.append('rect')
+      .attr('x', buttonX)
+      .attr('y', buttonY)
+      .attr('width', buttonWidth)
+      .attr('height', buttonHeight)
+      .attr('fill', 'rgba(255, 255, 255, 0.9)')
+      .attr('stroke', '#333')
+      .attr('stroke-width', 1)
+      .attr('rx', 5);
+    
+    // Button text
+    restoreGroup.append('text')
+      .attr('x', buttonX + buttonWidth/2)
+      .attr('y', buttonY + buttonHeight/2 + 4)
+      .attr('font-size', '12px')
+      .attr('text-anchor', 'middle')
+      .attr('fill', '#333')
+      .text('Show Strip Analysis');
+  };
 
   useEffect(() => {
     let zone = 0
@@ -1624,24 +1821,24 @@ function EcgGraph() {
         .attr('width', globalW)
         .attr('height', heightOfRow)
         .attr('fill', '#ccc')
-
-      for (let i = 1; i < chunkValues.length; i++) {
+      // changes started here
+      for (let i = 0; i < chunkValues.length; i++) {
         svg
           .append('defs')
           .append('mask')
-          .attr('id', 'lmask' + i)
+          .attr('id', `lmask-${i}`)
           .attr('x', 0)
-          .attr('y', 0)
+          .attr('y', heightOfRow * i)
           .attr('width', globalW)
           .attr('height', heightOfRow)
           .append('rect')
           .attr('x', 0)
-          .attr('y', 0)
+          .attr('y', heightOfRow * i)
           .attr('width', globalW)
           .attr('height', heightOfRow)
-          .attr('fill', '#ccc')
+          .attr('fill', '#ccc');
       }
-
+      
       svg
         .append('rect')
         .attr('class', 'mainViewGrid')
@@ -1727,191 +1924,8 @@ function EcgGraph() {
       setLineCount(updatelinecount + 1)
     })
 
-    // strip analys from here
-    const analyzeStrips = (fileList) => {
-      if (!fileList || fileList.length === 0) return { missing: [], duplicates: [] };
-      
-      // Extract block numbers from filenames
-      const blockInfos = fileList.map(path => {
-        const parts = path.split('/');
-        const filename = parts[parts.length - 1];
-        const filenameParts = filename.split('-');
-        if (filenameParts.length < 7) return null;
-        return {
-          path,
-          blockNumber: parseInt(filenameParts[6], 10)
-        };
-      }).filter(item => item !== null && !isNaN(item.blockNumber));
-      
-      // Sort by block number
-      blockInfos.sort((a, b) => a.blockNumber - b.blockNumber);
-      
-      // Find missing blocks
-      const missing = [];
-      for (let i = 1; i < blockInfos.length; i++) {
-        const expectedBlock = blockInfos[i-1].blockNumber + 1;
-        if (blockInfos[i].blockNumber > expectedBlock) {
-          for (let j = expectedBlock; j < blockInfos[i].blockNumber; j++) {
-            missing.push(j);
-          }
-        }
-      }
-      
-      // Find duplicates
-      const duplicates = [];
-      const seen = new Map();
-      
-      blockInfos.forEach(item => {
-        if (seen.has(item.blockNumber)) {
-          duplicates.push({
-            blockNumber: item.blockNumber,
-            paths: [seen.get(item.blockNumber), item.path]
-          });
-        } else {
-          seen.set(item.blockNumber, item.path);
-        }
-      });
-      
-      return { missing, duplicates, blockInfos };
-    };
-    
     // Before your forEach, analyze the strips
     const stripAnalysis = analyzeStrips(cacheKeysList);
-    
-    // Add this to create a legend for the analysis
-    const createAnalysisLegend = (svg, analysis) => {
-      const { missing, duplicates } = analysis;
-      
-      // If the box is hidden or there are no issues, don't create it
-      if (!showAnalysisBox || (missing.length === 0 && duplicates.length === 0)) return;
-      
-      // Create a background for the legend
-      const legendWidth = 300;
-      const legendHeight = 80;
-      const padding = 10;
-      
-      // Create a group for the entire legend so we can manage it easily
-      const legendGroup = svg.append('g')
-        .attr('class', 'analysis-legend');
-      
-      // Background rectangle
-      legendGroup.append('rect')
-        .attr('x', padding)
-        .attr('y', padding)
-        .attr('width', legendWidth)
-        .attr('height', legendHeight)
-        .attr('fill', 'rgba(255, 255, 255, 0.9)')
-        .attr('stroke', '#333')
-        .attr('stroke-width', 1)
-        .attr('rx', 5);
-      
-      // Title
-      legendGroup.append('text')
-        .attr('x', padding + 10)
-        .attr('y', padding + 20)
-        .attr('font-size', '14px')
-        .attr('font-weight', 'bold')
-        .text('Strip Analysis');
-      
-      // Close button (X in a circle)
-      const closeButtonRadius = 8;
-      const closeButtonX = padding + legendWidth - 15;
-      const closeButtonY = padding + 15;
-      
-      // Circle background for close button
-      legendGroup.append('circle')
-        .attr('cx', closeButtonX)
-        .attr('cy', closeButtonY)
-        .attr('r', closeButtonRadius)
-        .attr('fill', '#f0f0f0')
-        .attr('stroke', '#999')
-        .attr('stroke-width', 1)
-        .style('cursor', 'pointer')
-        .on('click', () => {
-          setShowAnalysisBox(false);
-          svg.select('.analysis-legend').remove(); // Remove the entire legend
-        });
-      
-      // X inside the circle
-      legendGroup.append('text')
-        .attr('x', closeButtonX)
-        .attr('y', closeButtonY + 4) // Adjust vertical position for centering
-        .attr('font-size', '12px')
-        .attr('text-anchor', 'middle')
-        .attr('fill', '#333')
-        .style('pointer-events', 'none') // Make text not interfere with click
-        .text('×');  // × is the multiplication symbol which looks like an X
-      
-      // Missing strips info
-      if (missing.length > 0) {
-        legendGroup.append('circle')
-          .attr('cx', padding + 15)
-          .attr('cy', padding + 40)
-          .attr('r', 5)
-          .attr('fill', 'red');
-          
-        legendGroup.append('text')
-          .attr('x', padding + 25)
-          .attr('y', padding + 44)
-          .attr('font-size', '12px')
-          .text(`Missing Strips: ${missing.length} (Blocks: ${missing.join(', ')})`);
-      }
-      
-      // Duplicate strips info
-      if (duplicates.length > 0) {
-        legendGroup.append('circle')
-          .attr('cx', padding + 15)
-          .attr('cy', padding + 60)
-          .attr('r', 5)
-          .attr('fill', 'orange');
-          
-        const duplicateBlocks = duplicates.map(d => d.blockNumber).join(', ');
-        legendGroup.append('text')
-          .attr('x', padding + 25)
-          .attr('y', padding + 64)
-          .attr('font-size', '12px')
-          .text(`Duplicate Strips: ${duplicates.length} (Blocks: ${duplicateBlocks})`);
-      }
-    };
-    
-    // Also add a button to restore the analysis box if it's been closed
-    const createRestoreButton = (svg) => {
-      if (showAnalysisBox) return; // Only show restore button when analysis box is hidden
-      
-      const buttonWidth = 120;
-      const buttonHeight = 25;
-      const buttonX = 10;
-      const buttonY = 10;
-      
-      const restoreGroup = svg.append('g')
-        .attr('class', 'restore-button')
-        .style('cursor', 'pointer')
-        .on('click', () => {
-          setShowAnalysisBox(true);
-          svg.select('.restore-button').remove();
-          createAnalysisLegend(svg, stripAnalysis); // Recreate the analysis box
-        });
-      
-      // Button background
-      restoreGroup.append('rect')
-        .attr('x', buttonX)
-        .attr('y', buttonY)
-        .attr('width', buttonWidth)
-        .attr('height', buttonHeight)
-        .attr('fill', 'rgba(255, 255, 255, 0.9)')
-        .attr('stroke', '#333')
-        .attr('stroke-width', 1)
-        .attr('rx', 5);
-      
-      // Button text
-      restoreGroup.append('text')
-        .attr('x', buttonX + buttonWidth/2)
-        .attr('y', buttonY + buttonHeight/2 + 4)
-        .attr('font-size', '12px')
-        .attr('text-anchor', 'middle')
-        .attr('fill', '#333')
-        .text('Show Strip Analysis');
-    };
     
     // Call this after your createAnalysisLegend function
     createRestoreButton(svg);
@@ -2089,7 +2103,6 @@ function EcgGraph() {
       }
     });
     
-
     // Cleanup
     return () => {
       if (showMagnifier) {
@@ -2099,7 +2112,7 @@ function EcgGraph() {
         svg.selectAll('.mainViewLine, .mainViewGrid').attr('filter', null)
       }
     }
-  }, [ chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid, showMagnifier, magnifierPosition, selectedFile, getEcgColor ])
+  }, [ chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid, showMagnifier, magnifierPosition, selectedFile, getEcgColor, showAnalysisBox ])
 
   const ShowHideDropDown = (...args) => {
     setDropDown({
@@ -2157,6 +2170,9 @@ function EcgGraph() {
 
   return (
     <>
+    {/* <>
+    {JSON.stringify(combinedProcessedArraynew, null, 2)}
+    </> */}
       {renderToasts}
       {isLoading && (
         <p

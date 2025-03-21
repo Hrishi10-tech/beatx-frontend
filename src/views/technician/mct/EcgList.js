@@ -107,9 +107,12 @@ const EcgList = () => {
       localStorage.setItem("patientData", JSON.stringify(AllpatientData));
       setpatientData(AllpatientData);
     }
-    if(EntireEcgData.length > 0) {
-      localStorage.setItem("allEcgList", JSON.stringify(EntireEcgData));
-      setAllEcgList(EntireEcgData)
+    const storedAllEcgList = localStorage.getItem("allEcgList");
+    if (!storedAllEcgList || JSON.parse(storedAllEcgList).length === 0) {
+      if (EntireEcgData.length > 0) {
+        localStorage.setItem("allEcgList", JSON.stringify(EntireEcgData));
+        setAllEcgList(EntireEcgData);
+      }
     }
   }, []);
   
@@ -294,7 +297,7 @@ const EcgList = () => {
       if (cachedValues.every((value) => value !== null)) {
         setLoading(false);
         navigate(`/technician/mct/view/graph`, {
-          state: { ecgValues: cachedValues, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat },
+          state: { ecgValues: cachedValues, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat, denoiseEnabled },
         });
         return;
       }
@@ -308,7 +311,7 @@ const EcgList = () => {
       const finalData = fetchedData.map((data, idx) => data || cachedValues[idx]);
       setLoading(false);
       navigate(`/technician/mct/view/graph`, {
-        state: { ecgValues: finalData, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat },
+        state: { ecgValues: finalData, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat, denoiseEnabled },
       });
     } catch (error) {
       console.error("Error fetching ECG values:", error);
