@@ -129,6 +129,7 @@ const Dashboard = () => {
     localStorage.removeItem("selectedDate");
     localStorage.removeItem("isFilterApplied");
     localStorage.removeItem("timestampFormat");
+    localStorage.removeItem("denoiseEnabled");
     
     let allEcgData = []; 
     const response = await getECGList({

@@ -1,4 +1,4 @@
- import { ArrowBigRight, ArrowBigRightDash, Clock, Divide, RefreshCcw } from 'lucide-react'
+ import { Activity, ArrowBigRight, ArrowBigRightDash, Clock, Divide, RefreshCcw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
   CCard,
@@ -65,6 +65,10 @@ const EcgList = () => {
   });
   const [isSpinning, setIsSpinning] = useState(false);
   const [isDateFiltered, setIsDateFiltered] = useState(false);
+  const [denoiseEnabled, setdenoiseEnabled] = useState(() => {
+    const storedDenoiseEnabled = localStorage.getItem('denoiseEnabled');
+    return storedDenoiseEnabled === 'true'; 
+  });
   const [timestampFormat, setTimestampFormat] = useState(() => {
     const storedTimeFormat = localStorage.getItem('timestampFormat');
     return storedTimeFormat === 'true'; 
@@ -95,13 +99,20 @@ const EcgList = () => {
     if (savedFormat !== null) {
       setTimestampFormat(savedFormat === "true");
     }
+    const savedEcgFormat = localStorage.getItem("denoiseEnabled");
+    if (savedEcgFormat !== null) {
+      setdenoiseEnabled(savedEcgFormat === "true");
+    }
     if (AllpatientData) {
       localStorage.setItem("patientData", JSON.stringify(AllpatientData));
       setpatientData(AllpatientData);
     }
-    if(EntireEcgData.length > 0) {
-      localStorage.setItem("allEcgList", JSON.stringify(EntireEcgData));
-      setAllEcgList(EntireEcgData)
+    const storedAllEcgList = localStorage.getItem("allEcgList");
+    if (!storedAllEcgList || JSON.parse(storedAllEcgList).length === 0) {
+      if (EntireEcgData.length > 0) {
+        localStorage.setItem("allEcgList", JSON.stringify(EntireEcgData));
+        setAllEcgList(EntireEcgData);
+      }
     }
   }, []);
   
@@ -216,7 +227,7 @@ const EcgList = () => {
 
   useEffect(() => {
     const highestBlockNumber = getHighestBlockNumber(allEcgList);
-    setTotalCount(highestBlockNumber)
+    setTotalCount(highestBlockNumber+1)
   }, [allEcgList])
   
   useEffect(() => {
@@ -286,7 +297,7 @@ const EcgList = () => {
       if (cachedValues.every((value) => value !== null)) {
         setLoading(false);
         navigate(`/technician/mct/view/graph`, {
-          state: { ecgValues: cachedValues, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat },
+          state: { ecgValues: cachedValues, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat, denoiseEnabled },
         });
         return;
       }
@@ -300,7 +311,7 @@ const EcgList = () => {
       const finalData = fetchedData.map((data, idx) => data || cachedValues[idx]);
       setLoading(false);
       navigate(`/technician/mct/view/graph`, {
-        state: { ecgValues: finalData, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat },
+        state: { ecgValues: finalData, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat, denoiseEnabled },
       });
     } catch (error) {
       console.error("Error fetching ECG values:", error);
@@ -344,8 +355,12 @@ const EcgList = () => {
       localStorage.setItem("currentPage", 1);
     }
   };
-  const handleReload = async() => {
+
+  const handleDenoised = async() => {
     try {
+      const newValue = !denoiseEnabled;
+      setdenoiseEnabled(newValue);
+      localStorage.setItem("denoiseEnabled", newValue.toString());
       let allEcgData = []; 
       const response = await getECGList({
         studyId: patientData.studyId,
@@ -353,6 +368,33 @@ const EcgList = () => {
         physicianId: patientData.physicianId,
         filter: patientData.startDate, 
         studyType: patientData.studyType,
+        denoisedFile: newValue,
+      });
+      if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+          allEcgData = response.data;
+      }
+      if (allEcgData.length > 0) {
+        setAllEcgList(allEcgData);
+        setEcgList(allEcgData);
+        localStorage.setItem("EcgList", JSON.stringify(allEcgData))
+        localStorage.setItem("allEcgList", JSON.stringify(allEcgData))
+      }
+    } catch (error) {
+      console.log('error', error)
+    }
+  }
+
+  const handleReload = async() => {
+    try {
+      const denoisedFile = localStorage.getItem("denoiseEnabled") === "true";
+      let allEcgData = []; 
+      const response = await getECGList({
+        studyId: patientData.studyId,
+        patientId: patientData.patientId,
+        physicianId: patientData.physicianId,
+        filter: patientData.startDate, 
+        studyType: patientData.studyType,
+        denoisedFile: denoisedFile ? denoisedFile : false,
       });
       if (response.data && Array.isArray(response.data) && response.data.length > 0) {
           allEcgData = response.data;
@@ -379,7 +421,7 @@ const EcgList = () => {
   useEffect(() => {
     const intervalId = setInterval(() => {
       handleClick();
-    }, 60000);
+    }, 10000);
     return () => clearInterval(intervalId);
   }, []);
 
@@ -471,6 +513,21 @@ const EcgList = () => {
                         </span>
                       </span>
                     )}
+                    <div
+                      className="btn btn-light d-flex align-items-center gap-1"
+                      style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }}
+                      color="secondary"
+                    >
+                      <Activity className="me-2 text-secondary" size={20}/>
+                      <label className="switch">
+                        <input 
+                          type="checkbox" 
+                          checked={denoiseEnabled}
+                          onChange={() => handleDenoised()}
+                        />
+                        <span className="slider"></span>
+                      </label>
+                    </div>
                     <div
                       className="btn btn-light d-flex align-items-center gap-1"
                       style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }}

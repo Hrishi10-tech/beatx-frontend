@@ -98,12 +98,13 @@ export const getHolterPatients = async ({
   }
 }
 
-export const getECGList = async ({ patientId, physicianId, filter, studyType, studyId }) => {
+export const getECGList = async ({ patientId, physicianId, filter, studyType, studyId, denoisedFile = false }) => {
   const response = await apiClient.post(`/technician/ECGList/${patientId}`, {
     // filter: filter,
     studyType: studyType,
     studyId: studyId,
     signedUrl: false,
+    denoisedFile,
   })
   return response
 }
