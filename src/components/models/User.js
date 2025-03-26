@@ -94,7 +94,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
 
   const handlePracticeChange = async (selectedOption) => {
     const practiceId = selectedOption ? selectedOption.value : ''
-    setFormData({ ...formData, practiceId })
+    setFormData({ ...formData, practiceId ,practiceLocationId:null})
 
     if (practiceId) {
       const response = await getPracticeLocation(practiceId)
@@ -106,7 +106,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
 
   const handleMonitoringCenterChange = async (selectedOption) => {
     const monitoringCenterId = selectedOption ? selectedOption.value : ''
-    setFormData({ ...formData, monitoringCenterId })
+    setFormData({ ...formData, monitoringCenterId,monitoringCenterLocationId:null })
 
     if (monitoringCenterId) {
       const response = await getMonitoringCenterLocation(monitoringCenterId)
@@ -129,60 +129,95 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
   }
 
   const validateFields = () => {
-    const requiredFields = [
-      { field: 'roleId', displayName: 'User Type' },
-      { field: 'firstname', displayName: 'First Name' },
-      { field: 'lastname', displayName: 'Last Name' },
-      { field: 'phone', displayName: 'Phone' },
-      { field: 'contactEmail', displayName: 'Contact Email' },
-      { field: 'username', displayName: 'User Name' },
-      { field: 'password', displayName: 'Password' },
-    ]
-    for (const { field, displayName } of requiredFields) {
-      const fieldValue = formData[field];
-  
-      // If field is empty (string or undefined/null), show required error
-      if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === "")) {
-        showToast(`${displayName} is required.`, 'danger');
+    if (!formData.roleId) {
+      showToast('User Type is required.', 'danger');
+      return false;
+    }
+
+    if ([2, 3, 5].includes(formData.roleId)) {
+      if (!formData.practiceId) {
+        showToast('Practice is required.', 'danger');
+        return false;
+      }
+      if (!formData.practiceLocationId) {
+        showToast('Practice Location is required.', 'danger');
         return false;
       }
     }
 
+    if (formData.roleId === 4) {
+      if (!formData.monitoringCenterId) {
+        showToast('Monitoring Center is required.', 'danger');
+        return false;
+      }
+      if (!formData.monitoringCenterLocationId) {
+        showToast('Monitoring Center Location is required.', 'danger');
+        return false;
+      }
+    }
+  
+    if (!formData.firstname || formData.firstname.trim() === '') {
+      showToast('First Name is required.', 'danger');
+      return false;
+    }
+
     if (!isValidName(formData.firstname)) {
-      showToast('First Name must contain only alphabetic characters', 'danger')
-      return false
+      showToast('First Name must contain only alphabetic characters.', 'danger');
+      return false;
     }
-
+  
+    if (!formData.lastname || formData.lastname.trim() === '') {
+      showToast('Last Name is required.', 'danger');
+      return false;
+    }
     if (!isValidName(formData.lastname)) {
-      showToast('Last Name must contain only alphabetic characters', 'danger')
-      return false
+      showToast('Last Name must contain only alphabetic characters.', 'danger');
+      return false;
     }
-
+  
+    // 5. Validate remaining fields
+    const remainingFields = [
+      { field: 'phone', displayName: 'Phone' },
+      { field: 'contactEmail', displayName: 'Contact Email' },
+      { field: 'username', displayName: 'User Name' },
+      { field: 'password', displayName: 'Password' }
+    ];
+  
+    for (const { field, displayName } of remainingFields) {
+      const fieldValue = formData[field];
+      if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === '')) {
+        showToast(`${displayName} is required.`, 'danger');
+        return false;
+      }
+    }
+  
+    // 6. Validate phone, email, and password formats
     if (!isValidMobileNumber(formData.phone)) {
-      showToast('Please enter a valid phone number.', 'danger')
-      return false
+      showToast('Please enter a valid phone number.', 'danger');
+      return false;
     }
-
+  
     if (!isValidEmail(formData.contactEmail)) {
-      showToast('Please enter a valid Email.', 'danger')
-      return false
+      showToast('Please enter a valid Email.', 'danger');
+      return false;
     }
-
+  
     if (!isValidEmail(formData.username)) {
-      showToast('Please enter a valid User name.', 'danger')
-      return false
+      showToast('Please enter a valid User Name.', 'danger');
+      return false;
     }
-
+  
     if (!isValidPassword(formData.password)) {
       showToast(
         'Password must be at least 8 characters long, include 1 uppercase letter, 1 number, and 1 special character.',
-        'danger',
-      )
-      return false
+        'danger'
+      );
+      return false;
     }
-
-    return true
-  }
+  
+    return true;
+  };
+  
 
   const cleanFormData = (data) => {
     return Object.fromEntries(
@@ -194,6 +229,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
 
   const resetForm = () => {
     setFormData(initialFormData) // Reset form data to initial values
+    setUserType('')
   }
   const cancelCreate = () => {
     setIsModalVisible(false) // Close modal on cancel
@@ -216,6 +252,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
       onUserCreated() // Notify the parent component
       onClose()
       setFormData(initialFormData)
+      setUserType('')
       setIsModalVisible(false)
     } catch (error) {
       if (error.response && error.response.data) {
@@ -317,6 +354,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                           practiceLocationId: selectedOption ? selectedOption.value : '',
                         })
                       }}
+                      value={practiceLocationOptions.find(option => option.value === formData.practiceLocationId) || null}
                       placeholder="Select Location"
                       isSearchable
                       isDisabled={!formData.practiceId} // Disable until a practice is selected
@@ -347,6 +385,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                         label: _.startCase(option.label),
                       }))}
                       onChange={handleMonitoringCenterChange}
+                      value={monitoringCenterOptions.find(option => option.value === formData.monitoringCenterLocationId) || null}
                       placeholder="Select Monitoring"
                       isSearchable
                       className="mb-3 dark-dropdown-select"
