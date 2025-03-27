@@ -370,15 +370,13 @@ const EcgList = () => {
         studyType: patientData.studyType,
         denoisedFile: newValue,
       });
-      if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+      if (response.data && Array.isArray(response.data)) {
           allEcgData = response.data;
       }
-      if (allEcgData.length > 0) {
-        setAllEcgList(allEcgData);
-        setEcgList(allEcgData);
-        localStorage.setItem("EcgList", JSON.stringify(allEcgData))
-        localStorage.setItem("allEcgList", JSON.stringify(allEcgData))
-      }
+      setAllEcgList(allEcgData);
+      setEcgList(allEcgData);
+      localStorage.setItem("EcgList", JSON.stringify(allEcgData))
+      localStorage.setItem("allEcgList", JSON.stringify(allEcgData))
     } catch (error) {
       console.log('error', error)
     }
@@ -498,12 +496,15 @@ const EcgList = () => {
                         style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
                         color="secondary" 
                       > 
-                        <span className='green-circle'
+                        <div className="indicator-icon" 
                           onClick={() => { 
                             setSelectedFile(null); 
                             setSelectedIndex(null); 
-                          }} 
-                        ></span>
+                          }}
+                        >
+                          <label class="indicator"></label>
+                        </div>
+
                         <span
                         onClick={() => {
                           fetchEcgValues(selectedFile, patientData.patientId);
@@ -549,14 +550,17 @@ const EcgList = () => {
                       color="secondary" 
                       onClick={() => setIsDateFiltered(!isDateFiltered)}
                     > 
+                      {isFilterApplied ? (
+                        <div className="indicator-icon me-2" 
+                        onClick={toggleDateFilter}
+                        >
+                          <label class="indicator"></label>
+                        </div>
+                      ) : (
                       <CIcon icon={cilCalendar} className="me-2" />
-                      Filter Date
-                      {isFilterApplied && (
-                        <span 
-                          className='green-circle mt-0.5 ms-1'
-                          onClick={toggleDateFilter}
-                        ></span>
                       )}
+                      <span>Filter Date</span>
+                      
                     </CButton>
                     {isDateFiltered && (
                       <div 
@@ -678,7 +682,9 @@ const EcgList = () => {
                                             setSelectedIndex(null);
                                           }}
                                         >
-                                          <span className="green-circle"></span>
+                                          <div className="indicator-icon" >
+                                            <label class="indicator"></label>
+                                          </div>
                                         </CButton>
                                       </div>
                                     )}
@@ -733,7 +739,9 @@ const EcgList = () => {
                                           setSelectedIndex(null);
                                         }}
                                       >
-                                        <span className="green-circle"></span>
+                                        <div className="indicator-icon" >
+                                          <label class="indicator"></label>
+                                        </div>
                                       </CButton>
                                     </div>
                                   )}

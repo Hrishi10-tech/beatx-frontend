@@ -17,7 +17,6 @@ const MdNotification = React.lazy(
 
 function EcgGraph() {
   const location = useLocation()
-
   const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex, timestampFormat, denoiseEnabled } = location.state || {}
   const { selectedFile, setSelectedFile, selectedIndex, setSelectedIndex } = useSelectedFile();
   const startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
@@ -31,6 +30,7 @@ function EcgGraph() {
   const [ecgData, setEcgData] = useState(ecgValues)
   const [cacheKeysList, setCacheKeysList] = useState(cacheKeys)
   const [chunkTimes, setChunkTimes] = useState([])
+  const [showScrolltopButton, setShowScrolltopButton] = useState(false);
 
   const { showToast, renderToasts } = useToast()
   const [IndexedDataSet, setIndexedDataSet] = useState([])
@@ -204,8 +204,13 @@ function EcgGraph() {
       const mainSVGHeight = boundingRect?.height
       const ecgRightHeightCal = mainSVGHeight + 40 + 70 + 65
       setEcgRightHeight(ecgRightHeightCal)
-      if (ecgRightHeightCal < window.innerHeight) {
-        await fetchNextData() // Call fetchNextData when condition is met
+      if (ecgRightHeightCal < window.innerHeight && EcgList.length > 3) {
+        await fetchNextData()
+      } 
+      if (ecgRightHeightCal < window.innerHeight && EcgList.length != cacheKeysList.length) {
+        setShowScrolltopButton(true)
+      }else {
+        setShowScrolltopButton(false)
       }
     }
 
@@ -419,6 +424,7 @@ function EcgGraph() {
     d3.selectAll('.rythmSelection').remove()
     d3.selectAll('.currentCaliperSplitView').remove()
     setShowMagnifier(false)
+    setAverageBpm(null)
   }
   function getSVGx(x) {
     return x - svgLeftRef.current
@@ -660,29 +666,36 @@ function EcgGraph() {
     if (processBpm && processBpm.length > 0) {
       const bpmValue = async () => {
         try {
-          const res = await calculateBpm({ ecgData: processBpm })
-          const rawData = res.data.toString()
-          const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, 'null')
-          const parseData = JSON.parse(sanitizedData)
+          const res = await calculateBpm({ ecgData: processBpm });
+          let rawData;
+          if (typeof res.data === "string") {
+            rawData = res.data;
+          } else if (typeof res.data === "object") {
+            rawData = JSON.stringify(res.data);
+          } else {
+            throw new Error("Unexpected response format");
+          }
+          const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, "null");
+          const parseData = typeof res.data === "object" ? res.data : JSON.parse(sanitizedData);
           const data = parseData.beats.flatMap((beats) =>
             beats.blips
               .filter(
                 (b) =>
-                  ['R'].includes(b.type) &&
+                  ["R"].includes(b.type) &&
                   b.top.x / sample_rate + startSecond >= startSecond &&
-                  b.top.x / sample_rate + startSecond <= endSecond,
+                  b.top.x / sample_rate + startSecond <= endSecond
               )
               .map((blips) => ({
                 ...blips,
                 bpm: beats.bpm,
-              })),
-          )
-          const averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length
-          setAverageBpm(averageBpm)
+              }))
+          );
+          const averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length;
+          setAverageBpm(averageBpm);
         } catch (error) {
-          console.error('Error calculating BPM:', error)
+          console.error("Error calculating BPM:", error);
         }
-      }
+      };
 
       bpmValue()
     }
@@ -1138,24 +1151,31 @@ function EcgGraph() {
  
          if (Array.isArray(ecgValueForBpm) && ecgValueForBpm.length > 0) {
            try {
-             const res = await calculateBpm({ ecgData: ecgValueForBpm })
-             const rawData = res.data.toString()
-             const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, 'null')
-             const parseData = JSON.parse(sanitizedData)
-             const data = parseData.beats.flatMap((beats) =>
-               beats.blips
-                 .filter(
-                   (b) =>
-                     ['R'].includes(b.type) &&
-                     b.top.x / sample_rate + caliperStartTimeInSec >= caliperStartTimeInSec &&
-                     b.top.x / sample_rate + caliperStartTimeInSec <= caliperEndTimeInSec,
-                 )
-                 .map((blips) => ({
-                   ...blips,
-                   bpm: beats.bpm,
-                 })),
-             )
-             let averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length
+            const res = await calculateBpm({ ecgData: ecgValueForBpm });
+            let rawData;
+            if (typeof res.data === "string") {
+              rawData = res.data;
+            } else if (typeof res.data === "object") {
+              rawData = JSON.stringify(res.data);
+            } else {
+              throw new Error("Unexpected response format");
+            }
+            const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, "null");
+            const parseData = typeof res.data === "object" ? res.data : JSON.parse(sanitizedData);
+            const data = parseData.beats.flatMap((beats) =>
+              beats.blips
+                .filter(
+                  (b) =>
+                    ['R'].includes(b.type) &&
+                    b.top.x / sample_rate + caliperStartTimeInSec >= caliperStartTimeInSec &&
+                    b.top.x / sample_rate + caliperStartTimeInSec <= caliperEndTimeInSec,
+                )
+                .map((blips) => ({
+                  ...blips,
+                  bpm: beats.bpm,
+                })),
+            )
+            const averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length;
              let roundedBPM = Math.round(averageBpm)
              // Redraw the caliper with the actual BPM
              d3.selectAll('.currentCaliperSplitView').remove()
@@ -1719,6 +1739,73 @@ function EcgGraph() {
       .text('Show Strip Analysis');
   };
 
+  const handleScrollTop = async() => {
+    await fetchPreviousData()
+  }
+
+  const createScrolltopButton = () => {
+    const buttonWidth = 35;
+    const buttonHeight = 35;
+    const buttonX = globalW - 60;
+    const buttonY = 10;
+  
+    const scrolltopbtn = svg.append('g')
+      .attr('class', 'scrolltop-button')
+      .style('cursor', 'pointer')
+      .style('opacity', 0.7)
+      .on('mouseover', function() {
+        d3.select(this)
+          .transition()
+          .duration(200)
+          .style('opacity', 1)
+          .select('rect')
+          .attr('fill', 'rgba(240, 240, 240, 1)');
+      })
+      .on('mouseout', function() {
+        d3.select(this)
+          .transition()
+          .duration(200)
+          .style('opacity', 0.7)
+          .select('rect')
+          .attr('fill', 'rgba(255, 255, 255, 0.9)');
+      })
+      .on('click', () => {
+        handleScrollTop(true);
+      });
+  
+    // Subtle shadow effect
+    scrolltopbtn.append('rect')
+      .attr('x', buttonX)
+      .attr('y', buttonY)
+      .attr('width', buttonWidth)
+      .attr('height', buttonHeight)
+      .attr('fill', 'rgba(0,0,0,0.1)')
+      .attr('rx', 8)
+      .attr('ry', 8)
+      .attr('transform', `translate(2, 2)`);
+  
+    // Main button background
+    scrolltopbtn.append('rect')
+      .attr('x', buttonX)
+      .attr('y', buttonY)
+      .attr('width', buttonWidth)
+      .attr('height', buttonHeight)
+      .attr('fill', 'rgba(255, 255, 255, 0.9)')
+      .attr('stroke', '#e0e0e0')
+      .attr('stroke-width', 1)
+      .attr('rx', 8)
+      .attr('ry', 8);
+  
+    // Arrow path for a more refined look
+    scrolltopbtn.append('path')
+      .attr('d', `M${buttonX + buttonWidth/2} ${buttonY + 10} 
+                 L${buttonX + buttonWidth/2 - 6} ${buttonY + 20} 
+                 L${buttonX + buttonWidth/2 + 6} ${buttonY + 20} Z`)
+      .attr('fill', '#333')
+      .attr('stroke', '#333')
+      .attr('stroke-width', 1.5);
+  }
+
   useEffect(() => {
     let zone = 0
     let w = globalWRef.current
@@ -1790,7 +1877,41 @@ function EcgGraph() {
       .y((d, i) => yScale(invertGraph === 0 ? d[1] : -d[1]) + zone * heightOfRow)
       .curve(d3.curveLinear)
 
-    // Add grid pattern
+    // CHANGE: Create masks for each row OUTSIDE of the showGrid condition
+    // Add masks for grid - move this outside of showGrid condition
+    svg
+      .append('defs')
+      .append('mask')
+      .attr('id', 'lmask')
+      .attr('x', 0)
+      .attr('y', 0)
+      .attr('width', globalW)
+      .attr('height', heightOfRow)
+      .append('rect')
+      .attr('x', 0)
+      .attr('y', 0)
+      .attr('width', globalW)
+      .attr('height', heightOfRow)
+      .attr('fill', '#ccc')
+
+    for (let i = 1; i < chunkValues.length; i++) {
+      svg
+        .append('defs')
+        .append('mask')
+        .attr('id', 'lmask' + i)
+        .attr('x', 0)
+        .attr('y', 0)
+        .attr('width', globalW)
+        .attr('height', heightOfRow)
+        .append('rect')
+        .attr('x', 0)
+        .attr('y', 0)
+        .attr('width', globalW)
+        .attr('height', heightOfRow)
+        .attr('fill', '#ccc')
+    }
+
+    // Add grid pattern (only if showGrid is enabled)
     if (showGrid === 1) {
       svg
         .append('defs')
@@ -1806,39 +1927,6 @@ function EcgGraph() {
         .attr('width', heightOfRow * 2)
         .attr('height', heightOfRow)
 
-      // Add masks for grid
-      svg
-        .append('defs')
-        .append('mask')
-        .attr('id', 'lmask')
-        .attr('x', 0)
-        .attr('y', 0)
-        .attr('width', globalW)
-        .attr('height', heightOfRow)
-        .append('rect')
-        .attr('x', 0)
-        .attr('y', 0)
-        .attr('width', globalW)
-        .attr('height', heightOfRow)
-        .attr('fill', '#ccc')
-      // changes started here
-      for (let i = 0; i < chunkValues.length; i++) {
-        svg
-          .append('defs')
-          .append('mask')
-          .attr('id', `lmask-${i}`)
-          .attr('x', 0)
-          .attr('y', heightOfRow * i)
-          .attr('width', globalW)
-          .attr('height', heightOfRow)
-          .append('rect')
-          .attr('x', 0)
-          .attr('y', heightOfRow * i)
-          .attr('width', globalW)
-          .attr('height', heightOfRow)
-          .attr('fill', '#ccc');
-      }
-      
       svg
         .append('rect')
         .attr('class', 'mainViewGrid')
@@ -1905,9 +1993,16 @@ function EcgGraph() {
           .attr('fill', 'none')
           .attr('stroke', getEcgColor);
         
+        // CHANGE: Apply the appropriate mask for each row
+        // Use separate mask for each row (lmask0, lmask1, lmask2, etc.)
         if (hasNonZeroValues) {
-          path.attr('mask', 'url(#lmask)');
+          if (i === 0) {
+            path.attr('mask', 'url(#lmask)');
+          } else {
+            path.attr('mask', `url(#lmask${i})`);
+          }
         }
+        
         // row lines
         svg
           .append('line')
@@ -1917,7 +2012,6 @@ function EcgGraph() {
           .attr('y2', heightOfRow * (i + 1))
           .attr('stroke', '#c97869')
           .attr('stroke-width', 1);
-          
       }
 
       const updatelinecount = i
@@ -1933,6 +2027,10 @@ function EcgGraph() {
     // Add this right before your forEach loop
     createAnalysisLegend(svg, stripAnalysis);
 
+    {showScrolltopButton && (
+      createScrolltopButton()
+    )}
+
     chunkTimes.forEach((val, index) => {
       const { start, end } = val;
       const targetTime = end;
@@ -1945,12 +2043,6 @@ function EcgGraph() {
       const fullFileName = cacheKeysList[index] || '';
       const fileNameParts = fullFileName.split('/').pop().split('-');
       
-      // Reconstruct the formatted timestamp - this was missing
-      // const timestamp = fileNameParts.slice(0, 6).join('-');
-      // const blockNumber = fileNameParts.length >= 7 ? parseInt(fileNameParts[6], 10) : null;
-      // const number = blockNumber !== null ? `( ${blockNumber} )` : '';
-      // const formattedTimestamp = `${timestamp} ${number}`;
-
       let timestamp;
       if (timestampFormat) {
         // Convert YYYY-MM-DD-HH-MM-SS to YYYY/MM/DD HH:MM:SS AM/PM
@@ -1992,14 +2084,32 @@ function EcgGraph() {
       const lineHeight = heightOfRow * 0.6;
       const lineCenterY = YVal + (heightOfRow - lineHeight) / 2;
     
-      const textWidth = formattedTimestamp.length * 7; // Approximate text width
-      const buttonSize = 8; // Diameter of the button
-      const padding = 10; // Space between button and text
-      const containerWidth = textWidth + buttonSize; // Adjust width
+      // const textWidth = formattedTimestamp.length * 7; 
+      // const buttonSize = 8; 
+      // const padding = 10; 
+      // const containerWidth = textWidth + buttonSize; 
+      // const containerHeight = 20;
+      // const containerX = XVal - containerWidth / 2;
+      // const containerY = lineCenterY - 35;
+
+      const textWidth = formattedTimestamp.length * 7;
+      const buttonSize = 8; 
+      const padding = 10; 
+      const containerWidth = textWidth + buttonSize ; 
       const containerHeight = 20;
-      const containerX = XVal - containerWidth / 2;
+      let containerX;
+      const svgWidth = globalWRef.current; 
+      if (XVal - containerWidth / 2 < 0) {
+        containerX = 10;
+      } 
+      else if (XVal + containerWidth / 2 > svgWidth) {
+        containerX = svgWidth - containerWidth - 10; 
+      } 
+      else {
+        containerX = XVal - containerWidth / 2;
+      }
       const containerY = lineCenterY - 35;
-    
+
       // Draw the red dashed line first (so it's behind everything)
       svg
         .append('line')
@@ -2023,20 +2133,20 @@ function EcgGraph() {
         .attr('stroke-width', 0.5)
         .attr('rx', 5);
 
-        // Button (circle) on the left
+      // Button (circle) on the left
       svg
-      .append('circle')
-      .attr('cx', containerX + buttonSize / 2 + 5) // Position inside the container
-      .attr('cy', containerY + containerHeight / 2)
-      .attr('r', buttonSize / 2)
-      .attr('fill', 'white')
-      .attr('stroke', selectedFile === fullFileName ? 'green' : '#1c5ded')
-      .attr('stroke-width', 3)
-      .style('cursor', 'pointer')
-      .on('click', () => {
-        setSelectedFile((prev) => (prev === fullFileName ? null : fullFileName));
-        setSelectedIndex(updatedIndex + index);
-      });
+        .append('circle')
+        .attr('cx', containerX + buttonSize / 2 + 5) // Position inside the container
+        .attr('cy', containerY + containerHeight / 2)
+        .attr('r', buttonSize / 2)
+        .attr('fill', 'white')
+        .attr('stroke', selectedFile === fullFileName ? 'green' : '#1c5ded')
+        .attr('stroke-width', 3)
+        .style('cursor', 'pointer')
+        .on('click', () => {
+          setSelectedFile((prev) => (prev === fullFileName ? null : fullFileName));
+          setSelectedIndex(updatedIndex + index);
+        });
     
       // Timestamp text (next to button)
       svg
@@ -2378,6 +2488,14 @@ function EcgGraph() {
                   {patientData?.studyId}
                 </span>
               </div>
+              {currentControlRef.current === CurrentTool.StripTool && averageBpm && (
+                <div className="info-detail">
+                  <span className="c-name study-label">Average bpm : </span>
+                  <span className="c-text pntxt study-badge">
+                    {averageBpm.toFixed(2)}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="cl-right mt-2">

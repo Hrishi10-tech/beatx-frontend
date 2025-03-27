@@ -155,33 +155,30 @@ const scopedColumns = {
       .join('<br />');
 
     return (
-      <td style={{ minWidth:"100px" }}>
-        {tooltipContent.length > 0 ? (
-          <CPopover
-            content={<div dangerouslySetInnerHTML={{ __html: tooltipContent }} />}
-            trigger="hover"
-            placement="left"
-            visible={activeTooltipId === item.id}
-            onToggle={(visible) => { 
-              if (!visible) { 
-                setActiveTooltipId(null); 
-              } 
-            }}
-            style={
-              {position:'absolute'}
-            }
-            delay={{ show: 500, hide: 300 }}
-          >
-            <Info
-              size={20}
-              strokeWidth={1.5}
-              style={{ marginRight: '12px', cursor: 'pointer' }}
-              onClick={() => setActiveTooltipId(item.id)} 
+      <td style={{ minWidth: "100px" }}>
+        <div className="tooltip-container">
+          {tooltipContent.length > 0 ? (
+            <>
+              <Info
+                size={20}
+                strokeWidth={1.5}
+                className="styled-info-badge"
+                onClick={() => setActiveTooltipId(item.id)}
+              />
+              <span 
+                className="tooltip-text" 
+                dangerouslySetInnerHTML={{ __html: tooltipContent }}
+              />
+            </>
+          ) : (
+            <Info 
+              size={20} 
+              strokeWidth={1.5} 
+              style={{ color: 'gray' }} 
+              aria-disabled={true}
             />
-          </CPopover>
-        ) : (
-          <Info size={20} strokeWidth={1.5} style={{ marginRight: '12px', color: 'gray' }} aria-disabled={true}/>
-        )}
+          )}
+        </div>
       </td>
     );
   },
@@ -294,8 +291,8 @@ const cancelDelete = () => {
        <UserFilterModal
         isVisible={UserFiltermodalVisible}
         onClose={() => {
-          setTempFilters({})  
           setUserFilterModalVisible(false)
+          setTempFilters({})  
         }}
         filters={tempFilters}
         onFilterChange={handleFilterChange}
