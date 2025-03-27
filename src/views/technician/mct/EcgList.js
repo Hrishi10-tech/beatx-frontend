@@ -496,12 +496,6 @@ const EcgList = () => {
                         style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
                         color="secondary" 
                       > 
-                        {/* <span className='green-circle'
-                          onClick={() => { 
-                            setSelectedFile(null); 
-                            setSelectedIndex(null); 
-                          }} 
-                        ></span> */}
                         <div className="indicator-icon" 
                           onClick={() => { 
                             setSelectedFile(null); 
@@ -557,10 +551,6 @@ const EcgList = () => {
                       onClick={() => setIsDateFiltered(!isDateFiltered)}
                     > 
                       {isFilterApplied ? (
-                        // <span 
-                        //   className='green-circle mt-0.5 ms-1'
-                        //   onClick={toggleDateFilter}
-                        // ></span>
                         <div className="indicator-icon me-2" 
                         onClick={toggleDateFilter}
                         >
@@ -692,7 +682,6 @@ const EcgList = () => {
                                             setSelectedIndex(null);
                                           }}
                                         >
-                                          {/* <span className="green-circle"></span> */}
                                           <div className="indicator-icon" >
                                             <label class="indicator"></label>
                                           </div>
@@ -750,7 +739,6 @@ const EcgList = () => {
                                           setSelectedIndex(null);
                                         }}
                                       >
-                                        {/* <span className="green-circle"></span> */}
                                         <div className="indicator-icon" >
                                           <label class="indicator"></label>
                                         </div>
