@@ -376,6 +376,16 @@ body {
       background-color: transparent ;
       color: white;
     }
+
+    .loader-container {
+      background: #1D222B none repeat scroll 0 0;
+    }
+    .loader-container .heart-rate .fade-in {
+      background-color: #1D222B;
+    }
+    .loader-container .heart-rate .fade-out {
+      background-color: #1D222B;
+    }
   }
 }
 .form-check-input {

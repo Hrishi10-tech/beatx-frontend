@@ -455,7 +455,7 @@ const Dashboard = () => {
                     className="d-flex align-items-center gap-1 position-relative"
                     onClick={() => {
                       setPatientFilterModalVisible(true)
-                      setTempFilters({})
+                      // setTempFilters({})
                     }}
                   >
                     <CIcon icon={cilFilter} /> Filters

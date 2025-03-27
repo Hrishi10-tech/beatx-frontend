@@ -134,7 +134,7 @@ const PatientFilterModal = ({
   }
 
   const handleClose = () => {
-    handleReset()
+    // handleReset()
     onClose()
   }
 
