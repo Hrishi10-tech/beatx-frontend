@@ -54,7 +54,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
   // }, [studyStatus])
 
   return (
-    <CModal visible={isVisible} onClose={onClose} alignment="end" size="md">
+    <CModal visible={isVisible} onClose={onClose}  size="md">
       <CModalHeader></CModalHeader>
       <CModalBody>
         <CRow className="mb-3 d-flex justify-content-between">

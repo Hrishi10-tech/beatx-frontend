@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { CSmartTable, CPagination, CPaginationItem, CRow, CCol } from '@coreui/react-pro';
 import { useDebounce } from '../../utils/debounce';
+import { Data } from '@react-google-maps/api';
 
 const CustomTable = ({
   apiFunction,
@@ -12,7 +13,12 @@ const CustomTable = ({
   scopedColumns = {},
   nonSortableColumns = [],
   onUpdateReportStatus,
-  stickyColumns=[]
+  stickyColumns=[],
+  enableSelectAll = false,
+  selectedIds = new Set(),
+  serialNumbers = new Map(),
+  onSelectionChange = () => {},
+tableName
 }) => {
   const [data, setData] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
@@ -202,8 +208,62 @@ const CustomTable = ({
     });
     setData(sortedData);
   };
+  const handleSelectAll = () => {
+    const newSelectedIds = new Set(selectedIds);
+    const newSerialNumbers = new Map(serialNumbers);
+    
+    // Check if all current page items are already selected
+    const allSelected = data.every(item => newSelectedIds.has(item.id));
+    
+    data.forEach(item => {
+      if (allSelected) {
+        newSelectedIds.delete(item.id);
+        newSerialNumbers.delete(item.id);
+      } else if (!newSelectedIds.has(item.id)) {
+        newSelectedIds.add(item.id);
+        newSerialNumbers.set(item.id, item.serialNumber);
+      }
+    });
+    
+    onSelectionChange(newSelectedIds, newSerialNumbers);
+  };
+  const handleRowSelect = (id, serialNumber) => {
+    const newSelectedIds = new Set(selectedIds);
+    const newSerialNumbers = new Map(serialNumbers);
+    
+    if (newSelectedIds.has(id)) {
+      newSelectedIds.delete(id);
+      newSerialNumbers.delete(id);
+    } else {
+      newSelectedIds.add(id);
+      newSerialNumbers.set(id, serialNumber);
+    }
+    
+    onSelectionChange(newSelectedIds, newSerialNumbers);
+  };
 
+  // Clear selections when data refreshes
+  useEffect(() => {
+    onSelectionChange(new Set(), new Map());
+  }, [refresh]);
+  const allOnPageSelected = data.length > 0 && 
+                          data.every(item => selectedIds.has(item.id));
   const updatedColumns = columns.map((col, index) => {
+    if (col.key === 'select') {
+      return {
+        ...col,
+        label: enableSelectAll ? (
+          <input
+          type='checkbox'
+            checked={allOnPageSelected}
+            indeterminate={!allOnPageSelected && 
+                         data.some(item => selectedIds.has(item.id))}
+            onChange={handleSelectAll}
+          />
+        ) : col.label,
+        _props: { className: tableName === "device" ? "" : "sticky-header" }
+      };
+    }
     if (col.subColumns) {
       return {
         ...col,
@@ -259,6 +319,18 @@ const CustomTable = ({
       ),
     };
   });
+  const processedScopedColumns = {
+    ...scopedColumns,
+    select: (item) => (
+      <td>
+        <input
+          type="checkbox"
+          checked={selectedIds.has(item.id)}
+          onChange={() => handleRowSelect(item.id, item.serialNumber)}
+        />
+      </td>
+    )
+  };
 
   return (
     <div className="table-wrapper">
@@ -267,7 +339,7 @@ const CustomTable = ({
           key={key}
           items={processedData} // Use processed data
           columns={updatedColumns}
-          scopedColumns={scopedColumns}
+          scopedColumns={processedScopedColumns}
           tableProps={{
             className: 'csmart-table table-header',
             ref: tableRef, // Attach the ref to the table

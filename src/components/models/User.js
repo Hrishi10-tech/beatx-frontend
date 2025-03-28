@@ -271,6 +271,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
         // Network or unexpected errors
         showToast('An unexpected error occurred', 'danger')
       }
+      setIsModalVisible(false);
     }
   }
 

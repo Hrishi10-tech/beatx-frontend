@@ -10,7 +10,7 @@
            {text}
             </CModalBody>
             <CModalFooter className="d-flex justify-content-center">
-            <CButton color="secondary" onClick={cancelEdit} className="me-2">
+            <CButton color="secondary" onClick={onClose} className="me-2">
                 Cancel
             </CButton>
             <CButton color="primary" onClick={confirmEdit} className="text-white">
