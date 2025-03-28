@@ -23,6 +23,11 @@ import CustomTable from '../smart-table/CustomTable.js'
 import useToast from 'src/utils/toast.js';
 import _ from 'lodash';
 import {renderStatusBadge,normalizeStatus } from 'src/utils/statusBadges.js';
+import { QRCode } from "react-qrcode-logo";
+import { createRoot } from 'react-dom/client';
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
+import Logo from "src/assets/images/Logo.png";
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
@@ -38,7 +43,14 @@ const Dashboard = () => {
   const {showToast, renderToasts } = useToast();
   const [global,setGlobal]=useState(false)
   const[deviceSerialNumbers,setDeviceSerialNumbers]=useState([])
+  const[serialNumbers,setSerialNumbers]=useState(new Map())
   const [filtersApplied, setFiltersApplied] = useState(false);
+  const [enableSelectAll, setEnableSelectAll] = useState(false);
+  const [serialNumbersToEdit,setSerialNumbersToEdit]=useState(null)
+  const handleSelectionChange = (newSelectedIds, newSerialNumbers) => {
+    setSelectedRows(newSelectedIds);
+    setSerialNumbers(newSerialNumbers);
+  };
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -79,8 +91,9 @@ const getValidFilters = (filters) => {
 };
 
  // Function to handle device assignment
-const handleAssignDevice =async (deviceIds,isGlobal) => {
+const handleAssignDevice =async (deviceIds,serialNumbers,isGlobal) => {
   const devices = Array.isArray(deviceIds) ? deviceIds : [deviceIds];
+  const deviceSerialNumbers = Array.isArray(serialNumbers) ? serialNumbers : [serialNumbers];
   // Assuming you have the necessary filters and parameters
   const filters = {
     currentPage: 1, // Example page
@@ -130,27 +143,18 @@ if (invalidDevices.length > 0) {
 let deviceSerialNumber = [];
 
 if (isGlobal) {
- // For bulk assignment, extract serial numbers from all devices
- devicesData.forEach(item => {
-  if (item) {
-    deviceSerialNumber.push(item.serialNumber); // Add serial number to the array
-  }
-});
+
   setGlobal(true); // Set global to true for bulk assignment
   setDeviceIdToEdit(devices); // Store device IDs to edit
+  setSerialNumbersToEdit(deviceSerialNumbers)
 } else {
-  devicesData.forEach(item => {
-    if (item) {
-      deviceSerialNumber.push(item.serialNumber); // Add serial number to the array
-    }
-  });
   setGlobal(false); // Set global to false for single assignment
   setDeviceIdToEdit(devices); // Store a single device ID to edit
+  setSerialNumbersToEdit(deviceSerialNumbers)
 }
 
 // Pass the serial numbers of the devices to the modal
 setShowAssignDeviceModal(true); // Show the modal
-setDeviceSerialNumbers(deviceSerialNumber); // Set serial numbers for the modal
 
 // Reset the selected rows after the assignment is done
 setSelectedRows(new Set()); // This will unselect all rows
@@ -160,27 +164,7 @@ setSelectedRows(new Set()); // This will unselect all rows
     setQrCode(qrCode) // Store userId to edit
     setShowQrCodeModal(true) // Show the modal
   }
-  const toggleRowSelection = (itemId) => {
-    setSelectedRows((prevSelected) => {
-      const newSelected = new Set(prevSelected)
-      if (newSelected.has(itemId)) {
-        newSelected.delete(itemId)
-      } else {
-        newSelected.add(itemId)
-      }
-      return newSelected
-    })
-  }
 
-  // const normalizeStatus = (status) => {
-  //   if (status === "Assigned - Active" || status === "Assigned") {
-  //     return "Assigned";
-  //   }
-  //   if (status === "Un-Assigned - In-active") {
-  //     return "UnAssigned";
-  //   }
-  //   return status; // Return the original status if it doesn't match any condition
-  // };
 
   const scopedColumns = {
     practice: (item) => (
@@ -197,17 +181,6 @@ setSelectedRows(new Set()); // This will unselect all rows
             : '-'}
         </td>
       ),
-    select: (item) => (
-      <td>
-       <input
-    type="checkbox"
-    checked={selectedRows.has(item.id)}
-    onChange={() => {
-      toggleRowSelection(item.id);
-    }}
-  />
-      </td>
-    ),
     deviceType: (item) => <td className="fw-bold">{item.deviceType}</td>,
     status: (item) => (
       <td className="fs-6 ">
@@ -244,32 +217,6 @@ setSelectedRows(new Set()); // This will unselect all rows
   }
   
 const handleDelete = async() => {
-  let deviceSerialNumber = [];
-  // Convert Set of selected IDs to an array
-  const idsToDelete = Array.from(selectedRows);
-  const filters = {
-    currentPage: 1, 
-    itemsPerPage: 10, 
-    deviceType: '', 
-    manufactureDateRange: null, 
-    studyStatus: '', 
-    deviceStatus: '', 
-    createdDateRange: null, 
-    servicedueDateRange: null, 
-    searchName: ''
-  };
-
-  // Fetch the devices with all parameters
-  const devicesData = await Promise.all(idsToDelete.map(async (id) => {
-    const device = await getDevices(filters); 
-    return device.resData.find(d => d.id === id);  // Find the device by id in the response
-  }));  
-  devicesData.forEach(item => {
-    if (item) {
-      deviceSerialNumber.push(item.serialNumber); // Add serial number to the array
-    }
-  });
-  setDeviceSerialNumbers(deviceSerialNumber); // Set serial numbers for the modal
 
   if (selectedRows.size === 0) {
     showToast('No rows selected for deletion.','danger');
@@ -279,7 +226,6 @@ const handleDelete = async() => {
 };
 
 const confirmDelete = async () => {
-let deviceSerialNumber
   // Convert Set of selected IDs to an array
   const idsToDelete = Array.from(selectedRows);
   // Assuming you have the necessary filters and parameters
@@ -320,6 +266,152 @@ const cancelDelete = () => {
       setRefresh(Date.now()); // Updating refresh with a unique timestamp
       // setUserModalVisible(false); // Close the modal after user is created
   };
+  const downloadQrCodesAsPdf = async () => {
+    if (selectedRows.size === 0) {
+      showToast('No rows selected for QR code download.', 'danger');
+      return;
+    }
+  
+    // Show persistent downloading indicator
+    const downloadToastId = showToast('Preparing QR codes for download...');
+    
+    try {
+      // Fetch device data
+      const ids = Array.from(selectedRows);
+      const devicesData = await Promise.all(ids.map(async (id) => {
+        const response = await getDevices({ currentPage: 1, itemsPerPage: 10 });
+        return response.resData.find(d => d.id === id);
+      }));
+  
+      const validDevices = devicesData.filter(item => item && item.qrCode);
+      if (validDevices.length === 0) {
+        showToast('No valid devices found.', 'danger');
+        setSelectedRows(new Set()); // Clear selection
+        return;
+      }
+  
+      // Update status
+      showToast('Generating PDF...');
+  
+      // PDF configuration
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm' });
+      const pageWidth = 210;
+      const pageHeight = 297;
+      const qrCodesPerPage = 10;
+      const qrCodesPerRow = 2;
+      const margin = 15;
+      const gapX = 15;
+      const gapY = 10;
+      const qrCodeSize = 40;
+      const textGap = 10;
+      const textHeight = 8;
+  
+      for (let page = 0; page < Math.ceil(validDevices.length / qrCodesPerPage); page++) {
+        if (page > 0) pdf.addPage();
+        
+        const startIdx = page * qrCodesPerPage;
+        const pageDevices = validDevices.slice(startIdx, startIdx + qrCodesPerPage);
+        
+        // Create off-screen container
+        const tempDiv = document.createElement('div');
+        tempDiv.style.position = 'absolute';
+        tempDiv.style.left = '-9999px';
+        tempDiv.style.width = `${pageWidth}mm`;
+        tempDiv.style.height = `${pageHeight}mm`;
+        tempDiv.style.backgroundColor = 'white';
+        
+        // Calculate positions
+        const containerWidth = (pageWidth - 2 * margin - gapX) / qrCodesPerRow;
+        const containerHeight = (pageHeight - 2 * margin - 4 * gapY) / 5;
+        
+        pageDevices.forEach((device, index) => {
+          const row = Math.floor(index / qrCodesPerRow);
+          const col = index % qrCodesPerRow;
+          
+          const qrContainer = document.createElement('div');
+          qrContainer.style.position = 'absolute';
+          qrContainer.style.left = `${margin + col * (containerWidth + gapX)}mm`;
+          qrContainer.style.top = `${margin + row * (containerHeight + gapY)}mm`;
+          qrContainer.style.width = `${containerWidth}mm`;
+          qrContainer.style.height = `${containerHeight}mm`;
+          qrContainer.style.display = 'flex';
+          qrContainer.style.flexDirection = 'column';
+          qrContainer.style.alignItems = 'center';
+          qrContainer.style.justifyContent = 'flex-start';
+          
+          // QR code element
+          const qrCodeContainer = document.createElement('div');
+          qrCodeContainer.style.width = `${qrCodeSize}mm`;
+          qrCodeContainer.style.height = `${qrCodeSize}mm`;
+          qrCodeContainer.style.marginTop = `${(containerHeight - qrCodeSize - textHeight - textGap) / 2}mm`;
+          
+          // Render QR code
+          const root = createRoot(qrCodeContainer);
+          root.render(
+            <QRCode
+              value={device.qrCode}
+              size={qrCodeSize * 3.78}
+              logoImage={Logo}
+              logoWidth={qrCodeSize * 0.15}
+              logoHeight={qrCodeSize * 0.15}
+              logoOpacity={1}
+              removeQrCodeBehindLogo={true}
+              ecLevel="H"
+              quietZone={10}
+              fgColor="#000000"
+              bgColor="#FFFFFF"
+              qrStyle="dots"
+            />
+          );
+          
+          qrContainer.appendChild(qrCodeContainer);
+          
+          // QR code value text
+          const qrValueText = document.createElement('div');
+          qrValueText.textContent = device.qrCode;
+          qrValueText.style.marginTop = `${textGap}mm`;
+          qrValueText.style.fontSize = '3mm';
+          qrValueText.style.fontFamily = 'Arial, sans-serif';
+          qrValueText.style.textAlign = 'center';
+          qrValueText.style.width = `${qrCodeSize}mm`;
+          qrValueText.style.wordBreak = 'break-word';
+          
+          qrContainer.appendChild(qrValueText);
+          tempDiv.appendChild(qrContainer);
+        });
+        
+        document.body.appendChild(tempDiv);
+        
+        // Update status
+        showToast(`Processing page ${page + 1} of ${Math.ceil(validDevices.length / qrCodesPerPage)}...`);
+        
+        await new Promise(resolve => setTimeout(resolve, 800));
+        
+        const canvas = await html2canvas(tempDiv, {
+          scale: 2,
+          backgroundColor: 'white',
+          logging: false,
+          useCORS: true,
+          allowTaint: true
+        });
+        
+        document.body.removeChild(tempDiv);
+        
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pageWidth, pageHeight);
+      }
+  
+      // Finalize download
+      pdf.save('device_qr_codes.pdf');
+      showToast('Download complete!', 'success');
+      setSelectedRows(new Set()); // Clear selection after successful download
+  
+    } catch (error) {
+      console.error('Error generating QR code PDF:', error);
+      showToast('Download failed!', 'danger');
+      setSelectedRows(new Set()); // Clear selection even on failure
+    }
+  };
+
 useEffect(() => {
   const filteredKeys = ['deviceType', 'manufactureDateRange', 'createdDateRange','servicedueDateRange','studyStatus','deviceStatus'];
   const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
@@ -342,6 +434,14 @@ useEffect(() => {
               </CInputGroupText>
               <CFormInput placeholder="Search Serial Number" value={searchQuery} onChange={handleSearch}/>
             </CInputGroup>
+            <CButton 
+                  color="light" 
+                  className="d-flex align-items-center gap-1 text-nowrap"
+                  onClick={downloadQrCodesAsPdf}
+                >
+                  <CIcon icon={cilQrCode} /> Save QR
+                </CButton>
+
             {userRole === 'super_admin' && (
             <CButton color="light"  className="d-flex align-items-center gap-1" onClick={handleDelete}>
               <CIcon icon={cilTrash} /> Delete
@@ -379,7 +479,7 @@ useEffect(() => {
                 color="primary"
                 className="d-flex align-items-center justify-content-center gap-1 text-white"
                 // style={{ width: '180px' }}
-                onClick={() => handleAssignDevice(Array.from(selectedRows),true)} // Pass selected rows as an array
+                onClick={() => handleAssignDevice(Array.from(selectedRows),Array.from(serialNumbers),true)} // Pass selected rows as an array
               >
                 <CIcon icon={cilPlus} /> Assign
               </CButton>
@@ -399,7 +499,7 @@ useEffect(() => {
                 deviceId={DeviceIdToEdit}                  // Pass the userId to the modal
                 onDeviceUpdated={handleDeviceAssigned}      // Optional: handle user update if needed
                 global={global}
-                deviceSerialNumbers={deviceSerialNumbers}
+                deviceSerialNumbers={serialNumbersToEdit}
               />
         
               )
@@ -433,14 +533,19 @@ useEffect(() => {
           refresh={refresh}
           scopedColumns={scopedColumns}
           keys={keys}
+          enableSelectAll={true}
           nonSortableColumns={['select','qrCode','action']}
+          selectedIds={selectedRows}
+        serialNumbers={serialNumbers}
+        onSelectionChange={handleSelectionChange}
+        tableName={'device'}
         />
               <DeleteModal
         isVisible={deleteModalVisible}
         onClose={cancelDelete}
         confirmDelete={confirmDelete}
         cancelDelete={cancelDelete}
-        text={`Are you sure you want to delete the selected devices: ${deviceSerialNumbers.join(', ')}?`}
+        text={`Are you sure you want to delete the selected devices: ${Array.from(serialNumbers.values()).join(', ')}?`}
       />
       </CCardBody>
     </CCard>

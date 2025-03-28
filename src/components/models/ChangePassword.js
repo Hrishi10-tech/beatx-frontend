@@ -71,7 +71,7 @@ const ChangePasswordModal = ({ isVisible, onClose }) => {
   return (
     <>
       {renderToasts}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md">
+      <CModal visible={isVisible} onClose={onClose} alignment="center">
         <CModalHeader className="border-0">
           <h5 className="modal-title">Change Password</h5>
         </CModalHeader>

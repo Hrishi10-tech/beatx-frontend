@@ -370,7 +370,7 @@ const AssignDeviceModal = ({
   const cancelEdit = () => {
     setIsModalVisible(false) // Close modal on cancel
   }
-
+  const serialNumbersArray = Array.from(deviceSerialNumbers?.values() || []).map(item => item?.[1] || ''); 
   return (
     <>
       {renderToasts}
@@ -553,9 +553,12 @@ const AssignDeviceModal = ({
         isVisible={isModalVisible}
         onClose={cancelEdit}
         confirmEdit={confirmEdit}
-        cancelEdit={cancelEdit}
-        text={`Are you sure you want to edit the ${deviceSerialNumbers.length > 1 ? 'devices' : 'device'} with ${deviceSerialNumbers.length > 1 ? 'serial numbers' : 'serial number'}: ${deviceSerialNumbers.join(', ')}?`}
-      />
+        text={`Are you sure you want to edit the ${
+          serialNumbersArray.length > 1 ? 'devices' : 'device'
+        } with ${
+          serialNumbersArray.length > 1 ? 'serial numbers' : 'serial number'
+        }: ${serialNumbersArray.filter(Boolean).join(', ')}?`}
+/>        
     </>
   )
 }
