@@ -26,6 +26,9 @@ const Dashboard = () => {
   const[ShowEditModal,setShowEditModal]=useState(false)
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
   const [filtersApplied, setFiltersApplied] = useState(false);
+  const handleSelectionChange = (newSelectedIds) => {
+    setSelectedRows(newSelectedIds)
+  };
   const handleSearch = (event) => {
     const value = event.target.value
     setSearchQuery(value)
@@ -107,17 +110,17 @@ useEffect(() => {
   setFiltersApplied(hasFiltersApplied);
 }, [filters]);
 const scopedColumns = {
-  select: (item) => (
-    <td className='sticky-column'>
-   <input
-    type="checkbox"
-    checked={selectedRows.has(item.id)}
-    onChange={() => {
-      toggleRowSelection(item.id);
-    }}
-  />
-    </td>
-  ),
+  // select: (item) => (
+  //   <td className='sticky-column'>
+  //  <input
+  //   type="checkbox"
+  //   checked={selectedRows.has(item.id)}
+  //   onChange={() => {
+  //     toggleRowSelection(item.id);
+  //   }}
+  // />
+  //   </td>
+  // ),
   role: (item) => (
     <td style={{fontWeight: 'bold' }} className='sticky-column'>
       {item.role && item.role.trim() !== '-' 
@@ -285,7 +288,9 @@ const cancelDelete = () => {
         </div>
 
         {/* Table */}
-        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys} nonSortableColumns={['select', 'action','info']} stickyColumns={[0,1,2,3,4]}/>
+        <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys} nonSortableColumns={['select', 'action','info']} stickyColumns={[0,1,2,3,4]} 
+         selectedIds={selectedRows}
+        onSelectionChange={handleSelectionChange}/>
 
         
       {/* Modal Component */}
