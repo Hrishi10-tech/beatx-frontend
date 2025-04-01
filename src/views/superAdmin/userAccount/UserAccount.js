@@ -14,7 +14,7 @@ import { searchConfig } from '../../../utils/tableFilter'
 import _ from 'lodash';
 import moment from 'moment';
 import { Info} from 'lucide-react'
-
+import { Tooltip } from 'react-tooltip'
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
   const [UserFiltermodalVisible, setUserFilterModalVisible] = useState(false)
@@ -156,21 +156,32 @@ const scopedColumns = {
     ]
       .filter(Boolean)
       .join('<br />');
-
+  
     return (
       <td style={{ minWidth: "100px" }}>
-        <div className="tooltip-container">
-          {tooltipContent.length > 0 ? (
+          {tooltipContent ? (
             <>
               <Info
                 size={20}
                 strokeWidth={1.5}
-                className="styled-info-badge"
-                onClick={() => setActiveTooltipId(item.id)}
+                data-tooltip-id={`tooltip-${item.id}`}
+                data-tooltip-html={tooltipContent}
+                style={{ cursor: "pointer" }}
               />
-              <span 
-                className="tooltip-text" 
-                dangerouslySetInnerHTML={{ __html: tooltipContent }}
+              <Tooltip
+                id={`tooltip-${item.id}`}
+                place="left"
+                delayShow={500}
+                delayHide={300}
+                style={{
+                  backgroundColor: "white",
+                  color: "black",
+                  padding: "10px",
+                  borderRadius: "6px",
+                  opacity: 1,
+                  zIndex: 9999,
+                  position: "fixed", // Ensures it fully covers the background
+                }}
               />
             </>
           ) : (
@@ -181,7 +192,6 @@ const scopedColumns = {
               aria-disabled={true}
             />
           )}
-        </div>
       </td>
     );
   },
