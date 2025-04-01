@@ -282,7 +282,20 @@ const EcgList = () => {
       console.error("Cannot find real index for path:", path);
       return;
     }
-    const ecgSource = allEcgList.length > 0 ? allEcgList : initialEcgList;
+
+    const ecglistSorted = (EcgList) => {
+      return EcgList.sort((a, b) => {
+        const getNumber = (str) => {
+          const match = str.match(/(\d+)-[a-z]+\.txt$/);
+          return match ? parseInt(match[1], 10) : 0;
+        };
+        return getNumber(a) - getNumber(b);
+      });
+    };
+    
+    
+    const ecgSource =allEcgList.length > 0 ? ecglistSorted(allEcgList) : ecglistSorted(initialEcgList)
+    // const ecgSource = allEcgList.length > 0 ? allEcgList : initialEcgList;
     if (!ecgSource || ecgSource.length === 0) {
       console.error("No ECG data available.");
       return;
@@ -290,8 +303,11 @@ const EcgList = () => {
     const batchSize = 3;
     const startIndex = Math.max(0, index);
     const endIndex = Math.min(index + batchSize, ecgSource.length);
-    
+
+   
+
     try {
+      
       const cacheKeys = ecgSource.slice(startIndex, endIndex);
       const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)));
       if (cachedValues.every((value) => value !== null)) {
