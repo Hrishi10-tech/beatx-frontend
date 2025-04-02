@@ -1956,7 +1956,6 @@ function EcgGraph() {
         .append('circle')
         .attr('r', magnifierSize / 2)
     }
-
     updateMagnifiedView(magnifierGroup)
 
     // Draw the lines for each chunk
@@ -1982,7 +1981,11 @@ function EcgGraph() {
               : heightOfRow + paddingBetweenSets) +
           heightOfRow * i
 
-        const hasNonZeroValues = chunk.some((d) => d[1] !== 0);
+        // Check if values have variation or are all the same
+        const hasVariation = chunk.some((d, index, array) => 
+          index > 0 && Math.abs(d[1] - array[index-1][1]) > 0.001
+        );
+        
         const path = svg
           .append('path')
           .data([chunk])
@@ -1991,16 +1994,31 @@ function EcgGraph() {
           .attr('d', lineGenerator)
           .attr('transform', `translate(0, ${heightOfRow * i})`)
           .attr('fill', 'none')
-          .attr('stroke', getEcgColor);
+          .attr('stroke', getEcgColor)
+          .attr('stroke-width', hasVariation ? 1 : 2);
         
-        // CHANGE: Apply the appropriate mask for each row
-        // Use separate mask for each row (lmask0, lmask1, lmask2, etc.)
-        if (hasNonZeroValues) {
-          if (i === 0) {
-            path.attr('mask', 'url(#lmask)');
-          } else {
-            path.attr('mask', `url(#lmask${i})`);
-          }
+        // Always apply the mask, regardless of data variation
+        if (i === 0) {
+          path.attr('mask', 'url(#lmask)');
+        } else {
+          path.attr('mask', `url(#lmask${i})`);
+        }
+        
+        // For lines with no variation (flat lines), add a more visible solid line
+        if (!hasVariation) {
+          // Get the y-value of the flat line
+          const flatYValue = yScale(invertGraph === 0 ? chunk[0][1] : -chunk[0][1]);
+          
+          // Add a solid line to make it more visible
+          svg
+            .append('line')
+            .attr('x1', 0)
+            .attr('x2', globalW)
+            .attr('y1', flatYValue + heightOfRow * i)
+            .attr('y2', flatYValue + heightOfRow * i)
+            .attr('stroke', getEcgColor)
+            .attr('stroke-width', .7)
+            .attr('opacity', 0.9);
         }
         
         // row lines
@@ -2013,20 +2031,16 @@ function EcgGraph() {
           .attr('stroke', '#c97869')
           .attr('stroke-width', 1);
       }
-
       const updatelinecount = i
       setLineCount(updatelinecount + 1)
     })
 
     // Before your forEach, analyze the strips
     const stripAnalysis = analyzeStrips(cacheKeysList);
-    
     // Call this after your createAnalysisLegend function
     createRestoreButton(svg);
-    
     // Add this right before your forEach loop
     createAnalysisLegend(svg, stripAnalysis);
-
     {showScrolltopButton && (
       createScrolltopButton()
     )}
@@ -2039,10 +2053,8 @@ function EcgGraph() {
       const XValSec = targetTime % intervalRef.current;
       const oneSecPx = globalWRef.current / intervalRef.current;
       const XVal = XValSec * oneSecPx;
-    
       const fullFileName = cacheKeysList[index] || '';
       const fileNameParts = fullFileName.split('/').pop().split('-');
-      
       let timestamp;
       if (timestampFormat) {
         // Convert YYYY-MM-DD-HH-MM-SS to YYYY/MM/DD HH:MM:SS AM/PM
@@ -2052,7 +2064,6 @@ function EcgGraph() {
         const hour = parseInt(fileNameParts[3], 10);
         const minute = fileNameParts[4];
         const second = fileNameParts[5];
-        
         // Convert 24-hour format to 12-hour format with AM/PM
         const period = hour >= 12 ? 'PM' : 'AM';
         const hour12 = hour % 12 || 12; // Convert 0 to 12 for 12 AM
@@ -2067,10 +2078,8 @@ function EcgGraph() {
       const blockNumber = fileNameParts.length >= 7 ? parseInt(fileNameParts[6], 10) : null;
       const number = blockNumber !== null ? `( ${blockNumber} )` : '';
       const formattedTimestamp = `${timestamp} ${number}`;
-      
       // Check if this strip is a duplicate
       const isDuplicate = stripAnalysis.duplicates.some(d => d.blockNumber === blockNumber);
-      
       // Determine the color for the timestamp container
       let containerColor = 'white';
       let borderColor = 'black';
@@ -2083,15 +2092,6 @@ function EcgGraph() {
       
       const lineHeight = heightOfRow * 0.6;
       const lineCenterY = YVal + (heightOfRow - lineHeight) / 2;
-    
-      // const textWidth = formattedTimestamp.length * 7; 
-      // const buttonSize = 8; 
-      // const padding = 10; 
-      // const containerWidth = textWidth + buttonSize; 
-      // const containerHeight = 20;
-      // const containerX = XVal - containerWidth / 2;
-      // const containerY = lineCenterY - 35;
-
       const textWidth = formattedTimestamp.length * 7;
       const buttonSize = 8; 
       const padding = 10; 
@@ -2192,7 +2192,6 @@ function EcgGraph() {
           for (let i = prevBlockNumber + 1; i < blockNumber; i++) {
             missingBlocks.push(i);
           }
-          
           svg
             .append('text')
             .attr('x', XVal)

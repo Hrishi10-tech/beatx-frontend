@@ -293,7 +293,6 @@ const EcgList = () => {
       });
     };
     
-    
     const ecgSource =allEcgList.length > 0 ? ecglistSorted(allEcgList) : ecglistSorted(initialEcgList)
     // const ecgSource = allEcgList.length > 0 ? allEcgList : initialEcgList;
     if (!ecgSource || ecgSource.length === 0) {
@@ -304,10 +303,7 @@ const EcgList = () => {
     const startIndex = Math.max(0, index);
     const endIndex = Math.min(index + batchSize, ecgSource.length);
 
-   
-
     try {
-      
       const cacheKeys = ecgSource.slice(startIndex, endIndex);
       const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)));
       if (cachedValues.every((value) => value !== null)) {
@@ -391,6 +387,8 @@ const EcgList = () => {
       }
       setAllEcgList(allEcgData);
       setEcgList(allEcgData);
+      setCurrentPage(1);
+      localStorage.setItem("currentPage", 1);
       localStorage.setItem("EcgList", JSON.stringify(allEcgData))
       localStorage.setItem("allEcgList", JSON.stringify(allEcgData))
     } catch (error) {
@@ -643,7 +641,7 @@ const EcgList = () => {
                                     }}
                                   >
                                     <span>
-                                      <strong style={{ marginRight: '14px', color: '#808080' }}>{`${item.displayIndex}.`}</strong> 
+                                      <strong style={{ marginRight: '10px', color: '#808080' }}>{`${item.displayIndex}.`}</strong> 
                                       <span style={{ color: '#ed2f2f', fontWeight: '600' }}>
                                         Missing Block ({` ${item.blockNumber} `})
                                       </span>
@@ -682,7 +680,7 @@ const EcgList = () => {
                                     }}
                                   >
                                     <span>
-                                      <strong style={{ marginRight: '14px', color: '#808080' }}>
+                                      <strong style={{ marginRight: '10px', color: '#808080' }}>
                                         {`${item.displayIndex}.`}
                                       </strong> 
                                       <span style={{ color: '#d4b106', fontWeight: '600' }}>
@@ -742,7 +740,7 @@ const EcgList = () => {
                                   }}
                                 >
                                   <span>
-                                    <strong style={{ marginRight: '14px', color: '#808080' }}>
+                                    <strong style={{ marginRight: '10px', color: '#808080' }}>
                                       {`${item.displayIndex}.`}
                                     </strong> 
                                     {`${formatTimestamp(item.path, timestampFormat)}`}
@@ -784,11 +782,14 @@ const EcgList = () => {
               </CContainer>
               <div className="pagination-container d-flex align-items-center justify-content-between mt-3">
                 {/* Left Side: Total Items Information */}
-                <div className="pagination-info">
+                {/* <div className="pagination-info">
                   {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
                     currentPage * itemsPerPage,
                     totalItems,
                   )} of ${totalItems} items`}
+                </div> */}
+                <div className="pagination-info">
+                  {`Page ${currentPage} of ${totalPages}`}
                 </div>
 
                 {/* Right Side: Pagination Controls */}
