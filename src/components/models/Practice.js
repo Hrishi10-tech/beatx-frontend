@@ -127,10 +127,24 @@ const handleZipChange = debounce(async () => {
             return false;
           }
         }
-    
+        if (formData.practiceName && !isValidName(formData.practiceName)) {
+          showToast("Practice Name must contain only alphabetic characters and spaces.", "danger");
+          return false;
+        }
+
       if (!isValidName(formData.name)) {
         showToast("Practice Location Name must contain only alphabetic characters and spaces", 'danger')
         return false
+      }
+
+      if (
+        formData.practiceName &&
+        formData.name &&
+        formData.practiceName.trim().toLowerCase() ===
+          formData.name.trim().toLowerCase()
+      ) {
+        showToast("Practice Name and Practice Location Name must be different.", "danger");
+        return false;
       }
 
       if (!isValidMobileNumber(formData.phone)) {
@@ -148,6 +162,15 @@ const handleZipChange = debounce(async () => {
         return false
       }
 
+      if (
+        formData.phone &&
+        formData.primaryContactPhone &&
+        formData.phone.trim() === formData.primaryContactPhone.trim()
+      ) {
+        showToast("Contact Number and Primary Contact Phone must be different.", "danger");
+        return false;
+      }
+
       if (formData.secondaryContactName) {
         const trimmedName = formData.secondaryContactName.trim();
         
@@ -159,9 +182,37 @@ const handleZipChange = debounce(async () => {
         }
       }
 
+      if (
+        formData.primaryContactName &&
+        formData.secondaryContactName &&
+        formData.primaryContactName.trim().toLowerCase() ===
+          formData.secondaryContactName.trim().toLowerCase()
+      ) {
+        showToast("Primary Contact Name and Secondary Contact Name must be different.", "danger");
+        return false;
+      }
+
       if (formData.secondaryContactPhone && !isValidMobileNumber(formData.secondaryContactPhone)) {
-        showToast("Please enter a valid Secondaryphone number.", 'danger')
+        showToast("Please enter a valid Secondary Contact Phone number.", 'danger')
         return false
+      }
+    
+      if (
+        formData.phone &&
+        formData.secondaryContactPhone &&
+        formData.phone.trim() === formData.secondaryContactPhone.trim()
+      ) {
+        showToast("Contact Number and Secondary Contact Phone must be different.", "danger");
+        return false;
+      }
+    
+      if (
+        formData.primaryContactPhone &&
+        formData.secondaryContactPhone &&
+        formData.primaryContactPhone.trim() === formData.secondaryContactPhone.trim()
+      ) {
+        showToast("Primary Contact Phone and Secondary Contact Phone must be different.", "danger");
+        return false;
       }
     
       if(!isValidEmail(formData.primaryContactEmail)){
@@ -178,6 +229,26 @@ const handleZipChange = debounce(async () => {
           showToast("Please enter a valid Secondary Contact Email.", 'danger');
           return false;
         }
+      }
+
+      if (
+        formData.primaryContactEmail &&
+        formData.secondaryContactEmail &&
+        formData.primaryContactEmail.trim().toLowerCase() ===
+          formData.secondaryContactEmail.trim().toLowerCase()
+      ) {
+        showToast("Primary Contact Email and Secondary Contact Email must be different.", "danger");
+        return false;
+      }
+
+      if (
+        formData.address1 &&
+        formData.address2 &&
+        formData.address1.trim().toLowerCase() ===
+          formData.address2.trim().toLowerCase()
+      ) {
+        showToast("Address1 and Address2 must be different.", "danger");
+        return false;
       }
       return true
     }
@@ -420,7 +491,7 @@ const handleClose = () => {
           isoCode:option.isoCode
         }))}
         onChange={(selectedOption) => {
-            setFormData({ ...formData, country: selectedOption.value, isoCode: selectedOption.isoCode });
+            setFormData({ ...formData, country: selectedOption.value, isoCode: selectedOption.isoCode,zipcode:'',city:'',state:'' });
             setIsZipEnabled(true);
         }}
         placeholder="Select Location"
@@ -442,6 +513,7 @@ const handleClose = () => {
                   disabled={!isZipEnabled} // Disable until a country is selected
                   maxLength={6}
                   name="zipcode"
+                  value={formData.zipcode}
                   onChange={handleInputChange}
                   onBlur={handleZipChange} 
                    />

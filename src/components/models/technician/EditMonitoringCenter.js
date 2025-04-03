@@ -410,7 +410,7 @@ const EditMonitoringCenterModal = ({
                   value={formData.state}
                   name="state"
                   onChange={handleInputChange}
-                  readOnly
+                  disabled
                 />
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
@@ -422,7 +422,7 @@ const EditMonitoringCenterModal = ({
                   value={formData.city}
                   name="city"
                   onChange={handleInputChange}
-                  readOnly
+                  disabled
                 />
               </CCol>
             </CRow>

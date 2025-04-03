@@ -399,7 +399,7 @@ const AssignDeviceModal = ({
                       value={formData.deviceType}
                       name="deviceType"
                       onChange={handleInputChange}
-                      readOnly
+                      disabled
                     />
                   </CCol>
                   <CCol>
@@ -411,7 +411,7 @@ const AssignDeviceModal = ({
                       value={formData.serialNumber}
                       name="serialNumber"
                       onChange={handleInputChange}
-                      readOnly
+                      disabled
                     />
                   </CCol>
                 </CRow>
@@ -426,7 +426,7 @@ const AssignDeviceModal = ({
                       value={formData.macId}
                       name="macId"
                       onChange={handleInputChange}
-                      readOnly
+                      disabled
                     />
                   </CCol>
                   <CCol>
@@ -438,7 +438,7 @@ const AssignDeviceModal = ({
                       value={formData.status}
                       name="status"
                       onChange={handleInputChange}
-                      readOnly
+                      disabled
                     />
                   </CCol>
                 </CRow>
