@@ -69,55 +69,57 @@ tableName
     const table = tableRef.current;
     if (!table) return;
   
-    const headers = table.querySelectorAll('th');
-    const rows = table.querySelectorAll('tbody tr');
-    const cumulativeWidths = calculateCumulativeWidths();
+    const headers = table.querySelectorAll("th");
+    const rows = table.querySelectorAll("tbody tr");
+    const cumulativeWidths = [];
+    
+    let cumulativeWidth = 0;
+  
+    headers.forEach((header, index) => {
+      const width = Math.round(header.getBoundingClientRect().width); // More accurate than offsetWidth
+      cumulativeWidths[index] = cumulativeWidth;
+      cumulativeWidth += width; 
+    });
   
     headers.forEach((header, index) => {
       if (stickyColumns.includes(index)) {
-        // Set left position for sticky headers
+        header.style.position = "sticky";
         header.style.left = `${cumulativeWidths[index]}px`;
+        header.classList.add("sticky-column");
   
-        // Set left position for corresponding data cells
         rows.forEach((row) => {
           const cell = row.querySelector(`td:nth-child(${index + 1})`);
           if (cell) {
+            cell.style.position = "sticky";
             cell.style.left = `${cumulativeWidths[index]}px`;
-            cell.classList.add('sticky-column'); // Add sticky class to data cells
+            cell.classList.add("sticky-column");
           }
         });
       }
     });
   };
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      makeStickyColumns();
-    }, 100); // Allow time for layout stabilization
   
-    return () => clearTimeout(timeout);
-  }, [data]);
   
   useEffect(() => {
-    const handleResize = () => {
-      makeStickyColumns(); // Recalculate when window resizes
+    const updateStickyColumns = () => {
+      requestAnimationFrame(() => {
+        makeStickyColumns();
+      });
     };
   
-    const handleScroll = () => {
-      makeStickyColumns(); // Recalculate when scrolling
-    };
+    updateStickyColumns(); // Run immediately after mount
   
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", updateStickyColumns);
   
-    // Apply scroll listener to the table's parent container (adjust selector as needed)
     const tableContainer = tableRef.current?.parentElement;
     if (tableContainer) {
-      tableContainer.addEventListener("scroll", handleScroll);
+      tableContainer.addEventListener("scroll", updateStickyColumns);
     }
   
     return () => {
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", updateStickyColumns);
       if (tableContainer) {
-        tableContainer.removeEventListener("scroll", handleScroll);
+        tableContainer.removeEventListener("scroll", updateStickyColumns);
       }
     };
   }, [data]);

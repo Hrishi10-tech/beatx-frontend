@@ -1,8 +1,8 @@
 const deviceColumns=[
-    {key:'device',label:'Device'},
-    {key:'serialNumber',label:'Serial Number'},
-    {key:'physicianName',label:'Physician'},
-    {key:'physicainAssistantName',label:'Physician Assistant'},
+    {key:'device',label:'Device', _props: { className: 'sticky-header' }},
+    {key:'serialNumber',label:'Serial Number', _props: { className: 'sticky-header' }},
+    {key:'physicianName',label:'Physician', _props: { className: 'sticky-header' }},
+    {key:'physicainAssistantName',label:'Physician Assistant', _props: { className: 'sticky-header' }},
     {key:'macId',label:'Mac ID'},
     {key:'manufacturingDate',label:'Manufacturing Date'},
     {key:'serviceDueDate',label:'Service Due Date'},

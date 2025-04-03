@@ -19,7 +19,11 @@
     // margin-bottom: 10px; /* Space between table and pagination */
     position: relative;
   }
-
+  .csmart-table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  
   .table-container {
     font-family: "Poppins", sans-serif; /* Modern, clean font */
     font-weight: 500; /* Medium weight for better readability */
@@ -88,7 +92,7 @@
   height: 36px; /* Reduce header height */
   padding: 8px 13px; /* Adjust padding for a smaller header */
   font-size: 14px; /* Optional: Reduce font size */
-  text-align: center; /* Optional: Center text */
+  text-align: center; /* Optional: Center text */ 
 }
 
 .csmart-table tbody tr {
@@ -132,7 +136,9 @@
   animation-delay: var(--animation-delay);
 }
 
-
+.csmart-table thead {
+  background-color: #E0E0E0 !important; /* Full gray background */
+}
 .table-header th {
     white-space: nowrap; /* Prevent header text from wrapping */
     // overflow: hidden;    /* Hide overflow */
@@ -375,10 +381,19 @@ input::placeholder {
   .csmart-table th.sticky-header {
     z-index: 3;
   }
-  
+
   .csmart-table thead {
     z-index: 4;
   }
+  .sticky-column::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    border-bottom: inherit !important;
+}
 
   // ecgStrip selection button
   .indicator {

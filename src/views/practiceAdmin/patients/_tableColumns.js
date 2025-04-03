@@ -1,8 +1,8 @@
 const patientColumns=[
-    {key:'name',label:'Patient Name'},
-    {key:'phone',label:'Contact Number'},
-    {key:'physicianName',label:'Physician'},
-    {key:'physicainAssistantName',label:'Physician Assistant'},
+    {key:'name',label:'Patient Name', _props: { className: 'sticky-header' }},
+    {key:'phone',label:'Contact Number', _props: { className: 'sticky-header' }},
+    {key:'physicianName',label:'Physician', _props: { className: 'sticky-header' }},
+    {key:'physicainAssistantName',label:'Physician Assistant', _props: { className: 'sticky-header' }},
     {key:'deviceStatus',label:'Device Status'},
     {key:'device',label:'Device'},
     {key:'deviceSerialNumber',label:'Serial Number'},

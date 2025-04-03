@@ -67,21 +67,21 @@ const Dashboard = () => {
   
 const scopedColumns={
   name: (item) => (
-    <td className="fs-6">
+    <td className="fs-6 sticky-column">
     {item.name && item.name.trim() !== '-' 
       ? _.startCase(item.name.toLowerCase()) 
       : '-'}
   </td>
   ),
   physicainAssistantName: (item) => (
-    <td className="fs-6">
+    <td className="fs-6 sticky-column">
     {item.physicainAssistantName && item.physicainAssistantName.trim() !== '-' 
       ? _.startCase(item.physicainAssistantName.toLowerCase()) 
       : '-'}
   </td>
   ),
   physicianName: (item) => (
-    <td className="fs-6">
+    <td className="fs-6 sticky-column">
     {item.physicianName && item.physicianName.trim() !== '-' 
       ? _.startCase(item.physicianName.toLowerCase()) 
       : '-'}
@@ -124,7 +124,7 @@ const scopedColumns={
         const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
       
         return (
-          <td>
+          <td className='sticky-column'>
             {formattedPhone}
           </td>
         );
@@ -170,7 +170,7 @@ const scopedColumns={
         </div>
 
         {/* Table */}
-        <CustomTable apiFunction={getPatients} columns={patientColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} refresh={refresh} />
+        <CustomTable apiFunction={getPatients} columns={patientColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} refresh={refresh} stickyColumns={[0,1,2,3]} />
 
        {/* Filter Modal */}
        <PatientFilterModal
