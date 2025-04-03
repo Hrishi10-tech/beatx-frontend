@@ -69,7 +69,7 @@ useEffect(() => {
     onSave(); // Apply filters when Save is clicked
   }
   return (
-    <CModal visible={isVisible} onClose={onClose} alignment="end" size="sm">
+    <CModal visible={isVisible} onClose={onClose} alignment="center" size="sm" backdrop="static">
       <CModalHeader></CModalHeader>
       <CModalBody>
         <CRow className="mb-3 d-flex justify-content-between">

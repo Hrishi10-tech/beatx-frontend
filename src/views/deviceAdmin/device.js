@@ -432,7 +432,7 @@ useEffect(() => {
               <CInputGroupText>
                 <CIcon icon={cilSearch} />
               </CInputGroupText>
-              <CFormInput placeholder="Search Serial Number" value={searchQuery} onChange={handleSearch}/>
+              <CFormInput placeholder="Search Serial Number" value={searchQuery} onChange={handleSearch} maxLength={7}/>
             </CInputGroup>
             <CButton 
                   color="light" 

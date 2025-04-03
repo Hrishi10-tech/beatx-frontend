@@ -109,6 +109,10 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
     showToast("Either Monitoring Center or Monitoring Center Name is required.", 'danger');
     return false;
   }
+   if (formData.monitoringCenterName && !isValidName(formData.monitoringCenterName)) {
+            showToast("Monitoring Center Name must contain only alphabetic characters and spaces.", "danger");
+            return false;
+          }
   
   for (const { field, displayName } of requiredFields) {
     const fieldValue = formData[field];
@@ -123,6 +127,16 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
         if (!isValidName(formData.name)) {
               showToast("Monitoring Center Location Name must contain only alphabetic characters and spaces", 'danger')
               return false
+            }
+
+            if (
+              formData.monitoringCenterName &&
+              formData.name &&
+              formData.monitoringCenterName.trim().toLowerCase() ===
+                formData.name.trim().toLowerCase()
+            ) {
+              showToast("Monitoring Center Name and Monitoring Center  Location Name must be different.", "danger");
+              return false;
             }
       
             if (!isValidMobileNumber(formData.phone)) {
@@ -139,6 +153,15 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
               showToast("Please enter a valid Primary phone number.", 'danger')
               return false
             }
+
+            if (
+              formData.phone &&
+              formData.primaryContactPhone &&
+              formData.phone.trim() === formData.primaryContactPhone.trim()
+            ) {
+              showToast("Contact Number and Primary Contact Phone must be different.", "danger");
+              return false;
+            }
       
             if (formData.secondaryContactName) {
                     const trimmedName = formData.secondaryContactName.trim();
@@ -150,11 +173,39 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
                       return false;
                     }
                   }
+         if (
+        formData.primaryContactName &&
+        formData.secondaryContactName &&
+        formData.primaryContactName.trim().toLowerCase() ===
+          formData.secondaryContactName.trim().toLowerCase()
+      ) {
+        showToast("Primary Contact Name and Secondary Contact Name must be different.", "danger");
+        return false;
+      }
 
             if (formData.secondaryContactPhone && !isValidMobileNumber(formData.secondaryContactPhone)) {
               showToast("Please enter a valid Secondaryphone number.", 'danger')
               return false
             }
+    
+      if (
+        formData.phone &&
+        formData.secondaryContactPhone &&
+        formData.phone.trim() === formData.secondaryContactPhone.trim()
+      ) {
+        showToast("Contact Number and Secondary Contact Phone must be different.", "danger");
+        return false;
+      }
+    
+      if (
+        formData.primaryContactPhone &&
+        formData.secondaryContactPhone &&
+        formData.primaryContactPhone.trim() === formData.secondaryContactPhone.trim()
+      ) {
+        showToast("Primary Contact Phone and Secondary Contact Phone must be different.", "danger");
+        return false;
+      }
+    
           
             if(!isValidEmail(formData.primaryContactEmail)){
               showToast("Please enter a valid Primary Contact Email.", 'danger')
@@ -170,6 +221,26 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
                     showToast("Please enter a valid Secondary Contact Email.", 'danger');
                     return false;
                   }
+                }
+
+                if (
+                  formData.primaryContactEmail &&
+                  formData.secondaryContactEmail &&
+                  formData.primaryContactEmail.trim().toLowerCase() ===
+                    formData.secondaryContactEmail.trim().toLowerCase()
+                ) {
+                  showToast("Primary Contact Email and Secondary Contact Email must be different.", "danger");
+                  return false;
+                }
+          
+                if (
+                  formData.address1 &&
+                  formData.address2 &&
+                  formData.address1.trim().toLowerCase() ===
+                    formData.address2.trim().toLowerCase()
+                ) {
+                  showToast("Address1 and Address2 must be different.", "danger");
+                  return false;
                 }
       
         return true
@@ -411,7 +482,7 @@ const handleSubmit = async () => {
           isoCode:option.isoCode
         }))}
         onChange={(selectedOption) => {
-            setFormData({ ...formData, country: selectedOption.value, isoCode: selectedOption.isoCode });
+            setFormData({ ...formData, country: selectedOption.value, isoCode: selectedOption.isoCode,zipcode:'',city:'',state:'' });
             setIsZipEnabled(true);
         }}
         placeholder="Select Location"
@@ -431,6 +502,7 @@ const handleSubmit = async () => {
                 <CFormInput  
                 required
                 disabled={!isZipEnabled} // Disable until a country is selected
+                value={formData.zipcode}
                 maxLength={6}
                  name="zipcode" 
                  onChange={handleInputChange}
@@ -441,16 +513,13 @@ const handleSubmit = async () => {
             <CRow className="mb-3">
               <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>City <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="city" onChange={handleInputChange} value={formData.city} key={formData.city} readOnly/>
+                <CFormInput required name="city" onChange={handleInputChange} value={formData.city} key={formData.city} disabled/>
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>State <span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="state" onChange={handleInputChange} value={formData.state} key={formData.state} readOnly/>
+                <CFormInput required name="state" onChange={handleInputChange} value={formData.state} key={formData.state} disabled/>
               </CCol>
             </CRow>
-
-           
-
             
           </CForm>
         </CModalBody>

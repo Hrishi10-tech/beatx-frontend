@@ -29,7 +29,7 @@ const QrCodeModal = ({ isVisible, onClose, value }) => {
   }, [value]);
 
   return (
-    <CModal visible={isVisible} onClose={onClose} alignment="center" size="sm">
+    <CModal visible={isVisible} onClose={onClose} alignment="center" size="sm" backdrop="static">
       <CModalHeader className="border-0 w-100 text-center">
         <h5 className="modal-title w-100">Device QR Code</h5>
       </CModalHeader>

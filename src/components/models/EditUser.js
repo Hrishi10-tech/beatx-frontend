@@ -194,7 +194,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
                 <CFormLabel> 
                   User Type<span className="text-danger">*</span>
                 </CFormLabel>
-                <CFormInput required  value={snakeToTitleCase(formData.role)}  name="username" onChange={handleInputChange} readOnly />
+                <CFormInput required  value={snakeToTitleCase(formData.role)}  name="username" onChange={handleInputChange} disabled />
               </CCol>
             </CRow>
 
@@ -205,13 +205,13 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
                     <CFormLabel>
                       Practice<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormInput required value={formData.practice} name="practice" onChange={handleInputChange} readOnly />
+                    <CFormInput required value={formData.practice} name="practice" onChange={handleInputChange} disabled />
                   </CCol>
                   <CCol  style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                       Practice Locations<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormInput required value={formData.practiceLocation} name="practiceLocation" onChange={handleInputChange} readOnly/>
+                    <CFormInput required value={formData.practiceLocation} name="practiceLocation" onChange={handleInputChange} disabled/>
                   </CCol>
                 </CRow>
               </>
@@ -224,13 +224,13 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
                     <CFormLabel>
                       Monitoring Center<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormInput required value={formData.monitoringCenter} name="monitoringCenter" onChange={handleInputChange} readOnly/>
+                    <CFormInput required value={formData.monitoringCenter} name="monitoringCenter" onChange={handleInputChange} disabled/>
                   </CCol>
                   <CCol  style={{ paddingLeft: '0' }}>
                     <CFormLabel>
                       Monitoring Center Location<span className="text-danger">*</span>
                     </CFormLabel>
-                    <CFormInput required value={formData.monitoringCenterLocation} name="monitoringCenterLocation" onChange={handleInputChange} readOnly/>
+                    <CFormInput required value={formData.monitoringCenterLocation} name="monitoringCenterLocation" onChange={handleInputChange} disabled/>
                   </CCol>
                 </CRow>
               </>
@@ -274,7 +274,7 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
             <CRow className="mb-3">
               <CCol xs={6} style={{ paddingRight: '10' }}>
                 <CFormLabel>User Name<span className="text-danger">*</span></CFormLabel>
-                <CFormInput required value={formData.username} name="username" onChange={handleInputChange} readOnly />
+                <CFormInput required value={formData.username} name="username" onChange={handleInputChange} disabled />
               </CCol>
             </CRow>
           </CForm>

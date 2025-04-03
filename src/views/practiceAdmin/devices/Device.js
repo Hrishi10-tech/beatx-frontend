@@ -75,20 +75,21 @@ const Dashboard = () => {
 
 const scopedColumns={
     physicainAssistantName: (item) => (
-       <td className="fs-6">
+       <td className="fs-6 sticky-column">
          {item.physicainAssistantName && item.physicainAssistantName.trim() !== '-' 
            ? _.startCase(item.physicainAssistantName.toLowerCase()) 
            : '-'}
        </td>
     ),
     physicianName: (item) => (
-      <td className="fs-6">
+      <td className="fs-6 sticky-column">
         {item.physicianName && item.physicianName.trim() !== '-' 
           ? _.startCase(item.physicianName.toLowerCase()) 
           : '-'}
       </td>
     ),
-    device: (item) => <td className="fw-bold">{item.device}</td>,
+    device: (item) => <td className="fw-bold sticky-column">{item.device}</td>,
+    serialNumber: (item) => <td className="sticky-column">{item.serialNumber}</td>,
     status: (item) => (
       <td className="fs-7">
         {renderStatusBadge(normalizeStatus(item.status), "device")}
@@ -154,7 +155,7 @@ const scopedColumns={
       />
 
         {/* Table */}
-        <CustomTable apiFunction={getDevices} columns={deviceColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} refresh={refresh}  nonSortableColumns={['qrCode']} />
+        <CustomTable apiFunction={getDevices} columns={deviceColumns} searchQuery={searchQuery} apiQueryParams={filters}  scopedColumns={scopedColumns}  keys={keys} refresh={refresh}  nonSortableColumns={['qrCode']} stickyColumns={[0,1,2,3]} />
 
        {/* Filter Modal */}
        <PracticeDeviceFilterModal

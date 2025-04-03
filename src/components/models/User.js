@@ -491,7 +491,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                   name="username"
                   onChange={handleInputChange}
                   value={formData.username}
-                  readOnly
+                  disabled
                 />
               </CCol>
               <CCol xs={6} style={{ paddingLeft: '0' }}>

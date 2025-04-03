@@ -340,11 +340,11 @@ const fetchCountries = async () => {
             <CRow className="mb-3">
               <CCol style={{ paddingRight: '10' }}>
                 <CFormLabel>State<span className="text-danger">*</span></CFormLabel>
-                <CFormInput required value={formData.state} name="state" onChange={handleInputChange} readOnly/>
+                <CFormInput required value={formData.state} name="state" onChange={handleInputChange} disabled/>
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>City<span className="text-danger">*</span></CFormLabel>
-                <CFormInput  required value={formData.city} name="city" onChange={handleInputChange} readOnly/>
+                <CFormInput  required value={formData.city} name="city" onChange={handleInputChange} disabled/>
               </CCol>
             </CRow>
           </CForm>

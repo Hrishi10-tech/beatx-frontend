@@ -16,7 +16,7 @@ export const getBadgeBackground = (status, type) => {
         case "active":
           return "#ADD8E6"
         case "inactive":
-          return "#FF7043"
+          return "#ffc87c"
         case "completed":
           return "#ECFDF3"; 
         case "terminated":
@@ -31,6 +31,7 @@ export const getBadgeBackground = (status, type) => {
     if (type === "device") {
       switch (status) {
         case "Assigned - Active":
+          return "#000000"
         case "Assigned":
           return "#037847";
         case "UnAssigned": 
@@ -44,7 +45,7 @@ export const getBadgeBackground = (status, type) => {
         case "active":
           return  " #00008B"
         case "inactive":
-          return  "#080A0C"
+          return  "#FF5722"
         case "completed":
           return "#037847";  
         case "terminated":
