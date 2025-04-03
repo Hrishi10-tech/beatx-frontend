@@ -70,7 +70,7 @@ export function ConvertSecondsIntoTimeFormat(Seconds) {
         formattedDate += ` ( ${blockNumber} )`;
     }
     return formattedDate;
-}
+  }
   
 
   export const studyStatusOptions = [
