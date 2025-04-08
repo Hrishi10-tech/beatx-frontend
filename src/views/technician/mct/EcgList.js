@@ -26,6 +26,7 @@ import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
 import { Tooltip } from 'react-tooltip'
 import Loader from '../../../utils/pageLoader'
+import { clearDBBasedOnPath } from '../../../utils/indexDB'
 
 const EcgList = () => {
   const user = localStorage.getItem('username')
@@ -50,7 +51,7 @@ const EcgList = () => {
   const [currentPage, setCurrentPage] = useState(() => {
     return parseInt(localStorage.getItem("currentPage")) || 1;
   });
-  const { selectedFile, setSelectedFile, selectedIndex, setSelectedIndex } = useSelectedFile();
+  const { selectedFile, setSelectedFile, setSelectedIndex, denoiseEnabled, setDenoiseEnabled, denoiseEnabledFlag, setDenoiseEnabledFlag } = useSelectedFile();
   const minDate = patientData?.startDate ? new Date(patientData.startDate) : new Date();
   const maxDate = patientData?.endDate ? new Date(patientData.endDate) : new Date();
   const startDate = new Date(patientData.startDate).toISOString().split('T')[0]
@@ -65,10 +66,10 @@ const EcgList = () => {
   });
   const [isSpinning, setIsSpinning] = useState(false);
   const [isDateFiltered, setIsDateFiltered] = useState(false);
-  const [denoiseEnabled, setdenoiseEnabled] = useState(() => {
-    const storedDenoiseEnabled = localStorage.getItem('denoiseEnabled');
-    return storedDenoiseEnabled === 'true'; 
-  });
+  // const [denoiseEnabled, setdenoiseEnabled] = useState(() => {
+  //   const storedDenoiseEnabled = localStorage.getItem('denoiseEnabled');
+  //   return storedDenoiseEnabled === 'true'; 
+  // });
   const [timestampFormat, setTimestampFormat] = useState(() => {
     const storedTimeFormat = localStorage.getItem('timestampFormat');
     return storedTimeFormat === 'true'; 
@@ -99,10 +100,14 @@ const EcgList = () => {
     if (savedFormat !== null) {
       setTimestampFormat(savedFormat === "true");
     }
-    const savedEcgFormat = localStorage.getItem("denoiseEnabled");
-    if (savedEcgFormat !== null) {
-      setdenoiseEnabled(savedEcgFormat === "true");
+    // const savedEcgFormat = localStorage.getItem("denoiseEnabled");
+    if(denoiseEnabled != denoiseEnabledFlag) {
+      setDenoiseEnabledFlag(prev => !prev)
+      handleDenoised()
     }
+    // if (savedEcgFormat !== null) {
+    //   setDenoiseEnabled(savedEcgFormat === "true");
+    // }
     if (AllpatientData) {
       localStorage.setItem("patientData", JSON.stringify(AllpatientData));
       setpatientData(AllpatientData);
@@ -115,6 +120,7 @@ const EcgList = () => {
       }
     }
   }, []);
+  
   
   // Extract block number from filename using the filename format
   const extractBlockNumber = (path) => {
@@ -309,7 +315,7 @@ const EcgList = () => {
       if (cachedValues.every((value) => value !== null)) {
         setLoading(false);
         navigate(`/technician/mct/view/graph`, {
-          state: { ecgValues: cachedValues, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat, denoiseEnabled },
+          state: { newEcgValues: cachedValues, patientData, newCacheKeys: cacheKeys, newEcgList: ecgSource, clickedIndex: index, timestampFormat, denoiseEnabled },
         });
         return;
       }
@@ -323,7 +329,7 @@ const EcgList = () => {
       const finalData = fetchedData.map((data, idx) => data || cachedValues[idx]);
       setLoading(false);
       navigate(`/technician/mct/view/graph`, {
-        state: { ecgValues: finalData, patientData, cacheKeys, EcgList: ecgSource, clickedIndex: index, timestampFormat, denoiseEnabled },
+        state: { newEcgValues: finalData, patientData, newCacheKeys: cacheKeys, newEcgList: ecgSource, clickedIndex: index, timestampFormat, denoiseEnabled },
       });
     } catch (error) {
       console.error("Error fetching ECG values:", error);
@@ -370,9 +376,6 @@ const EcgList = () => {
 
   const handleDenoised = async() => {
     try {
-      const newValue = !denoiseEnabled;
-      setdenoiseEnabled(newValue);
-      localStorage.setItem("denoiseEnabled", newValue.toString());
       let allEcgData = []; 
       const response = await getECGList({
         studyId: patientData.studyId,
@@ -380,11 +383,12 @@ const EcgList = () => {
         physicianId: patientData.physicianId,
         filter: patientData.startDate, 
         studyType: patientData.studyType,
-        denoisedFile: newValue,
+        denoisedFile: denoiseEnabled,
       });
       if (response.data && Array.isArray(response.data)) {
           allEcgData = response.data;
       }
+      await clearDBBasedOnPath();
       setAllEcgList(allEcgData);
       setEcgList(allEcgData);
       setCurrentPage(1);
@@ -395,6 +399,17 @@ const EcgList = () => {
       console.log('error', error)
     }
   }
+ 
+  const updateHandleDenoise = async() => {
+    setDenoiseEnabled(prev => !prev); 
+    setDenoiseEnabledFlag(prev => !prev);
+  }
+
+  useEffect(() => {
+    if (denoiseEnabled === denoiseEnabledFlag) {
+      handleDenoised();
+    }
+  }, [denoiseEnabled && denoiseEnabledFlag]);
 
   const handleReload = async() => {
     try {
@@ -520,9 +535,17 @@ const EcgList = () => {
                         </div>
 
                         <span
+                        // onClick={() => {
+                        //   fetchEcgValues(selectedFile, patientData.patientId);
+                        // }} 
                         onClick={() => {
-                          fetchEcgValues(selectedFile, patientData.patientId);
-                        }} 
+                          const basePath = denoiseEnabled 
+                            ? "ibeat_reciever/data/MCT_DENOISED/"
+                            : "ibeat_reciever/data/MCT_DECOMPRESSED/";
+                          const commonPath = selectedFile.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/)[1];
+                          const fullPath = basePath + commonPath;
+                          fetchEcgValues(fullPath, patientData.patientId);
+                        }}
                         >
                         {`${formatTimestamp(selectedFile)}`}
                         </span>
@@ -538,7 +561,7 @@ const EcgList = () => {
                         <input 
                           type="checkbox" 
                           checked={denoiseEnabled}
-                          onChange={() => handleDenoised()}
+                          onChange={() => updateHandleDenoise()}
                         />
                         <span className="slider"></span>
                       </label>
@@ -625,7 +648,7 @@ const EcgList = () => {
                           <CTableDataCell
                             key={colIndex}
                             className="text-left"
-                            style={{ verticalAlign: 'top', width: '33.33%', padding: '20px' }}
+                            style={{ verticalAlign: 'top', width: '33.33%', padding: '15px' }}
                           >
                             {column.map((item, index) => {
                               // For missing blocks, display placeholder with red text
@@ -688,20 +711,30 @@ const EcgList = () => {
                                         {`${formatTimestamp(item.path)}`} 
                                       </span>
                                     </span>
-                                    {selectedFile === item.path && (
-                                      <div>
-                                        <CButton
-                                          onClick={() => {
-                                            setSelectedFile(null);
-                                            setSelectedIndex(null);
-                                          }}
-                                        >
-                                          <div className="indicator-icon" >
-                                            <label class="indicator"></label>
-                                          </div>
-                                        </CButton>
-                                      </div>
-                                    )}
+                                    {/* Extract the common path portion for comparison */}
+                                    {(() => {
+                                      const getCommonPath = (path) => {
+                                        if (!path) return '';
+                                        const match = path.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/);
+                                        return match ? match[1] : path;
+                                      };
+                                      const itemCommonPath = getCommonPath(item.path);
+                                      const selectedCommonPath = getCommonPath(selectedFile);
+                                      return itemCommonPath === selectedCommonPath && (
+                                        <div>
+                                          <CButton
+                                            onClick={() => {
+                                              setSelectedFile(null);
+                                              setSelectedIndex(null);
+                                            }}
+                                          >
+                                            <div className="indicator-icon">
+                                              <label className="indicator"></label>
+                                            </div>
+                                          </CButton>
+                                        </div>
+                                      );
+                                    })()}
                                     <CButton
                                       color="secondary"
                                       shape="rounded-pill"
@@ -745,20 +778,29 @@ const EcgList = () => {
                                     </strong> 
                                     {`${formatTimestamp(item.path, timestampFormat)}`}
                                   </span>
-                                  {selectedFile === item.path && (
-                                    <div>
-                                      <CButton
-                                        onClick={() => {
-                                          setSelectedFile(null);
-                                          setSelectedIndex(null);
-                                        }}
-                                      >
-                                        <div className="indicator-icon" >
-                                          <label class="indicator"></label>
-                                        </div>
-                                      </CButton>
-                                    </div>
-                                  )}
+                                  {(() => {
+                                    const getCommonPath = (path) => {
+                                      if (!path) return '';
+                                      const match = path.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/);
+                                      return match ? match[1] : path;
+                                    };
+                                    const itemCommonPath = getCommonPath(item.path);
+                                    const selectedCommonPath = getCommonPath(selectedFile);
+                                    return itemCommonPath === selectedCommonPath && (
+                                      <div>
+                                        <CButton
+                                          onClick={() => {
+                                            setSelectedFile(null);
+                                            setSelectedIndex(null);
+                                          }}
+                                        >
+                                          <div className="indicator-icon">
+                                            <label className="indicator"></label>
+                                          </div>
+                                        </CButton>
+                                      </div>
+                                    );
+                                  })()}
                                   <CButton
                                     color="secondary"
                                     shape="rounded-pill"
@@ -782,12 +824,6 @@ const EcgList = () => {
               </CContainer>
               <div className="pagination-container d-flex align-items-center justify-content-between mt-3">
                 {/* Left Side: Total Items Information */}
-                {/* <div className="pagination-info">
-                  {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
-                    currentPage * itemsPerPage,
-                    totalItems,
-                  )} of ${totalItems} items`}
-                </div> */}
                 <div className="pagination-info">
                   {`Page ${currentPage} of ${totalPages}`}
                 </div>
