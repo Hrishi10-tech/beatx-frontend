@@ -4,12 +4,17 @@ import { useLocation } from 'react-router-dom'
 import { FaCaretDown } from 'react-icons/fa'
 import { Tooltip } from 'react-tooltip'
 import NotificationCriteria from '../../../components/models/technician/NotificationCriteria'
-import { calculateBpm, postMDN } from '../../../service/technician'
+import { calculateBpm, getECGFile, getECGList, postMDN } from '../../../service/technician'
 import useToast from 'src/utils/toast.js'
 import getEcgFileData from '../../../hooks/useEcgs3'
 import useEcgValue from '../../../hooks/useEcgValue'
 import { useSelectedFile } from '../../../utils/graphContext'
 import { VscColorMode } from 'react-icons/vsc'
+import { Activity } from 'lucide-react'
+import axios from 'axios'
+import { clearDBBasedOnPath } from '../../../utils/indexDB'
+import { formatTimestamp } from '../../../utils/Utility'
+import Loader from '../../../utils/pageLoader'
 // import { Magnifier } from 'react-magnifier';
 const MdNotification = React.lazy(
   () => import('../../../components/models/technician/MdNotification'),
@@ -17,9 +22,21 @@ const MdNotification = React.lazy(
 
 function EcgGraph() {
   const location = useLocation()
-  const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex, timestampFormat, denoiseEnabled } = location.state || {}
-  const { selectedFile, setSelectedFile, selectedIndex, setSelectedIndex } = useSelectedFile();
-  const startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
+  // const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex, timestampFormat } = location.state || {}
+  const { newEcgValues, patientData, newCacheKeys, newEcgList, clickedIndex, timestampFormat } = location.state || {}
+  const [ecgValues, setNewEcgValues] = useState(newEcgValues)
+  const [cacheKeys, setNewCacheKeys] = useState(newCacheKeys)
+  const [EcgList, setNewEcgList] = useState(() => {
+    const storedList = localStorage.getItem("allEcgList");
+    try {
+      return storedList ? JSON.parse(storedList) : [];
+    } catch {
+      return [];
+    }
+  });
+  
+  const { selectedFile, setSelectedFile, selectedIndex, setSelectedIndex, denoiseEnabled, setDenoiseEnabled, denoiseEnabledFlag, setDenoiseEnabledFlag  } = useSelectedFile();
+  let startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
   const patientId = patientData.patientId
   const studyId = patientData.studyId
   const physicianId = patientData.physicianId
@@ -189,22 +206,19 @@ function EcgGraph() {
   const setMainDimensions = async () => {
     const BottomDivWidth = document.getElementById('MainSVGContainer')?.clientWidth || window.innerWidth
     // const BottomDivWidth = document.getElementById('MainSVGContainer')?.getBoundingClientRect().width || window.innerWidth
-
     let w = globalW
     if (BottomDivWidth) {
       w = BottomDivWidth
       setglobalW(w)
     }
-
     const boundingRect = document.getElementById('mainSVG')?.getBoundingClientRect()
     if (boundingRect) {
       setsvgLeft(boundingRect?.left)
       // setsvgTop(boundingRect.top);
-
       const mainSVGHeight = boundingRect?.height
       const ecgRightHeightCal = mainSVGHeight + 40 + 70 + 65
       setEcgRightHeight(ecgRightHeightCal)
-      if (ecgRightHeightCal < window.innerHeight && EcgList.length > 3) {
+      if (ecgRightHeightCal < window.innerHeight && EcgList.length >= 3) {
         await fetchNextData()
       } 
       if (ecgRightHeightCal < window.innerHeight && EcgList.length != cacheKeysList.length) {
@@ -213,20 +227,203 @@ function EcgGraph() {
         setShowScrolltopButton(false)
       }
     }
-
     const localInterval = getAndUpdateInterval(w, BottomDiv.ECGSplitView, mmsValue)
     const returnObj = { w: w, localInterval: localInterval }
-
     setdimensionsDone(true)
     return returnObj
   }
 
+  // updated denoised function
+
+  useEffect(() => {
+    if(denoiseEnabled !== denoiseEnabledFlag) {
+      updateDenoised()
+    }
+  }, [])
+
+  const denoiseTriggered = useRef(false);
+
+    const fetchS3File = async (signedUrl) => {
+      try {
+        const response = await axios.get(signedUrl, { responseType: 'text' })
+        return response
+      } catch (error) {
+        console.error('Error fetching S3 file:', error)
+        throw error
+      }
+    }
+
+    const fetchEcgFileData = async (index, patientId) => {
+      const response = await getECGFile({ index, patientId, physicianId })
+      if (!response.data) throw new Error(`No data in response for index ${index}`)
+      const fileContent = await fetchS3File(response.data.url)
+      const ecgValues = fileContent.data
+      if (!ecgValues) throw new Error(`Failed to fetch ECG values for index ${index}`)
+      return ecgValues
+    }
+
+    const getRealIndex = (path) => {
+      if (!path) return -1;
+      return EcgList.findIndex(item => item === path);
+    };
+  
+    const fetchEcgValues = async (path, patientId) => {
+      const { addEcgValue, getEcgValue } = useEcgValue();
+      let index =  getRealIndex(path);
+      const ecgSource = EcgList.length > 0 ? EcgList : ''
+      
+      if (index === -1) {
+        if (ecgSource && ecgSource.length > 0) {
+          index = 0;
+        } else {
+          showToast('Selected strip is not available for this study.', 'danger');
+          setIsLoading(false)
+          return;
+        }
+      }
+
+      if (!ecgSource || ecgSource.length === 0) {
+        showToast('No ECG data available for this study.', 'danger');
+        setIsLoading(false)
+        return;
+      }
+      const batchSize = 3;
+      const startIndex = Math.max(0, index);
+      const endIndex = Math.min(index + batchSize, ecgSource.length);
+
+      const ecgContainer = document.getElementById('mainSVG');
+      if (ecgContainer) {
+        window.scrollTo(0, 50)
+      }
+  
+      try {
+        // setIsLoading(true)
+        const cacheKeys = ecgSource.slice(startIndex, endIndex);
+        startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
+        setStartIndexecg(startIndexecgs)
+        const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)));
+        if (cachedValues.every((value) => value !== null)) {
+          setNewCacheKeys(cacheKeys)
+          setCacheKeysList(cacheKeys)
+          setNewEcgValues(cachedValues)
+          setEcgData(cachedValues)
+          setUpdatedIndex(index)
+          setIsLoading(false)
+          return;
+        }
+        const fetchPromises = cacheKeys.map((key, offsetIndex) =>
+          cachedValues[offsetIndex] ? null : fetchEcgFileData(ecgSource[startIndex + offsetIndex], patientId)
+        );
+        const fetchedData = await Promise.all(fetchPromises.map((p) => p || Promise.resolve(null)));
+        fetchedData.forEach(async (data, offsetIndex) => {
+          if (data) await addEcgValue(cacheKeys[offsetIndex], data);
+        });
+        const finalData = fetchedData.map((data, idx) => data || cachedValues[idx]);
+        setNewCacheKeys(cacheKeys)
+        setCacheKeysList(cacheKeys)
+        setNewEcgValues(finalData)
+        setEcgData(finalData)
+        setUpdatedIndex(index)
+        setIsLoading(false)
+      } catch (error) {
+        console.error("Error fetching ECG values:", error);
+      }
+    };
+
+    const handleDenoised = async() => {
+      try {
+        setIsLoading(true)
+        let allEcgData = []; 
+        const response = await getECGList({
+          studyId: patientData.studyId,
+          patientId: patientData.patientId,
+          physicianId: patientData.physicianId,
+          filter: patientData.startDate, 
+          studyType: patientData.studyType,
+          denoisedFile: !denoiseEnabled,
+        });
+        if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+          allEcgData = response.data;
+        } else {
+          showToast('No data found', 'danger')
+          setIsLoading(false)
+          return 
+        }
+        await clearDBBasedOnPath();
+        setDenoiseEnabled(prev => !prev);
+        const ecglistSorted = (allEcgData) => {
+          return allEcgData.sort((a, b) => {
+            const getNumber = (str) => {
+              const match = str.match(/(\d+)-[a-z]+\.txt$/);
+              return match ? parseInt(match[1], 10) : 0;
+            };
+            return getNumber(a) - getNumber(b);
+          });
+        };
+        
+        const ecgSource = allEcgData.length > 0 ? ecglistSorted(allEcgData) : ''
+        localStorage.setItem("EcgList", JSON.stringify(ecgSource))
+        localStorage.setItem("allEcgList", JSON.stringify(ecgSource))
+        denoiseTriggered.current = true; 
+        setNewEcgList(ecgSource);   
+      } catch (error) {
+        console.log('error', error)
+      }
+    }
+
+    useEffect(() => {
+      if (denoiseTriggered.current && EcgList && EcgList.length > 0) {
+        try {
+          if(selectedFile) {
+            const basePath = denoiseEnabled 
+              ? "ibeat_reciever/data/MCT_DENOISED/"
+              : "ibeat_reciever/data/MCT_DECOMPRESSED/";
+            
+            const pathMatch = selectedFile.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/);
+            
+            if (pathMatch) {
+              const commonPath = pathMatch[1];
+              const fullPath = basePath + commonPath;
+              const fileIndex = getRealIndex(fullPath);
+              if (fileIndex !== -1) {
+                fetchEcgValues(EcgList[fileIndex], patientData.patientId);
+                setFirstIndex(fileIndex)
+              } else {
+                fetchEcgValues(EcgList[0], patientData.patientId);
+                showToast('Selected strip is not available for this study.', 'danger');
+                setFirstIndex(0)
+              }
+            } else {
+              fetchEcgValues(EcgList[0], patientData.patientId);
+              showToast('Selected strip is not available for this study.', 'danger');
+              setFirstIndex(0);
+            }
+          } else {
+            fetchEcgValues(EcgList[0], patientData.patientId);
+            setFirstIndex(0);
+          }
+          denoiseTriggered.current = false;
+        } catch (error) {
+          console.error("Error in ECG processing:", error);
+          showToast('Error processing ECG data.', 'danger');
+          denoiseTriggered.current = false;
+        }
+      }
+    }, [EcgList]);
+
+  const updateDenoised = async() => {
+    try {
+      await handleDenoised()
+    } catch (error) {
+      console.log('error', error)
+    }
+  }
+
   const decodeData = async () => {
     let combinedProcessedArray = [];
-
     if (!denoiseEnabled) {
       combinedProcessedArray = ecgData?.flatMap((values) =>
-        String(values)  // Convert to string (if not already)
+        String(values) 
           .split(/[\s,]+/)
           .filter((val) => val.trim() !== '')
           .map(Number),
@@ -310,18 +507,14 @@ function EcgGraph() {
     if (!isLoading) {
       // Fetch previous data when scrolled to the top
       if (scrollTop === 0) {
-        setIsLoading(true)
+        // setIsLoading(true)
         await fetchPreviousData()
-        setIsLoading(false)
+        // setIsLoading(false)
       }
-
-      // Fetch next data when scrolled to the bottom
-      // if (window.scrollY && !isLoading) {
-      // if (scrollTop + windowHeight >= documentHeight) {
       if (isNearBottom) {
-        setIsLoading(true)
+        // setIsLoading(true)
         await fetchNextData()
-        setIsLoading(false)
+        // setIsLoading(false)
       }
     }
   }
@@ -343,10 +536,21 @@ function EcgGraph() {
   const fetchPreviousEcgData = async (index) => {
     const { addPreviousEcgValue, getEcgValue } = useEcgValue()
     try {
-      const res = await getEcgFileData([EcgList[index]], patientId, physicianId)
-      await addPreviousEcgValue(EcgList[index], res.join(' '))
+      const storedEcgDataRaw = localStorage.getItem("allEcgList");
+      if (!storedEcgDataRaw) {
+        console.error("No ECG data found in localStorage");
+        return;
+      }
+      const storedEcgData = JSON.parse(storedEcgDataRaw); 
+      const ecgPath = storedEcgData[index];
+      if (!ecgPath) {
+        console.error(`No path found at index ${index}`);
+        return;
+      }
+      const res = await getEcgFileData([ecgPath], patientId, physicianId)
+      await addPreviousEcgValue(ecgPath, res.join(' '))
       setEcgData((prevData) => [...res, ...prevData].flat())
-      setCacheKeysList((prevKeys) => [EcgList[index], ...prevKeys])
+      setCacheKeysList((prevKeys) => [ecgPath, ...prevKeys])
     } catch (error) {
       console.error('Failed to fetch ECG data:', error)
     }
@@ -354,7 +558,6 @@ function EcgGraph() {
 
   const fetchNextData = async () => {
     try {
-      // Use the current state value safely inside the updater function
       setStartIndexecg((prevIndex) => {
         const newIndex = prevIndex + 1
         if (newIndex > EcgList.length) return
@@ -367,16 +570,28 @@ function EcgGraph() {
   }
 
   const fetchEcgData = async (index) => {
-    const { addEcgValue, getEcgValue } = useEcgValue()
+    const { addEcgValue, getEcgValue } = useEcgValue();
     try {
-      const res = await getEcgFileData([EcgList[index]], patientId, physicianId)
-      await addEcgValue(EcgList[index], res.join(' '))
-      setEcgData((prevData) => [...prevData, ...res].flat())
-      setCacheKeysList((prevKeys) => [...prevKeys, EcgList[index]])
+      const storedEcgDataRaw = localStorage.getItem("allEcgList");
+      if (!storedEcgDataRaw) {
+        console.error("No ECG data found in localStorage");
+        return;
+      }
+      const storedEcgData = JSON.parse(storedEcgDataRaw); 
+      const ecgPath = storedEcgData[index];
+      if (!ecgPath) {
+        console.error(`No path found at index ${index}`);
+        return;
+      }
+      const res = await getEcgFileData([ecgPath], patientId, physicianId);
+      await addEcgValue(ecgPath, res.join(" "));
+      setEcgData((prevData) => [...prevData, ...res].flat());
+      setCacheKeysList((prevKeys) => [...prevKeys, ecgPath]);
     } catch (error) {
-      console.error('Failed to fetch ECG data:', error)
+      console.error("Failed to fetch ECG data:", error);
     }
-  }
+  };
+  
 
   useEffect(() => {
     const svgElement = document.getElementById('mainSVG')
@@ -907,18 +1122,18 @@ function EcgGraph() {
       // handlePointClick(timeInSeconds)
       setclickPointerStart(timeInSeconds)
       // setlastClick(AppArea.MainGraph)
-      let convertedTime = Utility.ConvertSecondsIntoTimeFormat(timeInSeconds)
-      if (pickStartTimeRef.current) {
-        setEvtStartTime(convertedTime)
-        evtDragMode = 'start'
-        evtDragStarted = true
-        mouseDownOnEvent(getSVGx(e.pageX), getSVGy(e.pageY), 'start')
-      } else if (pickEndTimeRef.current) {
-        setEvtEndTime(convertedTime)
-        evtDragMode = 'end'
-        evtDragStarted = true
-        mouseDownOnEvent(getSVGx(e.pageX), getSVGy(e.pageY), 'end')
-      }
+      // let convertedTime = Utility.ConvertSecondsIntoTimeFormat(timeInSeconds)
+      // if (pickStartTimeRef.current) {
+      //   setEvtStartTime(convertedTime)
+      //   evtDragMode = 'start'
+      //   evtDragStarted = true
+      //   mouseDownOnEvent(getSVGx(e.pageX), getSVGy(e.pageY), 'start')
+      // } else if (pickEndTimeRef.current) {
+      //   setEvtEndTime(convertedTime)
+      //   evtDragMode = 'end'
+      //   evtDragStarted = true
+      //   mouseDownOnEvent(getSVGx(e.pageX), getSVGy(e.pageY), 'end')
+      // }
       // END TEST
     } else if (currentControlRef.current === CurrentTool.Caliper) {
       stripSelection = true
@@ -1000,11 +1215,11 @@ function EcgGraph() {
     }
     if (currentControlRef.current === CurrentTool.Pointer && evtDragStarted) {
       let timeInSeconds = findTimeForMainMouseCoordinates(e.pageX, e.pageY)
-      let convertedTime = Utility.ConvertSecondsIntoTimeFormat(timeInSeconds)
+      // let convertedTime = Utility.ConvertSecondsIntoTimeFormat(timeInSeconds)
       if (evtDragMode === 'start') {
-        setEvtStartTime(convertedTime)
+        // setEvtStartTime(convertedTime)
       } else {
-        setEvtEndTime(convertedTime)
+        // setEvtEndTime(convertedTime)
       }
       mouseDownOnEvent(getSVGx(e.pageX), getSVGy(e.pageY), evtDragMode)
     }
@@ -2053,7 +2268,16 @@ function EcgGraph() {
       const XValSec = targetTime % intervalRef.current;
       const oneSecPx = globalWRef.current / intervalRef.current;
       const XVal = XValSec * oneSecPx;
+      // const fullFileName = cacheKeysList[index] || '';
+      const getCommonPath = (path) => {
+        if (!path) return '';
+        const match = path.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/);
+        return match ? match[1] : path;
+      };
+      
       const fullFileName = cacheKeysList[index] || '';
+      const selectedCommonPath = getCommonPath(selectedFile);
+      const fullCommonPath = getCommonPath(fullFileName);
       const fileNameParts = fullFileName.split('/').pop().split('-');
       let timestamp;
       if (timestampFormat) {
@@ -2136,15 +2360,17 @@ function EcgGraph() {
       // Button (circle) on the left
       svg
         .append('circle')
-        .attr('cx', containerX + buttonSize / 2 + 5) // Position inside the container
+        .attr('cx', containerX + buttonSize / 2 + 7)
         .attr('cy', containerY + containerHeight / 2)
         .attr('r', buttonSize / 2)
         .attr('fill', 'white')
-        .attr('stroke', selectedFile === fullFileName ? 'green' : '#1c5ded')
-        .attr('stroke-width', 3)
+        .attr('stroke', selectedCommonPath === fullCommonPath ? 'green' : '#1c5ded')
+        .attr('stroke-width', 4)
         .style('cursor', 'pointer')
         .on('click', () => {
-          setSelectedFile((prev) => (prev === fullFileName ? null : fullFileName));
+          setSelectedFile((prev) =>
+            getCommonPath(prev) === fullCommonPath ? null : fullFileName
+          );
           setSelectedIndex(updatedIndex + index);
         });
     
@@ -2288,13 +2514,14 @@ function EcgGraph() {
           style={{
             position: 'absolute',
             top: '50%',
-            left: '50%',
+            left: '55%',
             transform: 'translate(-50%, -50%)',
           }}
         >
-          Loading...
+        <Loader/>
         </p>
       )}
+
       <div className="ecg--main">
         <div className="ecg--right">
           <div className="ecg--right__top">
@@ -2374,6 +2601,21 @@ function EcgGraph() {
               </div>
               <div className="ecg--right__top__controls__right">
                 <div className="controls--pt2">
+                  <div
+                    className="btn d-flex align-items-center gap-1"
+                    style={{ maxHeight: "38px", }}
+                  >
+                    <Activity className="me-2 text-secondary" size={25} color={denoiseEnabled ? '#0970E8' : '#99C5F1'}/>
+                    <label className="switch">
+                      <input 
+                        type="checkbox" 
+                        disabled={isLoading}
+                        checked={denoiseEnabled}
+                        onChange={() => updateDenoised()}
+                      />
+                      <span className="slider"></span>
+                    </label>
+                  </div>
                   {/* Ecg-color */}
                   <div className="controls--pt2__ddl drop_down_controls" >
                     <Tooltip className="new-tooltip" id="ecgcolor-tooltip" />
@@ -2487,6 +2729,14 @@ function EcgGraph() {
                   {patientData?.studyId}
                 </span>
               </div>
+              {selectedFile && (
+                <div className="info-detail">
+                <span className="c-name study-label">SelectedFile : </span>
+                <span className="c-text pntxt study-badge">
+                  {formatTimestamp(selectedFile, timestampFormat)}
+                </span>
+              </div>
+              )}
               {currentControlRef.current === CurrentTool.StripTool && averageBpm && (
                 <div className="info-detail">
                   <span className="c-name study-label">Average bpm : </span>
