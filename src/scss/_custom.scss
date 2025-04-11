@@ -1090,7 +1090,10 @@ input::placeholder {
   }
 
 
-  
+  table {
+    border-spacing: 0 !important;  /* 🔥 Prevent spacing between cells */
+    width: 100%;
+  }
   
   
   

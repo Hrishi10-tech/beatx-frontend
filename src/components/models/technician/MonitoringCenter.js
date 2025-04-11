@@ -299,7 +299,7 @@ const handleSubmit = async () => {
   return (
     <>
       {renderToasts}
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
+      <CModal visible={isVisible} onClose={onClose} alignment="center" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New Monitoring Center</h5>
         </CModalHeader>

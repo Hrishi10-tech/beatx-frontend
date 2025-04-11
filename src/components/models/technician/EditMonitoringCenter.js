@@ -259,7 +259,6 @@ const EditMonitoringCenterModal = ({
         visible={isVisible}
         onClose={handleClose}
         alignment="center"
-        size="md"
         backdrop="static"
         className={isModalVisible ? 'dimmed-modal' : ''}
       >
