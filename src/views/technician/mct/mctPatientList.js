@@ -31,6 +31,7 @@ import { useNavigate } from 'react-router-dom'
 import { calculateAge } from '../../../utils/Utility'
 import Loader from '../../../utils/pageLoader'
 import { useSelectedFile } from '../../../utils/graphContext'
+import useIsDesktop from '../../../utils/useIsDesktop'
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
@@ -45,6 +46,7 @@ const Dashboard = () => {
   const [tempFilters, setTempFilters] = useState({})
   const [loading, setLoading] = useState(false);
   const {setSelectedFile, setDenoiseEnabled, setDenoiseEnabledFlag } = useSelectedFile();
+  const isDesktop = useIsDesktop()
 
   const debounceSearch = useCallback(
     (() => {
@@ -421,56 +423,108 @@ const Dashboard = () => {
           {renderToasts}
           <CCard className="rounded-content-card">
             <CCardBody className="animated-content d-flex flex-column">
-              <div className="d-flex justify-content-between align-items-center mb-4">
-                {/* Title */}
-                <h2>MCT</h2>
+              <div className="mb-4">
+                {/* Desktop View */}
+                <div className="d-none d-md-flex justify-content-between align-items-center">
+                  <h2>MCT</h2>
 
-                <div className="d-flex gap-3 align-items-center">
-                  <CInputGroup style={{ maxWidth: '250px' }}>
-                    <CInputGroupText>
-                      <CIcon icon={cilSearch} />
-                    </CInputGroupText>
-                    <CFormInput
-                      placeholder="Patient Name"
-                      value={searchQuery}
-                      onChange={handleSearch}
-                    />
-                  </CInputGroup>
+                  <div className="d-flex gap-3 align-items-center">
+                    {/* Search */}
+                    <CInputGroup style={{ maxWidth: '250px' }}>
+                      <CInputGroupText>
+                        <CIcon icon={cilSearch} />
+                      </CInputGroupText>
+                      <CFormInput
+                        placeholder="Patient Name"
+                        value={searchQuery}
+                        onChange={handleSearch}
+                      />
+                    </CInputGroup>
 
-                  <div className="d-flex align-items-center">
-                    <div className="toggle-container">
-                      <div
-                        className={`option ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
-                        onClick={() => handleMonitoringStatus('completed')}
-                      >
-                        Completed
+                    <div className="d-flex align-items-center">
+                      <div className="toggle-container">
+                        <div
+                          className={`option ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
+                          onClick={() => handleMonitoringStatus('completed')}
+                        >
+                          Completed
+                        </div>
+                        <div
+                          className={`option ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
+                          onClick={() => handleMonitoringStatus('ongoing')}
+                        >
+                          On-Going
+                        </div>
                       </div>
-                      <div
-                        className={`option ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
-                        onClick={() => handleMonitoringStatus('ongoing')}
-                      >
-                        On-Going
-                      </div>
+                    </div>
+
+                    <CButton
+                      color="light"
+                      className="d-flex align-items-center gap-1 position-relative"
+                      onClick={() => setPatientFilterModalVisible(true)}
+                    >
+                      <CIcon icon={cilFilter} /> Filters
+                      {filtersApplied && (
+                        <span className="position-absolute top-0 end-0 filter-dot" />
+                      )}
+                    </CButton>
+
+                    {renderToasts}
+                  </div>
+                </div>
+
+                {/* Mobile View */}
+                <div className="d-flex d-md-none flex-column gap-2">
+                  {/* Row 1: MCT + Search */}
+                  <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                    <h4 className="mb-0">MCT</h4>
+                    <div className="flex-grow-1">
+                      <CInputGroup>
+                        <CInputGroupText>
+                          <CIcon icon={cilSearch} />
+                        </CInputGroupText>
+                        <CFormInput
+                          placeholder="Patient Name"
+                          value={searchQuery}
+                          onChange={handleSearch}
+                        />
+                      </CInputGroup>
                     </div>
                   </div>
 
-                  <CButton
-                    color="light"
-                    className="d-flex align-items-center gap-1 position-relative"
-                    onClick={() => {
-                      setPatientFilterModalVisible(true)
-                      // setTempFilters({})
-                    }}
-                  >
-                    <CIcon icon={cilFilter} /> Filters
-                    {filtersApplied && (
-                      <span 
-                      className="position-absolute top-0 end-0 filter-dot" />
-                    )}
-                  </CButton>
-                  {renderToasts}
+                  {/* Row 2: Toggle + Filter */}
+                  <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                    <div className="flex-grow-1">
+                      <div className="toggle-container d-flex w-100">
+                        <div
+                          className={`option flex-fill text-center ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
+                          onClick={() => handleMonitoringStatus('completed')}
+                        >
+                          Completed
+                        </div>
+                        <div
+                          className={`option flex-fill text-center ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
+                          onClick={() => handleMonitoringStatus('ongoing')}
+                        >
+                          On-Going
+                        </div>
+                      </div>
+                    </div>
+
+                    <CButton
+                      color="light"
+                      className="d-flex align-items-center gap-1 position-relative"
+                      onClick={() => setPatientFilterModalVisible(true)}
+                    >
+                      <CIcon icon={cilFilter} /> Filters
+                      {filtersApplied && (
+                        <span className="position-absolute top-0 end-0 filter-dot" />
+                      )}
+                    </CButton>
+                  </div>
                 </div>
               </div>
+
               {/* Table */}
               <CustomTable
                 apiFunction={getMCTPatients}
@@ -479,18 +533,17 @@ const Dashboard = () => {
                 apiQueryParams={filters}
                 scopedColumns={scopedColumns}
                 onUpdateReportStatus={handleUpdateReportStatus}
-                stickyColumns={[0,1,2,3]}
+                // stickyColumns={[0, 1, 2, 3]}
+                {...(isDesktop ? { stickyColumns: [0, 1, 2, 3] } : {})}
               />
 
+              {/* Confirmation Modal */}
               <CModal visible={confirmationModalVisible} onClose={cancelFileUpload} alignment="center">
                 <CModalHeader style={{ fontSize: '20px' }}>Confirm Upload</CModalHeader>
                 <CModalBody className="d-flex justify-content-center">
                   Are you sure you want to upload this report?
                 </CModalBody>
-                <div
-                  className="d-flex justify-content-center"
-                  style={{ gap: '16px', padding: 8, marginBottom: '10px' }}
-                >
+                <div className="d-flex justify-content-center" style={{ gap: '16px', padding: 8, marginBottom: '10px' }}>
                   <CButton style={{ padding: '4px 8px' }} color="secondary" onClick={cancelFileUpload}>
                     Cancel
                   </CButton>
@@ -506,13 +559,12 @@ const Dashboard = () => {
                 onClose={() => setPatientFilterModalVisible(false)}
                 filters={tempFilters}
                 onFilterChange={handleFilterChange}
-                onSave={() => {
-                  applyFilters(tempFilters)
-                }}
+                onSave={() => applyFilters(tempFilters)}
                 pageView={pageView}
               />
             </CCardBody>
           </CCard>
+
         </>
       )}
       
