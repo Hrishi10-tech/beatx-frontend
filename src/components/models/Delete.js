@@ -4,7 +4,7 @@ import { CModal, CModalHeader, CModalBody,CModalFooter,CButton } from '@coreui/r
 const DeleteModal = ({ isVisible, onClose, confirmDelete, cancelDelete,text }) => {
   return (
     <>
-      <CModal visible={isVisible} onClose={onClose} alignment="center" size="md"  backdrop="static">
+      <CModal visible={isVisible} onClose={onClose} alignment="center"  backdrop="static">
       <CModalHeader>Confirm Deletion</CModalHeader>
        <CModalBody className="d-flex justify-content-center">
         {text}

@@ -64,7 +64,7 @@ useEffect(() => {
   }
 
   return (
-    <CModal visible={isVisible} onClose={onClose} alignment="end" size="md" backdrop="static">
+    <CModal visible={isVisible} onClose={onClose} alignment="end" backdrop="static">
       <CModalHeader></CModalHeader>
       <CModalBody>
         <CRow className="mb-3 d-flex justify-content-between">

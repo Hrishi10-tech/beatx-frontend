@@ -172,7 +172,7 @@ const validateFields = () => {
   return (
     <>
      {renderToasts}
-    <CModal visible={isVisible} onClose={() => { onClose(); resetForm(); }} alignment="center" size="md" className={isModalVisible ? 'dimmed-modal' : ''} backdrop="static">
+    <CModal visible={isVisible} onClose={() => { onClose(); resetForm(); }} alignment="center" className={isModalVisible ? 'dimmed-modal' : ''} backdrop="static">
       <CForm >
         <CModalHeader className="border-0 gap-2">
         <CopyPlus />

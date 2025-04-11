@@ -4,7 +4,7 @@
     const CreateModal = ({ isVisible, onClose, confirmCreate, cancelCreate,text }) => {
     return (
         <>
-        <CModal visible={isVisible} onClose={onClose} alignment="center" size="md"  backdrop="static">
+        <CModal visible={isVisible} onClose={onClose} alignment="center" backdrop="static">
         <CModalHeader>Confirm Create</CModalHeader>
             <CModalBody className="d-flex justify-content-center">
            {text}

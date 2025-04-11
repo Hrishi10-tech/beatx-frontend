@@ -302,7 +302,7 @@ const handleClose = () => {
   return (
     <>
       {renderToasts}
-      <CModal visible={isVisible} onClose={handleClose} alignment="center" size="md" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
+      <CModal visible={isVisible} onClose={handleClose} alignment="center" backdrop="static" className={isModalVisible ? 'dimmed-modal' : ''}>
         <CModalHeader className="border-0">
           <h5 className="modal-title">Add New Practice</h5>
         </CModalHeader>

@@ -54,7 +54,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
   // }, [studyStatus])
 
   return (
-    <CModal visible={isVisible} onClose={onClose}  size="md" alignment='center' backdrop="static">
+    <CModal visible={isVisible} onClose={onClose}  alignment='center' backdrop="static">
       <CModalHeader></CModalHeader>
       <CModalBody>
         <CRow className="mb-3 d-flex justify-content-between">
@@ -96,7 +96,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
           >
             <option value="">Select one</option>
             {deviceType.map((option) => (
-                    <option key={option.value} value={option.name}>
+                    <option key={option.name} value={option.name}>
                       {option.name}
                     </option>
                   ))}

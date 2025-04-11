@@ -282,7 +282,6 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
         visible={isVisible}
         onClose={onClose}
         alignment="center"
-        size="md"
         backdrop="static"
         className={isModalVisible ? 'dimmed-modal' : ''}
       >

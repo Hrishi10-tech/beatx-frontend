@@ -378,7 +378,6 @@ const AssignDeviceModal = ({
         visible={isVisible}
         onClose={handleModalClose}
         alignment="center"
-        size="md"
         backdrop="static"
         className={isModalVisible ? 'dimmed-modal' : ''}
       >

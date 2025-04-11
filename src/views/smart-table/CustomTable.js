@@ -49,57 +49,78 @@ tableName
       console.error('Failed to fetch data', error);
     }
   };
-  const calculateCumulativeWidths = () => {
-    const table = tableRef.current;
-    if (!table) return [];
-  
-    const headers = table.querySelectorAll('th');
-    const cumulativeWidths = [];
-  
-    let cumulativeWidth = 0;
-  
-    headers.forEach((header, index) => {
-      const width = header.offsetWidth;
-      cumulativeWidths[index] = cumulativeWidth;
-      cumulativeWidth += width;
-    });
-    return cumulativeWidths;
-  };
   const makeStickyColumns = () => {
     const table = tableRef.current;
     if (!table) return;
   
-    const headers = table.querySelectorAll("th");
-    const rows = table.querySelectorAll("tbody tr");
+    // First reset all sticky styles to avoid conflicts
+    table.querySelectorAll('.sticky-column').forEach(el => {
+      el.style.position = '';
+      el.style.left = '';
+      el.style.transform = '';
+      el.style.zIndex = '';
+      el.style.boxShadow = '';
+      el.style.minWidth = '';
+      el.style.maxWidth = '';
+      el.style.width = '';
+    });
+  
+    // Force synchronous layout before measurements
+    table.style.visibility = 'hidden';
+    table.offsetHeight; // Trigger reflow
+    table.style.visibility = 'visible';
+  
+    const headers = Array.from(table.querySelectorAll("th"));
+    const rows = Array.from(table.querySelectorAll("tbody tr"));
     const cumulativeWidths = [];
     
+    // Calculate precise cumulative widths
     let cumulativeWidth = 0;
-  
     headers.forEach((header, index) => {
-      const width = Math.round(header.getBoundingClientRect().width); // More accurate than offsetWidth
+      const rect = header.getBoundingClientRect();
       cumulativeWidths[index] = cumulativeWidth;
-      cumulativeWidth += width; 
+      cumulativeWidth += rect.width;
+      
+      // Lock widths to prevent any resizing
+      const width = `${rect.width}px`;
+      header.style.minWidth = width;
+      header.style.maxWidth = width;
+      header.style.width = width;
     });
   
-    headers.forEach((header, index) => {
-      if (stickyColumns.includes(index)) {
-        header.style.position = "sticky";
-        header.style.left = `${cumulativeWidths[index]}px`;
-        header.classList.add("sticky-column");
+    // Apply sticky positioning
+    stickyColumns.forEach((colIndex) => {
+      const header = headers[colIndex];
+      if (!header) return;
   
-        rows.forEach((row) => {
-          const cell = row.querySelector(`td:nth-child(${index + 1})`);
-          if (cell) {
-            cell.style.position = "sticky";
-            cell.style.left = `${cumulativeWidths[index]}px`;
-            cell.classList.add("sticky-column");
-          }
-        });
-      }
+      const width = header.getBoundingClientRect().width;
+      const left = cumulativeWidths[colIndex];
+      
+      header.style.position = 'sticky';
+      header.style.left = `${left+1}px`;
+      header.style.zIndex = '4';
+      header.style.boxShadow = '2px 0 5px rgba(0,0,0,0.1)';
+      header.classList.add('sticky-column');
+      header.style.transform = 'translateZ(0)';
+  
+      // Apply to corresponding cells
+      rows.forEach(row => {
+        const cells = Array.from(row.querySelectorAll('td'));
+        const cell = cells[colIndex];
+        if (cell) {
+          cell.style.position = 'sticky';
+          cell.style.left = `${left+1}px`;
+          cell.style.zIndex = '3';
+          cell.style.minWidth = `${width}px`;
+          cell.style.maxWidth = `${width}px`;
+          cell.style.width = `${width}px`;
+          cell.classList.add('sticky-column');
+          cell.style.marginRight = '-0.1px';
+          cell.style.transform = 'translateZ(0)';
+        }
+      });
     });
   };
-  
-  
   useEffect(() => {
     const updateStickyColumns = () => {
       requestAnimationFrame(() => {
