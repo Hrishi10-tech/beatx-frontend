@@ -5,7 +5,7 @@ import { cilLockLocked,cilLockUnlocked,cilCheckCircle} from '@coreui/icons'
 import {Eye, EyeOff } from 'lucide-react';
 import logo from 'src/assets/images/iBeatLogo.svg';
 // import illustration from 'src/assets/images/iBeat-Ilustration.png';
-import illustration from 'src/assets/images/iBeat-Banner.png';
+import illustration from 'src/assets/images/iBeat-Login.png';
 import {login} from 'src/service/login.js'
 import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';

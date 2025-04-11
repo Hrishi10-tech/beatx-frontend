@@ -203,9 +203,9 @@ function EcgGraph() {
     return Math.floor(inputY / heightOfRow) * heightOfRow
   }
 
+  // updated denoised function
   const setMainDimensions = async () => {
     const BottomDivWidth = document.getElementById('MainSVGContainer')?.clientWidth || window.innerWidth
-    // const BottomDivWidth = document.getElementById('MainSVGContainer')?.getBoundingClientRect().width || window.innerWidth
     let w = globalW
     if (BottomDivWidth) {
       w = BottomDivWidth
@@ -213,27 +213,38 @@ function EcgGraph() {
     }
     const boundingRect = document.getElementById('mainSVG')?.getBoundingClientRect()
     if (boundingRect) {
-      setsvgLeft(boundingRect?.left)
-      // setsvgTop(boundingRect.top);
-      const mainSVGHeight = boundingRect?.height
+      setsvgLeft(boundingRect.left)
+      
+      const mainSVGHeight = boundingRect.height
       const ecgRightHeightCal = mainSVGHeight + 40 + 70 + 65
+      const stripCount = cacheKeysList.length
+      const stripHeight = stripCount * mainSVGHeight
+      const totalStripHeith = stripHeight + 40 + 70 + 65
+
       setEcgRightHeight(ecgRightHeightCal)
-      if (ecgRightHeightCal < window.innerHeight && EcgList.length >= 3) {
-        await fetchNextData()
-      } 
-      if (ecgRightHeightCal < window.innerHeight && EcgList.length != cacheKeysList.length) {
+  
+      const isPageNotFull = ecgRightHeightCal < window.innerHeight
+      const isLastStripClicked = EcgList.length === clickedIndex + 1
+  
+      if (isLastStripClicked && cacheKeysList.length <= 3 && !isPageNotFull) {
+      // if (isLastStripClicked && totalStripHeith < window.innerHeight) {
         setShowScrolltopButton(true)
-      }else {
+        fetchPreviousData()
+      } 
+      
+      else if (isPageNotFull && EcgList.length >= 3) {
+        await fetchNextData()
+      } else {
         setShowScrolltopButton(false)
       }
     }
+  
     const localInterval = getAndUpdateInterval(w, BottomDiv.ECGSplitView, mmsValue)
     const returnObj = { w: w, localInterval: localInterval }
     setdimensionsDone(true)
     return returnObj
   }
-
-  // updated denoised function
+  
 
   useEffect(() => {
     if(denoiseEnabled !== denoiseEnabledFlag) {
