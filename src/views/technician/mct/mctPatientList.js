@@ -30,6 +30,7 @@ import CustomTable from '../../smart-table/CustomTable'
 import { useNavigate } from 'react-router-dom'
 import { calculateAge } from '../../../utils/Utility'
 import Loader from '../../../utils/pageLoader'
+import { useSelectedFile } from '../../../utils/graphContext'
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
@@ -43,6 +44,7 @@ const Dashboard = () => {
   const [filters, setFilters] = useState({ monitoringStatus: 'completed' });
   const [tempFilters, setTempFilters] = useState({})
   const [loading, setLoading] = useState(false);
+  const {setSelectedFile, setDenoiseEnabled, setDenoiseEnabledFlag } = useSelectedFile();
 
   const debounceSearch = useCallback(
     (() => {
@@ -94,7 +96,7 @@ const Dashboard = () => {
   const navigate = useNavigate()
   const [patientData, setPatientData] = useState(null)
   const [confirmationModalVisible, setConfirmationModalVisible] = useState(false)
-  const [selectedFile, setSelectedFile] = useState(null)
+  const [selectedFile, setSelectedfile] = useState(null)
   const [updateReportStatus, setUpdateReportStatus] = useState(null)
 
   const processPatientData = async (item) => {
@@ -129,7 +131,9 @@ const Dashboard = () => {
     localStorage.removeItem("selectedDate");
     localStorage.removeItem("isFilterApplied");
     localStorage.removeItem("timestampFormat");
-    localStorage.removeItem("denoiseEnabled");
+    setSelectedFile(null)
+    setDenoiseEnabled(false)
+    setDenoiseEnabledFlag(false)
     
     let allEcgData = []; 
     const response = await getECGList({
@@ -168,7 +172,7 @@ const Dashboard = () => {
           'Content-Type': file.type,
         },
       })
-      setSelectedFile('')
+      setSelectedfile('')
       if (response.ok) {
         console.log('File successfully uploaded to S3!')
         if (updateReportStatus && patientData) {
@@ -186,7 +190,7 @@ const Dashboard = () => {
   const createFileUpload = async () => {
     if (selectedFile && patientData) {
       const file = selectedFile
-      setSelectedFile('')
+      setSelectedfile('')
       try {
         const reportData = {
           patientId: patientData.patientId,
@@ -226,7 +230,7 @@ const Dashboard = () => {
   const handleFileSelect = (event) => {
     const file = event.target.files[0]
     if (file) {
-      setSelectedFile(file)
+      setSelectedfile(file)
       setConfirmationModalVisible(true)
     }
   }
@@ -239,7 +243,7 @@ const Dashboard = () => {
   }
 
   const cancelFileUpload = () => {
-    setSelectedFile('')
+    setSelectedfile('')
     setConfirmationModalVisible(false)
   }
 
