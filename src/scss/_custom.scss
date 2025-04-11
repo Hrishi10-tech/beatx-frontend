@@ -532,6 +532,7 @@ input::placeholder {
   }
 
   // clock toggle style
+
   .switch {
     font-size: 10px;
     position: relative;
@@ -539,6 +540,7 @@ input::placeholder {
     width: 3.5em;
     height: 2em;
   }
+
 
   /* Hide default HTML checkbox */
   .switch input {
@@ -740,6 +742,56 @@ input::placeholder {
   }
 
   //  ecg graph style
+  @media screen and (max-width: 768px) {
+  .ecg--right__top__controls__main {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .ecg--right__top__controls__left,
+  .ecg--right__top__controls__right {
+    flex-shrink: 0;
+  }
+  
+  .controls--pt1,
+  .controls--pt2 {
+    flex-shrink: 0;
+    min-width: max-content;
+  }
+  
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  .ecg--right__top__controls__main::-webkit-scrollbar {
+    display: none;
+  }
+  
+  /* Hide scrollbar for IE, Edge and Firefox */
+  .ecg--right__top__controls__main {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+  
+  /* Fix for dropdown visibility */
+  .controls--pt2__ddl__drop,
+  .drop_down_controls .drop_down_color {
+    position: fixed;
+    z-index: 999;
+  }
+  
+  /* Position adjustment for dropdowns */
+  .controls--pt2__ddl {
+    position: static;
+  }
+  
+  /* Alternative positioning for dropdowns */
+  .controls--pt2__ddl.open .controls--pt2__ddl__drop,
+  .drop_down_controls.open .drop_down_color {
+    top: auto;
+    left: auto;
+    right: 10px;
+  }
+}
+
+
   .ecg--main {
     width: 100%;
     top: 0px;
@@ -1093,6 +1145,32 @@ input::placeholder {
   table {
     border-spacing: 0 !important;  /* 🔥 Prevent spacing between cells */
     width: 100%;
+  }
+
+   // table responsive
+   @media (max-width: 767.98px) {
+    .mobile-sm h4 {
+      font-size: 1rem; /* Smaller heading */
+    }
+  
+    .mobile-sm .form-control {
+      font-size: 0.85rem; /* Smaller input text */
+      padding: 0.25rem 0.5rem;
+    }
+  
+    .mobile-sm .input-group-text {
+      padding: 0.25rem 0.5rem;
+    }
+  
+    .mobile-sm .btn {
+      font-size: 0.85rem;
+      padding: 0.25rem 0.5rem;
+    }
+  
+    .mobile-sm .btn svg {
+      width: 16px;
+      height: 16px;
+    }
   }
   
   

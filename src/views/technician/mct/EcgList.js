@@ -27,11 +27,13 @@ import 'react-datepicker/dist/react-datepicker.css'
 import { Tooltip } from 'react-tooltip'
 import Loader from '../../../utils/pageLoader'
 import { clearDBBasedOnPath } from '../../../utils/indexDB'
+import useIsDesktop from '../../../utils/useIsDesktop'
 
 const EcgList = () => {
   const user = localStorage.getItem('username')
   const navigate = useNavigate()
   const location = useLocation()
+  const isDesktop = useIsDesktop()
   const [loading, setLoading] = useState(false);
   const { EntireEcgData = [], AllpatientData } = location.state || {};
   const [patientData, setpatientData] = useState(() => {
@@ -82,7 +84,7 @@ const EcgList = () => {
   const [missingCount, setMissingCount] = useState(0);
   const [duplicateCount, setDuplicateCount] = useState(0);
   const [totalcount, setTotalCount] = useState(0)
-  const itemsPerPage = 30; 
+  const itemsPerPage = isDesktop ? 30 : 10;
   const totalItems = processedEcgList.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
@@ -337,14 +339,30 @@ const EcgList = () => {
   };
 
   // Paginate the processed list (including missing blocks and duplicates)
+  // const paginatedProcessedList = processedEcgList.slice(
+  //   (currentPage - 1) * itemsPerPage,
+  //   currentPage * itemsPerPage
+  // );
+  // const thirdIndex = Math.ceil(paginatedProcessedList.length / 3);
+  // const leftColumn = paginatedProcessedList.slice(0, thirdIndex);
+  // const middleColumn = paginatedProcessedList.slice(thirdIndex, 2 * thirdIndex);
+  // const rightColumn = paginatedProcessedList.slice(2 * thirdIndex);
+
   const paginatedProcessedList = processedEcgList.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-  const thirdIndex = Math.ceil(paginatedProcessedList.length / 3);
-  const leftColumn = paginatedProcessedList.slice(0, thirdIndex);
-  const middleColumn = paginatedProcessedList.slice(thirdIndex, 2 * thirdIndex);
-  const rightColumn = paginatedProcessedList.slice(2 * thirdIndex);
+  
+  let leftColumn = [];
+  let middleColumn = [];
+  let rightColumn = [];
+  
+  if (isDesktop) {
+    const thirdIndex = Math.ceil(paginatedProcessedList.length / 3);
+    leftColumn = paginatedProcessedList.slice(0, thirdIndex);
+    middleColumn = paginatedProcessedList.slice(thirdIndex, 2 * thirdIndex);
+    rightColumn = paginatedProcessedList.slice(2 * thirdIndex);
+  }
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
@@ -458,6 +476,170 @@ const EcgList = () => {
     localStorage.setItem("timestampFormat", newValue.toString());
   }
 
+  const renderEcgItem = (item, index) => {
+    if (item.type === 'missing') {
+      return (
+        <div
+          key={`missing-${item.blockNumber}-${index}`}
+          className="d-flex justify-content-between align-items-center mb-0 ecglist-box"
+          style={{
+            padding: '6px',
+            borderRadius: '5px',
+            backgroundColor: '#ffefef',
+          }}
+        >
+          <span>
+            <strong style={{ marginRight: '10px', color: '#808080' }}>{`${item.displayIndex}.`}</strong>
+            <span style={{ color: '#ed2f2f', fontWeight: '600' }}>
+              Missing Block ({` ${item.blockNumber} `})
+            </span>
+          </span>
+          <CButton shape="rounded-pill" style={{ cursor: 'pointer', color: '#ffefef' }}>
+            View
+          </CButton>
+        </div>
+      );
+    }
+
+    if (item.type === 'duplicate') {
+      return (
+        <div
+          key={`duplicate-${item.blockNumber}-${index}`}
+          className={`d-flex justify-content-between align-items-center mb-0 ecglist-box`}
+          style={{
+            padding: '6px',
+            borderRadius: '5px',
+            cursor: 'pointer',
+            transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+            fontWeight: '500',
+            backgroundColor: '#fffbea'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.05)';
+            e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)';
+            e.currentTarget.style.boxShadow = 'none';
+          }}
+        >
+          <span>
+            <strong style={{ marginRight: '10px', color: '#808080' }}>
+              {`${item.displayIndex}.`}
+            </strong> 
+            <span style={{ color: '#d4b106', fontWeight: '600' }}>
+              {/* {`${formatTimestamp(item.path)}`} (Duplicate of Block {item.blockNumber}) */}
+              {`${formatTimestamp(item.path)}`} 
+            </span>
+          </span>
+          {/* Extract the common path portion for comparison */}
+          {(() => {
+            const getCommonPath = (path) => {
+              if (!path) return '';
+              const match = path.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/);
+              return match ? match[1] : path;
+            };
+            const itemCommonPath = getCommonPath(item.path);
+            const selectedCommonPath = getCommonPath(selectedFile);
+            return itemCommonPath === selectedCommonPath && (
+              <div>
+                <CButton
+                  onClick={() => {
+                    setSelectedFile(null);
+                    setSelectedIndex(null);
+                  }}
+                >
+                  <div className="indicator-icon">
+                    <label className="indicator"></label>
+                  </div>
+                </CButton>
+              </div>
+            );
+          })()}
+          <CButton
+            color="secondary"
+            shape="rounded-pill"
+            onClick={() => {
+              setSelectedIndex(getRealIndex(item.path));
+              fetchEcgValues(item.path, patientId);
+            }}
+            style={{ cursor: 'pointer' }}
+          >
+            View
+          </CButton>
+        </div>
+      );
+    }
+  
+    const getCommonPath = (path) => {
+      if (!path) return '';
+      const match = path.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/);
+      return match ? match[1] : path;
+    };
+  
+    const itemCommonPath = getCommonPath(item.path);
+    const selectedCommonPath = getCommonPath(selectedFile);
+    const isSelected = itemCommonPath === selectedCommonPath;
+  
+    return (
+      <div
+        key={`real-${item.blockNumber || index}-${index}`}
+        className={`d-flex justify-content-between align-items-center mb-0 ecglist-box ${
+          index % 2 === 0 ? 'even-box' : 'odd-box'
+        }`}
+        style={{
+          padding: '6px',
+          borderRadius: '5px',
+          cursor: 'pointer',
+          transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+          fontWeight: '500',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = 'scale(1.05)';
+          e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = 'scale(1)';
+          e.currentTarget.style.boxShadow = 'none';
+        }}
+      >
+        <span>
+          <strong style={{ marginRight: '10px', color: '#808080' }}>
+            {`${item.displayIndex}.`}
+          </strong>
+          {`${formatTimestamp(item.path, timestampFormat)}`}
+        </span>
+  
+        <div className="d-flex align-items-center gap-2">
+          {isSelected && (
+            <CButton
+              onClick={() => {
+                setSelectedFile(null);
+                setSelectedIndex(null);
+              }}
+            >
+              <div className="indicator-icon">
+                <label className="indicator"></label>
+              </div>
+            </CButton>
+          )}
+          <CButton
+            color="secondary"
+            shape="rounded-pill"
+            onClick={() => {
+              setSelectedIndex(getRealIndex(item.path));
+              fetchEcgValues(item.path, patientId);
+            }}
+            style={{ cursor: 'pointer' }}
+          >
+            View
+          </CButton>
+        </div>
+      </div>
+    );
+  };
+  
+
   return (
     <>
       {loading ? (<Loader/>) : (
@@ -468,181 +650,231 @@ const EcgList = () => {
             </CCardHeader>
             <CCardBody className="animated-content">
               <CContainer className="w-full">
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <div>
-                    <span className="fw-bold text-secondary" style={{ fontSize: '16px' }}>
-                      Study Date: 
-                      <span className="badge bg-secondary text-white p-2 px-2 rounded ms-2" style={{ fontSize: "14px" }}>
-                        {startDate ? startDate : 'start Date'}
-                      </span>
-                      {startDate !== endDate && (
-                        <>
-                          <ArrowBigRight />
-                          <span className="badge bg-secondary text-white p-2 px-2 rounded" style={{ fontSize: "14px" }}>
-                            {endDate ? endDate : 'End Date'}
-                          </span>
-                        </>
-                      )}
-                    </span>
+              <div
+                className={`d-flex flex-column flex-md-row ${
+                  isDesktop ? 'justify-content-between' : 'justify-content-center'
+                } align-items-start align-items-md-center mb-3 ${isDesktop ? '' : 'gap-2'}`}
+              >
+                {/* First Row - Study Date Info */}
+                <div className={`w-100 ${!isDesktop ? 'text-center' : ''}`}>
+                  <span className="fw-bold text-secondary" style={{ fontSize: isDesktop ? '16px' : '14px' }}>
+                    {isDesktop && 'Study Date:'}
                     <span
-                      data-tooltip-id="missing-tooltip"
-                      data-tooltip-content="Missing Count"
-                      data-tooltip-place="top"
-                      className="badge p-2 px-2 rounded ms-2"
-                      style={{ fontSize: "14px", backgroundColor: '#ffefef', color: '#ed2f2f' }}
+                      className={`badge bg-secondary text-white p-2 px-2 rounded ${
+                        isDesktop ? 'ms-2' : 'ms-0'
+                      }`}
+                      style={{ fontSize: isDesktop ? '14px' : '12px' }}
                     >
-                      {missingCount}
+                      {startDate || 'start Date'}
                     </span>
-                    <Tooltip className="new-tooltip" id="missing-tooltip" />
-
-                    <span
-                      data-tooltip-id="duplicate-tooltip"
-                      data-tooltip-content="Duplicate Count"
-                      data-tooltip-place="top"
-                      className="badge p-2 px-2 rounded ms-2"
-                      style={{ fontSize: "14px", backgroundColor: '#faf4dc', color: '#d4b106' }}
-                    >
-                      {duplicateCount}
-                    </span>
-                    <Tooltip className="new-tooltip" id="duplicate-tooltip" />
-
-                    <span
-                      data-tooltip-id="total-tooltip"
-                      data-tooltip-content="Total Count"
-                      data-tooltip-place="top"
-                      className="badge p-2 px-2 rounded ms-2"
-                      style={{ fontSize: "14px", backgroundColor: '#e1eafa', color: '#1567eb' }}
-                    >
-                      {totalcount}
-                    </span>
-                    <Tooltip className="new-tooltip" id="total-tooltip" />
-                  </div>
-                  {/* Filter Button with Date Picker */}
-                  <div className="d-flex position-relative gap-2">
-                    {selectedFile && (
-                      <span 
-                        className="btn btn-light d-flex align-items-center gap-2"
-                        style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
-                        color="secondary" 
-                      > 
-                        <div className="indicator-icon" 
-                          onClick={() => { 
-                            setSelectedFile(null); 
-                            setSelectedIndex(null); 
-                          }}
-                        >
-                          <label class="indicator"></label>
-                        </div>
-
+                    {startDate !== endDate && (
+                      <>
+                        <ArrowBigRight size={isDesktop ? 20 : 16} />
                         <span
-                        // onClick={() => {
-                        //   fetchEcgValues(selectedFile, patientData.patientId);
-                        // }} 
+                          className="badge bg-secondary text-white p-2 px-2 rounded"
+                          style={{ fontSize: isDesktop ? '14px' : '12px' }}
+                        >
+                          {endDate || 'End Date'}
+                        </span>
+                      </>
+                    )}
+                  </span>
+
+                  <span
+                    className="badge p-2 px-2 rounded ms-2"
+                    style={{
+                      fontSize: isDesktop ? '14px' : '12px',
+                      backgroundColor: '#ffefef',
+                      color: '#ed2f2f',
+                    }}
+                  >
+                    {missingCount}
+                  </span>
+                  <Tooltip className="new-tooltip" id="missing-tooltip" />
+
+                  <span
+                    className="badge p-2 px-2 rounded ms-2"
+                    style={{
+                      fontSize: isDesktop ? '14px' : '12px',
+                      backgroundColor: '#faf4dc',
+                      color: '#d4b106',
+                    }}
+                  >
+                    {duplicateCount}
+                  </span>
+                  <Tooltip className="new-tooltip" id="duplicate-tooltip" />
+
+                  <span
+                    className="badge p-2 px-2 rounded ms-2"
+                    style={{
+                      fontSize: isDesktop ? '14px' : '12px',
+                      backgroundColor: '#e1eafa',
+                      color: '#1567eb',
+                    }}
+                  >
+                    {totalcount}
+                  </span>
+                  <Tooltip className="new-tooltip" id="total-tooltip" />
+                </div>
+
+                {/* Second Row - Filter & Buttons */}
+                <div
+                  className={`d-flex flex-wrap align-items-center w-100 position-relative ${
+                    isDesktop ? 'justify-content-md-end gap-2' : 'justify-content-center gap-1'
+                  }`}
+                >
+                  {selectedFile && (
+                    <span
+                      className="btn btn-light d-flex align-items-center gap-2"
+                      style={{
+                        maxHeight: isDesktop ? '38px' : '32px',
+                        fontSize: isDesktop ? '14px' : '12px',
+                        backgroundColor: '#F5F6F8',
+                        color: '#000',
+                      }}
+                    >
+                      <div className="indicator-icon" onClick={() => { setSelectedFile(null); setSelectedIndex(null); }}>
+                        <label className="indicator"></label>
+                      </div>
+                      <span
                         onClick={() => {
-                          const basePath = denoiseEnabled 
-                            ? "ibeat_reciever/data/MCT_DENOISED/"
-                            : "ibeat_reciever/data/MCT_DECOMPRESSED/";
+                          const basePath = denoiseEnabled
+                            ? 'ibeat_reciever/data/MCT_DENOISED/'
+                            : 'ibeat_reciever/data/MCT_DECOMPRESSED/';
                           const commonPath = selectedFile.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/)[1];
                           const fullPath = basePath + commonPath;
                           fetchEcgValues(fullPath, patientData.patientId);
                         }}
-                        >
-                        {`${formatTimestamp(selectedFile)}`}
-                        </span>
+                      >
+                        {formatTimestamp(selectedFile)}
                       </span>
-                    )}
-                    <div
-                      className="btn btn-light d-flex align-items-center gap-1"
-                      style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }}
-                      color="secondary"
-                    >
-                      <Activity className="me-2 text-secondary" size={20}/>
-                      <label className="switch">
-                        <input 
-                          type="checkbox" 
-                          checked={denoiseEnabled}
-                          onChange={() => updateHandleDenoise()}
-                        />
-                        <span className="slider"></span>
-                      </label>
-                    </div>
-                    <div
-                      className="btn btn-light d-flex align-items-center gap-1"
-                      style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }}
-                      color="secondary"
-                    >
-                      <Clock className="me-2 text-secondary" size={20}/>
-                      <label className="switch">
-                        <input 
-                          type="checkbox" 
-                          checked={timestampFormat}
-                          onChange={() => handleTimeStampFormat()}
-                        />
-                        <span className="slider"></span>
-                      </label>
-                    </div>
-                    <CButton 
-                      className="btn btn-light d-flex align-items-center gap-1"
-                      style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
-                      color="secondary" 
-                      onClick={() => setIsDateFiltered(!isDateFiltered)}
-                    > 
-                      {isFilterApplied ? (
-                        <div className="indicator-icon me-2" 
-                        onClick={toggleDateFilter}
-                        >
-                          <label class="indicator"></label>
-                        </div>
-                      ) : (
-                      <CIcon icon={cilCalendar} className="me-2" />
-                      )}
-                      <span>Filter Date</span>
-                      
-                    </CButton>
-                    {isDateFiltered && (
-                      <div 
-                        style={{ position: "absolute", zIndex: 10, minWidth: "240px", maxWidth: "240px", top: "100%", right: 0 }}
-                      >
-                        <DatePicker
-                          selected={selectedDate}
-                          onChange={handleDateChange}
-                          minDate={minDate}
-                          maxDate={maxDate}
-                          inline
-                        />
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      className="button"
-                      onClick={handleClick}
-                      >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        fill="currentColor"
-                        className={`bi bi-arrow-repeat ${isSpinning ? "spin" : ""}`}
-                        viewBox="0 0 16 16"
-                      >
-                        <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
-                        <path 
-                          fillRule="evenodd"
-                          d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"
-                        />
-                      </svg>
-                    </button>
+                    </span>
+                  )}
+
+                  {/* Denoise Switch */}
+                  <div
+                    className="btn btn-light d-flex align-items-center gap-1"
+                    style={{
+                      maxHeight: isDesktop ? '38px' : '30px',
+                      backgroundColor: '#F5F6F8',
+                      color: '#000',
+                      fontSize: isDesktop ? '14px' : '12px',
+                    }}
+                  >
+                    <Activity className={isDesktop ? 'me-2 text-secondary' : 'me-1 text-secondary'} size={isDesktop ? 20 : 16} />
+                    <label className='switch' style={{ fontSize: isDesktop ? '10px' : '8px' }}>
+                      <input type="checkbox" checked={denoiseEnabled} onChange={updateHandleDenoise} />
+                      <span className="slider"></span>
+                    </label>
                   </div>
+
+                  {/* Timestamp Switch */}
+                  <div
+                    className="btn btn-light d-flex align-items-center gap-1"
+                    style={{
+                      maxHeight: isDesktop ? '38px' : '30px',
+                      backgroundColor: '#F5F6F8',
+                      color: '#000',
+                      fontSize: isDesktop ? '14px' : '12px',
+                    }}
+                  >
+                    <Clock className={isDesktop ? 'me-2 text-secondary' : 'me-1 text-secondary'} size={isDesktop ? 20 : 16} />
+                    <label className='switch' style={{ fontSize: isDesktop ? '10px' : '8px' }}>
+                      <input type="checkbox" checked={timestampFormat} onChange={handleTimeStampFormat} />
+                      <span className="slider"></span>
+                    </label>
+                  </div>
+
+                  {/* Filter Date Button */}
+                  <CButton
+                    className="btn btn-light d-flex align-items-center gap-1"
+                    style={{
+                      maxHeight: isDesktop ? '38px' : '30px',
+                      backgroundColor: '#F5F6F8',
+                      color: '#000',
+                      fontSize: isDesktop ? '14px' : '12px',
+                    }}
+                    color="secondary"
+                    onClick={() => setIsDateFiltered(!isDateFiltered)}
+                  >
+                    {isFilterApplied ? (
+                      <div className={isDesktop ? 'indicator-icon me-2' : 'indicator-icon me-0'} 
+                      onClick={toggleDateFilter}
+                      >
+                        <label class="indicator"></label>
+                      </div>
+                    ) : (
+                    <CIcon icon={cilCalendar} className="me-2" />
+                    )}
+                    <span>Filter Date</span>
+                  </CButton>
+
+                  {/* Date Picker Dropdown */}
+                  {isDateFiltered && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        zIndex: 10,
+                        minWidth: '240px',
+                        maxWidth: '240px',
+                        top: '100%',
+                        right: 0,
+                      }}
+                    >
+                      <DatePicker
+                        selected={selectedDate}
+                        onChange={handleDateChange}
+                        minDate={minDate}
+                        maxDate={maxDate}
+                        inline
+                      />
+                    </div>
+                  )}
+
+                  {/* Refresh Button */}
+                  <button
+                    type="button"
+                    className={`button ${isDesktop ? 'px-3 py-2' : 'px-2 py-1'}`}
+                    style={{
+                      fontSize: isDesktop ? '1rem' : '0.8rem',
+                      lineHeight: isDesktop ? '1.5rem' : '1.2rem',
+                    }}
+                    onClick={handleClick}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width={isDesktop ? '20' : '16'}
+                      height={isDesktop ? '20' : '16'}
+                      fill="currentColor"
+                      className={`bi bi-arrow-repeat ${isSpinning ? 'spin' : ''}`}
+                      viewBox="0 0 16 16"
+                    >
+                      <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z" />
+                      <path
+                        fillRule="evenodd"
+                        d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"
+                      />
+                    </svg>
+                  </button>
                 </div>
+              </div>
+
                 <CTable striped>
                   <CTableBody>
-                    {leftColumn.length === 0 && middleColumn.length === 0 && rightColumn.length === 0 ? (
-                      <CTableRow>
-                        <CTableDataCell colSpan={3} className="text-center py-3">
-                          No data available for the selected date
-                        </CTableDataCell>
-                      </CTableRow>
-                    ) : (
+                  {paginatedProcessedList.length === 0 ? (
+                    <CTableRow>
+                      <CTableDataCell colSpan={3} className="text-center py-3">
+                        No data available for the selected date
+                      </CTableDataCell>
+                    </CTableRow>
+                  ): isDesktop ? (
+                    // {leftColumn.length === 0 && middleColumn.length === 0 && rightColumn.length === 0 ? (
+                    //   <CTableRow>
+                    //     <CTableDataCell colSpan={3} className="text-center py-3">
+                    //       No data available for the selected date
+                    //     </CTableDataCell>
+                    //   </CTableRow>
+                    // ) : (
                       <CTableRow>
                         {[leftColumn, middleColumn, rightColumn].map((column, colIndex) => (
                           <CTableDataCell
@@ -818,7 +1050,17 @@ const EcgList = () => {
                           </CTableDataCell>
                         ))}
                       </CTableRow>
-                    )}
+                    // )}
+                  ) : (
+                    paginatedProcessedList.map((item, index) => (
+                      <CTableRow key={index}>
+                        <CTableDataCell style={{ padding: '6px' }}>
+                        {renderEcgItem(item, index)}
+                        </CTableDataCell>
+                      </CTableRow>
+                    ))
+                  )}
+                    
                   </CTableBody>
                 </CTable>
               </CContainer>
