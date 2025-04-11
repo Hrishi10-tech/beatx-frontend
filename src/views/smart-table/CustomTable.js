@@ -183,11 +183,11 @@ tableName
 
   // Effect to reset `currentPage` only if significant params change
   useEffect(() => {
-    if (hasSignificantParamChange(prevParams, { ...apiQueryParams, ...apiBodyParams })) {
-      setCurrentPage(1);
-    }
-    setPrevParams({ ...apiQueryParams, ...apiBodyParams });
-  }, [apiQueryParams, apiBodyParams, refresh]);
+    const newParams = { ...apiQueryParams, ...apiBodyParams };
+    if (!hasSignificantParamChange(prevParams, newParams)) return;
+    setCurrentPage(1);
+    setPrevParams(newParams);
+  }, [apiQueryParams, apiBodyParams, refresh]);  
 
   // Effect to fetch data when `currentPage` or `refresh` changes
   useEffect(() => {
