@@ -30,6 +30,7 @@ import {
 import { getAllUsersCount, getDeviceCount, getMonitoringCCount, getPracticeCount, getStudyCount, } from '../../service/admin'
 import DateRangePicker from '../../components/DateRangePicker'
 import Loader from '../../utils/pageLoader'
+import useIsDesktop from '../../utils/useIsDesktop'
 
 
 const Dashboard = () => {
@@ -43,6 +44,7 @@ const Dashboard = () => {
   const [dateRange, setDateRange] = useState([null, null]);
   const [createdDateRange, setCreatedDateRange] = useState([null, null]);
   const [loading, setLoading] = useState(false)
+  const isDesktop = useIsDesktop()
 
   const { t } = useTranslation()
   const chartBartRef = useRef(null)
@@ -440,7 +442,7 @@ const Dashboard = () => {
                       </CCardSubtitle>
                     </CCol>
                     <CCol>
-                      <Chart key={usersstate.series.join(',')} options={usersstate.options} series={usersstate.series} type="pie" width={600} height={400} />
+                      <Chart key={usersstate.series.join(',')} options={usersstate.options} series={usersstate.series} type="pie" height={isDesktop ? 400 : 200} width={isDesktop ? 600 : 400} />
                     </CCol>
                   </CRow>
                 </CCardBody>
@@ -462,7 +464,7 @@ const Dashboard = () => {
                       </div>
                     </CCol> */}
                     <CCol className="d-flex align-items-center justify-content-center position-relative">
-                      <Chart key={chartData.series.join(',')} options={chartData.options} series={chartData.series} type="radialBar" width={500} height={440}/>
+                      <Chart key={chartData.series.join(',')} options={chartData.options} series={chartData.series} type="radialBar" width={isDesktop ? 500 : 400} height={isDesktop ? 440 : 340}/>
                       <div
                         style={{
                           position: "absolute",
