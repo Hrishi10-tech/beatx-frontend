@@ -388,11 +388,11 @@ input::placeholder {
   .sticky-column::after {
     content: "";
     position: absolute;
-    bottom: -1px;
+    bottom: -1.1px;
     left: 0;
     width: 100%;
     height: 1px;
-    border-bottom: inherit !important;
+    border-bottom: 2px inset var(--cui-border-color);
 }
 
   // ecgStrip selection button
