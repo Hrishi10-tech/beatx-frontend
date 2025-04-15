@@ -423,158 +423,106 @@ useEffect(() => {
       {renderToasts}
    <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
            <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
-           <div className="mb-3">
-  {/* Desktop View */}
-  <div className="d-none d-md-flex justify-content-between align-items-center">
-    <h4 className="mb-0">Devices</h4>
-
-    <div className="d-flex gap-2 align-items-center">
-      <CInputGroup style={{ maxWidth: '250px' }}>
-        <CInputGroupText>
-          <CIcon icon={cilSearch} />
-        </CInputGroupText>
-        <CFormInput placeholder="Search Serial Number" value={searchQuery} onChange={handleSearch} maxLength={7} />
-      </CInputGroup>
-
-      <CButton color="light" className="d-flex align-items-center gap-1 text-nowrap" onClick={downloadQrCodesAsPdf}>
-        <CIcon icon={cilQrCode} /> Save QR
-      </CButton>
-
-      {userRole === 'super_admin' && (
-        <CButton color="light" className="d-flex align-items-center gap-1" onClick={handleDelete}>
-          <CIcon icon={cilTrash} /> Delete
-        </CButton>
+           <div className="d-flex justify-content-between align-items-center mb-3">
+          {/* Title */}
+          <h4>Devices</h4>
+          <div className="d-flex gap-2 align-items-center">
+            <CInputGroup style={{ maxWidth: '250px' }}>
+              <CInputGroupText>
+                <CIcon icon={cilSearch} />
+              </CInputGroupText>
+              <CFormInput placeholder="Search Serial Number" value={searchQuery} onChange={handleSearch} maxLength={7}/>
+            </CInputGroup>
+            <CButton 
+                  color="light" 
+                  className="d-flex align-items-center gap-1 text-nowrap"
+                  onClick={downloadQrCodesAsPdf}
+                >
+                  <CIcon icon={cilQrCode} /> Save QR
+                </CButton>
+            {userRole === 'super_admin' && (
+            <CButton color="light"  className="d-flex align-items-center gap-1" onClick={handleDelete}>
+              <CIcon icon={cilTrash} /> Delete
+            </CButton>
+              )}
+            <CButton
+              color="light"
+              className="d-flex align-items-center gap-1 position-relative"
+              onClick={() => {
+                const appliedFilters = getValidFilters(filters);
+                // Only set tempFilters if there are actual filters, else reset to empty
+                setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
+                setUserFilterModalVisible(true); // Open the modal
+              }}>
+            
+              <CIcon icon={cilFilter} /> 
+              {filtersApplied==true && ( 
+        <span 
+          className="position-absolute top-0 end-0 filter-dot" />
       )}
 
-      <CButton
-        color="light"
-        className="d-flex align-items-center gap-1 position-relative"
-        onClick={() => {
-          const appliedFilters = getValidFilters(filters);
-          setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
-          setUserFilterModalVisible(true);
+Filters
+            </CButton>
+            {userRole === 'device_admin' && (
+              <CButton
+                color="primary"
+                className="d-flex align-items-center justify-content-center gap-1 text-white"
+                style={{ width: '180px' }}
+                onClick={() => setUserModalVisible(true)}
+              >
+                <CIcon icon={cilPlus} /> Add New Device
+              </CButton>
+            )}
+             {userRole === 'super_admin' && (
+              <CButton
+                color="primary"
+                className="d-flex align-items-center justify-content-center gap-1 text-white"
+                // style={{ width: '180px' }}
+                onClick={() => handleAssignDevice(Array.from(selectedRows),Array.from(serialNumbers),true)} // Pass selected rows as an array
+              >
+                <CIcon icon={cilPlus} /> Assign
+              </CButton>
+            )}
+            {/* Modal Component */}
+            {
+              userRole === 'device_admin' && (
+                <AddDeviceModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)} onDeviceCreated={handleDeviceCreated} />
+              )
+            }
+            {
+              userRole === 'super_admin' && (
+                <AssignDeviceModal
+                isVisible={showAssignDeviceModal}
+                onClose={() => setShowAssignDeviceModal(false)} // Function to close modal
+                deviceId={DeviceIdToEdit}                  // Pass the userId to the modal
+                onDeviceUpdated={handleDeviceAssigned}      // Optional: handle user update if needed
+                global={global}
+                deviceSerialNumbers={serialNumbersToEdit}
+              />
+        
+              )
+            }
+            {/* Filter Modal */}
+            <DeviceFilterModal
+        isVisible={UserFiltermodalVisible}
+        onClose={() => {
+          setTempFilters({})
+          setUserFilterModalVisible(false)
         }}
-      >
-        <CIcon icon={cilFilter} />
-        {filtersApplied && <span className="position-absolute top-0 end-0 filter-dot" />}
-        Filters
-      </CButton>
-
-      {userRole === 'device_admin' && (
-        <CButton
-          color="primary"
-          className="d-flex align-items-center justify-content-center gap-1 text-white"
-          style={{ width: '180px' }}
-          onClick={() => setUserModalVisible(true)}
-        >
-          <CIcon icon={cilPlus} /> Add New Device
-        </CButton>
-      )}
-
-      {userRole === 'super_admin' && (
-        <CButton
-          color="primary"
-          className="d-flex align-items-center justify-content-center gap-1 text-white"
-          onClick={() => handleAssignDevice(Array.from(selectedRows), Array.from(serialNumbers), true)}
-        >
-          <CIcon icon={cilPlus} /> Assign
-        </CButton>
-      )}
-
-      {renderToasts}
-    </div>
-  </div>
-
-  {/* Mobile View */}
-  <div className="d-flex d-md-none flex-column gap-2 mobile-sm">
-    {/* Row 1: Title + Search */}
-    <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-      <h5 className="mb-0">Devices</h5>
-      <div className="flex-grow-1">
-        <CInputGroup>
-          <CInputGroupText>
-            <CIcon icon={cilSearch} />
-          </CInputGroupText>
-          <CFormInput placeholder="Search Serial Number" value={searchQuery} onChange={handleSearch} maxLength={7} />
-        </CInputGroup>
-      </div>
-    </div>
-
-    {/* Row 2: Buttons */}
-    <div className="d-flex flex-wrap gap-2 justify-content-start">
-      <CButton color="light" className="d-flex align-items-center gap-1 text-nowrap" onClick={downloadQrCodesAsPdf}>
-        <CIcon icon={cilQrCode} /> Save QR
-      </CButton>
-
-      {userRole === 'super_admin' && (
-        <CButton color="light" className="d-flex align-items-center gap-1" onClick={handleDelete}>
-          <CIcon icon={cilTrash} /> Delete
-        </CButton>
-      )}
-
-      <CButton
-        color="light"
-        className="d-flex align-items-center gap-1 position-relative"
-        onClick={() => {
-          const appliedFilters = getValidFilters(filters);
-          setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
-          setUserFilterModalVisible(true);
+        filters={tempFilters}
+        onFilterChange={handleFilterChange}
+        onSave={() => {
+          applyFilters()
         }}
-      >
-        <CIcon icon={cilFilter} />
-        {filtersApplied && <span className="position-absolute top-0 end-0 filter-dot" />}
-        Filters
-      </CButton>
-
-      {userRole === 'device_admin' && (
-        <CButton
-          color="primary"
-          className="d-flex align-items-center justify-content-center gap-1 text-white"
-          onClick={() => setUserModalVisible(true)}
-        >
-          <CIcon icon={cilPlus} /> Add New Device
-        </CButton>
-      )}
-
-      {userRole === 'super_admin' && (
-        <CButton
-          color="primary"
-          className="d-flex align-items-center justify-content-center gap-1 text-white"
-          onClick={() => handleAssignDevice(Array.from(selectedRows), Array.from(serialNumbers), true)}
-        >
-          <CIcon icon={cilPlus} /> Assign
-        </CButton>
-      )}
-    </div>
-  </div>
-
-  {/* Modals */}
-  {userRole === 'device_admin' && (
-    <AddDeviceModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)} onDeviceCreated={handleDeviceCreated} />
-  )}
-  {userRole === 'super_admin' && (
-    <AssignDeviceModal
-      isVisible={showAssignDeviceModal}
-      onClose={() => setShowAssignDeviceModal(false)}
-      deviceId={DeviceIdToEdit}
-      onDeviceUpdated={handleDeviceAssigned}
-      global={global}
-      deviceSerialNumbers={serialNumbersToEdit}
-    />
-  )}
-  <DeviceFilterModal
-    isVisible={UserFiltermodalVisible}
-    onClose={() => {
-      setTempFilters({});
-      setUserFilterModalVisible(false);
-    }}
-    filters={tempFilters}
-    onFilterChange={handleFilterChange}
-    onSave={applyFilters}
-  />
-  <QrCodeModal isVisible={showQrCodeModel} onClose={() => setShowQrCodeModal(false)} value={Qrcode} />
-</div>
-
+         />
+      <QrCodeModal
+      isVisible={showQrCodeModel}
+      onClose={()=>setShowQrCodeModal(false)}
+      value={Qrcode}
+      />
+          </div>
+        </div>
+      
         {/* Table */}
         <CustomTable
           apiFunction={getDevices}
