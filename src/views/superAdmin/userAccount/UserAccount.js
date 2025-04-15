@@ -15,7 +15,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import { Info} from 'lucide-react'
 import { Tooltip } from 'react-tooltip'
-import useIsDesktop from '../../../utils/useIsDesktop'
+
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)
   const [UserFiltermodalVisible, setUserFilterModalVisible] = useState(false)
@@ -27,7 +27,7 @@ const Dashboard = () => {
   const[ShowEditModal,setShowEditModal]=useState(false)
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
   const [filtersApplied, setFiltersApplied] = useState(false);
-  const isDesktop = useIsDesktop()
+
   const handleSelectionChange = (newSelectedIds) => {
     setSelectedRows(newSelectedIds)
   };
@@ -261,111 +261,50 @@ const cancelDelete = () => {
   return (
     <CCard className="rounded-content-card" style={{ height: '90vh', overflow: 'hidden' }}>
       <CCardBody className="d-flex flex-column" style={{ height: '90%', overflow: 'hidden' }}>
-      <div className="mb-3">
-  {/* Desktop View */}
-  <div className="d-none d-md-flex justify-content-between align-items-center">
-    <h4 className="mb-0">User Roles</h4>
 
-    <div className="d-flex gap-2 align-items-center">
-      <CInputGroup style={{ maxWidth: '250px' }}>
-        <CInputGroupText>
-          <CIcon icon={cilSearch} />
-        </CInputGroupText>
-        <CFormInput placeholder="Search Name" value={searchQuery} onChange={handleSearch} />
-      </CInputGroup>
-
-      <CButton color="light" className="d-flex align-items-center gap-1" onClick={handleDelete}>
-        <CIcon icon={cilTrash} /> Delete
-      </CButton>
-
-      <CButton
-        color="light"
-        className="d-flex align-items-center gap-1 position-relative"
-        onClick={() => {
-          const appliedFilters = getValidFilters(filters);
-          setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
-          setUserFilterModalVisible(true);
-        }}
-      >
-        <CIcon icon={cilFilter} />
-        {filtersApplied === true && (
-          <span className="position-absolute top-0 end-0 filter-dot" />
-        )}
-        Filters
-      </CButton>
-
-      <CButton
-        color="primary"
-        className="d-flex align-items-center gap-1 text-white"
-        onClick={() => setUserModalVisible(true)}
-      >
+      <div className="d-flex justify-content-between align-items-center mb-3">
+          {/* Title */}
+          <h4>User Roles</h4>
+    
+          <div className="d-flex gap-2 align-items-center">
+            <CInputGroup style={{ maxWidth: '250px' }}>
+              <CInputGroupText>
+                <CIcon icon={cilSearch} />
+              </CInputGroupText>
+              <CFormInput placeholder="Search Name" value={searchQuery} onChange={handleSearch}/>
+            </CInputGroup>
+            <CButton color="light"  className="d-flex align-items-center gap-1" onClick={handleDelete}>
+              <CIcon icon={cilTrash} /> Delete
+            </CButton>
+            <CButton color="light" className="d-flex align-items-center gap-1 position-relative"   onClick={() => {
+             const appliedFilters = getValidFilters(filters);
+    
+             // Only set tempFilters if there are actual filters, else reset to empty
+             setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
+    setUserFilterModalVisible(true); // Open the modal
+  }}> 
+  <CIcon icon={cilFilter} /> 
+              {filtersApplied==true&& ( 
+        <span 
+          className="position-absolute top-0 end-0 filter-dot" />
+      )}
+              Filters
+            </CButton>
+            <CButton color="primary" className="d-flex align-items-center gap-1 text-white" onClick={() => setUserModalVisible(true)} >
         <CIcon icon={cilPlus} /> Create
       </CButton>
 
       {renderToasts}
     </div>
   </div>
-
-  {/* Mobile View */}
-  <div className="d-flex d-md-none flex-column gap-2 mobile-sm">
-    {/* Row 1: Title + Search */}
-    <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-      <h4 className="mb-0">User Roles</h4>
-
-      <div className="flex-grow-1">
-        <CInputGroup>
-          <CInputGroupText>
-            <CIcon icon={cilSearch} />
-          </CInputGroupText>
-          <CFormInput placeholder="Search Name" value={searchQuery} onChange={handleSearch} />
-        </CInputGroup>
-      </div>
-    </div>
-
-    {/* Row 2: Buttons */}
-    <div className="d-flex justify-content-start gap-2 flex-wrap" size="sm">
-      <CButton color="light" className="d-flex align-items-center gap-1" onClick={handleDelete}>
-        <CIcon icon={cilTrash} /> Delete
-      </CButton>
-
-      <CButton
-        color="light"
-        className="d-flex align-items-center gap-1 position-relative"
-        onClick={() => {
-          const appliedFilters = getValidFilters(filters);
-          setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {});
-          setUserFilterModalVisible(true);
-        }}
-      >
-        <CIcon icon={cilFilter} />
-        {filtersApplied === true && (
-          <span className="position-absolute top-0 end-0 filter-dot" />
-        )}
-        Filters
-      </CButton>
-
-      <CButton
-        color="primary"
-        className="d-flex align-items-center gap-1 text-white"
-        onClick={() => setUserModalVisible(true)}
-      >
-        <CIcon icon={cilPlus} /> Create
-      </CButton>
-
-      {renderToasts}
-    </div>
-  </div>
-</div>
 
 
         {/* Table */}
         <CustomTable apiFunction={getUsers} columns={userColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys} nonSortableColumns={['select', 'action','info']} 
-          // stickyColumns={[0,1,2,3,4]} 
-          {...(isDesktop ? { stickyColumns: [0, 1, 2, 3, 4] } : {})}
+          stickyColumns={[0,1,2,3,4]} 
          selectedIds={selectedRows}
         onSelectionChange={handleSelectionChange}/>
 
-        
       {/* Modal Component */}
       <AddUserModal isVisible={UsermodalVisible} onClose={() => setUserModalVisible(false)}   onUserCreated={handleUserCreated}/>
        {/* Filter Modal */}
