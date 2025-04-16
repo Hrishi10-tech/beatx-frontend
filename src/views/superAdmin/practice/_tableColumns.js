@@ -1,6 +1,6 @@
 const practiceColumns=[
-    {key: 'practiceName', label: 'Practice Name' },
-    {key:'practiceLocationName', label:'Practice Location Name'},
+    {key: 'practiceName', label: 'Practice Name', _props: { className: 'sticky-header' } },
+    {key:'practiceLocationName', label:'Practice Location Name', _props: { className: 'sticky-header' }},
     {key:'primaryContactName',label:'Primary Contact Name'},
     {key:'emailId',label:'Email Id'},
     {

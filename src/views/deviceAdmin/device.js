@@ -181,7 +181,7 @@ setSelectedRows(new Set()); // This will unselect all rows
             : '-'}
         </td>
       ),
-    deviceType: (item) => <td className="fw-bold">{item.deviceType}</td>,
+    deviceType: (item) => <td className="fw-bold sticky-column">{item.deviceType}</td>,
     status: (item) => (
       <td className="fs-6 ">
        {renderStatusBadge(normalizeStatus(item.status), "device")}
@@ -538,6 +538,7 @@ Filters
         serialNumbers={serialNumbers}
         onSelectionChange={handleSelectionChange}
         tableName={'device'}
+        stickyColumns={[0,1,2,3]}
         />
               <DeleteModal
         isVisible={deleteModalVisible}
