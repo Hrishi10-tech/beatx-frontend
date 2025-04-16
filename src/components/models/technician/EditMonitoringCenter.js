@@ -184,10 +184,20 @@ const EditMonitoringCenterModal = ({
             showToast("Monitoring Center Name must contain only alphabetic characters", 'danger')
             return false
           }
-        
+
+          if (formData.monitoringCenterName.length > 25) {
+            showToast("Monitoring Center Name must not exceed 25 characters", "danger");
+            return false;
+          }
+
           if (!isValidName(formData.monitoringCenterLocationName)) {
             showToast("Monitoring Center Location  Name must contain only alphabetic characters", 'danger')
             return false
+          }
+
+          if (formData.monitoringCenterLocationName.length > 25) {
+            showToast("Monitoring Center Location Name must not exceed 25 characters", "danger");
+            return false;
           }
 
     if (!isValidName(formData.primaryContactName)) {
@@ -195,6 +205,11 @@ const EditMonitoringCenterModal = ({
       return false
     }
 
+    if (formData.primaryContactName.length > 25) {
+      showToast("Primary Contact Name must not exceed 25 characters", "danger");
+      return false;
+    }
+    
     if (!isValidEmail(formData.emailId)) {
       showToast('Please enter a valid Primary Contact Email.', 'danger')
       return false

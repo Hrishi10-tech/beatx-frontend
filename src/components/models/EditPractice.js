@@ -162,10 +162,20 @@ const fetchCountries = async () => {
             showToast("Practice Name must contain only alphabetic characters", 'danger')
             return false
           }
-        
+
+          if (formData.practiceName.length > 25) {
+            showToast("Practice Name must not exceed 25 characters", "danger");
+            return false;
+          }
+
           if (!isValidName(formData.practiceLocationName)) {
             showToast("Practice Location  Name must contain only alphabetic characters", 'danger')
             return false
+          }
+
+          if (formData.practiceLocationName.length > 25) {
+            showToast("Practice Location Name must not exceed 25 characters", "danger");
+            return false;
           }
 
           if (!isValidName(formData.primaryContactName)) {
@@ -173,6 +183,10 @@ const fetchCountries = async () => {
             return false
           }
         
+           if (formData.primaryContactName.length > 25) {
+            showToast("Primary Contact Name must not exceed 25 characters", "danger");
+            return false;
+          }
         
           if(!isValidEmail(formData.emailId)){
             showToast("Please enter a valid Primary Contact Email.", 'danger')

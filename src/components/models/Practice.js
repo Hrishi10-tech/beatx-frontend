@@ -132,9 +132,19 @@ const handleZipChange = debounce(async () => {
           return false;
         }
 
+        if (formData.practiceName && formData.practiceName.length > 25) {
+          showToast("Practice Name must not exceed 25 characters", "danger");
+          return false;
+        }
+
       if (!isValidName(formData.name)) {
         showToast("Practice Location Name must contain only alphabetic characters and spaces", 'danger')
         return false
+      }
+    
+      if (formData.name.length > 25) {
+        showToast("Practice Location Name must not exceed 25 characters", "danger");
+        return false;
       }
 
       if (
@@ -155,6 +165,11 @@ const handleZipChange = debounce(async () => {
       if (!isValidName(formData.primaryContactName)) {
         showToast("Primary Contact Name must contain only alphabetic characters and spaces", 'danger')
         return false
+      }
+
+      if (formData.primaryContactName.length > 25) {
+        showToast("Primary Contact Name must not exceed 25 characters", "danger");
+        return false;
       }
 
       if (!isValidMobileNumber(formData.primaryContactPhone)) {
@@ -178,6 +193,10 @@ const handleZipChange = debounce(async () => {
           formData.secondaryContactName = ""; // Reset to prevent leading/trailing spaces
         } else if (!isValidName(trimmedName)) {
           showToast("Secondary Contact Name must contain only alphabetic characters and spaces", 'danger');
+          return false;
+        }
+        if (formData.secondaryContactName.length > 25) {
+          showToast("Secondary Contact Name must not exceed 25 characters", "danger");
           return false;
         }
       }

@@ -1,6 +1,6 @@
 const monitoringCenterColumns=[
-    {key: 'monitoringCenterName', label: 'Monitoring Center Name' },
-    {key:'monitoringCenterLocationName', label:'Monitoring Center Location Name'},
+    {key: 'monitoringCenterName', label: 'Monitoring Center Name' , _props: { className: 'sticky-header' }},
+    {key:'monitoringCenterLocationName', label:'Monitoring Center Location Name', _props: { className: 'sticky-header' }},
     {key:'primaryContactName',label:'Primary Contact Name'},
     {key:'emailId',label:'Email Id'},
     {

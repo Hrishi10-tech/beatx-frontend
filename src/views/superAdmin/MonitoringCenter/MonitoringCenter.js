@@ -109,14 +109,14 @@ const Dashboard = () => {
 
   const scopedColumns = {
     monitoringCenterName: (item) => (
-          <td className="fs-6">
+          <td className="fs-6 sticky-column">
                   {item.monitoringCenterName && item.monitoringCenterName.trim() !== '-' 
                     ? _.startCase(item.monitoringCenterName.toLowerCase()) 
                     : '-'}
                 </td>
       ),
       monitoringCenterLocationName: (item) => (
-            <td className="fs-6">
+            <td className="fs-6 sticky-column">
                     {item.monitoringCenterLocationName && item.monitoringCenterLocationName.trim() !== '-' 
                       ? _.startCase(item.monitoringCenterLocationName.toLowerCase()) 
                       : '-'}
@@ -220,6 +220,7 @@ const Dashboard = () => {
           scopedColumns={scopedColumns}
           keys={keys}
           nonSortableColumns={['action']}
+          stickyColumns={[0,1]} 
         />
 
         <EditMonitoringCenterModal

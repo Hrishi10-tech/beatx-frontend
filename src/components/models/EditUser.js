@@ -110,12 +110,22 @@ const EditUserModal = ({ isVisible, onClose ,userId,onUserUpdated}) => {
       showToast("First Name must contain only alphabetic characters", 'danger')
       return false
     }
-  
+
+    if (formData.firstname.length > 25) {
+      showToast("First Name must not exceed 25 characters", "danger");
+      return false;
+    }
+
     if (!isValidName(formData.lastname)) {
       showToast("Last Name must contain only alphabetic characters", 'danger')
       return false
     }
   
+    if (formData.lastname.length > 25) {
+      showToast("Last Name must not exceed 25 characters", "danger");
+      return false;
+    }
+
     if (!isValidMobileNumber(formData.phone)) {
       showToast("Please enter a valid phone number.", 'danger')
       return false

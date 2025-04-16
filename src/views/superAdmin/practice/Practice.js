@@ -99,14 +99,14 @@ useEffect(() => {
 
 const scopedColumns={
   practiceName: (item) => (
-         <td className="fs-6">
+         <td className="fs-6 sticky-column">
                  {item.practiceName && item.practiceName.trim() !== '-' 
                    ? _.startCase(item.practiceName.toLowerCase()) 
                    : '-'}
                </td>
       ),
       practiceLocationName: (item) => (
-        <td className="fs-6">
+        <td className="fs-6 sticky-column">
                 {item.practiceLocationName && item.practiceLocationName.trim() !== '-' 
                   ? _.startCase(item.practiceLocationName.toLowerCase()) 
                   : '-'}
@@ -200,7 +200,7 @@ updatedDate: (item) => {
   </div>
 
         {/* Table */}
-        <CustomTable apiFunction={getPracticeList} columns={practiceColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys}  nonSortableColumns={[ 'action']} />
+        <CustomTable apiFunction={getPracticeList} columns={practiceColumns} searchQuery={searchQuery} apiQueryParams={filters} refresh={refresh} scopedColumns={scopedColumns}  keys={keys}  nonSortableColumns={[ 'action']} stickyColumns={[0,1]} />
 
         <EditPracticeModal
         isVisible={ShowEditModal}

@@ -165,16 +165,26 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
       showToast('First Name must contain only alphabetic characters.', 'danger');
       return false;
     }
-  
+
+    if (formData.firstname.length > 25) {
+      showToast("First Name must not exceed 25 characters", "danger");
+      return false;
+    }
+
     if (!formData.lastname || formData.lastname.trim() === '') {
       showToast('Last Name is required.', 'danger');
       return false;
     }
+
     if (!isValidName(formData.lastname)) {
       showToast('Last Name must contain only alphabetic characters.', 'danger');
       return false;
     }
-  
+
+    if (formData.lastname.length > 25) {
+      showToast("Last Name must not exceed 25 characters", "danger");
+      return false;
+    }
     // 5. Validate remaining fields
     const remainingFields = [
       { field: 'phone', displayName: 'Phone' },
@@ -235,7 +245,11 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
     setIsModalVisible(false) // Close modal on cancel
     // setFormData(initialFormData);
   }
-
+  const handleClose = () => {
+    resetForm()
+    onClose()
+  }
+  
   const handleSubmit = async () => {
     if (!validateFields()) return
     // Open confirmation modal
@@ -274,13 +288,13 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
       setIsModalVisible(false);
     }
   }
-
+console.log(formData)
   return (
     <>
       {renderToasts}
       <CModal
         visible={isVisible}
-        onClose={onClose}
+        onClose={handleClose}
         alignment="center"
         backdrop="static"
         className={isModalVisible ? 'dimmed-modal' : ''}
@@ -295,14 +309,43 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                 <CFormLabel>
                   User Type<span className="text-danger">*</span>
                 </CFormLabel>
-                <CFormSelect required onChange={handleUserTypeChange}>
-                  <option>Select one</option>
+                {/* <CFormSelect required onChange={handleUserTypeChange}>
+                  <option value='' disabled hidden>
+                  Select one
+      </option>
                   {userTypes.map((type) => (
                     <option key={type.value} value={type.value}>
                       {type.label}
                     </option>
                   ))}
-                </CFormSelect>
+                </CFormSelect> */}
+
+                <Select
+                      className="mb-3 dark-dropdown-select"
+                      classNamePrefix="custom-select"
+                      id="user-type-select"
+                      options={userTypes.map((option) => ({
+                        value: option.value,
+                        label: _.startCase(option.label),
+                      }))}
+                      onChange={(selectedOption) => {
+                        setFormData({
+                          ...formData,
+                          roleId: selectedOption ? selectedOption.value : '',
+                        })
+                      }}
+                      value={userTypes.find(option => option.value === formData.roleId) || null}
+                      placeholder="Select User Type"
+                      isSearchable
+                      styles={{
+                        menu: (provided) => ({
+                          ...provided,
+                          maxHeight: 150,
+                          overflow: 'hidden',
+                        }),
+                      }}
+                    />
+
               </CCol>
             </CRow>
 
@@ -527,10 +570,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
           <CButton
             color="white"
             style={{ width: '150px', border: '1px solid black' }}
-            onClick={() => {
-              onClose()
-              resetForm()
-            }}
+            onClick={handleClose}
           >
             Cancel
           </CButton>

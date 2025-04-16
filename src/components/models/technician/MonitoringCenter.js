@@ -113,7 +113,12 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
             showToast("Monitoring Center Name must contain only alphabetic characters and spaces.", "danger");
             return false;
           }
-  
+
+          if (formData.monitoringCenterName &&formData.monitoringCenterName.length > 25) {
+            showToast("Monitoring Center Name must not exceed 25 characters", "danger");
+            return false;
+          }
+          
   for (const { field, displayName } of requiredFields) {
     const fieldValue = formData[field];
 
@@ -127,6 +132,11 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
         if (!isValidName(formData.name)) {
               showToast("Monitoring Center Location Name must contain only alphabetic characters and spaces", 'danger')
               return false
+            }
+
+            if (formData.name.length > 25) {
+              showToast("Monitoring Center Location Name must not exceed 25 characters", "danger");
+              return false;
             }
 
             if (
@@ -148,7 +158,12 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
               showToast("Primary Contact Name must contain only alphabetic characters and spaces", 'danger')
               return false
             }
-      
+
+       if (formData.primaryContactName.length > 25) {
+              showToast("Primary Contact Name  Name must not exceed 25 characters", "danger");
+              return false;
+            }
+
             if (!isValidMobileNumber(formData.primaryContactPhone)) {
               showToast("Please enter a valid Primary phone number.", 'danger')
               return false
@@ -170,6 +185,10 @@ const AddMonitoringCenterModal = ({ isVisible, onClose,onMonitoringCenterCreated
                       formData.secondaryContactName = ""; // Reset to prevent leading/trailing spaces
                     } else if (!isValidName(trimmedName)) {
                       showToast("Secondary Contact Name must contain only alphabetic characters and spaces", 'danger');
+                      return false;
+                    }
+                    if (formData.secondaryContactName.length > 25) {
+                      showToast("Secondary Contact Name must not exceed 25 characters", "danger");
                       return false;
                     }
                   }
