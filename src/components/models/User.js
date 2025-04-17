@@ -288,7 +288,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
       setIsModalVisible(false);
     }
   }
-console.log(formData)
+
   return (
     <>
       {renderToasts}

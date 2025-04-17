@@ -1147,32 +1147,49 @@ input::placeholder {
     width: 100%;
   }
 
-   // table responsive
-   @media (max-width: 767.98px) {
-    .mobile-sm h4 {
-      font-size: 1rem; /* Smaller heading */
-    }
+  //  // table responsive
+  //  @media (max-width: 767.98px) {
+  //   .mobile-sm h4 {
+  //     font-size: 1rem; /* Smaller heading */
+  //   }
   
-    .mobile-sm .form-control {
-      font-size: 0.85rem; /* Smaller input text */
-      padding: 0.25rem 0.5rem;
-    }
+  //   .mobile-sm .form-control {
+  //     font-size: 0.85rem; /* Smaller input text */
+  //     padding: 0.25rem 0.5rem;
+  //   }
   
-    .mobile-sm .input-group-text {
-      padding: 0.25rem 0.5rem;
-    }
+  //   .mobile-sm .input-group-text {
+  //     padding: 0.25rem 0.5rem;
+  //   }
   
-    .mobile-sm .btn {
-      font-size: 0.85rem;
-      padding: 0.25rem 0.5rem;
-    }
+  //   .mobile-sm .btn {
+  //     font-size: 0.85rem;
+  //     padding: 0.25rem 0.5rem;
+  //   }
   
-    .mobile-sm .btn svg {
-      width: 16px;
-      height: 16px;
+  //   .mobile-sm .btn svg {
+  //     width: 16px;
+  //     height: 16px;
+  //   }
+
+  //   .body {
+  //     padding: 1rem;
+  //   }
+  // }
+  
+  
+  @media only screen and (max-width: 1024px) {
+    .d-md-block {
+      display: block !important;
+    }
+    .d-md-none {
+      display: none !important;
+    }
+    .sidebar {
+      position: fixed !important;
+      width: 250px !important;
+      display: block !important;
     }
   }
-  
-  
   
   
