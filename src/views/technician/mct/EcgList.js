@@ -28,6 +28,7 @@ import { Tooltip } from 'react-tooltip'
 import Loader from '../../../utils/pageLoader'
 import { clearDBBasedOnPath } from '../../../utils/indexDB'
 import useIsDesktop from '../../../utils/useIsDesktop'
+import useToast from 'src/utils/toast.js'
 
 const EcgList = () => {
   const user = localStorage.getItem('username')
@@ -68,6 +69,7 @@ const EcgList = () => {
   });
   const [isSpinning, setIsSpinning] = useState(false);
   const [isDateFiltered, setIsDateFiltered] = useState(false);
+  const { showToast, renderToasts } = useToast();
   // const [denoiseEnabled, setdenoiseEnabled] = useState(() => {
   //   const storedDenoiseEnabled = localStorage.getItem('denoiseEnabled');
   //   return storedDenoiseEnabled === 'true'; 
@@ -104,8 +106,9 @@ const EcgList = () => {
     }
     // const savedEcgFormat = localStorage.getItem("denoiseEnabled");
     if(denoiseEnabled != denoiseEnabledFlag) {
+      const nextDenoiseValue = denoiseEnabled;
       setDenoiseEnabledFlag(prev => !prev)
-      handleDenoised()
+      handleDenoised(nextDenoiseValue)
     }
     // if (savedEcgFormat !== null) {
     //   setDenoiseEnabled(savedEcgFormat === "true");
@@ -308,8 +311,19 @@ const EcgList = () => {
       return;
     }
     const batchSize = 3;
-    const startIndex = Math.max(0, index);
-    const endIndex = Math.min(index + batchSize, ecgSource.length);
+    // const startIndex = Math.max(0, index);
+    // const endIndex = Math.min(index + batchSize, ecgSource.length);
+    let startIndex;
+    let endIndex;
+
+    // If it's the last strip (index is last)
+    if (index === ecgSource.length - 1) {
+      startIndex = Math.max(0, ecgSource.length - batchSize); // last 3 (or less)
+      endIndex = ecgSource.length;
+    } else {
+      startIndex = index;
+      endIndex = Math.min(index + batchSize, ecgSource.length);
+    }
 
     try {
       const cacheKeys = ecgSource.slice(startIndex, endIndex);
@@ -317,7 +331,7 @@ const EcgList = () => {
       if (cachedValues.every((value) => value !== null)) {
         setLoading(false);
         navigate(`/technician/mct/view/graph`, {
-          state: { newEcgValues: cachedValues, patientData, newCacheKeys: cacheKeys, newEcgList: ecgSource, clickedIndex: index, timestampFormat, denoiseEnabled },
+          state: { newEcgValues: cachedValues, patientData, newCacheKeys: cacheKeys, newEcgList: ecgSource, clickedIndex: startIndex, timestampFormat, denoiseEnabled },
         });
         return;
       }
@@ -331,7 +345,7 @@ const EcgList = () => {
       const finalData = fetchedData.map((data, idx) => data || cachedValues[idx]);
       setLoading(false);
       navigate(`/technician/mct/view/graph`, {
-        state: { newEcgValues: finalData, patientData, newCacheKeys: cacheKeys, newEcgList: ecgSource, clickedIndex: index, timestampFormat, denoiseEnabled },
+        state: { newEcgValues: finalData, patientData, newCacheKeys: cacheKeys, newEcgList: ecgSource, clickedIndex: startIndex, timestampFormat, denoiseEnabled },
       });
     } catch (error) {
       console.error("Error fetching ECG values:", error);
@@ -392,7 +406,7 @@ const EcgList = () => {
     }
   };
 
-  const handleDenoised = async() => {
+  const handleDenoised = async(denoiseValue) => {
     try {
       let allEcgData = []; 
       const response = await getECGList({
@@ -401,11 +415,11 @@ const EcgList = () => {
         physicianId: patientData.physicianId,
         filter: patientData.startDate, 
         studyType: patientData.studyType,
-        denoisedFile: denoiseEnabled,
+        denoisedFile: denoiseValue,
       });
-      if (response.data && Array.isArray(response.data)) {
+      if (response.data && Array.isArray(response.data) && response.data.length > 0) {
           allEcgData = response.data;
-      }
+      } 
       await clearDBBasedOnPath();
       setAllEcgList(allEcgData);
       setEcgList(allEcgData);
@@ -418,16 +432,15 @@ const EcgList = () => {
     }
   }
  
-  const updateHandleDenoise = async() => {
-    setDenoiseEnabled(prev => !prev); 
-    setDenoiseEnabledFlag(prev => !prev);
-  }
-
-  useEffect(() => {
-    if (denoiseEnabled === denoiseEnabledFlag) {
-      handleDenoised();
-    }
-  }, [denoiseEnabled && denoiseEnabledFlag]);
+  const updateHandleDenoise = async () => {
+    const nextDenoiseValue = !denoiseEnabled;
+    const nextDenoiseFlag = !denoiseEnabledFlag;
+  
+    setDenoiseEnabled(nextDenoiseValue);
+    setDenoiseEnabledFlag(nextDenoiseFlag);
+  
+    await handleDenoised(nextDenoiseValue);
+  };
 
   const handleReload = async() => {
     try {
@@ -644,6 +657,7 @@ const EcgList = () => {
     <>
       {loading ? (<Loader/>) : (
         <>
+          {renderToasts}
           <CCard className="rounded-content-card">
             <CCardHeader>
               <h5>{user}</h5>
@@ -682,6 +696,9 @@ const EcgList = () => {
 
                   <span
                     className="badge p-2 px-2 rounded ms-2"
+                    data-tooltip-id="missing-tooltip"
+                    data-tooltip-content="Missing count"
+                    data-tooltip-place="top"
                     style={{
                       fontSize: isDesktop ? '14px' : '12px',
                       backgroundColor: '#ffefef',
@@ -694,6 +711,9 @@ const EcgList = () => {
 
                   <span
                     className="badge p-2 px-2 rounded ms-2"
+                    data-tooltip-id="duplicate-tooltip"
+                    data-tooltip-content="Duplicate count"
+                    data-tooltip-place="top"
                     style={{
                       fontSize: isDesktop ? '14px' : '12px',
                       backgroundColor: '#faf4dc',
@@ -706,6 +726,9 @@ const EcgList = () => {
 
                   <span
                     className="badge p-2 px-2 rounded ms-2"
+                    data-tooltip-id="total-tooltip"
+                    data-tooltip-content="Total count"
+                    data-tooltip-place="top"
                     style={{
                       fontSize: isDesktop ? '14px' : '12px',
                       backgroundColor: '#e1eafa',

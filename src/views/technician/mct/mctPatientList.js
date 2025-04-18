@@ -377,12 +377,13 @@ const Dashboard = () => {
       </td>
     ),
     action: (item) => (
-      <td style={{ textAlign: 'center' }}>
+      <td style={{ textAlign: 'center', verticalAlign: 'middle', padding: '0.5rem' }}>
         {item.studyType === 'MCT' && (
           <CButton
             color="primary"
             variant="ghost"
-            style={{ textDecoration: 'underline' }}
+            size="sm" 
+            className="p-1 text-decoration-underline" 
             onClick={() => fetchECGList(item)}
           >
             View
@@ -390,6 +391,7 @@ const Dashboard = () => {
         )}
       </td>
     ),
+    
     reportUpload: (item) => (
       <td>
         <div className="tooltip-container">
@@ -564,10 +566,8 @@ const Dashboard = () => {
               />
             </CCardBody>
           </CCard>
-
         </>
       )}
-      
     </>
   )
 }
