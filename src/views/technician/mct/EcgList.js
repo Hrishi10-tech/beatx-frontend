@@ -28,6 +28,7 @@ import { Tooltip } from 'react-tooltip'
 import Loader from '../../../utils/pageLoader'
 import { clearDBBasedOnPath } from '../../../utils/indexDB'
 import useIsDesktop from '../../../utils/useIsDesktop'
+import useToast from 'src/utils/toast.js'
 
 const EcgList = () => {
   const user = localStorage.getItem('username')
@@ -73,9 +74,16 @@ const EcgList = () => {
     } else {
       return minDate
     }
+<<<<<<< HEAD
   })
   const [isSpinning, setIsSpinning] = useState(false)
   const [isDateFiltered, setIsDateFiltered] = useState(false)
+=======
+  });
+  const [isSpinning, setIsSpinning] = useState(false);
+  const [isDateFiltered, setIsDateFiltered] = useState(false);
+  const { showToast, renderToasts } = useToast();
+>>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
   // const [denoiseEnabled, setdenoiseEnabled] = useState(() => {
   //   const storedDenoiseEnabled = localStorage.getItem('denoiseEnabled');
   //   return storedDenoiseEnabled === 'true';
@@ -111,9 +119,16 @@ const EcgList = () => {
       setTimestampFormat(savedFormat === 'true')
     }
     // const savedEcgFormat = localStorage.getItem("denoiseEnabled");
+<<<<<<< HEAD
     if (denoiseEnabled != denoiseEnabledFlag) {
       setDenoiseEnabledFlag((prev) => !prev)
       handleDenoised()
+=======
+    if(denoiseEnabled != denoiseEnabledFlag) {
+      const nextDenoiseValue = denoiseEnabled;
+      setDenoiseEnabledFlag(prev => !prev)
+      handleDenoised(nextDenoiseValue)
+>>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
     }
     // if (savedEcgFormat !== null) {
     //   setDenoiseEnabled(savedEcgFormat === "true");
@@ -314,9 +329,26 @@ const EcgList = () => {
       console.error('No ECG data available.')
       return
     }
+<<<<<<< HEAD
     const batchSize = 3
     const startIndex = Math.max(0, index)
     const endIndex = Math.min(index + batchSize, ecgSource.length)
+=======
+    const batchSize = 3;
+    // const startIndex = Math.max(0, index);
+    // const endIndex = Math.min(index + batchSize, ecgSource.length);
+    let startIndex;
+    let endIndex;
+
+    // If it's the last strip (index is last)
+    if (index === ecgSource.length - 1) {
+      startIndex = Math.max(0, ecgSource.length - batchSize); // last 3 (or less)
+      endIndex = ecgSource.length;
+    } else {
+      startIndex = index;
+      endIndex = Math.min(index + batchSize, ecgSource.length);
+    }
+>>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
 
     try {
       const cacheKeys = ecgSource.slice(startIndex, endIndex)
@@ -324,6 +356,7 @@ const EcgList = () => {
       if (cachedValues.every((value) => value !== null)) {
         setLoading(false)
         navigate(`/technician/mct/view/graph`, {
+<<<<<<< HEAD
           state: {
             newEcgValues: cachedValues,
             patientData,
@@ -335,6 +368,11 @@ const EcgList = () => {
           },
         })
         return
+=======
+          state: { newEcgValues: cachedValues, patientData, newCacheKeys: cacheKeys, newEcgList: ecgSource, clickedIndex: startIndex, timestampFormat, denoiseEnabled },
+        });
+        return;
+>>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
       }
       const fetchPromises = cacheKeys.map((key, offsetIndex) =>
         cachedValues[offsetIndex]
@@ -348,6 +386,7 @@ const EcgList = () => {
       const finalData = fetchedData.map((data, idx) => data || cachedValues[idx])
       setLoading(false)
       navigate(`/technician/mct/view/graph`, {
+<<<<<<< HEAD
         state: {
           newEcgValues: finalData,
           patientData,
@@ -358,6 +397,10 @@ const EcgList = () => {
           denoiseEnabled,
         },
       })
+=======
+        state: { newEcgValues: finalData, patientData, newCacheKeys: cacheKeys, newEcgList: ecgSource, clickedIndex: startIndex, timestampFormat, denoiseEnabled },
+      });
+>>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
     } catch (error) {
       console.error('Error fetching ECG values:', error)
     }
@@ -417,7 +460,11 @@ const EcgList = () => {
     }
   }
 
+<<<<<<< HEAD
   const handleDenoised = async () => {
+=======
+  const handleDenoised = async(denoiseValue) => {
+>>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
     try {
       let allEcgData = []
       const response = await getECGList({
@@ -426,6 +473,7 @@ const EcgList = () => {
         physicianId: patientData.physicianId,
         filter: patientData.startDate,
         studyType: patientData.studyType,
+<<<<<<< HEAD
         denoisedFile: denoiseEnabled,
       })
       if (response.data && Array.isArray(response.data)) {
@@ -438,10 +486,25 @@ const EcgList = () => {
       localStorage.setItem('currentPage', 1)
       localStorage.setItem('EcgList', JSON.stringify(allEcgData))
       localStorage.setItem('allEcgList', JSON.stringify(allEcgData))
+=======
+        denoisedFile: denoiseValue,
+      });
+      if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+          allEcgData = response.data;
+      } 
+      await clearDBBasedOnPath();
+      setAllEcgList(allEcgData);
+      setEcgList(allEcgData);
+      setCurrentPage(1);
+      localStorage.setItem("currentPage", 1);
+      localStorage.setItem("EcgList", JSON.stringify(allEcgData))
+      localStorage.setItem("allEcgList", JSON.stringify(allEcgData))
+>>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
     } catch (error) {
       console.log('error', error)
     }
   }
+<<<<<<< HEAD
 
   const updateHandleDenoise = async () => {
     setDenoiseEnabled((prev) => !prev)
@@ -453,6 +516,18 @@ const EcgList = () => {
       handleDenoised()
     }
   }, [denoiseEnabled && denoiseEnabledFlag])
+=======
+ 
+  const updateHandleDenoise = async () => {
+    const nextDenoiseValue = !denoiseEnabled;
+    const nextDenoiseFlag = !denoiseEnabledFlag;
+  
+    setDenoiseEnabled(nextDenoiseValue);
+    setDenoiseEnabledFlag(nextDenoiseFlag);
+  
+    await handleDenoised(nextDenoiseValue);
+  };
+>>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
 
   const handleReload = async () => {
     try {
@@ -674,12 +749,93 @@ const EcgList = () => {
         <Loader />
       ) : (
         <>
+          {renderToasts}
           <CCard className="rounded-content-card">
             <CCardHeader>
               <h5>{user}</h5>
             </CCardHeader>
             <CCardBody className="animated-content">
               <CContainer className="w-full">
+<<<<<<< HEAD
+=======
+              <div
+                className={`d-flex flex-column flex-md-row ${
+                  isDesktop ? 'justify-content-between' : 'justify-content-center'
+                } align-items-start align-items-md-center mb-3 ${isDesktop ? '' : 'gap-2'}`}
+              >
+                {/* First Row - Study Date Info */}
+                <div className={`w-100 ${!isDesktop ? 'text-center' : ''}`}>
+                  <span className="fw-bold text-secondary" style={{ fontSize: isDesktop ? '16px' : '14px' }}>
+                    {isDesktop && 'Study Date:'}
+                    <span
+                      className={`badge bg-secondary text-white p-2 px-2 rounded ${
+                        isDesktop ? 'ms-2' : 'ms-0'
+                      }`}
+                      style={{ fontSize: isDesktop ? '14px' : '12px' }}
+                    >
+                      {startDate || 'start Date'}
+                    </span>
+                    {startDate !== endDate && (
+                      <>
+                        <ArrowBigRight size={isDesktop ? 20 : 16} />
+                        <span
+                          className="badge bg-secondary text-white p-2 px-2 rounded"
+                          style={{ fontSize: isDesktop ? '14px' : '12px' }}
+                        >
+                          {endDate || 'End Date'}
+                        </span>
+                      </>
+                    )}
+                  </span>
+
+                  <span
+                    className="badge p-2 px-2 rounded ms-2"
+                    data-tooltip-id="missing-tooltip"
+                    data-tooltip-content="Missing count"
+                    data-tooltip-place="top"
+                    style={{
+                      fontSize: isDesktop ? '14px' : '12px',
+                      backgroundColor: '#ffefef',
+                      color: '#ed2f2f',
+                    }}
+                  >
+                    {missingCount}
+                  </span>
+                  <Tooltip className="new-tooltip" id="missing-tooltip" />
+
+                  <span
+                    className="badge p-2 px-2 rounded ms-2"
+                    data-tooltip-id="duplicate-tooltip"
+                    data-tooltip-content="Duplicate count"
+                    data-tooltip-place="top"
+                    style={{
+                      fontSize: isDesktop ? '14px' : '12px',
+                      backgroundColor: '#faf4dc',
+                      color: '#d4b106',
+                    }}
+                  >
+                    {duplicateCount}
+                  </span>
+                  <Tooltip className="new-tooltip" id="duplicate-tooltip" />
+
+                  <span
+                    className="badge p-2 px-2 rounded ms-2"
+                    data-tooltip-id="total-tooltip"
+                    data-tooltip-content="Total count"
+                    data-tooltip-place="top"
+                    style={{
+                      fontSize: isDesktop ? '14px' : '12px',
+                      backgroundColor: '#e1eafa',
+                      color: '#1567eb',
+                    }}
+                  >
+                    {totalcount}
+                  </span>
+                  <Tooltip className="new-tooltip" id="total-tooltip" />
+                </div>
+
+                {/* Second Row - Filter & Buttons */}
+>>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
                 <div
                   className={`d-flex flex-column flex-md-row ${
                     isDesktop ? 'justify-content-between' : 'justify-content-center'

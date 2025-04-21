@@ -70,7 +70,7 @@ export const getAllUsersCount = async () => {
 }
 
 export const getDeviceCount = async () => {
-  const response = await apiClient.get('/admin/device/list')
+  const response = await apiClient.get('/admin/device/count')
   return response.data
 }
 
