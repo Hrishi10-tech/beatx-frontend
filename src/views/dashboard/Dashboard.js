@@ -286,25 +286,25 @@ const Dashboard = () => {
     }
   }
 
-  const filterRef = useRef(null);
+  const filterRef = useRef(null)
 
   const handleClickOutside = (event) => {
     if (filterRef.current && !filterRef.current.contains(event.target)) {
-      setIsDateFiltered(false);
+      setIsDateFiltered(false)
     }
-  };
+  }
 
   useEffect(() => {
     if (isDateFiltered) {
-      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener('mousedown', handleClickOutside)
     } else {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside)
     }
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isDateFiltered]);
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [isDateFiltered])
 
   const handleDateFilter = () => {
     if (createdDateRange[0] && createdDateRange[1]) {
@@ -559,19 +559,11 @@ const Dashboard = () => {
                       </CCardSubtitle>
                     </CCol>
                     <CCol xs="auto" className="ms-auto border-bottom mb-3 pb-0">
-<<<<<<< HEAD
-                      <div className="d-flex justify-content-end position-relative">
+                      <div className="d-flex justify-content-end position-relative" ref={filterRef}>
                         <CButton
                           className="btn btn-light d-flex align-items-center gap-1"
                           style={{ maxHeight: '38px', backgroundColor: '#F5F6F8', color: '#000' }}
                           color="secondary"
-=======
-                      <div className="d-flex justify-content-end position-relative" ref={filterRef}>
-                        <CButton 
-                          className='btn btn-light d-flex align-items-center gap-1'
-                          style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
-                          color="secondary" 
->>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
                           onClick={() => handleDateFilter()}
                         >
                           {filtering && (

@@ -33,19 +33,12 @@ import useIsDesktop from '../../../utils/useIsDesktop'
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-<<<<<<< HEAD
   const [refresh, setRefresh] = useState(Date.now())
-  const [pageView] = useState('HOLTER')
+  const [pageView, setPageView] = useState('HOLTER')
   const [filtersApplied, setFiltersApplied] = useState(false)
   const { showToast, renderToasts } = useToast()
-=======
-  const [refresh, setRefresh] = useState(Date.now());
-  const [pageView, setPageView] = useState('HOLTER')
-  const [filtersApplied, setFiltersApplied] = useState(false);
-  const { showToast, renderToasts } = useToast();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false)
   const isDesktop = useIsDesktop()
->>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
 
   const [filters, setFilters] = useState({})
   const [tempFilters, setTempFilters] = useState({})
@@ -248,10 +241,10 @@ const Dashboard = () => {
       window.open(preSignedUrl, '_blank')
 
       if (!preSignedUrl) {
-        showToast("Patient study not found for downloading report.", 'danger')
+        showToast('Patient study not found for downloading report.', 'danger')
         return
       } else {
-        showToast('Ecg file downloaded successfully','success');
+        showToast('Ecg file downloaded successfully', 'success')
       }
     } catch (error) {
       console.error('Error while downloading report:', error)
@@ -419,74 +412,7 @@ const Dashboard = () => {
 
   return (
     <>
-<<<<<<< HEAD
-      {renderToasts}
-      <CCard className="rounded-content-card">
-        <CCardBody className="animated-content">
-          <div className="d-flex justify-content-between align-items-center mb-4">
-            {/* Title */}
-            <h2>MCT</h2>
-
-            <div className="d-flex gap-2 align-items-center">
-              <CInputGroup style={{ maxWidth: '250px' }}>
-                <CInputGroupText>
-                  <CIcon icon={cilSearch} />
-                </CInputGroupText>
-                <CFormInput placeholder="Search" value={searchQuery} onChange={handleSearch} />
-              </CInputGroup>
-              <CButton
-                color="light"
-                className="d-flex align-items-center gap-1 position-relative"
-                onClick={() => setPatientFilterModalVisible(true)}
-              >
-                <CIcon icon={cilFilter} /> Filters
-                {filtersApplied && <span className="position-absolute top-0 end-0 filter-dot" />}
-              </CButton>
-              {renderToasts}
-            </div>
-          </div>
-          {/* Table */}
-          <CustomTable
-            apiFunction={getHolterPatients}
-            columns={patientColumns}
-            refresh={refresh}
-            apiQueryParams={filters}
-            scopedColumns={scopedColumns}
-            onUpdateReportStatus={handleUpdateReportStatus}
-            stickyColumns={[0, 1, 2, 3]}
-          />
-
-          <CModal visible={confirmationModalVisible} onClose={cancelFileUpload} alignment="center">
-            <CModalHeader style={{ fontSize: '20px' }}>Confirm Upload</CModalHeader>
-            <CModalBody className="d-flex justify-content-center">
-              Are you sure you want to upload this report?
-            </CModalBody>
-            <div
-              className="d-flex justify-content-center"
-              style={{ gap: '16px', padding: 8, marginBottom: '10px' }}
-            >
-              <CButton style={{ padding: '4px 8px' }} color="secondary" onClick={cancelFileUpload}>
-                Cancel
-              </CButton>
-              <CButton style={{ padding: '4px 8px' }} color="primary" onClick={confirmFileUpload}>
-                Yes, Upload
-              </CButton>
-            </div>
-          </CModal>
-
-          {/* Filter Modal */}
-          <PatientFilterModal
-            isVisible={PatientFiltermodalVisible}
-            onClose={() => setPatientFilterModalVisible(false)}
-            filters={tempFilters}
-            onFilterChange={handleFilterChange}
-            onSave={applyFilters}
-            pageView={pageView}
-          />
-        </CCardBody>
-      </CCard>
-=======
-      {loading && <Loader/>}
+      {loading && <Loader />}
       {!loading && (
         <>
           {renderToasts}
@@ -495,7 +421,7 @@ const Dashboard = () => {
               <div className="d-flex justify-content-between align-items-center mb-4">
                 {/* Title */}
                 <h2>HOLTER</h2>
-    
+
                 <div className="d-flex gap-2 align-items-center">
                   <CInputGroup style={{ maxWidth: '250px' }}>
                     <CInputGroupText>
@@ -510,8 +436,7 @@ const Dashboard = () => {
                   >
                     <CIcon icon={cilFilter} /> Filters
                     {filtersApplied && (
-                      <span 
-                      className="position-absolute top-0 end-0 filter-dot" />
+                      <span className="position-absolute top-0 end-0 filter-dot" />
                     )}
                   </CButton>
                   {renderToasts}
@@ -528,8 +453,12 @@ const Dashboard = () => {
                 // stickyColumns={[0,1,2,3]}
                 {...(isDesktop ? { stickyColumns: [0, 1, 2, 3] } : {})}
               />
-    
-              <CModal visible={confirmationModalVisible} onClose={cancelFileUpload} alignment="center">
+
+              <CModal
+                visible={confirmationModalVisible}
+                onClose={cancelFileUpload}
+                alignment="center"
+              >
                 <CModalHeader style={{ fontSize: '20px' }}>Confirm Upload</CModalHeader>
                 <CModalBody className="d-flex justify-content-center">
                   Are you sure you want to upload this report?
@@ -538,15 +467,23 @@ const Dashboard = () => {
                   className="d-flex justify-content-center"
                   style={{ gap: '16px', padding: 8, marginBottom: '10px' }}
                 >
-                  <CButton style={{ padding: '4px 8px' }} color="secondary" onClick={cancelFileUpload}>
+                  <CButton
+                    style={{ padding: '4px 8px' }}
+                    color="secondary"
+                    onClick={cancelFileUpload}
+                  >
                     Cancel
                   </CButton>
-                  <CButton style={{ padding: '4px 8px' }} color="primary" onClick={confirmFileUpload}>
+                  <CButton
+                    style={{ padding: '4px 8px' }}
+                    color="primary"
+                    onClick={confirmFileUpload}
+                  >
                     Yes, Upload
                   </CButton>
                 </div>
               </CModal>
-    
+
               {/* Filter Modal */}
               <PatientFilterModal
                 isVisible={PatientFiltermodalVisible}
@@ -560,7 +497,6 @@ const Dashboard = () => {
           </CCard>
         </>
       )}
->>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
     </>
   )
 }

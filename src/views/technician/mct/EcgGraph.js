@@ -34,9 +34,7 @@ function EcgGraph() {
     } catch {
       return []
     }
-<<<<<<< HEAD
   })
-
   const {
     selectedFile,
     setSelectedFile,
@@ -47,10 +45,6 @@ function EcgGraph() {
     denoiseEnabledFlag,
     setDenoiseEnabledFlag,
   } = useSelectedFile()
-=======
-  });
-  const { selectedFile, setSelectedFile, selectedIndex, setSelectedIndex, denoiseEnabled, setDenoiseEnabled, denoiseEnabledFlag, setDenoiseEnabledFlag  } = useSelectedFile();
->>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
   let startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
   const patientId = patientData.patientId
   const studyId = patientData.studyId
@@ -220,13 +214,9 @@ function EcgGraph() {
 
   // updated denoised function
   const setMainDimensions = async () => {
-<<<<<<< HEAD
     const BottomDivWidth =
       document.getElementById('MainSVGContainer')?.clientWidth || window.innerWidth
-=======
-    const BottomDivWidth = document.getElementById('MainSVGContainer')?.clientWidth || window.innerWidth
     // const BottomDivWidth = document.getElementById('MainSVGContainer')?.getBoundingClientRect().width || window.innerWidth
->>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
     let w = globalW
     if (BottomDivWidth) {
       w = BottomDivWidth
@@ -234,52 +224,26 @@ function EcgGraph() {
     }
     const boundingRect = document.getElementById('mainSVG')?.getBoundingClientRect()
     if (boundingRect) {
-<<<<<<< HEAD
-      setsvgLeft(boundingRect.left)
-
-      const mainSVGHeight = boundingRect.height
-=======
       setsvgLeft(boundingRect?.left)
       // setsvgTop(boundingRect.top);
       const mainSVGHeight = boundingRect?.height
->>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
       const ecgRightHeightCal = mainSVGHeight + 40 + 70 + 65
       setEcgRightHeight(ecgRightHeightCal)
-<<<<<<< HEAD
-
-      const isPageNotFull = ecgRightHeightCal < window.innerHeight
-      const isLastStripClicked = EcgList.length === clickedIndex + 1
-
-      if (isLastStripClicked && cacheKeysList.length <= 3 && !isPageNotFull) {
-        // if (isLastStripClicked && totalStripHeith < window.innerHeight) {
-        setShowScrolltopButton(true)
-        fetchPreviousData()
-      } else if (isPageNotFull && EcgList.length >= 3) {
-=======
       if (ecgRightHeightCal < window.innerHeight && EcgList.length > 3) {
->>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
         await fetchNextData()
-      } 
+      }
       if (ecgRightHeightCal < window.innerHeight && EcgList.length != cacheKeysList.length) {
         setShowScrolltopButton(true)
-      }else {
+      } else {
         setShowScrolltopButton(false)
       }
     }
-<<<<<<< HEAD
-
-=======
->>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
     const localInterval = getAndUpdateInterval(w, BottomDiv.ECGSplitView, mmsValue)
     const returnObj = { w: w, localInterval: localInterval }
     setdimensionsDone(true)
     return returnObj
   }
-<<<<<<< HEAD
 
-=======
-  
->>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
   useEffect(() => {
     if (denoiseEnabled !== denoiseEnabledFlag) {
       updateDenoised()
@@ -1818,7 +1782,6 @@ function EcgGraph() {
     if (!fileList || fileList.length === 0) return { missing: [], duplicates: [] }
 
     // Extract block numbers from filenames
-<<<<<<< HEAD
     const blockInfos = fileList
       .map((path) => {
         const parts = path.split('/')
@@ -1831,19 +1794,6 @@ function EcgGraph() {
         }
       })
       .filter((item) => item !== null && !isNaN(item.blockNumber))
-
-=======
-    const blockInfos = fileList.map(path => {
-      const parts = path.split('/');
-      const filename = parts[parts.length - 1];
-      const filenameParts = filename.split('-');
-      if (filenameParts.length < 7) return null;
-      return {
-        path,
-        blockNumber: parseInt(filenameParts[6], 10)
-      };
-    }).filter(item => item !== null && !isNaN(item.blockNumber));
->>>>>>> 566b72be5d5948f7bafe33ef5dc0ba6ad7aac084
     // Sort by block number
     blockInfos.sort((a, b) => a.blockNumber - b.blockNumber)
 
@@ -2851,7 +2801,7 @@ function EcgGraph() {
                 </div>
               )}
             </div>
-            
+
             <div className="cl-right mt-2">
               <div className="info-detail">
                 <span className="c-name study-label">Clinic Name : </span>

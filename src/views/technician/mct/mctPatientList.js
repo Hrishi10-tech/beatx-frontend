@@ -380,8 +380,8 @@ const Dashboard = () => {
           <CButton
             color="primary"
             variant="ghost"
-            size="sm" 
-            className="p-1 text-decoration-underline" 
+            size="sm"
+            className="p-1 text-decoration-underline"
             onClick={() => fetchECGList(item)}
           >
             View
@@ -389,7 +389,6 @@ const Dashboard = () => {
         )}
       </td>
     ),
-    
     reportUpload: (item) => (
       <td>
         <div className="tooltip-container">
