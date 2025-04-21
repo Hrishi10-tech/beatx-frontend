@@ -6,25 +6,15 @@ import {
   CModalBody,
   CModalFooter,
   CButton,
-  CFormSelect,
   CRow,
   CCol,
-  CFormInput,
   CFormCheck,
 } from '@coreui/react-pro'
 import Select from 'react-select'
 import { getPatientFilterDatas } from '../../../service/technician'
 import DateRangePicker from '../../DateRangePicker'
 
-const PatientFilterModal = ({
-  isVisible,
-  onClose,
-  filters,
-  onFilterChange,
-  onSave,
-  pageView,
-}) => {
-
+const PatientFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave, pageView }) => {
   const [practices, setPractices] = useState([])
   const [deviceTypes, setDeviceTypes] = useState([])
   const [monitoringStatus, setMonitoringStatus] = useState(
@@ -44,20 +34,20 @@ const PatientFilterModal = ({
           practicename: practice.name,
           practicelocationid: location.id,
           locationname: location.name,
-        }))
-      );
+        })),
+      )
       if (dataToFilter) {
         setDeviceTypes(
           dataToFilter.deviceTypes.map((deviceType) => ({
             label: deviceType.name,
             value: deviceType.id,
-          }))
+          })),
         )
         setPractices(
           formattedData.map((practice) => ({
             label: `${practice.practicename} (${practice.locationname})`,
             value: practice.practicelocationid,
-          }))
+          })),
         )
       }
     }
@@ -71,7 +61,7 @@ const PatientFilterModal = ({
       reportStatus,
       deviceType: selectedDevice,
       practice: selectedPractice,
-      ...updates
+      ...updates,
     }
     onFilterChange(updatedFilters)
   }
@@ -97,9 +87,9 @@ const PatientFilterModal = ({
   }
 
   const handleCheckboxChange = (filterKey) => {
-    const updatedFilters = { 
-      ...filters, 
-      [filterKey]: !filters[filterKey] 
+    const updatedFilters = {
+      ...filters,
+      [filterKey]: !filters[filterKey],
     }
     onFilterChange(updatedFilters)
 
@@ -116,8 +106,8 @@ const PatientFilterModal = ({
   }
 
   const handleChange = (filterKey, value) => {
-    onFilterChange({ ...filters, [filterKey]: value });
-  };
+    onFilterChange({ ...filters, [filterKey]: value })
+  }
 
   const handleSave = () => {
     const filtersToSend = {
@@ -126,7 +116,7 @@ const PatientFilterModal = ({
       deviceType: filters.isDeviceChecked ? selectedDevice : null,
       practice: filters.isPracticeChecked ? selectedPractice : null,
       isDeviceChecked: filters.isDeviceChecked,
-      isPracticeChecked: filters.isPracticeChecked
+      isPracticeChecked: filters.isPracticeChecked,
     }
     onFilterChange(filtersToSend)
     onSave()
@@ -143,137 +133,133 @@ const PatientFilterModal = ({
       <CModal visible={isVisible} onClose={handleClose} alignment="center" size="sm">
         <CModalHeader></CModalHeader>
         <CModalBody>
-      <CRow className="mb-3 d-flex justify-content-between">
-        <CCol>
-          <CModalTitle style={{ fontWeight: 600 }}>Filter</CModalTitle>
-        </CCol>
-        <CCol className="text-end">
-          <span 
-            onClick={handleReset} 
-            style={{ cursor: 'pointer', color: '#407bff' }}
-          >
-            Reset all
-          </span>
-        </CCol>
-      </CRow>
+          <CRow className="mb-3 d-flex justify-content-between">
+            <CCol>
+              <CModalTitle style={{ fontWeight: 600 }}>Filter</CModalTitle>
+            </CCol>
+            <CCol className="text-end">
+              <span onClick={handleReset} style={{ cursor: 'pointer', color: '#407bff' }}>
+                Reset all
+              </span>
+            </CCol>
+          </CRow>
 
-      <CRow className="mb-3">
-        <CCol>
-          <CFormCheck
-            label={<span className="font-weight-bold">Device</span>}
-            checked={filters.isDeviceChecked}
-            onChange={() => handleCheckboxChange('isDeviceChecked')}
-            style={{ borderColor: 'black' }}
-          />
-          <Select
-            id="Device"
-            value={deviceTypes.find(option => option.value === selectedDevice) || null}
-            options={deviceTypes}
-            onChange={handleDeviceChange}
-            isDisabled={!filters.isDeviceChecked}
-            placeholder="Select device"
-            isSearchable
-            className="mb-3 dark-dropdown-select"
-            classNamePrefix="custom-select"
-          />
-        </CCol>
-      </CRow>
-
-      <CRow className="mb-3">
-        <CCol>
-          <CFormCheck
-            label={<span className="font-weight-bold">Practice</span>}
-            checked={filters.isPracticeChecked}
-            onChange={() => handleCheckboxChange('isPracticeChecked')}
-            style={{ borderColor: 'black' }}
-          />
-          <Select 
-            id="Practice"
-            value={practices.find(option => option.value === selectedPractice) || null}
-            options={practices}
-            onChange={handlePracticeChange}
-            isDisabled={!filters.isPracticeChecked}
-            placeholder="Select Practice"
-            isSearchable
-            className="mb-3 dark-dropdown-select"
-            classNamePrefix="custom-select"
-          />
-        </CCol>
-      </CRow>
-
-      <CRow className="mb-3">
-        <CCol>
-          <CFormCheck
-            label={<span className="font-weight-bold">Created Date</span>}
-            checked={filters.isCreatedDateChecked}
-            onChange={() => handleCheckboxChange('isCreatedDateChecked')}
-            style={{ borderColor: 'black' }}
-          />
-          {filters.isCreatedDateChecked && (
-              <DateRangePicker
-                dateRange={filters.createdDateRange}
-                setDateRange={(range) => handleChange('createdDateRange', range)}
-                disabled={!filters.isCreatedDateChecked}
+          <CRow className="mb-3">
+            <CCol>
+              <CFormCheck
+                label={<span className="font-weight-bold">Device</span>}
+                checked={filters.isDeviceChecked}
+                onChange={() => handleCheckboxChange('isDeviceChecked')}
+                style={{ borderColor: 'black' }}
               />
+              <Select
+                id="Device"
+                value={deviceTypes.find((option) => option.value === selectedDevice) || null}
+                options={deviceTypes}
+                onChange={handleDeviceChange}
+                isDisabled={!filters.isDeviceChecked}
+                placeholder="Select device"
+                isSearchable
+                className="mb-3 dark-dropdown-select"
+                classNamePrefix="custom-select"
+              />
+            </CCol>
+          </CRow>
+
+          <CRow className="mb-3">
+            <CCol>
+              <CFormCheck
+                label={<span className="font-weight-bold">Practice</span>}
+                checked={filters.isPracticeChecked}
+                onChange={() => handleCheckboxChange('isPracticeChecked')}
+                style={{ borderColor: 'black' }}
+              />
+              <Select
+                id="Practice"
+                value={practices.find((option) => option.value === selectedPractice) || null}
+                options={practices}
+                onChange={handlePracticeChange}
+                isDisabled={!filters.isPracticeChecked}
+                placeholder="Select Practice"
+                isSearchable
+                className="mb-3 dark-dropdown-select"
+                classNamePrefix="custom-select"
+              />
+            </CCol>
+          </CRow>
+
+          <CRow className="mb-3">
+            <CCol>
+              <CFormCheck
+                label={<span className="font-weight-bold">Created Date</span>}
+                checked={filters.isCreatedDateChecked}
+                onChange={() => handleCheckboxChange('isCreatedDateChecked')}
+                style={{ borderColor: 'black' }}
+              />
+              {filters.isCreatedDateChecked && (
+                <DateRangePicker
+                  dateRange={filters.createdDateRange}
+                  setDateRange={(range) => handleChange('createdDateRange', range)}
+                  disabled={!filters.isCreatedDateChecked}
+                />
+              )}
+            </CCol>
+          </CRow>
+
+          {pageView === 'HOLTER' && (
+            <CRow className="mb-3">
+              <CCol>
+                <span className="heading">Monitoring Status</span>
+                <div className="toggle-container">
+                  <div
+                    className={`toggle-option ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
+                    onClick={() => {
+                      setMonitoringStatus('ongoing')
+                      updateFilters({ monitoringStatus: 'ongoing' })
+                    }}
+                  >
+                    On-going
+                  </div>
+                  <div
+                    className={`toggle-option ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
+                    onClick={() => {
+                      setMonitoringStatus('completed')
+                      updateFilters({ monitoringStatus: 'completed' })
+                    }}
+                  >
+                    Completed
+                  </div>
+                </div>
+              </CCol>
+            </CRow>
           )}
-        </CCol>
-      </CRow>
 
-      {pageView === 'HOLTER' && (
-      <CRow className="mb-3">
-        <CCol>
-          <span className="heading">Monitoring Status</span>
-          <div className="toggle-container">
-            <div
-              className={`toggle-option ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
-              onClick={() => {
-                setMonitoringStatus('ongoing');
-                updateFilters({ monitoringStatus: 'ongoing' });
-              }}
-            >
-              On-going
-            </div>
-            <div
-              className={`toggle-option ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
-              onClick={() => {
-                setMonitoringStatus('completed');
-                updateFilters({ monitoringStatus: 'completed' });
-              }}
-            >
-              Completed
-            </div>
-          </div>
-        </CCol>
-      </CRow>
-    )}
-
-    <CRow className="mb-3">
-      <CCol>
-        <span className="heading">Report Status</span>
-        <div className="toggle-container">
-          <div
-            className={`toggle-option ${reportStatus === 'active' ? 'selected' : 'unselected'}`}
-            onClick={() => {
-              setReportStatus('active');
-              updateFilters({ reportStatus: 'active' });
-            }}
-          >
-            Active
-          </div>
-          <div
-            className={`toggle-option ${reportStatus === 'inactive' ? 'selected' : 'unselected'}`}
-            onClick={() => {
-              setReportStatus('inactive');
-              updateFilters({ reportStatus: 'inactive' });
-            }}
-          >
-            In-Active
-          </div>
-        </div>
-      </CCol>
-    </CRow>
-
-    </CModalBody>
+          <CRow className="mb-3">
+            <CCol>
+              <span className="heading">Report Status</span>
+              <div className="toggle-container">
+                <div
+                  className={`toggle-option ${reportStatus === 'active' ? 'selected' : 'unselected'}`}
+                  onClick={() => {
+                    setReportStatus('active')
+                    updateFilters({ reportStatus: 'active' })
+                  }}
+                >
+                  Active
+                </div>
+                <div
+                  className={`toggle-option ${reportStatus === 'inactive' ? 'selected' : 'unselected'}`}
+                  onClick={() => {
+                    setReportStatus('inactive')
+                    updateFilters({ reportStatus: 'inactive' })
+                  }}
+                >
+                  In-Active
+                </div>
+              </div>
+            </CCol>
+          </CRow>
+        </CModalBody>
         <CModalFooter className="d-flex justify-content-center" style={{ gap: '16px', padding: 8 }}>
           <CButton
             color=""

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
   CCard,
   CCardBody,
@@ -6,14 +6,10 @@ import {
   CInputGroup,
   CInputGroupText,
   CFormInput,
-  CRow,
-  CCol,
   CModal,
   CModalHeader,
   CModalBody,
-  CModalFooter,
   CBadge,
-  CTooltip,
 } from '@coreui/react-pro'
 import {
   downloadEcgData,
@@ -36,48 +32,48 @@ import useIsDesktop from '../../../utils/useIsDesktop'
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [refresh, setRefresh] = useState(Date.now());
+  const [refresh, setRefresh] = useState(Date.now())
   const [monitoringStatus, setMonitoringStatus] = useState('completed')
-  const [pageView, setPageView] = useState('MCT')
-  const { showToast, renderToasts } = useToast();
-  const [filtersApplied, setFiltersApplied] = useState(false);
-  
-  const [filters, setFilters] = useState({ monitoringStatus: 'completed' });
+  const [pageView] = useState('MCT')
+  const { showToast, renderToasts } = useToast()
+  const [filtersApplied, setFiltersApplied] = useState(false)
+
+  const [filters, setFilters] = useState({ monitoringStatus: 'completed' })
   const [tempFilters, setTempFilters] = useState({})
-  const [loading, setLoading] = useState(false);
-  const {setSelectedFile, setDenoiseEnabled, setDenoiseEnabledFlag } = useSelectedFile();
+  const [loading, setLoading] = useState(false)
+  const { setSelectedFile, setDenoiseEnabled, setDenoiseEnabledFlag } = useSelectedFile()
   const isDesktop = useIsDesktop()
 
   const debounceSearch = useCallback(
     (() => {
-      let timer;
+      let timer
       return (value) => {
-        clearTimeout(timer);
+        clearTimeout(timer)
         timer = setTimeout(() => {
           setFilters((prevFilters) => ({
             ...prevFilters,
             searchName: value.trim(),
-          }));
-          setRefresh(Date.now());
-        }, 300);  
-      };
+          }))
+          setRefresh(Date.now())
+        }, 300)
+      }
     })(),
-    []
-  );
-  
+    [],
+  )
+
   const handleSearch = (e) => {
-    const value = e.target.value;
-    setSearchQuery(value);
-    debounceSearch(value);
-  };
+    const value = e.target.value
+    setSearchQuery(value)
+    debounceSearch(value)
+  }
 
   const handleMonitoringStatus = (status) => {
     setMonitoringStatus(status)
     setFilters((prevFilters) => ({
       ...prevFilters,
       monitoringStatus: status,
-    }));
-    setRefresh(Date.now());
+    }))
+    setRefresh(Date.now())
   }
 
   const handleFilterChange = (updatedFilters) => {
@@ -90,10 +86,16 @@ const Dashboard = () => {
   }
 
   useEffect(() => {
-    const filteredKeys = ['deviceType', 'practice','createdDateRange','reportStatus', 'searchName'];
-    const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
-    setFiltersApplied(hasFiltersApplied);
-  }, [filters]);
+    const filteredKeys = [
+      'deviceType',
+      'practice',
+      'createdDateRange',
+      'reportStatus',
+      'searchName',
+    ]
+    const hasFiltersApplied = filteredKeys.some((key) => filters[key])
+    setFiltersApplied(hasFiltersApplied)
+  }, [filters])
 
   const navigate = useNavigate()
   const [patientData, setPatientData] = useState(null)
@@ -115,8 +117,8 @@ const Dashboard = () => {
       studyType: item.studyType,
       studyId: item.studyId,
       reportStatus: item.reportStatus,
-      startDate: item.startDate ? item.startDate.split("T")[0] : null,
-      endDate: item.endDate ? item.endDate.split("T")[0] : null,
+      startDate: item.startDate ? item.startDate.split('T')[0] : null,
+      endDate: item.endDate ? item.endDate.split('T')[0] : null,
       mdnStartDate: item.startDate,
       mdnEndDate: item.endDate,
     }
@@ -125,45 +127,45 @@ const Dashboard = () => {
 
   const fetchECGList = async (item) => {
     setLoading(true)
-    const patientDatas = await processPatientData(item);
-    localStorage.removeItem("currentPage");
-    localStorage.removeItem("EcgList");
-    localStorage.removeItem("allEcgList");
-    localStorage.removeItem("patientData");
-    localStorage.removeItem("selectedDate");
-    localStorage.removeItem("isFilterApplied");
-    localStorage.removeItem("timestampFormat");
+    const patientDatas = await processPatientData(item)
+    localStorage.removeItem('currentPage')
+    localStorage.removeItem('EcgList')
+    localStorage.removeItem('allEcgList')
+    localStorage.removeItem('patientData')
+    localStorage.removeItem('selectedDate')
+    localStorage.removeItem('isFilterApplied')
+    localStorage.removeItem('timestampFormat')
     setSelectedFile(null)
     setDenoiseEnabled(false)
     setDenoiseEnabledFlag(false)
-    
-    let allEcgData = []; 
+
+    let allEcgData = []
     const response = await getECGList({
       studyId: patientDatas.studyId,
       patientId: patientDatas.patientId,
       physicianId: patientDatas.physicianId,
-      filter: patientDatas.startDate, 
+      filter: patientDatas.startDate,
       studyType: patientDatas.studyType,
-    });
+    })
     if (response.data && Array.isArray(response.data) && response.data.length > 0) {
-        allEcgData = response.data;
+      allEcgData = response.data
     }
-    setLoading(false);
+    setLoading(false)
     if (allEcgData.length > 0) {
-        navigate('/technician/mct/view', {
-            state: {
-                EntireEcgData: allEcgData, 
-                AllpatientData: patientDatas,
-            },
-        });
+      navigate('/technician/mct/view', {
+        state: {
+          EntireEcgData: allEcgData,
+          AllpatientData: patientDatas,
+        },
+      })
     } else {
-        showToast('No data found for the selected study.', 'danger');
+      showToast('No data found for the selected study.', 'danger')
     }
-  };
+  }
 
   const handleUpdateReportStatus = useCallback((updateFn) => {
     setUpdateReportStatus(() => updateFn)
-  }, []) 
+  }, [])
 
   const uploadFileToS3 = async (file, presignedUrl) => {
     try {
@@ -263,10 +265,10 @@ const Dashboard = () => {
       window.open(preSignedUrl, '_blank')
 
       if (!preSignedUrl) {
-        showToast("Patient study not found for downloading report.", 'danger')
+        showToast('Patient study not found for downloading report.', 'danger')
         return
       } else {
-        showToast('Ecg file downloaded successfully','success');
+        showToast('Ecg file downloaded successfully', 'success')
       }
     } catch (error) {
       console.error('Error while downloading report:', error)
@@ -279,18 +281,14 @@ const Dashboard = () => {
   }
 
   const scopedColumns = {
-    studyId: (item) => <td className='sticky-column'>{item.studyId}</td>,
+    studyId: (item) => <td className="sticky-column">{item.studyId}</td>,
     fullname: (item) => (
-      <td className='sticky-column'>
+      <td className="sticky-column">
         <strong>{item.fullname}</strong>
       </td>
     ),
-    physicianName: (item) => (
-      <td className='sticky-column'>{item.physicianName}</td>
-    ),
-    practiceName: (item) => (
-      <td className='sticky-column'>{item.practiceName}</td>
-    ),
+    physicianName: (item) => <td className="sticky-column">{item.physicianName}</td>,
+    practiceName: (item) => <td className="sticky-column">{item.practiceName}</td>,
     physicianAssistant: (item) => <td>{item.physicianAssistant?.trim() || '--'}</td>,
 
     monitoringStatus: (item) => (
@@ -360,7 +358,7 @@ const Dashboard = () => {
           timeZone: 'Asia/Kolkata',
         }).format(new Date(item.endDate))}
       </td>
-    ),  
+    ),
     ecgData: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
         <button className="Btn" onClick={() => viewEcgData(item)} style={{ margin: '0 auto' }}>
@@ -382,8 +380,8 @@ const Dashboard = () => {
           <CButton
             color="primary"
             variant="ghost"
-            size="sm" 
-            className="p-1 text-decoration-underline" 
+            size="sm"
+            className="p-1 text-decoration-underline"
             onClick={() => fetchECGList(item)}
           >
             View
@@ -391,7 +389,6 @@ const Dashboard = () => {
         )}
       </td>
     ),
-    
     reportUpload: (item) => (
       <td>
         <div className="tooltip-container">
@@ -413,13 +410,12 @@ const Dashboard = () => {
           onChange={(event) => handleFileSelect(event, item)}
         />
       </td>
-
     ),
   }
 
   return (
     <>
-      {loading && <Loader/>}
+      {loading && <Loader />}
       {!loading && (
         <>
           {renderToasts}
@@ -540,16 +536,31 @@ const Dashboard = () => {
               />
 
               {/* Confirmation Modal */}
-              <CModal visible={confirmationModalVisible} onClose={cancelFileUpload} alignment="center">
+              <CModal
+                visible={confirmationModalVisible}
+                onClose={cancelFileUpload}
+                alignment="center"
+              >
                 <CModalHeader style={{ fontSize: '20px' }}>Confirm Upload</CModalHeader>
                 <CModalBody className="d-flex justify-content-center">
                   Are you sure you want to upload this report?
                 </CModalBody>
-                <div className="d-flex justify-content-center" style={{ gap: '16px', padding: 8, marginBottom: '10px' }}>
-                  <CButton style={{ padding: '4px 8px' }} color="secondary" onClick={cancelFileUpload}>
+                <div
+                  className="d-flex justify-content-center"
+                  style={{ gap: '16px', padding: 8, marginBottom: '10px' }}
+                >
+                  <CButton
+                    style={{ padding: '4px 8px' }}
+                    color="secondary"
+                    onClick={cancelFileUpload}
+                  >
                     Cancel
                   </CButton>
-                  <CButton style={{ padding: '4px 8px' }} color="primary" onClick={confirmFileUpload}>
+                  <CButton
+                    style={{ padding: '4px 8px' }}
+                    color="primary"
+                    onClick={confirmFileUpload}
+                  >
                     Yes, Upload
                   </CButton>
                 </div>

@@ -7,10 +7,8 @@ import {
   CButton,
   CForm,
   CFormInput,
-  CFormSelect,
   CRow,
   CCol,
-  CFormLabel,
 } from '@coreui/react-pro'
 import { addDeviceName } from '../../../service/device'
 

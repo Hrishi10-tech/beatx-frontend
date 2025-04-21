@@ -1,4 +1,4 @@
-import React ,{useState,useEffect} from 'react';
+import React, { useState, useEffect } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -10,34 +10,33 @@ import {
   CFormCheck,
   CRow,
   CCol,
-  CFormLabel
-} from '@coreui/react-pro';
-import DateRangePicker from '../DateRangePicker';
+  CFormLabel,
+} from '@coreui/react-pro'
+import DateRangePicker from '../DateRangePicker'
 import { getDeviceType } from 'src/service/device'
-import Select from 'react-select';
-import { studyStatusOptions,deviceStatusOptions } from 'src/utils/Utility';
-const PracticeDeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange,onSave }) => {
-  const [deviceType,setDeviceType]=useState([])
+import Select from 'react-select'
+import { studyStatusOptions, deviceStatusOptions } from 'src/utils/Utility'
+const PracticeDeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }) => {
+  const [deviceType, setDeviceType] = useState([])
   // const [studyStatus, setStudyStatus] = useState('');
   // const [deviceStatus, setDeviceStatus] = useState('');
 
-
-const fetchDeviceType = async () => {
+  const fetchDeviceType = async () => {
     const res = await getDeviceType()
     setDeviceType(res?.data)
   }
 
-useEffect(() => {
-    if(isVisible){
-  fetchDeviceType()
+  useEffect(() => {
+    if (isVisible) {
+      fetchDeviceType()
     }
-}, [isVisible])
+  }, [isVisible])
 
-// useEffect(() => {
-//     if (deviceStatus) {
-//       onFilterChange({ ...filters, deviceStatus })
-//     }
-//   }, [deviceStatus])
+  // useEffect(() => {
+  //     if (deviceStatus) {
+  //       onFilterChange({ ...filters, deviceStatus })
+  //     }
+  //   }, [deviceStatus])
 
   // useEffect(() => {
   //   if (studyStatus) {
@@ -46,15 +45,15 @@ useEffect(() => {
   // }, [studyStatus])
 
   const handleChange = (filterKey, value) => {
-    onFilterChange({ ...filters, [filterKey]: value });
-  };
+    onFilterChange({ ...filters, [filterKey]: value })
+  }
 
   const handleCheckboxChange = (filterKey) => {
-    onFilterChange({ ...filters, [filterKey]: !filters[filterKey] });
-  };
+    onFilterChange({ ...filters, [filterKey]: !filters[filterKey] })
+  }
 
   const handleSave = () => {
-    onSave(); // Apply filters when Save is clicked
+    onSave() // Apply filters when Save is clicked
   }
 
   return (
@@ -67,21 +66,21 @@ useEffect(() => {
           </CCol>
           <CCol className="text-end">
             <span
-             onClick={() => {
-              // setDeviceStatus("");  // Reset Device Status
-              // setStudyStatus("");   // Reset Study Status
-              onFilterChange({
-                deviceType:'',
-                manufactureDateRange:null,
-                 isManufactureDateChecked:false,
-                serviceDueDateRange:null, 
-                isServiceDueDateChecked:false,
-                createdDateRange:null,
-                isCreatedDateChecked:null,
-                deviceStatus:'', // No flag
-                studyStatus:''  // No flag
-              });    // Clear all filters
-            }}
+              onClick={() => {
+                // setDeviceStatus("");  // Reset Device Status
+                // setStudyStatus("");   // Reset Study Status
+                onFilterChange({
+                  deviceType: '',
+                  manufactureDateRange: null,
+                  isManufactureDateChecked: false,
+                  serviceDueDateRange: null,
+                  isServiceDueDateChecked: false,
+                  createdDateRange: null,
+                  isCreatedDateChecked: null,
+                  deviceStatus: '', // No flag
+                  studyStatus: '', // No flag
+                }) // Clear all filters
+              }}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
@@ -90,35 +89,32 @@ useEffect(() => {
         </CRow>
 
         <CRow className="mb-3">
-              <CCol>
-                <CFormLabel> 
-                  Device Type
-                </CFormLabel>
-                <CFormSelect
-            aria-label="Device Type"
-            value={filters.deviceType}
-            onChange={(e) => handleChange('deviceType', e.target.value)}
-          >
-           <option value="">Select one</option>
-      {Array.isArray(deviceType) && deviceType.map((option) => (
-        <option key={option.name} value={option.name}>
-          {option.name}
-        </option>
-      ))}
-          </CFormSelect>
-              </CCol>
-            </CRow>
+          <CCol>
+            <CFormLabel>Device Type</CFormLabel>
+            <CFormSelect
+              aria-label="Device Type"
+              value={filters.deviceType}
+              onChange={(e) => handleChange('deviceType', e.target.value)}
+            >
+              <option value="">Select one</option>
+              {Array.isArray(deviceType) &&
+                deviceType.map((option) => (
+                  <option key={option.name} value={option.name}>
+                    {option.name}
+                  </option>
+                ))}
+            </CFormSelect>
+          </CCol>
+        </CRow>
 
-
-
-         {/* Manufacture Date Range */}
-         <CRow className="mb-3">
+        {/* Manufacture Date Range */}
+        <CRow className="mb-3">
           <CCol>
             <CFormCheck
               label={<span className="font-weight-bold">Manufacture Date</span>}
               checked={filters.isManufactureDateChecked}
               onChange={() => handleCheckboxChange('isManufactureDateChecked')}
-              style={{ borderColor: 'black' }} 
+              style={{ borderColor: 'black' }}
             />
             {filters.isManufactureDateChecked && (
               <DateRangePicker
@@ -126,7 +122,7 @@ useEffect(() => {
                 setDateRange={(range) => handleChange('manufactureDateRange', range)}
                 disabled={!filters.isManufactureDateChecked}
               />
-             )}
+            )}
           </CCol>
 
           {/* Service Due Date Range */}
@@ -135,7 +131,7 @@ useEffect(() => {
               label={<span className="font-weight-bold">Service Due Date</span>}
               checked={filters.isServiceDueDateChecked}
               onChange={() => handleCheckboxChange('isServiceDueDateChecked')}
-              style={{ borderColor: 'black' }} 
+              style={{ borderColor: 'black' }}
             />
             {filters.isServiceDueDateChecked && (
               <DateRangePicker
@@ -146,14 +142,14 @@ useEffect(() => {
           </CCol>
         </CRow>
 
-         {/* Created Date Range */}
- <CRow className="mb-3">
+        {/* Created Date Range */}
+        <CRow className="mb-3">
           <CCol>
             <CFormCheck
               label={<span className="font-weight-bold">Created Date</span>}
               checked={filters.isCreatedDateChecked}
               onChange={() => handleCheckboxChange('isCreatedDateChecked')}
-              style={{ borderColor: 'black' }} 
+              style={{ borderColor: 'black' }}
             />
             {filters.isCreatedDateChecked && (
               <DateRangePicker
@@ -161,15 +157,14 @@ useEffect(() => {
                 setDateRange={(range) => handleChange('createdDateRange', range)}
                 disabled={!filters.isCreatedDateChecked}
               />
-             )}
+            )}
           </CCol>
         </CRow>
 
-
-  <CRow className="mb-3">
-  <CCol>
+        <CRow className="mb-3">
+          <CCol>
             <span className="font-weight-bold">Device Status</span>
-              {/* <div className="study-status-toggle">
+            {/* <div className="study-status-toggle">
               <button
                 className={`toggle-btn ${deviceStatus === 'Assigned - Active' ? 'active' : ''}`}
                 onClick={() => setDeviceStatus('Assigned - Active')}
@@ -183,25 +178,27 @@ useEffect(() => {
                 UnAssigned
               </button>
             </div> */}
-              <Select
-            className="mt-2" 
-           options={deviceStatusOptions}
-           value={deviceStatusOptions.find(option => option.value === filters.deviceStatus) || null}
-           onChange={(selected) => handleChange('deviceStatus', selected.value)}
-           placeholder="Select Status"
-           isSearchable
-           styles={{
-             menu: (provided) => ({
-               ...provided,
-               maxHeight: 150,
-               overflow: 'auto',
-             }),
-           }}
-         />
-        </CCol>
-        <CCol>
+            <Select
+              className="mt-2"
+              options={deviceStatusOptions}
+              value={
+                deviceStatusOptions.find((option) => option.value === filters.deviceStatus) || null
+              }
+              onChange={(selected) => handleChange('deviceStatus', selected.value)}
+              placeholder="Select Status"
+              isSearchable
+              styles={{
+                menu: (provided) => ({
+                  ...provided,
+                  maxHeight: 150,
+                  overflow: 'auto',
+                }),
+              }}
+            />
+          </CCol>
+          <CCol>
             <span className="font-weight-bold">Study Status</span>
-              {/* <div className="study-status-toggle">
+            {/* <div className="study-status-toggle">
               <button
                 className={`toggle-btn ${studyStatus === 'active' ? 'active' : ''}`}
                 onClick={() => setStudyStatus('active')}
@@ -216,33 +213,35 @@ useEffect(() => {
               </button>
             </div> */}
             <Select
-            className="mt-2" 
-           options={studyStatusOptions}
-           value={studyStatusOptions.find(option => option.value === filters.studyStatus) || null}
-           onChange={(selected) => handleChange('studyStatus', selected.value)}
-           placeholder="Select Status"
-           isSearchable
-           styles={{
-             menu: (provided) => ({
-               ...provided,
-               maxHeight: 150,
-               overflow: 'auto',
-             }),
-           }}
-         />
-        </CCol>
+              className="mt-2"
+              options={studyStatusOptions}
+              value={
+                studyStatusOptions.find((option) => option.value === filters.studyStatus) || null
+              }
+              onChange={(selected) => handleChange('studyStatus', selected.value)}
+              placeholder="Select Status"
+              isSearchable
+              styles={{
+                menu: (provided) => ({
+                  ...provided,
+                  maxHeight: 150,
+                  overflow: 'auto',
+                }),
+              }}
+            />
+          </CCol>
         </CRow>
-
-       
       </CModalBody>
       <CModalFooter>
         <CButton color="secondary" onClick={onClose}>
           Cancel
         </CButton>
-        <CButton color="primary" onClick={handleSave}>Save</CButton>
+        <CButton color="primary" onClick={handleSave}>
+          Save
+        </CButton>
       </CModalFooter>
     </CModal>
   )
 }
 
-export default PracticeDeviceFilterModal;
+export default PracticeDeviceFilterModal

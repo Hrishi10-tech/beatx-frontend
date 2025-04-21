@@ -1,11 +1,8 @@
 import React, { useEffect, useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import classNames from 'classnames'
 import { useTranslation } from 'react-i18next'
 import {
   CContainer,
-  CForm,
-  CFormInput,
   CDropdown,
   CDropdownItem,
   CDropdownMenu,
@@ -13,53 +10,29 @@ import {
   CHeader,
   CHeaderNav,
   CHeaderToggler,
-  CInputGroup,
-  CInputGroupText,
   useColorModes,
 } from '@coreui/react-pro'
 import CIcon from '@coreui/icons-react'
-import {
-  cilContrast,
-  cilApplicationsSettings,
-  cilMenu,
-  cilMoon,
-  cilSearch,
-  cilSun,
-  cilLanguage,
-  cifGb,
-  cifEs,
-  cifPl,
-  cilMobileLandscape,
-  cilArrowCircleLeft,
-  cilArrowCircleRight,
-  cilInfo
-} from '@coreui/icons'
+import { cilContrast, cilMoon, cilSun, cilMobileLandscape } from '@coreui/icons'
 
-import {
-  AppHeaderDropdown,
-  AppHeaderDropdownMssg,
-  AppHeaderDropdownNotif,
-  AppHeaderDropdownTasks,
-} from './header/index'
+import { AppHeaderDropdown } from './header/index'
 
-import AppPageTitle from './AppPageTitle'
-import _ from 'lodash';
+import _ from 'lodash'
 import { ArrowBigLeft } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 const AppHeader = () => {
   const headerRef = useRef()
   const { colorMode, setColorMode } = useColorModes('coreui-pro-react-admin-template-theme-modern')
-  const { i18n, t } = useTranslation()
+  const { t } = useTranslation()
   const navigate = useNavigate()
-  const location = useLocation();
+  const location = useLocation()
   const navigatePathMap = {
     '/technician/mct/view': '/technician/mct',
     '/technician/mct/view/graph': '/technician/mct/view',
-  };
-  const navigatePath = navigatePathMap[location.pathname];
+  }
+  const navigatePath = navigatePathMap[location.pathname]
 
   const dispatch = useDispatch()
-  const asideShow = useSelector((state) => state.asideShow)
   const sidebarShow = useSelector((state) => state.sidebarShow)
 
   useEffect(() => {
@@ -68,31 +41,36 @@ const AppHeader = () => {
         headerRef.current.classList.toggle('shadow-sm', document.documentElement.scrollTop > 0)
     })
   }, [])
-  const userRole = sessionStorage.getItem('role') 
+  const userRole = sessionStorage.getItem('role')
   return (
-    <CHeader position="sticky"  style={{ backgroundColor: 'var(--cui-tertiary-bg)', border: 'none' }} className="p-0" ref={headerRef}>
+    <CHeader
+      position="sticky"
+      style={{ backgroundColor: 'var(--cui-tertiary-bg)', border: 'none' }}
+      className="p-0"
+      ref={headerRef}
+    >
       <CContainer className="px-4" fluid>
         <div className="d-flex align-items-center">
           {navigatePath && (
-            <div 
-              className="rounded-circle d-flex align-items-center justify-content-center round-button" 
+            <div
+              className="rounded-circle d-flex align-items-center justify-content-center round-button"
               onClick={() => navigate(navigatePath)}
             >
-              <ArrowBigLeft color='#424242' />
+              <ArrowBigLeft color="#424242" />
             </div>
           )}
-            {/* Sidebar Toggle Button */}
-            <CHeaderToggler
-                onClick={() => dispatch({ type: 'set', sidebarShow: !sidebarShow })}
-                style={{ marginInlineStart: '-14px' }}
-                className="d-flex align-items-center"
-            >
-                <CIcon icon={cilMobileLandscape} size="lg" />
-            </CHeaderToggler>
-            <CHeaderNav className="d-none d-md-flex ms-2" size="sm">
-                {/* <AppPageTitle /> */}
-                <div className="fs-4 fw-semibold">{_.startCase(userRole.toLowerCase())}</div>
-            </CHeaderNav>
+          {/* Sidebar Toggle Button */}
+          <CHeaderToggler
+            onClick={() => dispatch({ type: 'set', sidebarShow: !sidebarShow })}
+            style={{ marginInlineStart: '-14px' }}
+            className="d-flex align-items-center"
+          >
+            <CIcon icon={cilMobileLandscape} size="lg" />
+          </CHeaderToggler>
+          <CHeaderNav className="d-none d-md-flex ms-2" size="sm">
+            {/* <AppPageTitle /> */}
+            <div className="fs-4 fw-semibold">{_.startCase(userRole.toLowerCase())}</div>
+          </CHeaderNav>
         </div>
         {/* <CHeaderNav className="d-none d-md-flex ms-auto">
           <AppHeaderDropdownNotif />

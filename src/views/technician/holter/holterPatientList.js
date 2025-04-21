@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
   CCard,
   CCardBody,
@@ -6,12 +6,9 @@ import {
   CInputGroup,
   CInputGroupText,
   CFormInput,
-  CRow,
-  CCol,
   CModal,
   CModalHeader,
   CModalBody,
-  CModalFooter,
   CBadge,
   CTooltip,
 } from '@coreui/react-pro'
@@ -36,38 +33,38 @@ import useIsDesktop from '../../../utils/useIsDesktop'
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [refresh, setRefresh] = useState(Date.now());
+  const [refresh, setRefresh] = useState(Date.now())
   const [pageView, setPageView] = useState('HOLTER')
-  const [filtersApplied, setFiltersApplied] = useState(false);
-  const { showToast, renderToasts } = useToast();
-  const [loading, setLoading] = useState(false);
+  const [filtersApplied, setFiltersApplied] = useState(false)
+  const { showToast, renderToasts } = useToast()
+  const [loading, setLoading] = useState(false)
   const isDesktop = useIsDesktop()
 
   const [filters, setFilters] = useState({})
   const [tempFilters, setTempFilters] = useState({})
 
   const debounceSearch = useCallback(
-      (() => {
-        let timer;
-        return (value) => {
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            setFilters((prevFilters) => ({
-              ...prevFilters,
-              searchName: value.trim(),
-            }));
-            setRefresh(Date.now());
-          }, 300);  
-        };
-      })(),
-      []
-    );
-    
-    const handleSearch = (e) => {
-      const value = e.target.value;
-      setSearchQuery(value);
-      debounceSearch(value);
-    };
+    (() => {
+      let timer
+      return (value) => {
+        clearTimeout(timer)
+        timer = setTimeout(() => {
+          setFilters((prevFilters) => ({
+            ...prevFilters,
+            searchName: value.trim(),
+          }))
+          setRefresh(Date.now())
+        }, 300)
+      }
+    })(),
+    [],
+  )
+
+  const handleSearch = (e) => {
+    const value = e.target.value
+    setSearchQuery(value)
+    debounceSearch(value)
+  }
 
   const handleFilterChange = (updatedFilters) => {
     setTempFilters(updatedFilters)
@@ -79,10 +76,17 @@ const Dashboard = () => {
   }
 
   useEffect(() => {
-    const filteredKeys = ['deviceType', 'practice', 'monitoringStatus','createdDateRange','reportStatus', 'searchName'];
-    const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
-    setFiltersApplied(hasFiltersApplied);
-  }, [filters]);
+    const filteredKeys = [
+      'deviceType',
+      'practice',
+      'monitoringStatus',
+      'createdDateRange',
+      'reportStatus',
+      'searchName',
+    ]
+    const hasFiltersApplied = filteredKeys.some((key) => filters[key])
+    setFiltersApplied(hasFiltersApplied)
+  }, [filters])
 
   const navigate = useNavigate()
   const [patientData, setPatientData] = useState(null)
@@ -105,8 +109,8 @@ const Dashboard = () => {
       studyType: item.studyType,
       studyId: item.studyId,
       reportStatus: item.reportStatus,
-      startDate: item.startDate ? item.startDate.split("T")[0] : null,
-      endDate: item.endDate ? item.endDate.split("T")[0] : null,
+      startDate: item.startDate ? item.startDate.split('T')[0] : null,
+      endDate: item.endDate ? item.endDate.split('T')[0] : null,
     }
     return patientDatas
   }
@@ -237,10 +241,10 @@ const Dashboard = () => {
       window.open(preSignedUrl, '_blank')
 
       if (!preSignedUrl) {
-        showToast("Patient study not found for downloading report.", 'danger')
+        showToast('Patient study not found for downloading report.', 'danger')
         return
       } else {
-        showToast('Ecg file downloaded successfully','success');
+        showToast('Ecg file downloaded successfully', 'success')
       }
     } catch (error) {
       console.error('Error while downloading report:', error)
@@ -253,18 +257,14 @@ const Dashboard = () => {
   }
 
   const scopedColumns = {
-    studyId: (item) => <td className='sticky-column'>{item.studyId}</td>,
+    studyId: (item) => <td className="sticky-column">{item.studyId}</td>,
     fullname: (item) => (
-      <td className='sticky-column'>
+      <td className="sticky-column">
         <strong>{item.fullname}</strong>
       </td>
     ),
-    physicianName: (item) => (
-      <td className='sticky-column'>{item.physicianName}</td>
-    ),
-    practiceName: (item) => (
-      <td className='sticky-column'>{item.practiceName}</td>
-    ),
+    physicianName: (item) => <td className="sticky-column">{item.physicianName}</td>,
+    practiceName: (item) => <td className="sticky-column">{item.practiceName}</td>,
     physicianAssistant: (item) => <td>{item.physicianAssistant?.trim() || '--'}</td>,
     monitoringStatus: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
@@ -350,7 +350,7 @@ const Dashboard = () => {
           timeZone: 'Asia/Kolkata',
         }).format(new Date(item.endDate))}
       </td>
-    ),  
+    ),
 
     ecgData: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
@@ -412,7 +412,7 @@ const Dashboard = () => {
 
   return (
     <>
-      {loading && <Loader/>}
+      {loading && <Loader />}
       {!loading && (
         <>
           {renderToasts}
@@ -421,7 +421,7 @@ const Dashboard = () => {
               <div className="d-flex justify-content-between align-items-center mb-4">
                 {/* Title */}
                 <h2>HOLTER</h2>
-    
+
                 <div className="d-flex gap-2 align-items-center">
                   <CInputGroup style={{ maxWidth: '250px' }}>
                     <CInputGroupText>
@@ -436,8 +436,7 @@ const Dashboard = () => {
                   >
                     <CIcon icon={cilFilter} /> Filters
                     {filtersApplied && (
-                      <span 
-                      className="position-absolute top-0 end-0 filter-dot" />
+                      <span className="position-absolute top-0 end-0 filter-dot" />
                     )}
                   </CButton>
                   {renderToasts}
@@ -454,8 +453,12 @@ const Dashboard = () => {
                 // stickyColumns={[0,1,2,3]}
                 {...(isDesktop ? { stickyColumns: [0, 1, 2, 3] } : {})}
               />
-    
-              <CModal visible={confirmationModalVisible} onClose={cancelFileUpload} alignment="center">
+
+              <CModal
+                visible={confirmationModalVisible}
+                onClose={cancelFileUpload}
+                alignment="center"
+              >
                 <CModalHeader style={{ fontSize: '20px' }}>Confirm Upload</CModalHeader>
                 <CModalBody className="d-flex justify-content-center">
                   Are you sure you want to upload this report?
@@ -464,15 +467,23 @@ const Dashboard = () => {
                   className="d-flex justify-content-center"
                   style={{ gap: '16px', padding: 8, marginBottom: '10px' }}
                 >
-                  <CButton style={{ padding: '4px 8px' }} color="secondary" onClick={cancelFileUpload}>
+                  <CButton
+                    style={{ padding: '4px 8px' }}
+                    color="secondary"
+                    onClick={cancelFileUpload}
+                  >
                     Cancel
                   </CButton>
-                  <CButton style={{ padding: '4px 8px' }} color="primary" onClick={confirmFileUpload}>
+                  <CButton
+                    style={{ padding: '4px 8px' }}
+                    color="primary"
+                    onClick={confirmFileUpload}
+                  >
                     Yes, Upload
                   </CButton>
                 </div>
               </CModal>
-    
+
               {/* Filter Modal */}
               <PatientFilterModal
                 isVisible={PatientFiltermodalVisible}

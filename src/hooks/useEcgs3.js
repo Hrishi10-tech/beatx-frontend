@@ -2,7 +2,6 @@ import axios from 'axios'
 import { getECGFile } from '../service/technician'
 
 export const getEcgFileData = async (indices, patientId, physicianId) => {
-    
   const promises = indices.map(async (index) => {
     return getECGFile({ index, patientId, physicianId })
       .then((response) => {

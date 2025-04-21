@@ -4,21 +4,16 @@ import {
   CModalHeader,
   CModalTitle,
   CModalBody,
-  CTabList,
-  CTabContent,
   CTabPanel,
-  CTab,
   CTable,
   CTableRow,
   CTableHead,
   CTableHeaderCell,
   CTableBody,
   CTableDataCell,
-  CTabs,
   CFormCheck,
 } from '@coreui/react-pro'
 import { getMCTPatientsByid } from '../../../service/technician'
-import { Divide } from 'lucide-react'
 
 const NotificationCriteria = ({ isVisible, onClose, patientId }) => {
   const [data, setData] = useState([])
@@ -77,10 +72,6 @@ const NotificationCriteria = ({ isVisible, onClose, patientId }) => {
   }, [data])
 
   const [toggleState, setToggleState] = useState('EmergentNotification')
-
-  const handleToggle = (state) => {
-    setToggleState(state)
-  }
 
   return (
     <CModal visible={isVisible} onClose={onClose} size="xl">
@@ -144,7 +135,7 @@ const NotificationCriteria = ({ isVisible, onClose, patientId }) => {
                 </CTableRow>
               </CTableHead>
               <CTableBody>
-                {Object.keys(data).map((category, index) => {
+                {Object.keys(data).map((category) => {
                   if (category === 'mandatoryNotification') return null
                   return Object.keys(data[category]).map((item, index) => {
                     const value = data[category][item]
@@ -168,7 +159,6 @@ const NotificationCriteria = ({ isVisible, onClose, patientId }) => {
                         <CTableDataCell> {rate}</CTableDataCell>
                         <CTableDataCell>{duration}</CTableDataCell>
                         <CTableDataCell>
-
                           <CFormCheck defaultChecked onClick={(e) => e.preventDefault()} />
                         </CTableDataCell>
                       </CTableRow>

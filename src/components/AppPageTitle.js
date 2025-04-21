@@ -12,9 +12,7 @@ const AppPageTitle = () => {
 
   const pageName = getRouteName(currentLocation, routes)
 
-  return (
-    <div className="fs-4 fw-semibold">{pageName}</div>
-  )
+  return <div className="fs-4 fw-semibold">{pageName}</div>
 }
 
 export default React.memo(AppPageTitle)

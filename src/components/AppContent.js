@@ -1,40 +1,39 @@
-import React, { Suspense, useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { CContainer, CSpinner } from '@coreui/react-pro';
-import routes from '../routes';
-import AppPageTitle from './AppPageTitle'
-import { clearDBBasedOnPath } from '../utils/indexDB';
-import Loader from '../utils/pageLoader';
+import React, { Suspense, useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { CContainer } from '@coreui/react-pro'
+import routes from '../routes'
+import { clearDBBasedOnPath } from '../utils/indexDB'
+import Loader from '../utils/pageLoader'
 
 const AppContent = () => {
-  const location = useLocation();
+  const location = useLocation()
 
   // List of routes that should render outside the container
-  const fullScreenRoutes = ['/technician/mct/view/graph'];
+  const fullScreenRoutes = ['/technician/mct/view/graph']
 
   // Check if the current route is a full-screen route
-  const isFullScreen = fullScreenRoutes.includes(location.pathname);
+  const isFullScreen = fullScreenRoutes.includes(location.pathname)
 
   useEffect(() => {
     async function handlePathAndClearDB() {
-      const path = location.pathname;
+      const path = location.pathname
 
       // Define the paths where you want to clear the database
-      const pathsToClearDB = ["/technician/mct"];
+      const pathsToClearDB = ['/technician/mct']
 
       if (pathsToClearDB.includes(path)) {
         try {
-          await clearDBBasedOnPath();
+          await clearDBBasedOnPath()
         } catch (error) {
-          console.error("Failed to clear database:", error);
+          console.error('Failed to clear database:', error)
         }
       } else {
-        console.log(`No action needed for path: ${path}`);
+        console.log(`No action needed for path: ${path}`)
       }
     }
 
-    handlePathAndClearDB();
-  }, [location.pathname]);
+    handlePathAndClearDB()
+  }, [location.pathname])
 
   return (
     <>
@@ -52,7 +51,7 @@ const AppContent = () => {
                     element={<route.element />}
                   />
                 )
-              );
+              )
             })}
             <Route path="/" element={<Navigate to="name" replace />} />
           </Routes>
@@ -73,7 +72,7 @@ const AppContent = () => {
                       element={<route.element />}
                     />
                   )
-                );
+                )
               })}
               <Route path="/" element={<Navigate to="name" replace />} />
             </Routes>
@@ -81,7 +80,7 @@ const AppContent = () => {
         </CContainer>
       )}
     </>
-  );
-};
+  )
+}
 
-export default React.memo(AppContent);
+export default React.memo(AppContent)

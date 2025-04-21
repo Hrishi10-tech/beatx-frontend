@@ -12,21 +12,28 @@ import Calendar from 'react-calendar'
 import 'react-calendar/dist/Calendar.css'
 import { getStudyId } from '../../service/technician'
 
-const EcgDatePicker = ({ isVisible, onClose, filteredDate, setSelectedDate, patientId,setStudyId , uploadFile=false}) => {
+const EcgDatePicker = ({
+  isVisible,
+  onClose,
+  filteredDate,
+  setSelectedDate,
+  patientId,
+  setStudyId,
+}) => {
   const [currentDate, setCurrentDate] = useState(null)
   const [hide, setHide] = useState(false)
-  const [patientStudy, setPatientStudy] = useState([]);
-  const [selectedStudyId, setSelectedStudyId] = useState(null); 
+  const [patientStudy, setPatientStudy] = useState([])
+  const [selectedStudyId, setSelectedStudyId] = useState(null)
 
   useEffect(() => {
     const fetchStudyId = async () => {
       if (currentDate) {
         const res = await getStudyId(patientId, currentDate.toISOString().split('T')[0])
         if (res.status === 200) {
-            setPatientStudy(res.data);
+          setPatientStudy(res.data)
           setHide(true)
         } else {
-            setPatientStudy([])
+          setPatientStudy([])
         }
       }
     }
@@ -42,18 +49,17 @@ const EcgDatePicker = ({ isVisible, onClose, filteredDate, setSelectedDate, pati
   }, [isVisible])
 
   if (currentDate && selectedStudyId) {
-    setSelectedDate(currentDate); 
-    setStudyId(selectedStudyId); 
-    onClose(); 
-  } 
+    setSelectedDate(currentDate)
+    setStudyId(selectedStudyId)
+    onClose()
+  }
   const handleSubmit = () => {
     if (currentDate && selectedStudyId) {
-      setSelectedDate(currentDate); // Pass the selected date to the parent
-      setStudyId(selectedStudyId); // Pass the selected study ID to the parent
-      onClose(); // Close the modal
-    } 
-  };
-
+      setSelectedDate(currentDate) // Pass the selected date to the parent
+      setStudyId(selectedStudyId) // Pass the selected study ID to the parent
+      onClose() // Close the modal
+    }
+  }
 
   return (
     <CModal visible={isVisible} onClose={onClose} alignment="center" size="sm">
@@ -74,7 +80,8 @@ const EcgDatePicker = ({ isVisible, onClose, filteredDate, setSelectedDate, pati
           {hide && (
             <CFormSelect
               aria-label="Default select example"
-              onChange={(e) => setSelectedStudyId(e.target.value)}            >
+              onChange={(e) => setSelectedStudyId(e.target.value)}
+            >
               {patientStudy?.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.startDt}
@@ -83,7 +90,6 @@ const EcgDatePicker = ({ isVisible, onClose, filteredDate, setSelectedDate, pati
             </CFormSelect>
           )}
         </div>
-
       </CModalBody>
 
       <CModalFooter className="d-flex justify-content-center" style={{ gap: '16px', padding: 8 }}>

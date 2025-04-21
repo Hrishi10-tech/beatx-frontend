@@ -2,16 +2,13 @@ import { addDataToDB, addPreviousDataToDB, getEcgValueByIndex } from '../utils/i
 
 export default function useEcgValue() {
   const addEcgValue = async (id, data) => {
-    
     await addDataToDB(id, data)
   }
   const addPreviousEcgValue = async (id, data) => {
-    
     await addPreviousDataToDB(id, data)
   }
   const getEcgValue = async (cacheKey) => {
-   
     return await getEcgValueByIndex(cacheKey)
   }
-  return { addEcgValue, addPreviousEcgValue, getEcgValue } 
+  return { addEcgValue, addPreviousEcgValue, getEcgValue }
 }

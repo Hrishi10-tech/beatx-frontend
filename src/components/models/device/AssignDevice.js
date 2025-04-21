@@ -85,11 +85,23 @@ const AssignDeviceModal = ({
   }
   const fetchPractices = async () => {
     const response = await getPractice()
-    setPracticeOptions(response.map(practice => ({ label: _.startCase(practice.name), value: practice.id ,originalLabel:practice.name})))
+    setPracticeOptions(
+      response.map((practice) => ({
+        label: _.startCase(practice.name),
+        value: practice.id,
+        originalLabel: practice.name,
+      })),
+    )
   }
   const fetchMonitoringCenter = async () => {
     const response = await getMonitoringCenter()
-    setMonitoringCenterOptions(response.map(practice => ({ label:  _.startCase(practice.name), value: practice.id,originalLabel:practice.name })))
+    setMonitoringCenterOptions(
+      response.map((practice) => ({
+        label: _.startCase(practice.name),
+        value: practice.id,
+        originalLabel: practice.name,
+      })),
+    )
   }
 
   const handlePracticeChange = async (selectedOption) => {
@@ -119,8 +131,12 @@ const AssignDeviceModal = ({
       // Fetch new practice locations
       const response = await getPracticeLocation(newPracticeId)
       setPracticeLocationOptions(
-        response.map((location) => ({ label:  _.startCase(location.name), value: location.id,originalLabel:location.name }))
-      );
+        response.map((location) => ({
+          label: _.startCase(location.name),
+          value: location.id,
+          originalLabel: location.name,
+        })),
+      )
     }
   }
 
@@ -129,9 +145,9 @@ const AssignDeviceModal = ({
     setFormData((prev) => ({
       ...prev,
       practiceLocationId: selectedOption.value,
-      practiceLocation:selectedOption.originalLabel
-    }));
-  };
+      practiceLocation: selectedOption.originalLabel,
+    }))
+  }
 
   const handleMonitoringCenterChange = async (selectedOption) => {
     if (selectedOption) {
@@ -161,8 +177,12 @@ const AssignDeviceModal = ({
         // Fetch new monitoring center locations
         const response = await getMonitoringCenterLocation(newMonitoringCenterId)
         setMonitoringCenterLocationOptions(
-          response.map((location) => ({ label:  _.startCase(location.name), value: location.id,originalLabel:location.name }))
-        );
+          response.map((location) => ({
+            label: _.startCase(location.name),
+            value: location.id,
+            originalLabel: location.name,
+          })),
+        )
       }
     }
   }
@@ -172,10 +192,9 @@ const AssignDeviceModal = ({
     setFormData((prev) => ({
       ...prev,
       monitoringCenterLocationId: selectedOption.value,
-      monitoringCenterLocation:selectedOption.originalLabel
-    }));
-  };
- 
+      monitoringCenterLocation: selectedOption.originalLabel,
+    }))
+  }
 
   useEffect(() => {
     if (isVisible && deviceId) {
@@ -203,14 +222,14 @@ const AssignDeviceModal = ({
         setFormData((prev) => ({
           ...prev,
           practiceId: preSelectedPractice.value,
-          practice:preSelectedPractice.originalLabel
-        }));
+          practice: preSelectedPractice.originalLabel,
+        }))
         setOriginalData((prev) => ({
           ...prev,
           practiceId: preSelectedPractice.value,
-          practice:preSelectedPractice.originalLabel
-        }));
-        handlePracticeChange(preSelectedPractice);
+          practice: preSelectedPractice.originalLabel,
+        }))
+        handlePracticeChange(preSelectedPractice)
       }
     }
     // Update practiceLocationId if needed
@@ -227,13 +246,13 @@ const AssignDeviceModal = ({
         setFormData((prev) => ({
           ...prev,
           practiceLocationId: preSelectedPracticeLocation.value,
-          practiceLocation:preSelectedPracticeLocation.originalLabel
-        }));
+          practiceLocation: preSelectedPracticeLocation.originalLabel,
+        }))
         setOriginalData((prev) => ({
           ...prev,
           practiceLocationId: preSelectedPracticeLocation.value,
-          practiceLocation:preSelectedPracticeLocation.originalLabel
-        }));
+          practiceLocation: preSelectedPracticeLocation.originalLabel,
+        }))
       }
     }
 
@@ -294,7 +313,7 @@ const AssignDeviceModal = ({
 
   const cleanFormData = (data) => {
     return Object.fromEntries(
-      Object.entries(data).filter(([_, value]) => value !== '' && value !== null),
+      Object.entries(data).filter(([, value]) => value !== '' && value !== null),
     )
   }
 
@@ -370,7 +389,9 @@ const AssignDeviceModal = ({
   const cancelEdit = () => {
     setIsModalVisible(false) // Close modal on cancel
   }
-  const serialNumbersArray = Array.from(deviceSerialNumbers?.values() || []).map(item => item?.[1] || ''); 
+  const serialNumbersArray = Array.from(deviceSerialNumbers?.values() || []).map(
+    (item) => item?.[1] || '',
+  )
   return (
     <>
       {renderToasts}
@@ -557,7 +578,7 @@ const AssignDeviceModal = ({
         } with ${
           serialNumbersArray.length > 1 ? 'serial numbers' : 'serial number'
         }: ${serialNumbersArray.filter(Boolean).join(', ')}?`}
-/>        
+      />
     </>
   )
 }
