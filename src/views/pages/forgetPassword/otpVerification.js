@@ -1,91 +1,95 @@
-import React, { useState, useEffect } from 'react';
-import { CButton, CContainer,CCol } from '@coreui/react-pro';
-import logo from 'src/assets/images/iBeatLogo.svg'; // Replace with your logo path
-import { useNavigate } from 'react-router-dom';
-import { sendOtp, verifyOtp } from 'src/service/login.js'; // Add your API services here
-import { useSearchParams } from 'react-router-dom';
-import useToast from 'src/utils/toast.js';
+/* eslint-disable react/no-unescaped-entities */
+import React, { useState, useEffect } from 'react'
+import { CButton, CContainer, CCol } from '@coreui/react-pro'
+import logo from 'src/assets/images/iBeatLogo.svg' // Replace with your logo path
+import { useNavigate } from 'react-router-dom'
+import { sendOtp, verifyOtp } from 'src/service/login.js' // Add your API services here
+import { useSearchParams } from 'react-router-dom'
+import useToast from 'src/utils/toast.js'
 
 const OTPVerification = () => {
-  const [searchParams] = useSearchParams();
-  const contact = searchParams.get('contact'); // Retrieve contact from URL
-  const [otp, setOtp] = useState(['', '', '', '', '', '']); // State to handle 6-digit OTP input
-  const [timer, setTimer] = useState(30); // Timer state for resend OTP
-  const [verified, setVerified] = useState(false); // State for OTP verification
-  const { showToast, renderToasts } = useToast();
-  const navigate = useNavigate();
+  const [searchParams] = useSearchParams()
+  const contact = searchParams.get('contact') // Retrieve contact from URL
+  const [otp, setOtp] = useState(['', '', '', '', '', '']) // State to handle 6-digit OTP input
+  const [timer, setTimer] = useState(30) // Timer state for resend OTP
+  const [verified, setVerified] = useState(false) // State for OTP verification
+  const { showToast, renderToasts } = useToast()
+  const navigate = useNavigate()
 
   // Countdown timer logic
   useEffect(() => {
     if (timer > 0) {
       const interval = setInterval(() => {
-        setTimer((prev) => prev - 1);
-      }, 1000);
-      return () => clearInterval(interval);
+        setTimer((prev) => prev - 1)
+      }, 1000)
+      return () => clearInterval(interval)
     }
-  }, [timer]);
+  }, [timer])
 
   const handleOtpChange = (value, index) => {
     if (/^\d*$/.test(value)) {
       // Allow only numeric input
-      const newOtp = [...otp];
-      newOtp[index] = value;
-      setOtp(newOtp);
+      const newOtp = [...otp]
+      newOtp[index] = value
+      setOtp(newOtp)
 
       // Focus the next input field automatically
       if (value && index < otp.length - 1) {
-        const nextInput = document.getElementById(`otp-${index + 1}`);
+        const nextInput = document.getElementById(`otp-${index + 1}`)
         if (nextInput) {
-          nextInput.focus();
+          nextInput.focus()
         }
       }
     }
-  };
+  }
 
   const handleResendOtp = async () => {
-    setTimer(30); // Reset timer
+    setTimer(30) // Reset timer
 
     try {
-      const response = await sendOtp({ credential: contact }); // Call the resend OTP API
+      const response = await sendOtp({ credential: contact }) // Call the resend OTP API
       if (response.emailOtpSent || response.mobileOtpSent) {
-        showToast('OTP resent successfully!', 'success');
+        showToast('OTP resent successfully!', 'success')
       } else {
-        showToast('Failed to resend OTP. Please try again.', 'danger');
+        showToast('Failed to resend OTP. Please try again.', 'danger')
       }
     } catch (error) {
-      showToast('An error occurred while resending OTP.', 'danger');
+      showToast('An error occurred while resending OTP.', 'danger')
     }
-  };
+  }
 
   const handleVerify = async () => {
-    const enteredOtp = otp.join('');
+    const enteredOtp = otp.join('')
     if (enteredOtp.length !== 6) {
-      showToast('Please enter a valid 6-digit OTP.', 'danger');
-      return;
+      showToast('Please enter a valid 6-digit OTP.', 'danger')
+      return
     }
 
     try {
-      const response = await verifyOtp({ otp: enteredOtp, credential: contact }); // Call the verify OTP API
-      const { IdToken } = response;
+      const response = await verifyOtp({ otp: enteredOtp, credential: contact }) // Call the verify OTP API
+      const { IdToken } = response
       // Store data in sessionStorage
-      sessionStorage.setItem('IdToken', IdToken);
+      sessionStorage.setItem('IdToken', IdToken)
       if (response.otpVerified) {
-        showToast('OTP verified successfully!', 'success');
-        setVerified(true); // Set verified state to true
+        showToast('OTP verified successfully!', 'success')
+        setVerified(true) // Set verified state to true
       } else {
-        showToast('Invalid OTP. Please try again.', 'danger');
+        showToast('Invalid OTP. Please try again.', 'danger')
       }
     } catch (error) {
-      showToast('An error occurred while verifying OTP.', 'danger');
+      showToast('An error occurred while verifying OTP.', 'danger')
     }
-  };
+  }
 
   const handleContinue = () => {
-    navigate('/resetPassword'); // Navigate to the reset password page
-  };
+    navigate('/resetPassword') // Navigate to the reset password page
+  }
 
   return (
-    <CContainer fluid className="d-flex flex-column align-items-center justify-content-center vh-100">
+    <CContainer
+      fluid
+      className="d-flex flex-column align-items-center justify-content-center vh-100"
+    >
       {/* Back Button */}
       {renderToasts}
       <div
@@ -116,7 +120,8 @@ const OTPVerification = () => {
       <CCol md={4} xs={10} className="text-center">
         <h3 className="mb-2">OTP Verification</h3>
         <p className="text-muted mb-4">
-          Enter the 6-digit code that you received on your {contact.includes('@') ? 'email' : 'phone'}.
+          Enter the 6-digit code that you received on your{' '}
+          {contact.includes('@') ? 'email' : 'phone'}.
         </p>
 
         {/* OTP Input Fields */}
@@ -172,7 +177,7 @@ const OTPVerification = () => {
         )}
       </CCol>
     </CContainer>
-  );
-};
+  )
+}
 
-export default OTPVerification;
+export default OTPVerification

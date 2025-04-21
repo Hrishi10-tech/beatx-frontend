@@ -11,7 +11,7 @@ const SmartTableSelectableExample = ({ currentPage }) => {
       { key: 'name', label: 'User Name' },
       { key: 'registered', label: 'Registration Date' },
       { key: 'role', label: 'User Role' },
-      { key: 'status', label: 'Account Statusssssss' }
+      { key: 'status', label: 'Account Statusssssss' },
     ],
     // Add other pages here with their respective columns
     anotherPage: [
@@ -20,7 +20,7 @@ const SmartTableSelectableExample = ({ currentPage }) => {
       { key: 'registered', label: 'Date Joined' },
       { key: 'role', label: 'Position' },
       { key: 'status', label: 'Current Status' },
-    ]
+    ],
   }
   const columns = columnsByPage[currentPage]
   const usersData = data.map((item, id) => {

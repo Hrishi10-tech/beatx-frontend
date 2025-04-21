@@ -1,17 +1,15 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { NavLink } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 
-import { CCloseButton, CSidebar, CSidebarBrand, CSidebarHeader } from '@coreui/react-pro'
-import CIcon from '@coreui/icons-react'
+import { CSidebar, CSidebarBrand, CSidebarHeader } from '@coreui/react-pro'
 
 import { AppSidebarNav } from './AppSidebarNav'
 
 import logo from 'src/assets/images/iBeatLogo.svg'
-import { sygnet } from 'src/assets/brand/sygnet'
 
 // sidebar nav config
-import {getUserNav} from '../_nav'
+import { getUserNav } from '../_nav'
 
 const AppSidebar = () => {
   const dispatch = useDispatch()
@@ -19,19 +17,17 @@ const AppSidebar = () => {
   const sidebarShow = useSelector((state) => state.sidebarShow)
   // const [userRole, setUserRole] = useState(sessionStorage.getItem('role'))
 
-
   // useEffect(() => {
   //   const handleRoleChange = () => {
 
   //     setUserRole(updatedRole)
   //   }
-  
+
   //   window.addEventListener('roleChange', handleRoleChange)
   //   return () => {
   //     window.removeEventListener('roleChange', handleRoleChange)
   //   }
   // }, [])
- 
 
   return (
     <CSidebar

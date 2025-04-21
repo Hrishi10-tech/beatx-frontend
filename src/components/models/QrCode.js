@@ -1,32 +1,32 @@
-import { useRef, useCallback } from "react";
-import { CModal, CModalHeader, CModalBody } from "@coreui/react-pro";
-import { QRCode } from "react-qrcode-logo";
-import * as htmlToImage from "html-to-image";
-import Logo from "src/assets/images/Logo.png";
+import { useRef, useCallback } from 'react'
+import { CModal, CModalHeader, CModalBody } from '@coreui/react-pro'
+import { QRCode } from 'react-qrcode-logo'
+import * as htmlToImage from 'html-to-image'
+import Logo from 'src/assets/images/Logo.png'
 
 const QrCodeModal = ({ isVisible, onClose, value }) => {
-  const qrCodeRef = useRef(null);
+  const qrCodeRef = useRef(null)
 
   const downloadQRCode = useCallback(() => {
     if (qrCodeRef.current === null) {
-      return;
+      return
     }
 
     htmlToImage
-      .toPng(qrCodeRef.current, { 
+      .toPng(qrCodeRef.current, {
         quality: 1,
-        pixelRatio: 2 // for higher resolution
+        pixelRatio: 2, // for higher resolution
       })
       .then((dataUrl) => {
-        const link = document.createElement("a");
-        link.download = `qr-code-${value || "device"}.png`;
-        link.href = dataUrl;
-        link.click();
+        const link = document.createElement('a')
+        link.download = `qr-code-${value || 'device'}.png`
+        link.href = dataUrl
+        link.click()
       })
       .catch((err) => {
-        console.error("Error downloading QR code:", err);
-      });
-  }, [value]);
+        console.error('Error downloading QR code:', err)
+      })
+  }, [value])
 
   return (
     <CModal visible={isVisible} onClose={onClose} alignment="center" size="sm" backdrop="static">
@@ -35,31 +35,28 @@ const QrCodeModal = ({ isVisible, onClose, value }) => {
       </CModalHeader>
       <CModalBody className="d-flex flex-column align-items-center">
         <div ref={qrCodeRef}>
-         <QRCode
-  value={value}
-  size={150}
-  logoImage={Logo}
-  logoWidth={25} 
-  logoHeight={25}
-  logoOpacity={1}
-  removeQrCodeBehindLogo={true} 
-  ecLevel="H"
-  quietZone={10}
-  fgColor="#000000" 
-  bgColor="#FFFFFF" 
-  qrStyle="dots"
-/>
+          <QRCode
+            value={value}
+            size={150}
+            logoImage={Logo}
+            logoWidth={25}
+            logoHeight={25}
+            logoOpacity={1}
+            removeQrCodeBehindLogo={true}
+            ecLevel="H"
+            quietZone={10}
+            fgColor="#000000"
+            bgColor="#FFFFFF"
+            qrStyle="dots"
+          />
         </div>
         <div className="mt-3 fw-bold text-center">{value}</div>
-        <button
-          onClick={downloadQRCode}
-          className="btn btn-primary mt-3 px-4"
-        >
+        <button onClick={downloadQRCode} className="btn btn-primary mt-3 px-4">
           Download QR Code
         </button>
       </CModalBody>
     </CModal>
-  );
-};
+  )
+}
 
-export default QrCodeModal;
+export default QrCodeModal

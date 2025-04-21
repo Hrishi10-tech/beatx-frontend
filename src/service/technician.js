@@ -10,21 +10,20 @@ export const getMCTPatients = async ({
   createdDateRange,
   searchName,
 }) => {
-
-  let createdStartDate = null;
-  let createdEndDate = null;
+  let createdStartDate = null
+  let createdEndDate = null
   let studyType = 'MCT'
 
   if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
     // Start Date: Only extract year, month, day
-    createdStartDate = createdDateRange[0] 
+    createdStartDate = createdDateRange[0]
       ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
-      : null;
-  
+      : null
+
     // End Date: Only extract year, month, day
-    createdEndDate = createdDateRange[1] 
+    createdEndDate = createdDateRange[1]
       ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
-      : null;
+      : null
   }
 
   const response = await apiClient.get('/technician/patientStudyList', {
@@ -62,21 +61,20 @@ export const getHolterPatients = async ({
   createdDateRange,
   searchName,
 }) => {
-
-  let createdStartDate = null;
-  let createdEndDate = null;
+  let createdStartDate = null
+  let createdEndDate = null
   let studyType = 'HOLTER'
 
   if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
     // Start Date: Only extract year, month, day
-    createdStartDate = createdDateRange[0] 
+    createdStartDate = createdDateRange[0]
       ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
-      : null;
-  
+      : null
+
     // End Date: Only extract year, month, day
-    createdEndDate = createdDateRange[1] 
+    createdEndDate = createdDateRange[1]
       ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
-      : null;
+      : null
   }
   const response = await apiClient.get('/technician/patientStudyList', {
     params: {
@@ -98,7 +96,7 @@ export const getHolterPatients = async ({
   }
 }
 
-export const getECGList = async ({ patientId, physicianId, filter, studyType, studyId, denoisedFile = false }) => {
+export const getECGList = async ({ patientId, studyType, studyId, denoisedFile = false }) => {
   const response = await apiClient.post(`/technician/ECGList/${patientId}`, {
     // filter: filter,
     studyType: studyType,

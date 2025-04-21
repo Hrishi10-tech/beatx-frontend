@@ -1,4 +1,4 @@
-import React ,{useState,useEffect} from 'react';
+import React, { useState, useEffect } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -6,41 +6,42 @@ import {
   CModalBody,
   CModalFooter,
   CButton,
-  CFormSelect,
   CFormCheck,
   CRow,
-  CCol
-} from '@coreui/react-pro';
-import Select from 'react-select';
-import DateRangePicker from 'src/components/DateRangePicker';
+  CCol,
+} from '@coreui/react-pro'
+import Select from 'react-select'
+import DateRangePicker from 'src/components/DateRangePicker'
 import { getMonitoringCenter } from 'src/service/admin'
-const MonitoringCenterFilterModal = ({ isVisible, onClose, filters, onFilterChange,onSave }) => {
-  const [monitoringCenterOptions,setMonitoringCenterOptions]=useState([])
+const MonitoringCenterFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }) => {
+  const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
 
- const fetchMonitoringCenter = async () => {
+  const fetchMonitoringCenter = async () => {
     const response = await getMonitoringCenter()
     setMonitoringCenterOptions(
-      response.map(monitoringCenter => ({ label: monitoringCenter.name, value: monitoringCenter.id }))
+      response.map((monitoringCenter) => ({
+        label: monitoringCenter.name,
+        value: monitoringCenter.id,
+      })),
     )
   }
 
-useEffect(() => {
-    if(isVisible){
-        fetchMonitoringCenter()
+  useEffect(() => {
+    if (isVisible) {
+      fetchMonitoringCenter()
     }
-}, [isVisible])
-
+  }, [isVisible])
 
   const handleChange = (filterKey, value) => {
-    onFilterChange({ ...filters, [filterKey]: value });
-  };
+    onFilterChange({ ...filters, [filterKey]: value })
+  }
 
   const handleCheckboxChange = (filterKey) => {
-    onFilterChange({ ...filters, [filterKey]: !filters[filterKey] });
-  };
+    onFilterChange({ ...filters, [filterKey]: !filters[filterKey] })
+  }
 
   const handleSave = () => {
-    onSave(); // Apply filters when Save is clicked
+    onSave() // Apply filters when Save is clicked
   }
 
   return (
@@ -53,7 +54,9 @@ useEffect(() => {
           </CCol>
           <CCol className="text-end">
             <span
-              onClick={() => {onFilterChange({})}}
+              onClick={() => {
+                onFilterChange({})
+              }}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
@@ -62,32 +65,36 @@ useEffect(() => {
         </CRow>
 
         <CRow className="mb-3">
-  <CCol>
-    <CFormCheck
-      label={<span className="font-weight-bold">Monitoring Center</span>}
-      checked={filters.isMonitoringCenterChecked}
-      onChange={() => handleCheckboxChange('isMonitoringCenterChecked')}
-      style={{ borderColor: 'black' }} 
-    />
-           <Select
-    id="MonitoringCenter"
-    value={monitoringCenterOptions.find(option => option.value === filters.monitoringCenter) || null}
-    options={monitoringCenterOptions}
-    onChange={(selectedOption) => handleChange('monitoringCenter', selectedOption?.value)}
-    isDisabled={!filters.isMonitoringCenterChecked}
-    placeholder="Select Monitoring Center"
-    isSearchable
-    className="mb-3 dark-dropdown-select"
-    classNamePrefix="custom-select"
-    styles={{
-      menu: (provided) => ({
-        ...provided,
-        maxHeight: 150,
-        overflow:'hidden'
-      }),
-    }}
-  />
-        </CCol>
+          <CCol>
+            <CFormCheck
+              label={<span className="font-weight-bold">Monitoring Center</span>}
+              checked={filters.isMonitoringCenterChecked}
+              onChange={() => handleCheckboxChange('isMonitoringCenterChecked')}
+              style={{ borderColor: 'black' }}
+            />
+            <Select
+              id="MonitoringCenter"
+              value={
+                monitoringCenterOptions.find(
+                  (option) => option.value === filters.monitoringCenter,
+                ) || null
+              }
+              options={monitoringCenterOptions}
+              onChange={(selectedOption) => handleChange('monitoringCenter', selectedOption?.value)}
+              isDisabled={!filters.isMonitoringCenterChecked}
+              placeholder="Select Monitoring Center"
+              isSearchable
+              className="mb-3 dark-dropdown-select"
+              classNamePrefix="custom-select"
+              styles={{
+                menu: (provided) => ({
+                  ...provided,
+                  maxHeight: 150,
+                  overflow: 'hidden',
+                }),
+              }}
+            />
+          </CCol>
         </CRow>
 
         {/* Created Date Range */}
@@ -97,7 +104,7 @@ useEffect(() => {
               label={<span className="font-weight-bold">Created Date</span>}
               checked={filters.isCreatedDateChecked}
               onChange={() => handleCheckboxChange('isCreatedDateChecked')}
-              style={{ borderColor: 'black' }} 
+              style={{ borderColor: 'black' }}
             />
             {filters.isCreatedDateChecked && (
               <DateRangePicker
@@ -105,17 +112,17 @@ useEffect(() => {
                 setDateRange={(range) => handleChange('createdDateRange', range)}
                 disabled={!filters.isCreatedDateChecked}
               />
-             )}
+            )}
           </CCol>
-</CRow>
-<CRow className="mb-3">
+        </CRow>
+        <CRow className="mb-3">
           {/* Modified Date Range */}
           <CCol>
             <CFormCheck
               label={<span className="font-weight-bold">Modified Date</span>}
               checked={filters.isupdatedDateChecked}
               onChange={() => handleCheckboxChange('isupdatedDateChecked')}
-              style={{ borderColor: 'black' }} 
+              style={{ borderColor: 'black' }}
             />
             {filters.isupdatedDateChecked && (
               <DateRangePicker
@@ -130,10 +137,12 @@ useEffect(() => {
         <CButton color="secondary" onClick={onClose}>
           Cancel
         </CButton>
-        <CButton color="primary" onClick={handleSave}>Save</CButton>
+        <CButton color="primary" onClick={handleSave}>
+          Save
+        </CButton>
       </CModalFooter>
     </CModal>
   )
 }
 
-export default MonitoringCenterFilterModal;
+export default MonitoringCenterFilterModal

@@ -4,12 +4,14 @@ import EcgList from './views/technician/mct/EcgList'
 import EcgGraph from './views/technician/mct/EcgGraph'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
-const SuperAdmin = React.lazy(() => import('./views/superAdmin/userAccount/UserAccount'));
-const Practice = React.lazy(() => import('./views/superAdmin/practice/Practice'));
-const MonitoringCenter = React.lazy(() => import('./views/superAdmin/MonitoringCenter/MonitoringCenter'));
-const DeviceAdmin=React.lazy(() => import('./views/deviceAdmin/device'));
-const PracticeAdmin = React.lazy(() => import('./views/practiceAdmin/patients/Patient'));
-const Device = React.lazy(() => import('./views/practiceAdmin/devices/Device'));
+const SuperAdmin = React.lazy(() => import('./views/superAdmin/userAccount/UserAccount'))
+const Practice = React.lazy(() => import('./views/superAdmin/practice/Practice'))
+const MonitoringCenter = React.lazy(
+  () => import('./views/superAdmin/MonitoringCenter/MonitoringCenter'),
+)
+const DeviceAdmin = React.lazy(() => import('./views/deviceAdmin/device'))
+const PracticeAdmin = React.lazy(() => import('./views/practiceAdmin/patients/Patient'))
+const Device = React.lazy(() => import('./views/practiceAdmin/devices/Device'))
 const Colors = React.lazy(() => import('./views/theme/colors/Colors'))
 const Typography = React.lazy(() => import('./views/theme/typography/Typography'))
 const TechnicianHolter = React.lazy(() => import('./views/technician/holter/holterPatientList'))
@@ -73,7 +75,7 @@ const GoogleMaps = React.lazy(() => import('./views/plugins/google-maps/GoogleMa
 const Widgets = React.lazy(() => import('./views/widgets/Widgets'))
 
 const Invoice = React.lazy(() => import('./views/apps/invoicing/Invoice'))
-const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'));
+const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
 const routes = [
   { path: '/', exact: true, name: 'Home', element: DefaultLayout },
@@ -98,10 +100,9 @@ const routes = [
     element: MonitoringCenter,
   },
   {
-    path:'/device',
-    name:'Devices',
-    element:DeviceAdmin,
-
+    path: '/device',
+    name: 'Devices',
+    element: DeviceAdmin,
   },
   {
     path: '/practice/patients',

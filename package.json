@@ -18,7 +18,8 @@
     "start": "vite --port 3060",
     "build": "vite build",
     "serve": "vite preview --port 3060",
-    "lint": "eslint \"src/**/*.js\"",
+    "lint": "eslint . --ext .js,.jsx",
+    "lint:fix": "eslint . --ext .js,.jsx --fix",
     "prettier": "prettier --write .",
     "docker": "sh scripts/docker-build.sh && sh scripts/docker-run.sh",
     "docker-arm64": "sh scripts/docker-build-arm64.sh && sh scripts/docker-run.sh",
@@ -84,13 +85,13 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
-    "eslint": "^8.57.0",
+    "eslint": "^8.57.1",
     "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-prettier": "^5.2.1",
-    "eslint-plugin-react": "^7.36.1",
+    "eslint-plugin-prettier": "^5.2.6",
+    "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^4.6.2",
     "postcss": "^8.4.47",
-    "prettier": "3.3.3",
+    "prettier": "^3.3.3",
     "sass": "^1.79.3",
     "vite": "^5.4.10"
   }

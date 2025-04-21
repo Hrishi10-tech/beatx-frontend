@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
   CCard,
   CCardBody,
@@ -6,12 +6,9 @@ import {
   CInputGroup,
   CInputGroupText,
   CFormInput,
-  CRow,
-  CCol,
   CModal,
   CModalHeader,
   CModalBody,
-  CModalFooter,
   CBadge,
   CTooltip,
 } from '@coreui/react-pro'
@@ -34,36 +31,36 @@ import { calculateAge } from '../../../utils/Utility'
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [refresh, setRefresh] = useState(Date.now());
-  const [pageView, setPageView] = useState('HOLTER')
-  const [filtersApplied, setFiltersApplied] = useState(false);
-  const { showToast, renderToasts } = useToast();
+  const [refresh, setRefresh] = useState(Date.now())
+  const [pageView] = useState('HOLTER')
+  const [filtersApplied, setFiltersApplied] = useState(false)
+  const { showToast, renderToasts } = useToast()
 
   const [filters, setFilters] = useState({})
   const [tempFilters, setTempFilters] = useState({})
 
   const debounceSearch = useCallback(
-      (() => {
-        let timer;
-        return (value) => {
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            setFilters((prevFilters) => ({
-              ...prevFilters,
-              searchName: value.trim(),
-            }));
-            setRefresh(Date.now());
-          }, 300);  
-        };
-      })(),
-      []
-    );
-    
-    const handleSearch = (e) => {
-      const value = e.target.value;
-      setSearchQuery(value);
-      debounceSearch(value);
-    };
+    (() => {
+      let timer
+      return (value) => {
+        clearTimeout(timer)
+        timer = setTimeout(() => {
+          setFilters((prevFilters) => ({
+            ...prevFilters,
+            searchName: value.trim(),
+          }))
+          setRefresh(Date.now())
+        }, 300)
+      }
+    })(),
+    [],
+  )
+
+  const handleSearch = (e) => {
+    const value = e.target.value
+    setSearchQuery(value)
+    debounceSearch(value)
+  }
 
   const handleFilterChange = (updatedFilters) => {
     setTempFilters(updatedFilters)
@@ -75,10 +72,17 @@ const Dashboard = () => {
   }
 
   useEffect(() => {
-    const filteredKeys = ['deviceType', 'practice', 'monitoringStatus','createdDateRange','reportStatus', 'searchName'];
-    const hasFiltersApplied = filteredKeys.some(key => filters[key]); 
-    setFiltersApplied(hasFiltersApplied);
-  }, [filters]);
+    const filteredKeys = [
+      'deviceType',
+      'practice',
+      'monitoringStatus',
+      'createdDateRange',
+      'reportStatus',
+      'searchName',
+    ]
+    const hasFiltersApplied = filteredKeys.some((key) => filters[key])
+    setFiltersApplied(hasFiltersApplied)
+  }, [filters])
 
   const navigate = useNavigate()
   const [patientData, setPatientData] = useState(null)
@@ -101,8 +105,8 @@ const Dashboard = () => {
       studyType: item.studyType,
       studyId: item.studyId,
       reportStatus: item.reportStatus,
-      startDate: item.startDate ? item.startDate.split("T")[0] : null,
-      endDate: item.endDate ? item.endDate.split("T")[0] : null,
+      startDate: item.startDate ? item.startDate.split('T')[0] : null,
+      endDate: item.endDate ? item.endDate.split('T')[0] : null,
     }
     return patientDatas
   }
@@ -247,18 +251,14 @@ const Dashboard = () => {
   }
 
   const scopedColumns = {
-    studyId: (item) => <td className='sticky-column'>{item.studyId}</td>,
+    studyId: (item) => <td className="sticky-column">{item.studyId}</td>,
     fullname: (item) => (
-      <td className='sticky-column'>
+      <td className="sticky-column">
         <strong>{item.fullname}</strong>
       </td>
     ),
-    physicianName: (item) => (
-      <td className='sticky-column'>{item.physicianName}</td>
-    ),
-    practiceName: (item) => (
-      <td className='sticky-column'>{item.practiceName}</td>
-    ),
+    physicianName: (item) => <td className="sticky-column">{item.physicianName}</td>,
+    practiceName: (item) => <td className="sticky-column">{item.practiceName}</td>,
     physicianAssistant: (item) => <td>{item.physicianAssistant?.trim() || '--'}</td>,
     monitoringStatus: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
@@ -344,7 +344,7 @@ const Dashboard = () => {
           timeZone: 'Asia/Kolkata',
         }).format(new Date(item.endDate))}
       </td>
-    ),  
+    ),
 
     ecgData: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
@@ -426,10 +426,7 @@ const Dashboard = () => {
                 onClick={() => setPatientFilterModalVisible(true)}
               >
                 <CIcon icon={cilFilter} /> Filters
-                {filtersApplied && (
-                  <span 
-                  className="position-absolute top-0 end-0 filter-dot" />
-                )}
+                {filtersApplied && <span className="position-absolute top-0 end-0 filter-dot" />}
               </CButton>
               {renderToasts}
             </div>
@@ -442,7 +439,7 @@ const Dashboard = () => {
             apiQueryParams={filters}
             scopedColumns={scopedColumns}
             onUpdateReportStatus={handleUpdateReportStatus}
-            stickyColumns={[0,1,2,3]}
+            stickyColumns={[0, 1, 2, 3]}
           />
 
           <CModal visible={confirmationModalVisible} onClose={cancelFileUpload} alignment="center">

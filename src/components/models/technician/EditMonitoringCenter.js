@@ -85,13 +85,10 @@ const EditMonitoringCenterModal = ({
   const cleanFormData = (data) => {
     return Object.fromEntries(
       Object.entries(data)
-        .map(([key, value]) => [
-          key,
-          typeof value === 'string' ? value.trim() : value,
-        ])
-        .filter(([_, value]) => value !== "" && value !== null) // Remove empty strings and null
-    );
-  };
+        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])
+        .filter(([, value]) => value !== '' && value !== null), // Remove empty strings and null
+    )
+  }
 
   const fetchCountries = async () => {
     const response = await getCountries()
@@ -103,24 +100,22 @@ const EditMonitoringCenterModal = ({
       })),
     ])
   }
-    useEffect(() => {
-      // Find the country in the options based on the initial country in formData
-      const selectedCountry = countriesOptions.find(
-        (option) => option.value === formData.country
-      );
-  
-      // If a country is found, update the isoCode accordingly
-      if (selectedCountry) {
-        setFormData((prev) => ({
-          ...prev,
-          isoCode: selectedCountry.isoCode,
-        }));
-        setOriginalData((prev) => ({
-          ...prev,
-          isoCode: selectedCountry.isoCode,
-        }));
-      }
-    }, [formData.country, countriesOptions]);
+  useEffect(() => {
+    // Find the country in the options based on the initial country in formData
+    const selectedCountry = countriesOptions.find((option) => option.value === formData.country)
+
+    // If a country is found, update the isoCode accordingly
+    if (selectedCountry) {
+      setFormData((prev) => ({
+        ...prev,
+        isoCode: selectedCountry.isoCode,
+      }))
+      setOriginalData((prev) => ({
+        ...prev,
+        isoCode: selectedCountry.isoCode,
+      }))
+    }
+  }, [formData.country, countriesOptions])
   const handleCountryChange = (selectedCountry) => {
     const isoCode = selectedCountry?.isoCode || ''
     setFormData((prev) => ({
@@ -158,47 +153,50 @@ const EditMonitoringCenterModal = ({
     }
   }
 
-   const validateFields = () => {
-            const requiredFields = [
-              { field: 'monitoringCenterName', displayName: 'Monitoring Center Name' },
-              { field: 'monitoringCenterLocationName', displayName: 'Monitoring Center Location Name' },
-              { field: 'primaryContactName', displayName: 'Primary Contact Name' },
-              { field: 'emailId', displayName: 'Primary Contact Email ' },
-              { field: 'address1', displayName: 'Address1' },
-              { field: 'state', displayName: 'State' },
-              { field: 'country', displayName: 'Country' },
-              { field: 'city', displayName: 'City' },
-              { field: 'pincode', displayName: 'Zip Code' },
-            ]
-            for (const { field, displayName } of requiredFields) {
-              const fieldValue = formData[field];
-          
-              // If field is empty (string or undefined/null), show required error
-              if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === "")) {
-                showToast(`${displayName} is required.`, 'danger');
-                return false;
-              }
-            }
-    
-          if (!isValidName(formData.monitoringCenterName)) {
-            showToast("Monitoring Center Name must contain only alphabetic characters", 'danger')
-            return false
-          }
+  const validateFields = () => {
+    const requiredFields = [
+      { field: 'monitoringCenterName', displayName: 'Monitoring Center Name' },
+      { field: 'monitoringCenterLocationName', displayName: 'Monitoring Center Location Name' },
+      { field: 'primaryContactName', displayName: 'Primary Contact Name' },
+      { field: 'emailId', displayName: 'Primary Contact Email ' },
+      { field: 'address1', displayName: 'Address1' },
+      { field: 'state', displayName: 'State' },
+      { field: 'country', displayName: 'Country' },
+      { field: 'city', displayName: 'City' },
+      { field: 'pincode', displayName: 'Zip Code' },
+    ]
+    for (const { field, displayName } of requiredFields) {
+      const fieldValue = formData[field]
 
-          if (formData.monitoringCenterName.length > 25) {
-            showToast("Monitoring Center Name must not exceed 25 characters", "danger");
-            return false;
-          }
+      // If field is empty (string or undefined/null), show required error
+      if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === '')) {
+        showToast(`${displayName} is required.`, 'danger')
+        return false
+      }
+    }
 
-          if (!isValidName(formData.monitoringCenterLocationName)) {
-            showToast("Monitoring Center Location  Name must contain only alphabetic characters", 'danger')
-            return false
-          }
+    if (!isValidName(formData.monitoringCenterName)) {
+      showToast('Monitoring Center Name must contain only alphabetic characters', 'danger')
+      return false
+    }
 
-          if (formData.monitoringCenterLocationName.length > 25) {
-            showToast("Monitoring Center Location Name must not exceed 25 characters", "danger");
-            return false;
-          }
+    if (formData.monitoringCenterName.length > 25) {
+      showToast('Monitoring Center Name must not exceed 25 characters', 'danger')
+      return false
+    }
+
+    if (!isValidName(formData.monitoringCenterLocationName)) {
+      showToast(
+        'Monitoring Center Location  Name must contain only alphabetic characters',
+        'danger',
+      )
+      return false
+    }
+
+    if (formData.monitoringCenterLocationName.length > 25) {
+      showToast('Monitoring Center Location Name must not exceed 25 characters', 'danger')
+      return false
+    }
 
     if (!isValidName(formData.primaryContactName)) {
       showToast('Primary Contact Name must contain only alphabetic characters', 'danger')
@@ -206,10 +204,10 @@ const EditMonitoringCenterModal = ({
     }
 
     if (formData.primaryContactName.length > 25) {
-      showToast("Primary Contact Name must not exceed 25 characters", "danger");
-      return false;
+      showToast('Primary Contact Name must not exceed 25 characters', 'danger')
+      return false
     }
-    
+
     if (!isValidEmail(formData.emailId)) {
       showToast('Please enter a valid Primary Contact Email.', 'danger')
       return false
@@ -387,7 +385,7 @@ const EditMonitoringCenterModal = ({
                   onChange={handleCountryChange}
                   placeholder="Select Location"
                   className="mb-3 dark-dropdown-select"
-                 classNamePrefix="custom-select"
+                  classNamePrefix="custom-select"
                   isSearchable
                   styles={{
                     menu: (provided) => ({

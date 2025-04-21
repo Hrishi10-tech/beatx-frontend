@@ -1,7 +1,7 @@
-import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
-import { CSmartTable, CPagination, CPaginationItem, CRow, CCol } from '@coreui/react-pro';
-import { useDebounce } from '../../utils/debounce';
-import { Data } from '@react-google-maps/api';
+/* eslint-disable no-unused-vars */
+/* eslint-disable react/no-unknown-property */
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { CSmartTable, CPagination, CPaginationItem, CRow, CCol } from '@coreui/react-pro'
 
 const CustomTable = ({
   apiFunction,
@@ -13,25 +13,25 @@ const CustomTable = ({
   scopedColumns = {},
   nonSortableColumns = [],
   onUpdateReportStatus,
-  stickyColumns=[],
+  stickyColumns = [],
   enableSelectAll = false,
   selectedIds = new Set(),
   serialNumbers = new Map(),
   onSelectionChange = () => {},
-tableName
+  tableName,
 }) => {
-  const [data, setData] = useState([]);
-  const [totalItems, setTotalItems] = useState(0);
-  const [currentPage, setCurrentPage] = useState(pagination.currentPage);
-  const [itemsPerPage] = useState(pagination.itemsPerPage);
-  const [prevParams, setPrevParams] = useState({});
-  const [key, setKey] = useState(0);
-  const tableRef = useRef(null); // Ref for the table
+  const [data, setData] = useState([])
+  const [totalItems, setTotalItems] = useState(0)
+  const [currentPage, setCurrentPage] = useState(pagination.currentPage)
+  const [itemsPerPage] = useState(pagination.itemsPerPage)
+  const [prevParams, setPrevParams] = useState({})
+  const [key, setKey] = useState(0)
+  const tableRef = useRef(null) // Ref for the table
 
   // Function to handle missing values for cells
   const getCellValue = (item, key) => {
-    return item[key] === null || item[key] === undefined || item[key] === '' ? '-' : item[key];
-  };
+    return item[key] === null || item[key] === undefined || item[key] === '' ? '-' : item[key]
+  }
   // Function to fetch data
   const fetchData = async (page) => {
     try {
@@ -40,111 +40,110 @@ tableName
         currentPage: page,
         itemsPerPage,
         ...apiBodyParams,
-      });
+      })
 
-      setData(response.resData);
-      setKey((prev) => prev + 1);
-      setTotalItems(response.totalCount);
+      setData(response.resData)
+      setKey((prev) => prev + 1)
+      setTotalItems(response.totalCount)
     } catch (error) {
-      console.error('Failed to fetch data', error);
+      console.error('Failed to fetch data', error)
     }
-  };
+  }
   const makeStickyColumns = () => {
-    const table = tableRef.current;
-    if (!table) return;
-  
+    const table = tableRef.current
+    if (!table) return
+
     // First reset all sticky styles to avoid conflicts
-    table.querySelectorAll('.sticky-column').forEach(el => {
-      el.style.position = '';
-      el.style.left = '';
-      el.style.transform = '';
-      el.style.zIndex = '';
-      el.style.boxShadow = '';
-      el.style.minWidth = '';
-      el.style.maxWidth = '';
-      el.style.width = '';
-    });
-  
+    table.querySelectorAll('.sticky-column').forEach((el) => {
+      el.style.position = ''
+      el.style.left = ''
+      el.style.transform = ''
+      el.style.zIndex = ''
+      el.style.boxShadow = ''
+      el.style.minWidth = ''
+      el.style.maxWidth = ''
+      el.style.width = ''
+    })
+
     // Force synchronous layout before measurements
-    table.style.visibility = 'hidden';
-    table.offsetHeight; // Trigger reflow
-    table.style.visibility = 'visible';
-  
-    const headers = Array.from(table.querySelectorAll("th"));
-    const rows = Array.from(table.querySelectorAll("tbody tr"));
-    const cumulativeWidths = [];
-    
+    table.style.visibility = 'hidden'
+    table.offsetHeight // Trigger reflow
+    table.style.visibility = 'visible'
+
+    const headers = Array.from(table.querySelectorAll('th'))
+    const rows = Array.from(table.querySelectorAll('tbody tr'))
+    const cumulativeWidths = []
+
     // Calculate precise cumulative widths
-    let cumulativeWidth = 0;
+    let cumulativeWidth = 0
     headers.forEach((header, index) => {
-      const rect = header.getBoundingClientRect();
-      cumulativeWidths[index] = cumulativeWidth;
-      cumulativeWidth += rect.width;
-      
+      const rect = header.getBoundingClientRect()
+      cumulativeWidths[index] = cumulativeWidth
+      cumulativeWidth += rect.width
+
       // Lock widths to prevent any resizing
-      const width = `${rect.width}px`;
-      header.style.minWidth = width;
-      header.style.maxWidth = width;
-      header.style.width = width;
-    });
-  
+      const width = `${rect.width}px`
+      header.style.minWidth = width
+      header.style.maxWidth = width
+      header.style.width = width
+    })
+
     // Apply sticky positioning
     stickyColumns.forEach((colIndex) => {
-      const header = headers[colIndex];
-      if (!header) return;
-  
-      const width = header.getBoundingClientRect().width;
-      const left = cumulativeWidths[colIndex];
-      
-      header.style.position = 'sticky';
-      header.style.left = `${left+1}px`;
-      header.style.zIndex = '4';
-      header.style.boxShadow = '2px 0 5px rgba(0,0,0,0.1)';
-      header.classList.add('sticky-column');
-      header.style.transform = 'translateZ(0)';
-  
+      const header = headers[colIndex]
+      if (!header) return
+
+      const width = header.getBoundingClientRect().width
+      const left = cumulativeWidths[colIndex]
+
+      header.style.position = 'sticky'
+      header.style.left = `${left + 1}px`
+      header.style.zIndex = '4'
+      header.style.boxShadow = '2px 0 5px rgba(0,0,0,0.1)'
+      header.classList.add('sticky-column')
+      header.style.transform = 'translateZ(0)'
+
       // Apply to corresponding cells
-      rows.forEach(row => {
-        const cells = Array.from(row.querySelectorAll('td'));
-        const cell = cells[colIndex];
+      rows.forEach((row) => {
+        const cells = Array.from(row.querySelectorAll('td'))
+        const cell = cells[colIndex]
         if (cell) {
-          cell.style.position = 'sticky';
-          cell.style.left = `${left+1}px`;
-          cell.style.zIndex = '3';
-          cell.style.minWidth = `${width}px`;
-          cell.style.maxWidth = `${width}px`;
-          cell.style.width = `${width}px`;
-          cell.classList.add('sticky-column');
-          cell.style.marginRight = '-0.1px';
-          cell.style.transform = 'translateZ(0)';
+          cell.style.position = 'sticky'
+          cell.style.left = `${left + 1}px`
+          cell.style.zIndex = '3'
+          cell.style.minWidth = `${width}px`
+          cell.style.maxWidth = `${width}px`
+          cell.style.width = `${width}px`
+          cell.classList.add('sticky-column')
+          cell.style.marginRight = '-0.1px'
+          cell.style.transform = 'translateZ(0)'
         }
-      });
-    });
-  };
+      })
+    })
+  }
   useEffect(() => {
     const updateStickyColumns = () => {
       requestAnimationFrame(() => {
-        makeStickyColumns();
-      });
-    };
-  
-    updateStickyColumns(); // Run immediately after mount
-  
-    window.addEventListener("resize", updateStickyColumns);
-  
-    const tableContainer = tableRef.current?.parentElement;
-    if (tableContainer) {
-      tableContainer.addEventListener("scroll", updateStickyColumns);
+        makeStickyColumns()
+      })
     }
-  
+
+    updateStickyColumns() // Run immediately after mount
+
+    window.addEventListener('resize', updateStickyColumns)
+
+    const tableContainer = tableRef.current?.parentElement
+    if (tableContainer) {
+      tableContainer.addEventListener('scroll', updateStickyColumns)
+    }
+
     return () => {
-      window.removeEventListener("resize", updateStickyColumns);
+      window.removeEventListener('resize', updateStickyColumns)
       if (tableContainer) {
-        tableContainer.removeEventListener("scroll", updateStickyColumns);
+        tableContainer.removeEventListener('scroll', updateStickyColumns)
       }
-    };
-  }, [data]);
-  
+    }
+  }, [data])
 
   const updateReportStatus = useCallback((studyId, status) => {
     setData((prevData) =>
@@ -154,138 +153,139 @@ tableName
             ...patient,
             reportStatus: status,
             reportCount: Number(patient.reportCount) + 1,
-          };
+          }
         }
-        return patient;
-      })
-    );
-  }, []);
+        return patient
+      }),
+    )
+  }, [])
 
   useEffect(() => {
     if (onUpdateReportStatus) {
-      onUpdateReportStatus(updateReportStatus);
+      onUpdateReportStatus(updateReportStatus)
     }
-  }, [updateReportStatus]);
+  }, [updateReportStatus])
 
   // Function to check if parameters (excluding page & limit) have changed
   const hasSignificantParamChange = (prev, current) => {
-    const prevFiltered = { ...prev };
-    const currentFiltered = { ...current };
+    const prevFiltered = { ...prev }
+    const currentFiltered = { ...current }
 
     // Remove `currentPage` and `itemsPerPage`
-    delete prevFiltered.currentPage;
-    delete prevFiltered.itemsPerPage;
-    delete currentFiltered.currentPage;
-    delete currentFiltered.itemsPerPage;
+    delete prevFiltered.currentPage
+    delete prevFiltered.itemsPerPage
+    delete currentFiltered.currentPage
+    delete currentFiltered.itemsPerPage
 
-    return JSON.stringify(prevFiltered) !== JSON.stringify(currentFiltered);
-  };
+    return JSON.stringify(prevFiltered) !== JSON.stringify(currentFiltered)
+  }
 
   // Effect to reset `currentPage` only if significant params change
   useEffect(() => {
-    const newParams = { ...apiQueryParams, ...apiBodyParams };
-    if (!hasSignificantParamChange(prevParams, newParams)) return;
-    setCurrentPage(1);
-    setPrevParams(newParams);
-  }, [apiQueryParams, apiBodyParams, refresh]);  
+    const newParams = { ...apiQueryParams, ...apiBodyParams }
+    if (!hasSignificantParamChange(prevParams, newParams)) return
+    setCurrentPage(1)
+    setPrevParams(newParams)
+  }, [apiQueryParams, apiBodyParams, refresh])
 
   // Effect to fetch data when `currentPage` or `refresh` changes
   useEffect(() => {
-    fetchData(currentPage);
-  }, [currentPage, refresh, apiQueryParams]);
+    fetchData(currentPage)
+  }, [currentPage, refresh, apiQueryParams])
 
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  const totalPages = Math.ceil(totalItems / itemsPerPage)
 
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= totalPages) {
-      setCurrentPage(newPage);
+      setCurrentPage(newPage)
     }
-  };
+  }
 
   // Memoize processed data to replace missing values once
   const processedData = useMemo(() => {
     return data.map((item) => {
-      return columns.reduce((acc, col) => {
-        acc[col.key] = getCellValue(item, col.key);
-        return acc;
-      }, { ...item });
-    });
-  }, [data, columns]);
+      return columns.reduce(
+        (acc, col) => {
+          acc[col.key] = getCellValue(item, col.key)
+          return acc
+        },
+        { ...item },
+      )
+    })
+  }, [data, columns])
 
   // Sorting and column logic
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
 
   const handleSort = (columnKey) => {
     const direction =
-      sortConfig.key === columnKey && sortConfig.direction === 'asc'
-        ? 'desc'
-        : 'asc';
-    setSortConfig({ key: columnKey, direction });
+      sortConfig.key === columnKey && sortConfig.direction === 'asc' ? 'desc' : 'asc'
+    setSortConfig({ key: columnKey, direction })
 
     const sortedData = [...processedData].sort((a, b) => {
-      const aValue = a[columnKey];
-      const bValue = b[columnKey];
-      if (aValue < bValue) return direction === 'asc' ? -1 : 1;
-      if (aValue > bValue) return direction === 'asc' ? 1 : -1;
-      return 0;
-    });
-    setData(sortedData);
-  };
+      const aValue = a[columnKey]
+      const bValue = b[columnKey]
+      if (aValue < bValue) return direction === 'asc' ? -1 : 1
+      if (aValue > bValue) return direction === 'asc' ? 1 : -1
+      return 0
+    })
+    setData(sortedData)
+  }
   const handleSelectAll = () => {
-    const newSelectedIds = new Set(selectedIds);
-    const newSerialNumbers = new Map(serialNumbers);
-    
+    const newSelectedIds = new Set(selectedIds)
+    const newSerialNumbers = new Map(serialNumbers)
+
     // Check if all current page items are already selected
-    const allSelected = data.every(item => newSelectedIds.has(item.id));
-    
-    data.forEach(item => {
+    const allSelected = data.every((item) => newSelectedIds.has(item.id))
+
+    data.forEach((item) => {
       if (allSelected) {
-        newSelectedIds.delete(item.id);
-        newSerialNumbers.delete(item.id);
+        newSelectedIds.delete(item.id)
+        newSerialNumbers.delete(item.id)
       } else if (!newSelectedIds.has(item.id)) {
-        newSelectedIds.add(item.id);
-        newSerialNumbers.set(item.id, item.serialNumber);
+        newSelectedIds.add(item.id)
+        newSerialNumbers.set(item.id, item.serialNumber)
       }
-    });
-    
-    onSelectionChange(newSelectedIds, newSerialNumbers);
-  };
+    })
+
+    onSelectionChange(newSelectedIds, newSerialNumbers)
+  }
   const handleRowSelect = (id, serialNumber) => {
-    const newSelectedIds = new Set(selectedIds);
-    const newSerialNumbers = new Map(serialNumbers);
-    
+    const newSelectedIds = new Set(selectedIds)
+    const newSerialNumbers = new Map(serialNumbers)
+
     if (newSelectedIds.has(id)) {
-      newSelectedIds.delete(id);
-      newSerialNumbers.delete(id);
+      newSelectedIds.delete(id)
+      newSerialNumbers.delete(id)
     } else {
-      newSelectedIds.add(id);
-      newSerialNumbers.set(id, serialNumber);
+      newSelectedIds.add(id)
+      newSerialNumbers.set(id, serialNumber)
     }
-    
-    onSelectionChange(newSelectedIds, newSerialNumbers);
-  };
+
+    onSelectionChange(newSelectedIds, newSerialNumbers)
+  }
 
   // Clear selections when data refreshes
   useEffect(() => {
-    onSelectionChange(new Set(), new Map());
-  }, [refresh]);
-  const allOnPageSelected = data.length > 0 && 
-                          data.every(item => selectedIds.has(item.id));
+    onSelectionChange(new Set(), new Map())
+  }, [refresh])
+  const allOnPageSelected = data.length > 0 && data.every((item) => selectedIds.has(item.id))
   const updatedColumns = columns.map((col, index) => {
     if (col.key === 'select') {
       return {
         ...col,
         label: enableSelectAll ? (
           <input
-          type='checkbox'
+            type="checkbox"
             checked={allOnPageSelected}
-            indeterminate={!allOnPageSelected && 
-                         data.some(item => selectedIds.has(item.id))}
+            indeterminate={!allOnPageSelected && data.some((item) => selectedIds.has(item.id))}
             onChange={handleSelectAll}
           />
-        ) : col.label,
-        _props: { className: tableName === "device" ? "" : "sticky-header" }
-      };
+        ) : (
+          col.label
+        ),
+        _props: { className: tableName === 'device' ? '' : 'sticky-header' },
+      }
     }
     if (col.subColumns) {
       return {
@@ -308,17 +308,17 @@ tableName
             </div>
           </>
         ),
-      };
+      }
     }
-    const isSortable = !nonSortableColumns.includes(col.key);
-    const isSorted = sortConfig.key === col.key;
-    let sortDirection = '';
+    const isSortable = !nonSortableColumns.includes(col.key)
+    const isSorted = sortConfig.key === col.key
+    let sortDirection = ''
     if (isSorted) {
-      sortDirection = sortConfig.direction === 'asc' ? ' ↑' : ' ↓';
+      sortDirection = sortConfig.direction === 'asc' ? ' ↑' : ' ↓'
     } else if (!sortConfig.key) {
-      sortDirection = ' ↑';
+      sortDirection = ' ↑'
     }
-    const isSticky = col._props?.className === 'sticky-header';
+    const isSticky = col._props?.className === 'sticky-header'
     return {
       ...col,
       _props: {
@@ -340,8 +340,8 @@ tableName
       ) : (
         col.label
       ),
-    };
-  });
+    }
+  })
   const processedScopedColumns = {
     ...scopedColumns,
     select: (item) => (
@@ -352,8 +352,8 @@ tableName
           onChange={() => handleRowSelect(item.id, item.serialNumber)}
         />
       </td>
-    )
-  };
+    ),
+  }
 
   return (
     <div className="table-wrapper">
@@ -376,7 +376,7 @@ tableName
             <div className="pagination-info">
               {`${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(
                 currentPage * itemsPerPage,
-                totalItems
+                totalItems,
               )} of ${totalItems} items`}
             </div>
           </CCol>
@@ -401,7 +401,7 @@ tableName
         </CRow>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default CustomTable;
+export default CustomTable

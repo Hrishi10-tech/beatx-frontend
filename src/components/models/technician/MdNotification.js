@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -10,25 +10,25 @@ import {
   CRow,
   CCol,
   CFormTextarea,
-} from '@coreui/react-pro';
+} from '@coreui/react-pro'
 
 const MdNotification = ({ isVisible, onClose, onSubmit }) => {
-  const [selectedCheckbox, setSelectedCheckbox] = useState(null); // Single selection
-  const [isReportChecked, setIsReportChecked] = useState(false);
-  const [selectedReportOption, setSelectedReportOption] = useState('');
-  const [otherText, setOtherText] = useState('');
+  const [selectedCheckbox, setSelectedCheckbox] = useState(null) // Single selection
+  const [isReportChecked, setIsReportChecked] = useState(false)
+  const [selectedReportOption, setSelectedReportOption] = useState('')
+  const [otherText, setOtherText] = useState('')
 
-  const checkboxesLeft = ['Pause', 'AF', 'Noise', 'Normal'];
-  const checkboxesRight = ['AVB', 'SVT', 'AT'];
-  const reportOptions = ['Entire Episode', 'Onset', 'Termination'];
+  const checkboxesLeft = ['Pause', 'AF', 'Noise', 'Normal']
+  const checkboxesRight = ['AVB', 'SVT', 'AT']
+  const reportOptions = ['Entire Episode', 'Onset', 'Termination']
 
   const handleCheckboxChange = (label) => {
-    setSelectedCheckbox(label); // Replace with the selected value
-  };
+    setSelectedCheckbox(label) // Replace with the selected value
+  }
 
   const handleReportOptionChange = (option) => {
-    setSelectedReportOption(option);
-  };
+    setSelectedReportOption(option)
+  }
 
   const handleSave = () => {
     const selectedValues = {
@@ -36,16 +36,16 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
       isReportChecked,
       selectedReportOption,
       otherText,
-    };
-    onSubmit(selectedValues);
+    }
+    onSubmit(selectedValues)
     // Reset the form fields
-    setSelectedCheckbox(null);  
-    setIsReportChecked(false);  
-    setSelectedReportOption(''); 
-    setOtherText('');
+    setSelectedCheckbox(null)
+    setIsReportChecked(false)
+    setSelectedReportOption('')
+    setOtherText('')
 
-    onClose();
-  };
+    onClose()
+  }
 
   return (
     <CModal visible={isVisible} onClose={onClose} alignment="center" size="sm">
@@ -117,7 +117,13 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
       <CModalFooter className="d-flex justify-content-center" style={{ gap: '16px', padding: 8 }}>
         <CButton
           color=""
-          style={{ border: '1px solid #98A0B4', width: '40%', padding: '4px 0', backgroundColor: '#ff4d4d', color: '#fff' }}
+          style={{
+            border: '1px solid #98A0B4',
+            width: '40%',
+            padding: '4px 0',
+            backgroundColor: '#ff4d4d',
+            color: '#fff',
+          }}
           onClick={onClose}
         >
           Cancel
@@ -131,7 +137,7 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
         </CButton>
       </CModalFooter>
     </CModal>
-  );
-};
+  )
+}
 
-export default MdNotification;
+export default MdNotification

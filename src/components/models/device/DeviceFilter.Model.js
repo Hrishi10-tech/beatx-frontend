@@ -10,17 +10,16 @@ import {
   CFormCheck,
   CRow,
   CCol,
-  CFormLabel,
 } from '@coreui/react-pro'
-import Select from 'react-select';
+import Select from 'react-select'
 import { getDeviceType } from 'src/service/device'
 import DateRangePicker from '../../DateRangePicker'
-import { studyStatusOptions,deviceStatusOptions } from 'src/utils/Utility';
+import { studyStatusOptions, deviceStatusOptions } from 'src/utils/Utility'
 const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }) => {
-  const [deviceType,setDeviceType]=useState([])
+  const [deviceType, setDeviceType] = useState([])
   // const [studyStatus, setStudyStatus] = useState([]);
   // const [deviceStatus, setDeviceStatus] = useState('');
- 
+
   const handleChange = (filterKey, value) => {
     onFilterChange({ ...filters, [filterKey]: value })
   }
@@ -30,7 +29,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
   }
 
   const handleSave = () => {
-    onSave() 
+    onSave()
   }
 
   useEffect(() => {
@@ -54,7 +53,7 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
   // }, [studyStatus])
 
   return (
-    <CModal visible={isVisible} onClose={onClose}  alignment='center' backdrop="static">
+    <CModal visible={isVisible} onClose={onClose} alignment="center" backdrop="static">
       <CModalHeader></CModalHeader>
       <CModalBody>
         <CRow className="mb-3 d-flex justify-content-between">
@@ -63,11 +62,11 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
           </CCol>
           <CCol className="text-end">
             <span
-                onClick={() => {
-                  // setDeviceStatus("");  // Reset Device Status
-                  // setStudyStatus("");   // Reset Study Status
-                  onFilterChange({});   // Clear all filters
-                }}
+              onClick={() => {
+                // setDeviceStatus("");  // Reset Device Status
+                // setStudyStatus("");   // Reset Study Status
+                onFilterChange({}) // Clear all filters
+              }}
               style={{ cursor: 'pointer', color: '#407bff' }}
             >
               Reset all
@@ -77,30 +76,34 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
 
         <CRow className="mb-3">
           <CCol>
-          <CFormCheck
-      // label={<span className="font-weight-bold">User Type</span>}
-      checked={filters.isDeviceTypeChecked}
-      onChange={() => handleCheckboxChange('isDeviceTypeChecked')}
-      style={{ borderColor: 'black' }} 
-    />
-        <CRow className="mb-3">
-        <CCol xs="4"> {/* Set width for the label */}
-          <label className="font-weight-bold">Device Type</label>
-        </CCol>
-        <CCol xs="8"> {/* Set width for the dropdown */}
-          <CFormSelect
-          aria-label="Device Type"
-          value={filters.deviceType}
-          onChange={(e) => handleChange('deviceType', e.target.value)}
-            disabled={!filters.isDeviceTypeChecked} 
-          >
-            <option value="">Select one</option>
-            {deviceType.map((option) => (
+            <CFormCheck
+              // label={<span className="font-weight-bold">User Type</span>}
+              checked={filters.isDeviceTypeChecked}
+              onChange={() => handleCheckboxChange('isDeviceTypeChecked')}
+              style={{ borderColor: 'black' }}
+            />
+            <CRow className="mb-3">
+              <CCol xs="4">
+                {' '}
+                {/* Set width for the label */}
+                <label className="font-weight-bold">Device Type</label>
+              </CCol>
+              <CCol xs="8">
+                {' '}
+                {/* Set width for the dropdown */}
+                <CFormSelect
+                  aria-label="Device Type"
+                  value={filters.deviceType}
+                  onChange={(e) => handleChange('deviceType', e.target.value)}
+                  disabled={!filters.isDeviceTypeChecked}
+                >
+                  <option value="">Select one</option>
+                  {deviceType.map((option) => (
                     <option key={option.name} value={option.name}>
                       {option.name}
                     </option>
                   ))}
-          </CFormSelect>        
+                </CFormSelect>
               </CCol>
             </CRow>
           </CCol>
@@ -116,9 +119,9 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               style={{ borderColor: 'black' }}
             />
             {filters.isManufactureDateChecked && (
-            //    <div
-            //    className='date-column'
-            //  >
+              //    <div
+              //    className='date-column'
+              //  >
               <DateRangePicker
                 dateRange={filters.manufactureDateRange}
                 setDateRange={(range) => handleChange('manufactureDateRange', range)}
@@ -126,32 +129,32 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               // </div>
             )}
           </CCol>
-<br></br>
+          <br></br>
           {/* Created Date Range */}
 
           <CCol style={{ position: 'relative' }}>
-    <CFormCheck
-      label={<span className="font-weight-bold">Created Date</span>}
-      checked={filters.isCreatedDateChecked}
-      onChange={() => handleCheckboxChange('isCreatedDateChecked')}
-      style={{ borderColor: 'black' }}
-    />
-    {filters.isCreatedDateChecked && (
-      // <div
-      //   className='date-column'
-      // >
-        <DateRangePicker
-          dateRange={filters.createdDateRange}
-          setDateRange={(range) => handleChange('createdDateRange', range)}
-        />
-      // </div>
-    )}
-  </CCol>
+            <CFormCheck
+              label={<span className="font-weight-bold">Created Date</span>}
+              checked={filters.isCreatedDateChecked}
+              onChange={() => handleCheckboxChange('isCreatedDateChecked')}
+              style={{ borderColor: 'black' }}
+            />
+            {filters.isCreatedDateChecked && (
+              // <div
+              //   className='date-column'
+              // >
+              <DateRangePicker
+                dateRange={filters.createdDateRange}
+                setDateRange={(range) => handleChange('createdDateRange', range)}
+              />
+              // </div>
+            )}
+          </CCol>
         </CRow>
 
         <CRow className="mb-3">
           {/* Modified Date Range */}
-          <CCol xs={6} >
+          <CCol xs={6}>
             <CFormCheck
               label={<span className="font-weight-bold">ServiceDue Date</span>}
               checked={filters.servicedueDateChecked}
@@ -159,15 +162,15 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               style={{ borderColor: 'black' }}
             />
             {filters.servicedueDateChecked && (
-            //   <div
-            //   className='date-column'
-            // >
+              //   <div
+              //   className='date-column'
+              // >
               <DateRangePicker
                 dateRange={filters.servicedueDateRange}
                 setDateRange={(range) => handleChange('servicedueDateRange', range)}
                 disabled={!filters.servicedueDateRange}
               />
-                  // </div>
+              // </div>
             )}
           </CCol>
         </CRow>
@@ -175,13 +178,13 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
       <CModalFooter>
         {/* Modified Date Range */}
         <CCol>
-        <CFormCheck
-              label={<span className="font-weight-bold">Device Status</span>}
-              checked={filters.deviceStatusChecked}
-              onChange={() => handleCheckboxChange('deviceStatusChecked')}
-              style={{ borderColor: 'black' }}
-            />
-            {/* {filters.deviceStatusChecked && (
+          <CFormCheck
+            label={<span className="font-weight-bold">Device Status</span>}
+            checked={filters.deviceStatusChecked}
+            onChange={() => handleCheckboxChange('deviceStatusChecked')}
+            style={{ borderColor: 'black' }}
+          />
+          {/* {filters.deviceStatusChecked && (
               <div className="study-status-toggle">
               <button
                 className={`toggle-btn ${deviceStatus === 'Assigned - Active' ? 'active' : ''}`}
@@ -197,31 +200,33 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               </button>
             </div>
             )} */}
-            {filters.deviceStatusChecked && (
-           <Select
-           options={deviceStatusOptions}
-           value={deviceStatusOptions.find(option => option.value === filters.deviceStatus) || null}
-           onChange={(selected) => handleChange('deviceStatus', selected.value)}
-           placeholder="Select Status"
-           isSearchable
-           styles={{
-             menu: (provided) => ({
-               ...provided,
-               maxHeight: 150,
-               overflow: 'auto',
-             }),
-           }}
-         />
+          {filters.deviceStatusChecked && (
+            <Select
+              options={deviceStatusOptions}
+              value={
+                deviceStatusOptions.find((option) => option.value === filters.deviceStatus) || null
+              }
+              onChange={(selected) => handleChange('deviceStatus', selected.value)}
+              placeholder="Select Status"
+              isSearchable
+              styles={{
+                menu: (provided) => ({
+                  ...provided,
+                  maxHeight: 150,
+                  overflow: 'auto',
+                }),
+              }}
+            />
           )}
         </CCol>
         <CCol>
-        <CFormCheck
-              label={<span className="font-weight-bold">Study Status</span>}
-              checked={filters.studyStatusChecked}
-              onChange={() => handleCheckboxChange('studyStatusChecked')}
-              style={{ borderColor: 'black' }}
-            />
-            {/* {filters.studyStatusChecked && (
+          <CFormCheck
+            label={<span className="font-weight-bold">Study Status</span>}
+            checked={filters.studyStatusChecked}
+            onChange={() => handleCheckboxChange('studyStatusChecked')}
+            style={{ borderColor: 'black' }}
+          />
+          {/* {filters.studyStatusChecked && (
               <div className="study-status-toggle">
               <button
                 className={`toggle-btn ${studyStatus === 'active' ? 'active' : ''}`}
@@ -237,21 +242,23 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               </button>
             </div>
             )} */}
-            {filters.studyStatusChecked && (
-           <Select
-           options={studyStatusOptions}
-           value={studyStatusOptions.find(option => option.value === filters.studyStatus) || null}
-           onChange={(selected) => handleChange('studyStatus', selected.value)}
-           placeholder="Select Status"
-           isSearchable
-           styles={{
-             menu: (provided) => ({
-               ...provided,
-               maxHeight: 150,
-               overflow: 'auto',
-             }),
-           }}
-         />
+          {filters.studyStatusChecked && (
+            <Select
+              options={studyStatusOptions}
+              value={
+                studyStatusOptions.find((option) => option.value === filters.studyStatus) || null
+              }
+              onChange={(selected) => handleChange('studyStatus', selected.value)}
+              placeholder="Select Status"
+              isSearchable
+              styles={{
+                menu: (provided) => ({
+                  ...provided,
+                  maxHeight: 150,
+                  overflow: 'auto',
+                }),
+              }}
+            />
           )}
         </CCol>
       </CModalFooter>

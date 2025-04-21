@@ -1,14 +1,12 @@
 import React from 'react'
-import { CModal, CModalHeader, CModalBody,CModalFooter,CButton } from '@coreui/react-pro'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton } from '@coreui/react-pro'
 
-const DeleteModal = ({ isVisible, onClose, confirmDelete, cancelDelete,text }) => {
+const DeleteModal = ({ isVisible, onClose, confirmDelete, cancelDelete, text }) => {
   return (
     <>
-      <CModal visible={isVisible} onClose={onClose} alignment="center"  backdrop="static">
-      <CModalHeader>Confirm Deletion</CModalHeader>
-       <CModalBody className="d-flex justify-content-center">
-        {text}
-        </CModalBody>
+      <CModal visible={isVisible} onClose={onClose} alignment="center" backdrop="static">
+        <CModalHeader>Confirm Deletion</CModalHeader>
+        <CModalBody className="d-flex justify-content-center">{text}</CModalBody>
         <CModalFooter className="d-flex justify-content-center">
           <CButton color="secondary" onClick={cancelDelete} className="me-2">
             Cancel

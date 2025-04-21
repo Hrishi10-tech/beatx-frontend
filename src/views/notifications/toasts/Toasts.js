@@ -14,15 +14,15 @@ import {
 } from '@coreui/react-pro'
 import { DocsExample } from 'src/components'
 
-const ToastNotification = ({ visible, message, title = 'Error', onClose }) => (
-  <CToaster position="top-right" className='c-toaster'>
+const ToastNotification = ({ visible, message, onClose }) => (
+  <CToaster position="top-right" className="c-toaster">
     <CToast autohide={true} visible={visible} onClose={onClose} closeButton={true}>
       <CToastHeader closeButton>
         <strong className="me-auto">{message}</strong>
       </CToastHeader>
     </CToast>
   </CToaster>
-);
+)
 
 const ExampleToast = () => {
   const [toast, addToast] = useState(0)
@@ -259,4 +259,4 @@ const Toasts = () => {
   )
 }
 
-export  {Toasts,ToastNotification}
+export { Toasts, ToastNotification }

@@ -23,19 +23,29 @@ const MdNotification = React.lazy(
 function EcgGraph() {
   const location = useLocation()
   // const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex, timestampFormat } = location.state || {}
-  const { newEcgValues, patientData, newCacheKeys, newEcgList, clickedIndex, timestampFormat } = location.state || {}
+  const { newEcgValues, patientData, newCacheKeys, newEcgList, clickedIndex, timestampFormat } =
+    location.state || {}
   const [ecgValues, setNewEcgValues] = useState(newEcgValues)
   const [cacheKeys, setNewCacheKeys] = useState(newCacheKeys)
   const [EcgList, setNewEcgList] = useState(() => {
-    const storedList = localStorage.getItem("allEcgList");
+    const storedList = localStorage.getItem('allEcgList')
     try {
-      return storedList ? JSON.parse(storedList) : [];
+      return storedList ? JSON.parse(storedList) : []
     } catch {
-      return [];
+      return []
     }
-  });
-  
-  const { selectedFile, setSelectedFile, selectedIndex, setSelectedIndex, denoiseEnabled, setDenoiseEnabled, denoiseEnabledFlag, setDenoiseEnabledFlag  } = useSelectedFile();
+  })
+
+  const {
+    selectedFile,
+    setSelectedFile,
+    selectedIndex,
+    setSelectedIndex,
+    denoiseEnabled,
+    setDenoiseEnabled,
+    denoiseEnabledFlag,
+    setDenoiseEnabledFlag,
+  } = useSelectedFile()
   let startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
   const patientId = patientData.patientId
   const studyId = patientData.studyId
@@ -47,7 +57,7 @@ function EcgGraph() {
   const [ecgData, setEcgData] = useState(ecgValues)
   const [cacheKeysList, setCacheKeysList] = useState(cacheKeys)
   const [chunkTimes, setChunkTimes] = useState([])
-  const [showScrolltopButton, setShowScrolltopButton] = useState(false);
+  const [showScrolltopButton, setShowScrolltopButton] = useState(false)
 
   const { showToast, renderToasts } = useToast()
   const [IndexedDataSet, setIndexedDataSet] = useState([])
@@ -65,7 +75,7 @@ function EcgGraph() {
   const [SelectedmmvValue, setmmvSelectedmmvValue] = useState('10mm/mV')
   const mmmvArr = [2.5, 5, 10, 15, 20]
   const mmsArr = [15, 20, 25, 35]
-  const ecgColors = ["green","black"];
+  const ecgColors = ['green', 'black']
   const [DropDown, setDropDown] = useState({
     MV: false,
     MS: false,
@@ -182,7 +192,7 @@ function EcgGraph() {
   const mmToPx = (mm, dpi = 96) => mm * (dpi / 25.4)
 
   function ChangeColor() {
-    ShowHideDropDown(false, false, false, false, false, false);
+    ShowHideDropDown(false, false, false, false, false, false)
   }
 
   function getAndUpdateInterval(width, splitVisible, localMMSValue) {
@@ -205,7 +215,8 @@ function EcgGraph() {
 
   // updated denoised function
   const setMainDimensions = async () => {
-    const BottomDivWidth = document.getElementById('MainSVGContainer')?.clientWidth || window.innerWidth
+    const BottomDivWidth =
+      document.getElementById('MainSVGContainer')?.clientWidth || window.innerWidth
     let w = globalW
     if (BottomDivWidth) {
       w = BottomDivWidth
@@ -214,7 +225,7 @@ function EcgGraph() {
     const boundingRect = document.getElementById('mainSVG')?.getBoundingClientRect()
     if (boundingRect) {
       setsvgLeft(boundingRect.left)
-      
+
       const mainSVGHeight = boundingRect.height
       const ecgRightHeightCal = mainSVGHeight + 40 + 70 + 65
       const stripCount = cacheKeysList.length
@@ -222,207 +233,206 @@ function EcgGraph() {
       const totalStripHeith = stripHeight + 40 + 70 + 65
 
       setEcgRightHeight(ecgRightHeightCal)
-  
+
       const isPageNotFull = ecgRightHeightCal < window.innerHeight
       const isLastStripClicked = EcgList.length === clickedIndex + 1
-  
+
       if (isLastStripClicked && cacheKeysList.length <= 3 && !isPageNotFull) {
-      // if (isLastStripClicked && totalStripHeith < window.innerHeight) {
+        // if (isLastStripClicked && totalStripHeith < window.innerHeight) {
         setShowScrolltopButton(true)
         fetchPreviousData()
-      } 
-      
-      else if (isPageNotFull && EcgList.length >= 3) {
+      } else if (isPageNotFull && EcgList.length >= 3) {
         await fetchNextData()
       } else {
         setShowScrolltopButton(false)
       }
     }
-  
+
     const localInterval = getAndUpdateInterval(w, BottomDiv.ECGSplitView, mmsValue)
     const returnObj = { w: w, localInterval: localInterval }
     setdimensionsDone(true)
     return returnObj
   }
-  
 
   useEffect(() => {
-    if(denoiseEnabled !== denoiseEnabledFlag) {
+    if (denoiseEnabled !== denoiseEnabledFlag) {
       updateDenoised()
     }
   }, [])
 
-  const denoiseTriggered = useRef(false);
+  const denoiseTriggered = useRef(false)
 
-    const fetchS3File = async (signedUrl) => {
-      try {
-        const response = await axios.get(signedUrl, { responseType: 'text' })
-        return response
-      } catch (error) {
-        console.error('Error fetching S3 file:', error)
-        throw error
-      }
+  const fetchS3File = async (signedUrl) => {
+    try {
+      const response = await axios.get(signedUrl, { responseType: 'text' })
+      return response
+    } catch (error) {
+      console.error('Error fetching S3 file:', error)
+      throw error
     }
+  }
 
-    const fetchEcgFileData = async (index, patientId) => {
-      const response = await getECGFile({ index, patientId, physicianId })
-      if (!response.data) throw new Error(`No data in response for index ${index}`)
-      const fileContent = await fetchS3File(response.data.url)
-      const ecgValues = fileContent.data
-      if (!ecgValues) throw new Error(`Failed to fetch ECG values for index ${index}`)
-      return ecgValues
-    }
+  const fetchEcgFileData = async (index, patientId) => {
+    const response = await getECGFile({ index, patientId, physicianId })
+    if (!response.data) throw new Error(`No data in response for index ${index}`)
+    const fileContent = await fetchS3File(response.data.url)
+    const ecgValues = fileContent.data
+    if (!ecgValues) throw new Error(`Failed to fetch ECG values for index ${index}`)
+    return ecgValues
+  }
 
-    const getRealIndex = (path) => {
-      if (!path) return -1;
-      return EcgList.findIndex(item => item === path);
-    };
-  
-    const fetchEcgValues = async (path, patientId) => {
-      const { addEcgValue, getEcgValue } = useEcgValue();
-      let index =  getRealIndex(path);
-      const ecgSource = EcgList.length > 0 ? EcgList : ''
-      
-      if (index === -1) {
-        if (ecgSource && ecgSource.length > 0) {
-          index = 0;
-        } else {
-          showToast('Selected strip is not available for this study.', 'danger');
-          setIsLoading(false)
-          return;
-        }
-      }
+  const getRealIndex = (path) => {
+    if (!path) return -1
+    return EcgList.findIndex((item) => item === path)
+  }
 
-      if (!ecgSource || ecgSource.length === 0) {
-        showToast('No ECG data available for this study.', 'danger');
+  const fetchEcgValues = async (path, patientId) => {
+    const { addEcgValue, getEcgValue } = useEcgValue()
+    let index = getRealIndex(path)
+    const ecgSource = EcgList.length > 0 ? EcgList : ''
+
+    if (index === -1) {
+      if (ecgSource && ecgSource.length > 0) {
+        index = 0
+      } else {
+        showToast('Selected strip is not available for this study.', 'danger')
         setIsLoading(false)
-        return;
+        return
       }
-      const batchSize = 3;
-      const startIndex = Math.max(0, index);
-      const endIndex = Math.min(index + batchSize, ecgSource.length);
+    }
 
-      const ecgContainer = document.getElementById('mainSVG');
-      if (ecgContainer) {
-        window.scrollTo(0, 50)
-      }
-  
-      try {
-        // setIsLoading(true)
-        const cacheKeys = ecgSource.slice(startIndex, endIndex);
-        startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
-        setStartIndexecg(startIndexecgs)
-        const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)));
-        if (cachedValues.every((value) => value !== null)) {
-          setNewCacheKeys(cacheKeys)
-          setCacheKeysList(cacheKeys)
-          setNewEcgValues(cachedValues)
-          setEcgData(cachedValues)
-          setUpdatedIndex(index)
-          setIsLoading(false)
-          return;
-        }
-        const fetchPromises = cacheKeys.map((key, offsetIndex) =>
-          cachedValues[offsetIndex] ? null : fetchEcgFileData(ecgSource[startIndex + offsetIndex], patientId)
-        );
-        const fetchedData = await Promise.all(fetchPromises.map((p) => p || Promise.resolve(null)));
-        fetchedData.forEach(async (data, offsetIndex) => {
-          if (data) await addEcgValue(cacheKeys[offsetIndex], data);
-        });
-        const finalData = fetchedData.map((data, idx) => data || cachedValues[idx]);
+    if (!ecgSource || ecgSource.length === 0) {
+      showToast('No ECG data available for this study.', 'danger')
+      setIsLoading(false)
+      return
+    }
+    const batchSize = 3
+    const startIndex = Math.max(0, index)
+    const endIndex = Math.min(index + batchSize, ecgSource.length)
+
+    const ecgContainer = document.getElementById('mainSVG')
+    if (ecgContainer) {
+      window.scrollTo(0, 50)
+    }
+
+    try {
+      // setIsLoading(true)
+      const cacheKeys = ecgSource.slice(startIndex, endIndex)
+      startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
+      setStartIndexecg(startIndexecgs)
+      const cachedValues = await Promise.all(cacheKeys.map((key) => getEcgValue(key)))
+      if (cachedValues.every((value) => value !== null)) {
         setNewCacheKeys(cacheKeys)
         setCacheKeysList(cacheKeys)
-        setNewEcgValues(finalData)
-        setEcgData(finalData)
+        setNewEcgValues(cachedValues)
+        setEcgData(cachedValues)
         setUpdatedIndex(index)
         setIsLoading(false)
-      } catch (error) {
-        console.error("Error fetching ECG values:", error);
+        return
       }
-    };
-
-    const handleDenoised = async() => {
-      try {
-        setIsLoading(true)
-        let allEcgData = []; 
-        const response = await getECGList({
-          studyId: patientData.studyId,
-          patientId: patientData.patientId,
-          physicianId: patientData.physicianId,
-          filter: patientData.startDate, 
-          studyType: patientData.studyType,
-          denoisedFile: !denoiseEnabled,
-        });
-        if (response.data && Array.isArray(response.data) && response.data.length > 0) {
-          allEcgData = response.data;
-        } else {
-          showToast('No data found', 'danger')
-          setIsLoading(false)
-          return 
-        }
-        await clearDBBasedOnPath();
-        setDenoiseEnabled(prev => !prev);
-        const ecglistSorted = (allEcgData) => {
-          return allEcgData.sort((a, b) => {
-            const getNumber = (str) => {
-              const match = str.match(/(\d+)-[a-z]+\.txt$/);
-              return match ? parseInt(match[1], 10) : 0;
-            };
-            return getNumber(a) - getNumber(b);
-          });
-        };
-        
-        const ecgSource = allEcgData.length > 0 ? ecglistSorted(allEcgData) : ''
-        localStorage.setItem("EcgList", JSON.stringify(ecgSource))
-        localStorage.setItem("allEcgList", JSON.stringify(ecgSource))
-        denoiseTriggered.current = true; 
-        setNewEcgList(ecgSource);   
-      } catch (error) {
-        console.log('error', error)
-      }
+      const fetchPromises = cacheKeys.map((key, offsetIndex) =>
+        cachedValues[offsetIndex]
+          ? null
+          : fetchEcgFileData(ecgSource[startIndex + offsetIndex], patientId),
+      )
+      const fetchedData = await Promise.all(fetchPromises.map((p) => p || Promise.resolve(null)))
+      fetchedData.forEach(async (data, offsetIndex) => {
+        if (data) await addEcgValue(cacheKeys[offsetIndex], data)
+      })
+      const finalData = fetchedData.map((data, idx) => data || cachedValues[idx])
+      setNewCacheKeys(cacheKeys)
+      setCacheKeysList(cacheKeys)
+      setNewEcgValues(finalData)
+      setEcgData(finalData)
+      setUpdatedIndex(index)
+      setIsLoading(false)
+    } catch (error) {
+      console.error('Error fetching ECG values:', error)
     }
+  }
 
-    useEffect(() => {
-      if (denoiseTriggered.current && EcgList && EcgList.length > 0) {
-        try {
-          if(selectedFile) {
-            const basePath = denoiseEnabled 
-              ? "ibeat_reciever/data/MCT_DENOISED/"
-              : "ibeat_reciever/data/MCT_DECOMPRESSED/";
-            
-            const pathMatch = selectedFile.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/);
-            
-            if (pathMatch) {
-              const commonPath = pathMatch[1];
-              const fullPath = basePath + commonPath;
-              const fileIndex = getRealIndex(fullPath);
-              if (fileIndex !== -1) {
-                fetchEcgValues(EcgList[fileIndex], patientData.patientId);
-                setFirstIndex(fileIndex)
-              } else {
-                fetchEcgValues(EcgList[0], patientData.patientId);
-                showToast('Selected strip is not available for this study.', 'danger');
-                setFirstIndex(0)
-              }
+  const handleDenoised = async () => {
+    try {
+      setIsLoading(true)
+      let allEcgData = []
+      const response = await getECGList({
+        studyId: patientData.studyId,
+        patientId: patientData.patientId,
+        physicianId: patientData.physicianId,
+        filter: patientData.startDate,
+        studyType: patientData.studyType,
+        denoisedFile: !denoiseEnabled,
+      })
+      if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+        allEcgData = response.data
+      } else {
+        showToast('No data found', 'danger')
+        setIsLoading(false)
+        return
+      }
+      await clearDBBasedOnPath()
+      setDenoiseEnabled((prev) => !prev)
+      const ecglistSorted = (allEcgData) => {
+        return allEcgData.sort((a, b) => {
+          const getNumber = (str) => {
+            const match = str.match(/(\d+)-[a-z]+\.txt$/)
+            return match ? parseInt(match[1], 10) : 0
+          }
+          return getNumber(a) - getNumber(b)
+        })
+      }
+
+      const ecgSource = allEcgData.length > 0 ? ecglistSorted(allEcgData) : ''
+      localStorage.setItem('EcgList', JSON.stringify(ecgSource))
+      localStorage.setItem('allEcgList', JSON.stringify(ecgSource))
+      denoiseTriggered.current = true
+      setNewEcgList(ecgSource)
+    } catch (error) {
+      console.log('error', error)
+    }
+  }
+
+  useEffect(() => {
+    if (denoiseTriggered.current && EcgList && EcgList.length > 0) {
+      try {
+        if (selectedFile) {
+          const basePath = denoiseEnabled
+            ? 'ibeat_reciever/data/MCT_DENOISED/'
+            : 'ibeat_reciever/data/MCT_DECOMPRESSED/'
+
+          const pathMatch = selectedFile.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/)
+
+          if (pathMatch) {
+            const commonPath = pathMatch[1]
+            const fullPath = basePath + commonPath
+            const fileIndex = getRealIndex(fullPath)
+            if (fileIndex !== -1) {
+              fetchEcgValues(EcgList[fileIndex], patientData.patientId)
+              setFirstIndex(fileIndex)
             } else {
-              fetchEcgValues(EcgList[0], patientData.patientId);
-              showToast('Selected strip is not available for this study.', 'danger');
-              setFirstIndex(0);
+              fetchEcgValues(EcgList[0], patientData.patientId)
+              showToast('Selected strip is not available for this study.', 'danger')
+              setFirstIndex(0)
             }
           } else {
-            fetchEcgValues(EcgList[0], patientData.patientId);
-            setFirstIndex(0);
+            fetchEcgValues(EcgList[0], patientData.patientId)
+            showToast('Selected strip is not available for this study.', 'danger')
+            setFirstIndex(0)
           }
-          denoiseTriggered.current = false;
-        } catch (error) {
-          console.error("Error in ECG processing:", error);
-          showToast('Error processing ECG data.', 'danger');
-          denoiseTriggered.current = false;
+        } else {
+          fetchEcgValues(EcgList[0], patientData.patientId)
+          setFirstIndex(0)
         }
+        denoiseTriggered.current = false
+      } catch (error) {
+        console.error('Error in ECG processing:', error)
+        showToast('Error processing ECG data.', 'danger')
+        denoiseTriggered.current = false
       }
-    }, [EcgList]);
+    }
+  }, [EcgList])
 
-  const updateDenoised = async() => {
+  const updateDenoised = async () => {
     try {
       await handleDenoised()
     } catch (error) {
@@ -431,25 +441,28 @@ function EcgGraph() {
   }
 
   const decodeData = async () => {
-    let combinedProcessedArray = [];
+    let combinedProcessedArray = []
     if (!denoiseEnabled) {
       combinedProcessedArray = ecgData?.flatMap((values) =>
-        String(values) 
+        String(values)
           .split(/[\s,]+/)
           .filter((val) => val.trim() !== '')
           .map(Number),
-      );
+      )
     } else {
       try {
         const parsedDataArray = ecgData.map((item) => {
-          const rawData = item.toString().replace(/NaN|Infinity|-Infinity/g, 'null').trim();
-          return JSON.parse(rawData);
-        });
-        combinedProcessedArray = parsedDataArray.flatMap((data) =>
-          data.denoised_signal?.map(Number) || []
-        );
+          const rawData = item
+            .toString()
+            .replace(/NaN|Infinity|-Infinity/g, 'null')
+            .trim()
+          return JSON.parse(rawData)
+        })
+        combinedProcessedArray = parsedDataArray.flatMap(
+          (data) => data.denoised_signal?.map(Number) || [],
+        )
       } catch (error) {
-        console.error('JSON Parsing Error:', error);
+        console.error('JSON Parsing Error:', error)
       }
     }
 
@@ -547,16 +560,16 @@ function EcgGraph() {
   const fetchPreviousEcgData = async (index) => {
     const { addPreviousEcgValue, getEcgValue } = useEcgValue()
     try {
-      const storedEcgDataRaw = localStorage.getItem("allEcgList");
+      const storedEcgDataRaw = localStorage.getItem('allEcgList')
       if (!storedEcgDataRaw) {
-        console.error("No ECG data found in localStorage");
-        return;
+        console.error('No ECG data found in localStorage')
+        return
       }
-      const storedEcgData = JSON.parse(storedEcgDataRaw); 
-      const ecgPath = storedEcgData[index];
+      const storedEcgData = JSON.parse(storedEcgDataRaw)
+      const ecgPath = storedEcgData[index]
       if (!ecgPath) {
-        console.error(`No path found at index ${index}`);
-        return;
+        console.error(`No path found at index ${index}`)
+        return
       }
       const res = await getEcgFileData([ecgPath], patientId, physicianId)
       await addPreviousEcgValue(ecgPath, res.join(' '))
@@ -581,28 +594,27 @@ function EcgGraph() {
   }
 
   const fetchEcgData = async (index) => {
-    const { addEcgValue, getEcgValue } = useEcgValue();
+    const { addEcgValue, getEcgValue } = useEcgValue()
     try {
-      const storedEcgDataRaw = localStorage.getItem("allEcgList");
+      const storedEcgDataRaw = localStorage.getItem('allEcgList')
       if (!storedEcgDataRaw) {
-        console.error("No ECG data found in localStorage");
-        return;
+        console.error('No ECG data found in localStorage')
+        return
       }
-      const storedEcgData = JSON.parse(storedEcgDataRaw); 
-      const ecgPath = storedEcgData[index];
+      const storedEcgData = JSON.parse(storedEcgDataRaw)
+      const ecgPath = storedEcgData[index]
       if (!ecgPath) {
-        console.error(`No path found at index ${index}`);
-        return;
+        console.error(`No path found at index ${index}`)
+        return
       }
-      const res = await getEcgFileData([ecgPath], patientId, physicianId);
-      await addEcgValue(ecgPath, res.join(" "));
-      setEcgData((prevData) => [...prevData, ...res].flat());
-      setCacheKeysList((prevKeys) => [...prevKeys, ecgPath]);
+      const res = await getEcgFileData([ecgPath], patientId, physicianId)
+      await addEcgValue(ecgPath, res.join(' '))
+      setEcgData((prevData) => [...prevData, ...res].flat())
+      setCacheKeysList((prevKeys) => [...prevKeys, ecgPath])
     } catch (error) {
-      console.error("Failed to fetch ECG data:", error);
+      console.error('Failed to fetch ECG data:', error)
     }
-  };
-  
+  }
 
   useEffect(() => {
     const svgElement = document.getElementById('mainSVG')
@@ -892,36 +904,36 @@ function EcgGraph() {
     if (processBpm && processBpm.length > 0) {
       const bpmValue = async () => {
         try {
-          const res = await calculateBpm({ ecgData: processBpm });
-          let rawData;
-          if (typeof res.data === "string") {
-            rawData = res.data;
-          } else if (typeof res.data === "object") {
-            rawData = JSON.stringify(res.data);
+          const res = await calculateBpm({ ecgData: processBpm })
+          let rawData
+          if (typeof res.data === 'string') {
+            rawData = res.data
+          } else if (typeof res.data === 'object') {
+            rawData = JSON.stringify(res.data)
           } else {
-            throw new Error("Unexpected response format");
+            throw new Error('Unexpected response format')
           }
-          const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, "null");
-          const parseData = typeof res.data === "object" ? res.data : JSON.parse(sanitizedData);
+          const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, 'null')
+          const parseData = typeof res.data === 'object' ? res.data : JSON.parse(sanitizedData)
           const data = parseData.beats.flatMap((beats) =>
             beats.blips
               .filter(
                 (b) =>
-                  ["R"].includes(b.type) &&
+                  ['R'].includes(b.type) &&
                   b.top.x / sample_rate + startSecond >= startSecond &&
-                  b.top.x / sample_rate + startSecond <= endSecond
+                  b.top.x / sample_rate + startSecond <= endSecond,
               )
               .map((blips) => ({
                 ...blips,
                 bpm: beats.bpm,
-              }))
-          );
-          const averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length;
-          setAverageBpm(averageBpm);
+              })),
+          )
+          const averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length
+          setAverageBpm(averageBpm)
         } catch (error) {
-          console.error("Error calculating BPM:", error);
+          console.error('Error calculating BPM:', error)
         }
-      };
+      }
 
       bpmValue()
     }
@@ -1312,82 +1324,82 @@ function EcgGraph() {
     return y - svgScrollTopRef.current
   }
 
- async function handleHorizontalCaliper(start, x, y, finish) {
-     d3.selectAll('.currentCaliperSplitView').remove()
- 
-     if (start || finish) {
-        dragStarted = true
-        episodeStarted.current = true
-        let lx = x < 6 * (globalW / intervalRef.current) ? 1 : x - 3 * (globalW / intervalRef.current)
-        episodeStartTime.current = timeDifferenceFixedY(0, 0, lx, y) + GraphStartTimeRef.current
-        let zone = getZoneFromY(y)
-        if (lx < 0) {
-          lx = globalW + lx
-          zone--
-        }
-  
-        caliperStartX = lx
-        episodeStartX.current = lx
-        caliperStartY = zone * heightOfRow
-        episodeStartY.current = caliperStartY
-        episodeStarted.current = false
-        
-        let rx = lx + 6 * (globalW / intervalRef.current)
-        if (x < 6 * (globalW / intervalRef.current)) {
-          rx = 6 * (globalW / intervalRef.current)
-          caliperStartX = 0 // adjust rythmStartX to 0
-        }
+  async function handleHorizontalCaliper(start, x, y, finish) {
+    d3.selectAll('.currentCaliperSplitView').remove()
 
-        episodeEndTime.current = timeDifferenceFixedY(0, 0, rx, y) + GraphStartTimeRef.current
-        let zoneY = getZoneFromY(y)
-        if (rx > globalW) {
-          rx = rx - globalW
-          zoneY++
-        }
-        caliperEndY = zoneY * heightOfRow
-        caliperEndX = rx
- 
-       let pixelDifference = caliperEndX - caliperStartX
-       let timeDifference = (pixelDifference / globalW) * secondsInSplit
- 
-       drawHorizontalCaliper(
-         caliperStartX,
-         caliperStartY,
-         caliperEndX,
-         caliperEndY,
-         parseFloat(timeDifference.toFixed(2)),
-         finish ? 'Calculating...' : null, // Show "Calculating..." only when finishing
-         'currentCaliperSplitView',
-       )
-       if (finish) {
-         // Trigger API call only on mouse release or click
-         const startindexvalue = Math.ceil(episodeStartTime.current * sample_rate)
+    if (start || finish) {
+      dragStarted = true
+      episodeStarted.current = true
+      let lx = x < 6 * (globalW / intervalRef.current) ? 1 : x - 3 * (globalW / intervalRef.current)
+      episodeStartTime.current = timeDifferenceFixedY(0, 0, lx, y) + GraphStartTimeRef.current
+      let zone = getZoneFromY(y)
+      if (lx < 0) {
+        lx = globalW + lx
+        zone--
+      }
+
+      caliperStartX = lx
+      episodeStartX.current = lx
+      caliperStartY = zone * heightOfRow
+      episodeStartY.current = caliperStartY
+      episodeStarted.current = false
+
+      let rx = lx + 6 * (globalW / intervalRef.current)
+      if (x < 6 * (globalW / intervalRef.current)) {
+        rx = 6 * (globalW / intervalRef.current)
+        caliperStartX = 0 // adjust rythmStartX to 0
+      }
+
+      episodeEndTime.current = timeDifferenceFixedY(0, 0, rx, y) + GraphStartTimeRef.current
+      let zoneY = getZoneFromY(y)
+      if (rx > globalW) {
+        rx = rx - globalW
+        zoneY++
+      }
+      caliperEndY = zoneY * heightOfRow
+      caliperEndX = rx
+
+      let pixelDifference = caliperEndX - caliperStartX
+      let timeDifference = (pixelDifference / globalW) * secondsInSplit
+
+      drawHorizontalCaliper(
+        caliperStartX,
+        caliperStartY,
+        caliperEndX,
+        caliperEndY,
+        parseFloat(timeDifference.toFixed(2)),
+        finish ? 'Calculating...' : null, // Show "Calculating..." only when finishing
+        'currentCaliperSplitView',
+      )
+      if (finish) {
+        // Trigger API call only on mouse release or click
+        const startindexvalue = Math.ceil(episodeStartTime.current * sample_rate)
         const endindexvalue = Math.ceil(episodeEndTime.current * sample_rate)
-         const caliperStartTimeInSec = startindexvalue / sample_rate
-         const caliperEndTimeInSec = endindexvalue / sample_rate
-         onsetSecond(caliperStartTimeInSec)
-         offsetSecond(caliperEndTimeInSec)
- 
-         const startSecond = Math.max(caliperStartTimeInSec - 2, 0)
-         const endSecond = Math.min(startSecond + 10, ecgArr.length / sample_rate)
- 
-         const startIndex = Math.floor(startSecond * sample_rate)
-         const endIndex = Math.ceil(endSecond * sample_rate)
-         const ecgValueForBpm = ecgArr?.slice(startIndex, endIndex + 1)
- 
-         if (Array.isArray(ecgValueForBpm) && ecgValueForBpm.length > 0) {
-           try {
-            const res = await calculateBpm({ ecgData: ecgValueForBpm });
-            let rawData;
-            if (typeof res.data === "string") {
-              rawData = res.data;
-            } else if (typeof res.data === "object") {
-              rawData = JSON.stringify(res.data);
+        const caliperStartTimeInSec = startindexvalue / sample_rate
+        const caliperEndTimeInSec = endindexvalue / sample_rate
+        onsetSecond(caliperStartTimeInSec)
+        offsetSecond(caliperEndTimeInSec)
+
+        const startSecond = Math.max(caliperStartTimeInSec - 2, 0)
+        const endSecond = Math.min(startSecond + 10, ecgArr.length / sample_rate)
+
+        const startIndex = Math.floor(startSecond * sample_rate)
+        const endIndex = Math.ceil(endSecond * sample_rate)
+        const ecgValueForBpm = ecgArr?.slice(startIndex, endIndex + 1)
+
+        if (Array.isArray(ecgValueForBpm) && ecgValueForBpm.length > 0) {
+          try {
+            const res = await calculateBpm({ ecgData: ecgValueForBpm })
+            let rawData
+            if (typeof res.data === 'string') {
+              rawData = res.data
+            } else if (typeof res.data === 'object') {
+              rawData = JSON.stringify(res.data)
             } else {
-              throw new Error("Unexpected response format");
+              throw new Error('Unexpected response format')
             }
-            const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, "null");
-            const parseData = typeof res.data === "object" ? res.data : JSON.parse(sanitizedData);
+            const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, 'null')
+            const parseData = typeof res.data === 'object' ? res.data : JSON.parse(sanitizedData)
             const data = parseData.beats.flatMap((beats) =>
               beats.blips
                 .filter(
@@ -1401,209 +1413,202 @@ function EcgGraph() {
                   bpm: beats.bpm,
                 })),
             )
-            const averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length;
-             let roundedBPM = Math.round(averageBpm)
-             // Redraw the caliper with the actual BPM
-             d3.selectAll('.currentCaliperSplitView').remove()
-             drawHorizontalCaliper(
-               caliperStartX,
-               caliperStartY,
-               caliperEndX,
-               caliperEndY,
-               parseFloat(timeDifference.toFixed(2)),
-               roundedBPM,
-               'currentCaliperSplitView',
-             )
- 
-             // Store the measurement
-             PushMeasurementInArray(
-               parseFloat(caliperStartTimeInSec.toFixed(2)),
-               parseFloat(timeDifference.toFixed(2)),
-               roundedBPM,
-             )
-           } catch (error) {
-             console.error('Error calculating BPM:', error)
-           }
-         }
-       }
-     }
-   }
- 
-   function drawHorizontalCaliper(
-     caliperStartX,
-     caliperStartY,
-     caliperEndX,
-     caliperEndY,
-     duration,
-     bpm = 70,
-     className,
-   ) {
-     if (duration > 6 || duration < 0) {
+            const averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length
+            let roundedBPM = Math.round(averageBpm)
+            // Redraw the caliper with the actual BPM
+            d3.selectAll('.currentCaliperSplitView').remove()
+            drawHorizontalCaliper(
+              caliperStartX,
+              caliperStartY,
+              caliperEndX,
+              caliperEndY,
+              parseFloat(timeDifference.toFixed(2)),
+              roundedBPM,
+              'currentCaliperSplitView',
+            )
+
+            // Store the measurement
+            PushMeasurementInArray(
+              parseFloat(caliperStartTimeInSec.toFixed(2)),
+              parseFloat(timeDifference.toFixed(2)),
+              roundedBPM,
+            )
+          } catch (error) {
+            console.error('Error calculating BPM:', error)
+          }
+        }
+      }
+    }
+  }
+
+  function drawHorizontalCaliper(
+    caliperStartX,
+    caliperStartY,
+    caliperEndX,
+    caliperEndY,
+    duration,
+    bpm = 70,
+    className,
+  ) {
+    if (duration > 6 || duration < 0) {
       //  caliperEndX = caliperStartX + (caliperEndX - caliperStartX) * (6 / duration)
       if (caliperEndX >= globalW) {
         caliperStartX = globalW - (globalW / intervalRef.current) * 6
         caliperEndX = globalW
       }
       duration = 6
-     }
- 
-     let cpercolor = 'blue'
-     // if(darkmode){
-     //   cpercolor = "#c6ff0ffa";
-     // }
-     let timeDisplayText = duration + ' s'
-     let fulldisplayText = timeDisplayText + ', ' + bpm + ' bpm'
- 
-     // Create a group for the caliper lines
-     let caliperGroup = svg.append('g').attr('class', className)
- 
-     // Draw the Start Bar
-     caliperGroup
-       .append('line')
-       .attr('class', className)
-       .style('stroke', cpercolor)
-       .style('stroke-width', 2)
-       .attr('x1', caliperStartX)
-       .attr('y1', caliperStartY - -10)
-       .attr('x2', caliperStartX)
-       .attr('y2', caliperStartY + 40)
- 
-     // Draw the End Bar
-     caliperGroup
-       .append('line')
-       .attr('class', className)
-       .style('stroke', cpercolor)
-       .style('stroke-width', 2)
-       .attr('x1', caliperEndX)
-       .attr('y1', caliperEndY - -10)
-       .attr('x2', caliperEndX)
-       .attr('y2', caliperEndY + 40)
- 
-      if (caliperStartY === caliperEndY) {
-       // If drag is in the same row, draw a line
-       caliperGroup
-         .append('line')
-         .attr('class', className)
-         .style('stroke', cpercolor)
-         .style('stroke-width', 2)
-         .attr('x1', caliperStartX)
-         .attr('y1', caliperStartY + 25)
-         .attr('x2', caliperEndX)
-         .attr('y2', caliperEndY + 25)
- 
-       var caliperText = caliperGroup
-         .append('text')
-         .attr('class', className)
-         .text(fulldisplayText)
-         .attr('fill', cpercolor)
-         .attr('font-size', '12px')
-         .attr('x', -1000)
-         .attr('y', 0)
- 
-       var textWidth = caliperText.node().getComputedTextLength()
-       // Append a rect element for the background
-       caliperGroup
-         .insert('rect', 'text')
-         .attr('x', (caliperStartX + caliperEndX - textWidth) / 2 - 2)
-         .attr('y', caliperStartY - -5)
-         .attr('width', textWidth + 4)
-         .attr('height', 16)
-         .attr('fill', 'white')
- 
-       caliperText
-         .attr('x', (caliperStartX + caliperEndX - textWidth) / 2)
-         .attr('y', caliperStartY - -17)
-      
-      } 
-      else {
-        // Since the drag is to another line, draw a line to the end of this row
-        // First draw a line from start to end of row
-        caliperGroup
-          .append("line")
-          .attr("class", className)
-          .style("stroke", cpercolor)
-          .style("stroke-width", 2)
-          .attr("x1", caliperStartX)
-          .attr("y1", caliperStartY + 25)
-          .attr("x2", globalW)
-          .attr("y2", caliperStartY + 25);
-  
-        var caliperTextFirst = caliperGroup
-          .append("text")
-          .attr("class", className)
-          .text(fulldisplayText)
-          .attr("fill", cpercolor)
-          .attr("font-size", "12px")
-          .attr("x", -1000)
-          .attr("y", 0);
-  
-        var textWidthFirst = caliperTextFirst.node().getComputedTextLength();
-  
-        caliperTextFirst
-          .attr("x", (caliperStartX + globalW - textWidthFirst) / 2)
-          .attr("y", caliperStartY - -17);
-  
-        // First draw a line from start of the last row to the end of the caliper
-        caliperGroup
-          .append("line")
-          .attr("class", className)
-          .style("stroke", cpercolor)
-          .style("stroke-width", 2)
-          .attr("x1", 0)
-          .attr("y1", caliperEndY + 25)
-          .attr("x2", caliperEndX)
-          .attr("y2", caliperEndY + 25);
-  
-        var caliperTextLast = caliperGroup
-          .append("text")
-          .attr("class", className)
-          .text(fulldisplayText)
-          .attr("fill", cpercolor)
-          .attr("font-size", "12px")
-          .attr("x", -1000)
-          .attr("y", 0);
-  
-        var textWidthLast = caliperTextLast.node().getComputedTextLength();
-  
-        caliperTextLast
-          .attr("x", (0 + caliperEndX - textWidthLast) / 2)
-          .attr("y", caliperEndY - -17);
-  
-        // Check if there are rows between the two
-        if (caliperEndY - caliperStartY > heightOfRow) {
-          let numberOfRowsBetween =
-            (caliperEndY - caliperStartY) / heightOfRow - 1;
-          for (let i = 0; i < numberOfRowsBetween; i++) {
-            caliperGroup
-              .append("line")
-              .attr("class", className)
-              .style("stroke", cpercolor)
-              .style("stroke-width", 2)
-              .attr("x1", 0)
-              .attr("y1", caliperStartY + (i + 1) * heightOfRow)
-              .attr("x2", globalW)
-              .attr("y2", caliperStartY + (i + 1) * heightOfRow);
-  
-            var caliperTextMiddle = caliperGroup
-              .append("text")
-              .attr("class", className)
-              .text(fulldisplayText)
-              .attr("fill", cpercolor)
-              .attr("font-size", "12px")
-              .attr("x", -1000)
-              .attr("y", 0);
-  
-            var textWidthMiddle = caliperTextMiddle
-              .node()
-              .getComputedTextLength();
-  
-            caliperTextMiddle
-              .attr("x", (0 + globalW - textWidthMiddle) / 2)
-              .attr("y", caliperStartY + (i + 1) * heightOfRow - 5);
-          }
+    }
+
+    let cpercolor = 'blue'
+    // if(darkmode){
+    //   cpercolor = "#c6ff0ffa";
+    // }
+    let timeDisplayText = duration + ' s'
+    let fulldisplayText = timeDisplayText + ', ' + bpm + ' bpm'
+
+    // Create a group for the caliper lines
+    let caliperGroup = svg.append('g').attr('class', className)
+
+    // Draw the Start Bar
+    caliperGroup
+      .append('line')
+      .attr('class', className)
+      .style('stroke', cpercolor)
+      .style('stroke-width', 2)
+      .attr('x1', caliperStartX)
+      .attr('y1', caliperStartY - -10)
+      .attr('x2', caliperStartX)
+      .attr('y2', caliperStartY + 40)
+
+    // Draw the End Bar
+    caliperGroup
+      .append('line')
+      .attr('class', className)
+      .style('stroke', cpercolor)
+      .style('stroke-width', 2)
+      .attr('x1', caliperEndX)
+      .attr('y1', caliperEndY - -10)
+      .attr('x2', caliperEndX)
+      .attr('y2', caliperEndY + 40)
+
+    if (caliperStartY === caliperEndY) {
+      // If drag is in the same row, draw a line
+      caliperGroup
+        .append('line')
+        .attr('class', className)
+        .style('stroke', cpercolor)
+        .style('stroke-width', 2)
+        .attr('x1', caliperStartX)
+        .attr('y1', caliperStartY + 25)
+        .attr('x2', caliperEndX)
+        .attr('y2', caliperEndY + 25)
+
+      var caliperText = caliperGroup
+        .append('text')
+        .attr('class', className)
+        .text(fulldisplayText)
+        .attr('fill', cpercolor)
+        .attr('font-size', '12px')
+        .attr('x', -1000)
+        .attr('y', 0)
+
+      var textWidth = caliperText.node().getComputedTextLength()
+      // Append a rect element for the background
+      caliperGroup
+        .insert('rect', 'text')
+        .attr('x', (caliperStartX + caliperEndX - textWidth) / 2 - 2)
+        .attr('y', caliperStartY - -5)
+        .attr('width', textWidth + 4)
+        .attr('height', 16)
+        .attr('fill', 'white')
+
+      caliperText
+        .attr('x', (caliperStartX + caliperEndX - textWidth) / 2)
+        .attr('y', caliperStartY - -17)
+    } else {
+      // Since the drag is to another line, draw a line to the end of this row
+      // First draw a line from start to end of row
+      caliperGroup
+        .append('line')
+        .attr('class', className)
+        .style('stroke', cpercolor)
+        .style('stroke-width', 2)
+        .attr('x1', caliperStartX)
+        .attr('y1', caliperStartY + 25)
+        .attr('x2', globalW)
+        .attr('y2', caliperStartY + 25)
+
+      var caliperTextFirst = caliperGroup
+        .append('text')
+        .attr('class', className)
+        .text(fulldisplayText)
+        .attr('fill', cpercolor)
+        .attr('font-size', '12px')
+        .attr('x', -1000)
+        .attr('y', 0)
+
+      var textWidthFirst = caliperTextFirst.node().getComputedTextLength()
+
+      caliperTextFirst
+        .attr('x', (caliperStartX + globalW - textWidthFirst) / 2)
+        .attr('y', caliperStartY - -17)
+
+      // First draw a line from start of the last row to the end of the caliper
+      caliperGroup
+        .append('line')
+        .attr('class', className)
+        .style('stroke', cpercolor)
+        .style('stroke-width', 2)
+        .attr('x1', 0)
+        .attr('y1', caliperEndY + 25)
+        .attr('x2', caliperEndX)
+        .attr('y2', caliperEndY + 25)
+
+      var caliperTextLast = caliperGroup
+        .append('text')
+        .attr('class', className)
+        .text(fulldisplayText)
+        .attr('fill', cpercolor)
+        .attr('font-size', '12px')
+        .attr('x', -1000)
+        .attr('y', 0)
+
+      var textWidthLast = caliperTextLast.node().getComputedTextLength()
+
+      caliperTextLast.attr('x', (0 + caliperEndX - textWidthLast) / 2).attr('y', caliperEndY - -17)
+
+      // Check if there are rows between the two
+      if (caliperEndY - caliperStartY > heightOfRow) {
+        let numberOfRowsBetween = (caliperEndY - caliperStartY) / heightOfRow - 1
+        for (let i = 0; i < numberOfRowsBetween; i++) {
+          caliperGroup
+            .append('line')
+            .attr('class', className)
+            .style('stroke', cpercolor)
+            .style('stroke-width', 2)
+            .attr('x1', 0)
+            .attr('y1', caliperStartY + (i + 1) * heightOfRow)
+            .attr('x2', globalW)
+            .attr('y2', caliperStartY + (i + 1) * heightOfRow)
+
+          var caliperTextMiddle = caliperGroup
+            .append('text')
+            .attr('class', className)
+            .text(fulldisplayText)
+            .attr('fill', cpercolor)
+            .attr('font-size', '12px')
+            .attr('x', -1000)
+            .attr('y', 0)
+
+          var textWidthMiddle = caliperTextMiddle.node().getComputedTextLength()
+
+          caliperTextMiddle
+            .attr('x', (0 + globalW - textWidthMiddle) / 2)
+            .attr('y', caliperStartY + (i + 1) * heightOfRow - 5)
         }
       }
-   }
+    }
+  }
 
   function PushMeasurementInArray(StartTime, Duration, Beats, BPM) {
     let Measurementobject = {}
@@ -1662,7 +1667,7 @@ function EcgGraph() {
     }
   }, [mmsValue, interval, ecgData])
 
-  const [showAnalysisBox, setShowAnalysisBox] = useState(true);
+  const [showAnalysisBox, setShowAnalysisBox] = useState(true)
   const [showMagnifier, setShowMagnifier] = useState(false)
   const [magnifierPosition, setMagnifierPosition] = useState({ x: 0, y: 0 })
   const [hoveredPoint, setHoveredPoint] = useState(null)
@@ -1784,70 +1789,72 @@ function EcgGraph() {
 
   // strip analys from here
   const analyzeStrips = (fileList) => {
-    if (!fileList || fileList.length === 0) return { missing: [], duplicates: [] };
-    
+    if (!fileList || fileList.length === 0) return { missing: [], duplicates: [] }
+
     // Extract block numbers from filenames
-    const blockInfos = fileList.map(path => {
-      const parts = path.split('/');
-      const filename = parts[parts.length - 1];
-      const filenameParts = filename.split('-');
-      if (filenameParts.length < 7) return null;
-      return {
-        path,
-        blockNumber: parseInt(filenameParts[6], 10)
-      };
-    }).filter(item => item !== null && !isNaN(item.blockNumber));
-    
+    const blockInfos = fileList
+      .map((path) => {
+        const parts = path.split('/')
+        const filename = parts[parts.length - 1]
+        const filenameParts = filename.split('-')
+        if (filenameParts.length < 7) return null
+        return {
+          path,
+          blockNumber: parseInt(filenameParts[6], 10),
+        }
+      })
+      .filter((item) => item !== null && !isNaN(item.blockNumber))
+
     // Sort by block number
-    blockInfos.sort((a, b) => a.blockNumber - b.blockNumber);
-    
+    blockInfos.sort((a, b) => a.blockNumber - b.blockNumber)
+
     // Find missing blocks
-    const missing = [];
+    const missing = []
     for (let i = 1; i < blockInfos.length; i++) {
-      const expectedBlock = blockInfos[i-1].blockNumber + 1;
+      const expectedBlock = blockInfos[i - 1].blockNumber + 1
       if (blockInfos[i].blockNumber > expectedBlock) {
         for (let j = expectedBlock; j < blockInfos[i].blockNumber; j++) {
-          missing.push(j);
+          missing.push(j)
         }
       }
     }
-    
+
     // Find duplicates
-    const duplicates = [];
-    const seen = new Map();
-    
-    blockInfos.forEach(item => {
+    const duplicates = []
+    const seen = new Map()
+
+    blockInfos.forEach((item) => {
       if (seen.has(item.blockNumber)) {
         duplicates.push({
           blockNumber: item.blockNumber,
-          paths: [seen.get(item.blockNumber), item.path]
-        });
+          paths: [seen.get(item.blockNumber), item.path],
+        })
       } else {
-        seen.set(item.blockNumber, item.path);
+        seen.set(item.blockNumber, item.path)
       }
-    });
-    
-    return { missing, duplicates, blockInfos };
-  };
+    })
+
+    return { missing, duplicates, blockInfos }
+  }
 
   // Add this to create a legend for the analysis
   const createAnalysisLegend = (svg, analysis) => {
-    const { missing, duplicates } = analysis;
-    
+    const { missing, duplicates } = analysis
+
     // If the box is hidden or there are no issues, don't create it
-    if (!showAnalysisBox || (missing.length === 0 && duplicates.length === 0)) return;
-    
+    if (!showAnalysisBox || (missing.length === 0 && duplicates.length === 0)) return
+
     // Create a background for the legend
-    const legendWidth = 300;
-    const legendHeight = 80;
-    const padding = 10;
-    
+    const legendWidth = 300
+    const legendHeight = 80
+    const padding = 10
+
     // Create a group for the entire legend so we can manage it easily
-    const legendGroup = svg.append('g')
-      .attr('class', 'analysis-legend');
-    
+    const legendGroup = svg.append('g').attr('class', 'analysis-legend')
+
     // Background rectangle
-    legendGroup.append('rect')
+    legendGroup
+      .append('rect')
       .attr('x', padding)
       .attr('y', padding)
       .attr('width', legendWidth)
@@ -1855,23 +1862,25 @@ function EcgGraph() {
       .attr('fill', 'rgba(255, 255, 255, 0.9)')
       .attr('stroke', '#333')
       .attr('stroke-width', 1)
-      .attr('rx', 5);
-    
+      .attr('rx', 5)
+
     // Title
-    legendGroup.append('text')
+    legendGroup
+      .append('text')
       .attr('x', padding + 10)
       .attr('y', padding + 20)
       .attr('font-size', '14px')
       .attr('font-weight', 'bold')
-      .text('Strip Analysis');
-    
+      .text('Strip Analysis')
+
     // Close button (X in a circle)
-    const closeButtonRadius = 8;
-    const closeButtonX = padding + legendWidth - 15;
-    const closeButtonY = padding + 15;
-    
+    const closeButtonRadius = 8
+    const closeButtonX = padding + legendWidth - 15
+    const closeButtonY = padding + 15
+
     // Circle background for close button
-    legendGroup.append('circle')
+    legendGroup
+      .append('circle')
       .attr('cx', closeButtonX)
       .attr('cy', closeButtonY)
       .attr('r', closeButtonRadius)
@@ -1880,72 +1889,79 @@ function EcgGraph() {
       .attr('stroke-width', 1)
       .style('cursor', 'pointer')
       .on('click', () => {
-        setShowAnalysisBox(false);
-        svg.select('.analysis-legend').remove(); // Remove the entire legend
-      });
-    
+        setShowAnalysisBox(false)
+        svg.select('.analysis-legend').remove() // Remove the entire legend
+      })
+
     // X inside the circle
-    legendGroup.append('text')
+    legendGroup
+      .append('text')
       .attr('x', closeButtonX)
       .attr('y', closeButtonY + 4) // Adjust vertical position for centering
       .attr('font-size', '12px')
       .attr('text-anchor', 'middle')
       .attr('fill', '#333')
       .style('pointer-events', 'none') // Make text not interfere with click
-      .text('×');  // × is the multiplication symbol which looks like an X
-    
+      .text('×') // × is the multiplication symbol which looks like an X
+
     // Missing strips info
     if (missing.length > 0) {
-      legendGroup.append('circle')
+      legendGroup
+        .append('circle')
         .attr('cx', padding + 15)
         .attr('cy', padding + 40)
         .attr('r', 5)
-        .attr('fill', 'red');
-        
-      legendGroup.append('text')
+        .attr('fill', 'red')
+
+      legendGroup
+        .append('text')
         .attr('x', padding + 25)
         .attr('y', padding + 44)
         .attr('font-size', '12px')
-        .text(`Missing Strips: ${missing.length} (Blocks: ${missing.join(', ')})`);
+        .text(`Missing Strips: ${missing.length} (Blocks: ${missing.join(', ')})`)
     }
-    
+
     // Duplicate strips info
     if (duplicates.length > 0) {
-      legendGroup.append('circle')
+      legendGroup
+        .append('circle')
         .attr('cx', padding + 15)
         .attr('cy', padding + 60)
         .attr('r', 5)
-        .attr('fill', 'orange');
-        
-      const duplicateBlocks = duplicates.map(d => d.blockNumber).join(', ');
-      legendGroup.append('text')
+        .attr('fill', 'orange')
+
+      const duplicateBlocks = duplicates.map((d) => d.blockNumber).join(', ')
+      legendGroup
+        .append('text')
         .attr('x', padding + 25)
         .attr('y', padding + 64)
         .attr('font-size', '12px')
-        .text(`Duplicate Strips: ${duplicates.length} (Blocks: ${duplicateBlocks})`);
+        .text(`Duplicate Strips: ${duplicates.length} (Blocks: ${duplicateBlocks})`)
     }
-  };
-  
+  }
+
   // Also add a button to restore the analysis box if it's been closed
   const createRestoreButton = (svg) => {
-    if (showAnalysisBox) return; // Only show restore button when analysis box is hidden
-    
-    const buttonWidth = 120;
-    const buttonHeight = 25;
-    const buttonX = 10;
-    const buttonY = 10;
-    
-    const restoreGroup = svg.append('g')
+    if (showAnalysisBox) return // Only show restore button when analysis box is hidden
+
+    const buttonWidth = 120
+    const buttonHeight = 25
+    const buttonX = 10
+    const buttonY = 10
+
+    const restoreGroup = svg
+      .append('g')
       .attr('class', 'restore-button')
       .style('cursor', 'pointer')
       .on('click', () => {
-        setShowAnalysisBox(true);
-        svg.select('.restore-button').remove();
-        createAnalysisLegend(svg, stripAnalysis); // Recreate the analysis box
-      });
-    
+        setShowAnalysisBox(true)
+        svg.select('.restore-button').remove()
+        createAnalysisLegend(svg, stripAnalysis) // Recreate the analysis box
+      })
+
     // Button background
-    restoreGroup.append('rect')
+    restoreGroup
+      .append('rect')
       .attr('x', buttonX)
       .attr('y', buttonY)
       .attr('width', buttonWidth)
@@ -1953,54 +1969,57 @@ function EcgGraph() {
       .attr('fill', 'rgba(255, 255, 255, 0.9)')
       .attr('stroke', '#333')
       .attr('stroke-width', 1)
-      .attr('rx', 5);
-    
+      .attr('rx', 5)
+
     // Button text
-    restoreGroup.append('text')
-      .attr('x', buttonX + buttonWidth/2)
-      .attr('y', buttonY + buttonHeight/2 + 4)
+    restoreGroup
+      .append('text')
+      .attr('x', buttonX + buttonWidth / 2)
+      .attr('y', buttonY + buttonHeight / 2 + 4)
       .attr('font-size', '12px')
       .attr('text-anchor', 'middle')
       .attr('fill', '#333')
-      .text('Show Strip Analysis');
-  };
+      .text('Show Strip Analysis')
+  }
 
-  const handleScrollTop = async() => {
+  const handleScrollTop = async () => {
     await fetchPreviousData()
   }
 
   const createScrolltopButton = () => {
-    const buttonWidth = 35;
-    const buttonHeight = 35;
-    const buttonX = globalW - 60;
-    const buttonY = 10;
-  
-    const scrolltopbtn = svg.append('g')
+    const buttonWidth = 35
+    const buttonHeight = 35
+    const buttonX = globalW - 60
+    const buttonY = 10
+
+    const scrolltopbtn = svg
+      .append('g')
       .attr('class', 'scrolltop-button')
       .style('cursor', 'pointer')
       .style('opacity', 0.7)
-      .on('mouseover', function() {
+      .on('mouseover', function () {
         d3.select(this)
           .transition()
           .duration(200)
           .style('opacity', 1)
           .select('rect')
-          .attr('fill', 'rgba(240, 240, 240, 1)');
+          .attr('fill', 'rgba(240, 240, 240, 1)')
       })
-      .on('mouseout', function() {
+      .on('mouseout', function () {
         d3.select(this)
           .transition()
           .duration(200)
           .style('opacity', 0.7)
           .select('rect')
-          .attr('fill', 'rgba(255, 255, 255, 0.9)');
+          .attr('fill', 'rgba(255, 255, 255, 0.9)')
       })
       .on('click', () => {
-        handleScrollTop(true);
-      });
-  
+        handleScrollTop(true)
+      })
+
     // Subtle shadow effect
-    scrolltopbtn.append('rect')
+    scrolltopbtn
+      .append('rect')
       .attr('x', buttonX)
       .attr('y', buttonY)
       .attr('width', buttonWidth)
@@ -2008,10 +2027,11 @@ function EcgGraph() {
       .attr('fill', 'rgba(0,0,0,0.1)')
       .attr('rx', 8)
       .attr('ry', 8)
-      .attr('transform', `translate(2, 2)`);
-  
+      .attr('transform', `translate(2, 2)`)
+
     // Main button background
-    scrolltopbtn.append('rect')
+    scrolltopbtn
+      .append('rect')
       .attr('x', buttonX)
       .attr('y', buttonY)
       .attr('width', buttonWidth)
@@ -2020,16 +2040,20 @@ function EcgGraph() {
       .attr('stroke', '#e0e0e0')
       .attr('stroke-width', 1)
       .attr('rx', 8)
-      .attr('ry', 8);
-  
+      .attr('ry', 8)
+
     // Arrow path for a more refined look
-    scrolltopbtn.append('path')
-      .attr('d', `M${buttonX + buttonWidth/2} ${buttonY + 10} 
-                 L${buttonX + buttonWidth/2 - 6} ${buttonY + 20} 
-                 L${buttonX + buttonWidth/2 + 6} ${buttonY + 20} Z`)
+    scrolltopbtn
+      .append('path')
+      .attr(
+        'd',
+        `M${buttonX + buttonWidth / 2} ${buttonY + 10} 
+                 L${buttonX + buttonWidth / 2 - 6} ${buttonY + 20} 
+                 L${buttonX + buttonWidth / 2 + 6} ${buttonY + 20} Z`,
+      )
       .attr('fill', '#333')
       .attr('stroke', '#333')
-      .attr('stroke-width', 1.5);
+      .attr('stroke-width', 1.5)
   }
 
   useEffect(() => {
@@ -2208,10 +2232,10 @@ function EcgGraph() {
           heightOfRow * i
 
         // Check if values have variation or are all the same
-        const hasVariation = chunk.some((d, index, array) => 
-          index > 0 && Math.abs(d[1] - array[index-1][1]) > 0.001
-        );
-        
+        const hasVariation = chunk.some(
+          (d, index, array) => index > 0 && Math.abs(d[1] - array[index - 1][1]) > 0.001,
+        )
+
         const path = svg
           .append('path')
           .data([chunk])
@@ -2221,20 +2245,20 @@ function EcgGraph() {
           .attr('transform', `translate(0, ${heightOfRow * i})`)
           .attr('fill', 'none')
           .attr('stroke', getEcgColor)
-          .attr('stroke-width', hasVariation ? 1 : 2);
-        
+          .attr('stroke-width', hasVariation ? 1 : 2)
+
         // Always apply the mask, regardless of data variation
         if (i === 0) {
-          path.attr('mask', 'url(#lmask)');
+          path.attr('mask', 'url(#lmask)')
         } else {
-          path.attr('mask', `url(#lmask${i})`);
+          path.attr('mask', `url(#lmask${i})`)
         }
-        
+
         // For lines with no variation (flat lines), add a more visible solid line
         if (!hasVariation) {
           // Get the y-value of the flat line
-          const flatYValue = yScale(invertGraph === 0 ? chunk[0][1] : -chunk[0][1]);
-          
+          const flatYValue = yScale(invertGraph === 0 ? chunk[0][1] : -chunk[0][1])
+
           // Add a solid line to make it more visible
           svg
             .append('line')
@@ -2243,107 +2267,105 @@ function EcgGraph() {
             .attr('y1', flatYValue + heightOfRow * i)
             .attr('y2', flatYValue + heightOfRow * i)
             .attr('stroke', getEcgColor)
-            .attr('stroke-width', .7)
-            .attr('opacity', 0.9);
+            .attr('stroke-width', 0.7)
+            .attr('opacity', 0.9)
         }
-        
+
         // row lines
         svg
           .append('line')
           .attr('x1', 0)
-          .attr('x2', globalW) 
-          .attr('y1', heightOfRow * (i + 1)) 
+          .attr('x2', globalW)
+          .attr('y1', heightOfRow * (i + 1))
           .attr('y2', heightOfRow * (i + 1))
           .attr('stroke', '#c97869')
-          .attr('stroke-width', 1);
+          .attr('stroke-width', 1)
       }
       const updatelinecount = i
       setLineCount(updatelinecount + 1)
     })
 
     // Before your forEach, analyze the strips
-    const stripAnalysis = analyzeStrips(cacheKeysList);
+    const stripAnalysis = analyzeStrips(cacheKeysList)
     // Call this after your createAnalysisLegend function
-    createRestoreButton(svg);
+    createRestoreButton(svg)
     // Add this right before your forEach loop
-    createAnalysisLegend(svg, stripAnalysis);
-    {showScrolltopButton && (
-      createScrolltopButton()
-    )}
+    createAnalysisLegend(svg, stripAnalysis)
+    {
+      showScrolltopButton && createScrolltopButton()
+    }
 
     chunkTimes.forEach((val, index) => {
-      const { start, end } = val;
-      const targetTime = end;
-      const rowNo = Math.ceil(targetTime / intervalRef.current);
-      const YVal = (rowNo - 1) * heightOfRow;
-      const XValSec = targetTime % intervalRef.current;
-      const oneSecPx = globalWRef.current / intervalRef.current;
-      const XVal = XValSec * oneSecPx;
+      const { start, end } = val
+      const targetTime = end
+      const rowNo = Math.ceil(targetTime / intervalRef.current)
+      const YVal = (rowNo - 1) * heightOfRow
+      const XValSec = targetTime % intervalRef.current
+      const oneSecPx = globalWRef.current / intervalRef.current
+      const XVal = XValSec * oneSecPx
       // const fullFileName = cacheKeysList[index] || '';
       const getCommonPath = (path) => {
-        if (!path) return '';
-        const match = path.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/);
-        return match ? match[1] : path;
-      };
-      
-      const fullFileName = cacheKeysList[index] || '';
-      const selectedCommonPath = getCommonPath(selectedFile);
-      const fullCommonPath = getCommonPath(fullFileName);
-      const fileNameParts = fullFileName.split('/').pop().split('-');
-      let timestamp;
-      if (timestampFormat) {
-        // Convert YYYY-MM-DD-HH-MM-SS to YYYY/MM/DD HH:MM:SS AM/PM
-        const year = fileNameParts[0];
-        const month = fileNameParts[1];
-        const day = fileNameParts[2];
-        const hour = parseInt(fileNameParts[3], 10);
-        const minute = fileNameParts[4];
-        const second = fileNameParts[5];
-        // Convert 24-hour format to 12-hour format with AM/PM
-        const period = hour >= 12 ? 'PM' : 'AM';
-        const hour12 = hour % 12 || 12; // Convert 0 to 12 for 12 AM
-        
-        // Format as YYYY/MM/DD HH:MM:SS AM/PM
-        timestamp = `${year}/${month}/${day} ${hour12.toString().padStart(2, '0')}:${minute}:${second} ${period}`;
-      } else {
-        // Keep original format YYYY-MM-DD-HH-MM-SS
-        timestamp = fileNameParts.slice(0, 6).join('-');
+        if (!path) return ''
+        const match = path.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/)
+        return match ? match[1] : path
       }
 
-      const blockNumber = fileNameParts.length >= 7 ? parseInt(fileNameParts[6], 10) : null;
-      const number = blockNumber !== null ? `( ${blockNumber} )` : '';
-      const formattedTimestamp = `${timestamp} ${number}`;
+      const fullFileName = cacheKeysList[index] || ''
+      const selectedCommonPath = getCommonPath(selectedFile)
+      const fullCommonPath = getCommonPath(fullFileName)
+      const fileNameParts = fullFileName.split('/').pop().split('-')
+      let timestamp
+      if (timestampFormat) {
+        // Convert YYYY-MM-DD-HH-MM-SS to YYYY/MM/DD HH:MM:SS AM/PM
+        const year = fileNameParts[0]
+        const month = fileNameParts[1]
+        const day = fileNameParts[2]
+        const hour = parseInt(fileNameParts[3], 10)
+        const minute = fileNameParts[4]
+        const second = fileNameParts[5]
+        // Convert 24-hour format to 12-hour format with AM/PM
+        const period = hour >= 12 ? 'PM' : 'AM'
+        const hour12 = hour % 12 || 12 // Convert 0 to 12 for 12 AM
+
+        // Format as YYYY/MM/DD HH:MM:SS AM/PM
+        timestamp = `${year}/${month}/${day} ${hour12.toString().padStart(2, '0')}:${minute}:${second} ${period}`
+      } else {
+        // Keep original format YYYY-MM-DD-HH-MM-SS
+        timestamp = fileNameParts.slice(0, 6).join('-')
+      }
+
+      const blockNumber = fileNameParts.length >= 7 ? parseInt(fileNameParts[6], 10) : null
+      const number = blockNumber !== null ? `( ${blockNumber} )` : ''
+      const formattedTimestamp = `${timestamp} ${number}`
       // Check if this strip is a duplicate
-      const isDuplicate = stripAnalysis.duplicates.some(d => d.blockNumber === blockNumber);
+      const isDuplicate = stripAnalysis.duplicates.some((d) => d.blockNumber === blockNumber)
       // Determine the color for the timestamp container
-      let containerColor = 'white';
-      let borderColor = 'black';
-      let textColor = 'black';
-      
+      let containerColor = 'white'
+      let borderColor = 'black'
+      let textColor = 'black'
+
       if (isDuplicate) {
-        containerColor = 'rgba(255, 165, 0, 0.2)'; // Light orange for duplicates
-        borderColor = 'orange';
+        containerColor = 'rgba(255, 165, 0, 0.2)' // Light orange for duplicates
+        borderColor = 'orange'
       }
-      
-      const lineHeight = heightOfRow * 0.6;
-      const lineCenterY = YVal + (heightOfRow - lineHeight) / 2;
-      const textWidth = formattedTimestamp.length * 7;
-      const buttonSize = 8; 
-      const padding = 10; 
-      const containerWidth = textWidth + buttonSize ; 
-      const containerHeight = 20;
-      let containerX;
-      const svgWidth = globalWRef.current; 
+
+      const lineHeight = heightOfRow * 0.6
+      const lineCenterY = YVal + (heightOfRow - lineHeight) / 2
+      const textWidth = formattedTimestamp.length * 7
+      const buttonSize = 8
+      const padding = 10
+      const containerWidth = textWidth + buttonSize
+      const containerHeight = 20
+      let containerX
+      const svgWidth = globalWRef.current
       if (XVal - containerWidth / 2 < 0) {
-        containerX = 10;
-      } 
-      else if (XVal + containerWidth / 2 > svgWidth) {
-        containerX = svgWidth - containerWidth - 10; 
-      } 
-      else {
-        containerX = XVal - containerWidth / 2;
+        containerX = 10
+      } else if (XVal + containerWidth / 2 > svgWidth) {
+        containerX = svgWidth - containerWidth - 10
+      } else {
+        containerX = XVal - containerWidth / 2
       }
-      const containerY = lineCenterY - 35;
+      const containerY = lineCenterY - 35
 
       // Draw the red dashed line first (so it's behind everything)
       svg
@@ -2354,8 +2376,8 @@ function EcgGraph() {
         .attr('y2', lineCenterY + lineHeight)
         .attr('stroke', 'red')
         .attr('stroke-width', 1)
-        .attr('stroke-dasharray', '5,5');
-      
+        .attr('stroke-dasharray', '5,5')
+
       // Update the container with the new color (this replaces the earlier container)
       svg
         .append('rect')
@@ -2366,7 +2388,7 @@ function EcgGraph() {
         .attr('fill', containerColor)
         .attr('stroke', borderColor)
         .attr('stroke-width', 0.5)
-        .attr('rx', 5);
+        .attr('rx', 5)
 
       // Button (circle) on the left
       svg
@@ -2379,12 +2401,10 @@ function EcgGraph() {
         .attr('stroke-width', 4)
         .style('cursor', 'pointer')
         .on('click', () => {
-          setSelectedFile((prev) =>
-            getCommonPath(prev) === fullCommonPath ? null : fullFileName
-          );
-          setSelectedIndex(updatedIndex + index);
-        });
-    
+          setSelectedFile((prev) => (getCommonPath(prev) === fullCommonPath ? null : fullFileName))
+          setSelectedIndex(updatedIndex + index)
+        })
+
       // Timestamp text (next to button)
       svg
         .append('text')
@@ -2394,8 +2414,8 @@ function EcgGraph() {
         .attr('stroke-width', 0.5)
         .attr('font-size', '12px')
         .attr('text-anchor', 'start') // Align text to the left
-        .text(formattedTimestamp);
-    
+        .text(formattedTimestamp)
+
       // Target time text (below timestamp)
       svg
         .append('text')
@@ -2404,8 +2424,8 @@ function EcgGraph() {
         .attr('fill', 'red')
         .attr('font-size', '12px')
         .attr('text-anchor', 'middle')
-        .text(`Time: ${targetTime.toFixed(2)}s`);
-    
+        .text(`Time: ${targetTime.toFixed(2)}s`)
+
       // If this is a duplicate, add an indicator
       if (isDuplicate) {
         svg
@@ -2415,19 +2435,19 @@ function EcgGraph() {
           .attr('fill', 'orange')
           .attr('font-size', '10px')
           .attr('text-anchor', 'end')
-          .text('DUPLICATE');
+          .text('DUPLICATE')
       }
-    
+
       // Check if there's a missing strip before this one
       if (index > 0 && blockNumber !== null) {
-        const prevFileName = cacheKeysList[index - 1].split('/').pop().split('-');
-        const prevBlockNumber = prevFileName.length >= 7 ? parseInt(prevFileName[6], 10) : null;
-        
+        const prevFileName = cacheKeysList[index - 1].split('/').pop().split('-')
+        const prevBlockNumber = prevFileName.length >= 7 ? parseInt(prevFileName[6], 10) : null
+
         if (prevBlockNumber !== null && blockNumber > prevBlockNumber + 1) {
           // There's a missing block between the previous and current
-          const missingBlocks = [];
+          const missingBlocks = []
           for (let i = prevBlockNumber + 1; i < blockNumber; i++) {
-            missingBlocks.push(i);
+            missingBlocks.push(i)
           }
           svg
             .append('text')
@@ -2438,17 +2458,20 @@ function EcgGraph() {
             .attr('stroke-width', 0.5)
             .attr('font-size', '10px')
             .attr('text-anchor', 'middle')
-            .text(`Missing: ${missingBlocks.join(', ')}`);
-          
+            .text(`Missing: ${missingBlocks.join(', ')}`)
+
           // Add a red indicator
           svg
             .append('path')
-            .attr('d', `M${XVal - 10},${containerY - 5} L${XVal},${containerY - 12} L${XVal + 10},${containerY - 5}`)
-            .attr('fill', 'red');
+            .attr(
+              'd',
+              `M${XVal - 10},${containerY - 5} L${XVal},${containerY - 12} L${XVal + 10},${containerY - 5}`,
+            )
+            .attr('fill', 'red')
         }
       }
-    });
-    
+    })
+
     // Cleanup
     return () => {
       if (showMagnifier) {
@@ -2458,7 +2481,20 @@ function EcgGraph() {
         svg.selectAll('.mainViewLine, .mainViewGrid').attr('filter', null)
       }
     }
-  }, [ chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid, showMagnifier, magnifierPosition, selectedFile, getEcgColor, showAnalysisBox ])
+  }, [
+    chunkValues,
+    globalW,
+    mmvValue,
+    mmsValue,
+    interval,
+    invertGraph,
+    showGrid,
+    showMagnifier,
+    magnifierPosition,
+    selectedFile,
+    getEcgColor,
+    showAnalysisBox,
+  ])
 
   const ShowHideDropDown = (...args) => {
     setDropDown({
@@ -2516,7 +2552,7 @@ function EcgGraph() {
 
   return (
     <>
-    {/* <>
+      {/* <>
     {JSON.stringify(combinedProcessedArraynew, null, 2)}
     </> */}
       {renderToasts}
@@ -2529,7 +2565,7 @@ function EcgGraph() {
             transform: 'translate(-50%, -50%)',
           }}
         >
-        <Loader/>
+          <Loader />
         </p>
       )}
 
@@ -2614,12 +2650,16 @@ function EcgGraph() {
                 <div className="controls--pt2">
                   <div
                     className="btn d-flex align-items-center gap-1"
-                    style={{ maxHeight: "38px", }}
+                    style={{ maxHeight: '38px' }}
                   >
-                    <Activity className="me-2 text-secondary" size={25} color={denoiseEnabled ? '#0970E8' : '#99C5F1'}/>
+                    <Activity
+                      className="me-2 text-secondary"
+                      size={25}
+                      color={denoiseEnabled ? '#0970E8' : '#99C5F1'}
+                    />
                     <label className="switch">
-                      <input 
-                        type="checkbox" 
+                      <input
+                        type="checkbox"
                         disabled={isLoading}
                         checked={denoiseEnabled}
                         onChange={() => updateDenoised()}
@@ -2628,35 +2668,36 @@ function EcgGraph() {
                     </label>
                   </div>
                   {/* Ecg-color */}
-                  <div className="controls--pt2__ddl drop_down_controls" >
+                  <div className="controls--pt2__ddl drop_down_controls">
                     <Tooltip className="new-tooltip" id="ecgcolor-tooltip" />
-                    <a 
+                    <a
                       data-tooltip-id="ecgcolor-tooltip"
                       data-tooltip-content="ECG Color"
                       data-tooltip-place="bottom"
-                      onClick={() => ShowHideDropDown( false, false, false, false, !DropDown.Color, false)}  
+                      onClick={() =>
+                        ShowHideDropDown(false, false, false, false, !DropDown.Color, false)
+                      }
                     >
-                      <VscColorMode fontSize="22px"/>
-                      <span style={{backgroundColor:`${getEcgColor}`}}></span>
+                      <VscColorMode fontSize="22px" />
+                      <span style={{ backgroundColor: `${getEcgColor}` }}></span>
                       <FaCaretDown />
                     </a>
                     {DropDown.Color && (
                       <div className="drop_down_color">
-                        {ecgColors.map((ecgColor,idx)=>{
+                        {ecgColors.map((ecgColor, idx) => {
                           return (
                             <button
                               key={idx}
-                              style={{backgroundColor:`${ecgColor}`}}
+                              style={{ backgroundColor: `${ecgColor}` }}
                               onClick={() => {
-                                setEcgColor(ecgColor);
-                                ChangeColor();
+                                setEcgColor(ecgColor)
+                                ChangeColor()
                               }}
                             ></button>
                           )
                         })}
                       </div>
                     )}
-
                   </div>
                   {/* Gain */}
                   <div className="controls--pt2__ddl">
@@ -2669,7 +2710,16 @@ function EcgGraph() {
                         ShowHideDropDown(!DropDown.MV, false, false, false, false, false)
                       }
                     >
-                      <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" class="text-xl" height="1.5em" width="1.5em" xmlns="http://www.w3.org/2000/svg">
+                      <svg
+                        stroke="currentColor"
+                        fill="currentColor"
+                        strokeWidth="0"
+                        viewBox="0 0 256 256"
+                        className="text-xl"
+                        height="1.5em"
+                        width="1.5em"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
                         <path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM104.49,56.48,116,45V88a12,12,0,0,0,24,0V45l11.51,11.51a12,12,0,0,0,17-17l-32-32a12,12,0,0,0-17,0l-32,32a12,12,0,0,0,17,17Zm47,143L140,211V168a12,12,0,0,0-24,0v43l-11.51-11.52a12,12,0,0,0-17,17l32,32a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Z"></path>
                       </svg>
                       <span>Gain({SelectedmmvValue})</span>
@@ -2704,7 +2754,16 @@ function EcgGraph() {
                         ShowHideDropDown(false, !DropDown.MS, false, false, false, false)
                       }
                     >
-                      <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" class="text-xl" height="1.5em" width="1.5em" xmlns="http://www.w3.org/2000/svg">
+                      <svg
+                        stroke="currentColor"
+                        fill="currentColor"
+                        strokeWidth="0"
+                        viewBox="0 0 256 256"
+                        className="text-xl"
+                        height="1.5em"
+                        width="1.5em"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
                         <path d="M140,40V216a12,12,0,0,1-24,0V40a12,12,0,0,1,24,0ZM88,116H45l11.52-11.51a12,12,0,0,0-17-17l-32,32a12,12,0,0,0,0,17l32,32a12,12,0,0,0,17-17L45,140H88a12,12,0,0,0,0-24Zm160.49,3.51-32-32a12,12,0,0,0-17,17L211,116H168a12,12,0,0,0,0,24h43l-11.52,11.51a12,12,0,0,0,17,17l32-32A12,12,0,0,0,248.49,119.51Z"></path>
                       </svg>
                       <span>Speed({SelectedmmsValue})</span>
@@ -2736,24 +2795,20 @@ function EcgGraph() {
             <div className="cl-left mt-2">
               <div className="info-detail">
                 <span className="c-name study-label">Study Id : </span>
-                <span className="c-text pntxt study-badge">
-                  {patientData?.studyId}
-                </span>
+                <span className="c-text pntxt study-badge">{patientData?.studyId}</span>
               </div>
               {selectedFile && (
                 <div className="info-detail">
-                <span className="c-name study-label">SelectedFile : </span>
-                <span className="c-text pntxt study-badge">
-                  {formatTimestamp(selectedFile, timestampFormat)}
-                </span>
-              </div>
+                  <span className="c-name study-label">SelectedFile : </span>
+                  <span className="c-text pntxt study-badge">
+                    {formatTimestamp(selectedFile, timestampFormat)}
+                  </span>
+                </div>
               )}
               {currentControlRef.current === CurrentTool.StripTool && averageBpm && (
                 <div className="info-detail">
                   <span className="c-name study-label">Average bpm : </span>
-                  <span className="c-text pntxt study-badge">
-                    {averageBpm.toFixed(2)}
-                  </span>
+                  <span className="c-text pntxt study-badge">{averageBpm.toFixed(2)}</span>
                 </div>
               )}
             </div>
@@ -2761,25 +2816,17 @@ function EcgGraph() {
             <div className="cl-right mt-2">
               <div className="info-detail">
                 <span className="c-name study-label">Clinic Name : </span>
-                <span className="c-text pntxt study-badge">
-                  {patientData?.practiceLocation}
-                </span>
+                <span className="c-text pntxt study-badge">{patientData?.practiceLocation}</span>
               </div>
               <div className="info-detail">
                 <span className="c-name study-label">Physician Name : </span>
-                <span className="c-text pntxt study-badge">
-                  {patientData?.physicianName}
-                </span>
+                <span className="c-text pntxt study-badge">{patientData?.physicianName}</span>
               </div>
             </div>
           </div>
           <div className="ecg--right__bottom">
             <div className="ecg--right__bottom__in analysis__graph" id="MainSVGContainer">
-              <svg
-                id="mainSVG"
-                ref={svgRef}
-                style={{ width: '100%', overflow: 'scroll' }}
-              />
+              <svg id="mainSVG" ref={svgRef} style={{ width: '100%', overflow: 'scroll' }} />
             </div>
           </div>
         </div>

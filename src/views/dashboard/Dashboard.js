@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
-  CAvatar,
   CBadge,
   CButton,
   CCard,
@@ -17,32 +16,32 @@ import {
   CTableHead,
   CTableHeaderCell,
   CTableRow,
-  CWidgetStatsA,
 } from '@coreui/react-pro'
 import { getStyle } from '@coreui/utils'
 import CIcon from '@coreui/icons-react'
 import Chart from 'react-apexcharts'
-import {
-  cilLayers,
-  cilCalendar,
-} from '@coreui/icons'
+import { cilLayers, cilCalendar } from '@coreui/icons'
 
-import { getAllUsersCount, getDeviceCount, getMonitoringCCount, getPracticeCount, getStudyCount, } from '../../service/admin'
+import {
+  getAllUsersCount,
+  getDeviceCount,
+  getMonitoringCCount,
+  getPracticeCount,
+  getStudyCount,
+} from '../../service/admin'
 import DateRangePicker from '../../components/DateRangePicker'
 import Loader from '../../utils/pageLoader'
 
 const Dashboard = () => {
-  
   const [totalUserCount, setTotalUserCount] = useState()
   const [totalDeviceCount, setDeviceCount] = useState()
-  const [deviceCounts, setDeviceCounts] = useState({});
-  const [studyCounts, setStudyCounts] = useState({});
-  const [isDateFiltered, setIsDateFiltered] = useState(false);
-  const [filtering, setFiltering] = useState(false);
-  const [dateRange, setDateRange] = useState([null, null]);
-  const [createdDateRange, setCreatedDateRange] = useState([null, null]);
+  const [deviceCounts, setDeviceCounts] = useState({})
+  const [studyCounts, setStudyCounts] = useState({})
+  const [isDateFiltered, setIsDateFiltered] = useState(false)
+  const [filtering, setFiltering] = useState(false)
+  const [createdDateRange, setCreatedDateRange] = useState([null, null])
   const [loading, setLoading] = useState(false)
- 
+
   const { t } = useTranslation()
   const chartBartRef = useRef(null)
   const chartLineRef = useRef(null)
@@ -52,19 +51,19 @@ const Dashboard = () => {
     options: {
       chart: {
         height: 390,
-        type: "radialBar",
+        type: 'radialBar',
         animations: {
           enabled: true,
-          easing: "easeinout",
+          easing: 'easeinout',
           speed: 800,
           animateGradually: {
             enabled: true,
-            delay: 150
+            delay: 150,
           },
           dynamicAnimation: {
             enabled: true,
-            speed: 350
-          }
+            speed: 350,
+          },
         },
       },
       plotOptions: {
@@ -74,8 +73,8 @@ const Dashboard = () => {
           endAngle: 270,
           hollow: {
             margin: 5,
-            size: "30%",
-            background: "transparent",
+            size: '30%',
+            background: 'transparent',
             image: undefined,
           },
           dataLabels: {
@@ -90,23 +89,23 @@ const Dashboard = () => {
             enabled: true,
             useSeriesColors: true,
             offsetX: -8,
-            fontSize: "16px",
+            fontSize: '16px',
             formatter: function (seriesName, opts) {
-              return seriesName + ":  " + opts.w.globals.series[opts.seriesIndex];
+              return seriesName + ':  ' + opts.w.globals.series[opts.seriesIndex]
             },
           },
         },
       },
-      colors: ["#FFB3BA", "#8EC6FF", "#A7E9AF", "#C6A3E8", "#FFD97D"],
+      colors: ['#FFB3BA', '#8EC6FF', '#A7E9AF', '#C6A3E8', '#FFD97D'],
       labels: [],
       legend: {
-        fontSize: "14px",
+        fontSize: '14px',
         fontWeight: 500,
         markers: {
-        width: 14,
-        height: 14,
-        radius: 12,
-      },
+          width: 14,
+          height: 14,
+          radius: 12,
+        },
       },
       responsive: [
         {
@@ -119,7 +118,7 @@ const Dashboard = () => {
         },
       ],
     },
-  });
+  })
 
   const [chartData, setChartData] = useState({
     series: [],
@@ -152,8 +151,8 @@ const Dashboard = () => {
             useSeriesColors: true,
             offsetX: -8,
             fontSize: '16px',
-            formatter: function(seriesName, opts) {
-              return seriesName + ":  " + opts.w.globals.series[opts.seriesIndex];
+            formatter: function (seriesName, opts) {
+              return seriesName + ':  ' + opts.w.globals.series[opts.seriesIndex]
             },
           },
         },
@@ -171,45 +170,48 @@ const Dashboard = () => {
         },
       ],
     },
-  });
+  })
 
   const getAllUsers = async () => {
     try {
-      const response = await getAllUsersCount();
-      const filteredUsers = response.filter(user => user.name !== "super_admin");
-      const totalUserCount = filteredUsers.reduce((acc, user) => acc + parseInt(user.userCount, 10), 0);
-      setTotalUserCount(totalUserCount);
-  
-      const formattedLabels = filteredUsers.map(user => 
-        user.name
-          .split('_') // Split words at underscores
-          .map(word => word.charAt(0).toUpperCase() + word.slice(1)) // Capitalize first letter
-          .join(' ') // Join back into a string
-      );
-      const seriesData = filteredUsers.map(user => parseInt(user.userCount, 10));
-      setUsersState(prevState => ({
+      const response = await getAllUsersCount()
+      const filteredUsers = response.filter((user) => user.name !== 'super_admin')
+      const totalUserCount = filteredUsers.reduce(
+        (acc, user) => acc + parseInt(user.userCount, 10),
+        0,
+      )
+      setTotalUserCount(totalUserCount)
+
+      const formattedLabels = filteredUsers.map(
+        (user) =>
+          user.name
+            .split('_') // Split words at underscores
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1)) // Capitalize first letter
+            .join(' '), // Join back into a string
+      )
+      const seriesData = filteredUsers.map((user) => parseInt(user.userCount, 10))
+      setUsersState((prevState) => ({
         ...prevState,
         series: seriesData,
         options: {
           ...prevState.options,
           labels: formattedLabels, // Use formatted labels
         },
-      }));
+      }))
     } catch (error) {
-      console.error("Error fetching user data:", error);
+      console.error('Error fetching user data:', error)
     }
-  };
-  
+  }
 
-  const getDevice = async() => {
+  const getDevice = async () => {
     try {
-      const response = await getDeviceCount();
+      const response = await getDeviceCount()
       setDeviceCount(response.total)
-      const counts = {};
+      const counts = {}
 
       response.devices.forEach((device) => {
-        const type = device.deviceType.replace(/\s/g, '');
-  
+        const type = device.deviceType.replace(/\s/g, '')
+
         if (!counts[type]) {
           counts[type] = {
             assigned: 0,
@@ -220,31 +222,32 @@ const Dashboard = () => {
             completed: 0,
             terminated: 0,
             total: 0,
-          };
+          }
         }
-        counts[type].total++;
+        counts[type].total++
         // Count Un-Assigned devices
-        if (device.status === "Un-Assigned - In-active" || device.status === "Un-Assigned - Active") {
-          counts[type].unassigned++;
-        } else if (device.status === "Assigned") {
-          counts[type].assigned++;
-        } else if (device.status === "Assigned - Active") {
-          counts[type].assignedActive++;
+        if (
+          device.status === 'Un-Assigned - In-active' ||
+          device.status === 'Un-Assigned - Active'
+        ) {
+          counts[type].unassigned++
+        } else if (device.status === 'Assigned') {
+          counts[type].assigned++
+        } else if (device.status === 'Assigned - Active') {
+          counts[type].assignedActive++
         }
         // Count Active/In-Active based on studyStatus
-        if (device.studyStatus === "inactive") {
-          counts[type].inactive++;
-        } else if (device.studyStatus === "active") {
-          counts[type].active++;
-        } else if (device.studyStatus === "completed") {
-          counts[type].completed++;
-        } else if (device.studyStatus === "terminated") {
-          counts[type].terminated++;
+        if (device.studyStatus === 'inactive') {
+          counts[type].inactive++
+        } else if (device.studyStatus === 'active') {
+          counts[type].active++
+        } else if (device.studyStatus === 'completed') {
+          counts[type].completed++
+        } else if (device.studyStatus === 'terminated') {
+          counts[type].terminated++
         }
-      });
-      setDeviceCounts(counts);
-   
-
+      })
+      setDeviceCounts(counts)
     } catch (error) {
       console.log('error', error)
     }
@@ -252,9 +255,9 @@ const Dashboard = () => {
 
   const getPracticeMonitor = async () => {
     try {
-      const practiceRes = await getPracticeCount(); 
-      const monitorRes = await getMonitoringCCount();
-  
+      const practiceRes = await getPracticeCount()
+      const monitorRes = await getMonitoringCCount()
+
       // Update Chart Data
       setChartData((prevState) => ({
         ...prevState,
@@ -263,28 +266,28 @@ const Dashboard = () => {
           ...prevState.options,
           labels: ['Practice', 'Monitor'], // Ensure correct labels
         },
-      }));
+      }))
     } catch (error) {
-      console.error("Error fetching practice/monitor data:", error);
+      console.error('Error fetching practice/monitor data:', error)
     }
-  };
+  }
 
   const getStudy = async () => {
     try {
-      if(createdDateRange[0] === null && createdDateRange[1] === null) {
-        const createdDateRange = [null, null]
-      }
-      const response = await getStudyCount(createdDateRange);
-      if(response.data) {
+      // if (createdDateRange[0] === null && createdDateRange[1] === null) {
+      //   const createdDateRange = [null, null]
+      // }
+      const response = await getStudyCount(createdDateRange)
+      if (response.data) {
         setStudyCounts(response.data)
       }
     } catch (error) {
-      console.error('Error fetching study count:', error);
+      console.error('Error fetching study count:', error)
     }
-  };
+  }
 
   const handleDateFilter = () => {
-    if(createdDateRange[0] && createdDateRange[1]) {
+    if (createdDateRange[0] && createdDateRange[1]) {
       setFiltering(false)
       setCreatedDateRange([null, null])
       // getStudy()
@@ -294,28 +297,27 @@ const Dashboard = () => {
   }
 
   useEffect(() => {
-    if(createdDateRange[0] && createdDateRange[1]) {
+    if (createdDateRange[0] && createdDateRange[1]) {
       setIsDateFiltered(false)
       setFiltering(true)
       getStudy()
     }
     if (createdDateRange[0] === null && createdDateRange[1] === null) {
-      getStudy();
+      getStudy()
     }
   }, [createdDateRange])
 
   useEffect(() => {
-    setLoading(true);
+    setLoading(true)
     const timeout = setTimeout(() => {
-      getAllUsers();
-      getDevice();
-      getPracticeMonitor();
-      getStudy();
-      setLoading(false);
-    }, 2000);
-    return () => clearTimeout(timeout); 
-  }, []);
-  
+      getAllUsers()
+      getDevice()
+      getPracticeMonitor()
+      getStudy()
+      setLoading(false)
+    }, 2000)
+    return () => clearTimeout(timeout)
+  }, [])
 
   useEffect(() => {
     document.documentElement.addEventListener('ColorSchemeChange', () => {
@@ -342,19 +344,20 @@ const Dashboard = () => {
     })
   }, [chartBartRef, chartLineRef])
 
-
   return (
     <>
       {loading ? (
-        <Loader/>
+        <Loader />
       ) : (
         <div>
           <CRow>
             <CCol xl={12}>
-            
               <CRow>
                 <CCol sm={4}>
-                  <CCard className="mb-4 animate__animated animate__slideInDown " style={{ borderRadius: '10px' }}>
+                  <CCard
+                    className="mb-4 animate__animated animate__slideInDown "
+                    style={{ borderRadius: '10px' }}
+                  >
                     <CCardBody
                       style={{
                         background: 'linear-gradient(to bottom, #0D6EFD, #69B3FF)',
@@ -371,13 +374,18 @@ const Dashboard = () => {
                           <CIcon icon={cilLayers} size="xl" />
                         </div>
                       </div>
-                      <div className="fs-4 fw-semibold pb-2">{deviceCounts?.iBeatLite?.total || 0}</div>
+                      <div className="fs-4 fw-semibold pb-2">
+                        {deviceCounts?.iBeatLite?.total || 0}
+                      </div>
                     </CCardBody>
                   </CCard>
                 </CCol>
 
                 <CCol sm={4}>
-                  <CCard className="mb-4 animate__animated animate__slideInDown " style={{ borderRadius: '10px' }}>
+                  <CCard
+                    className="mb-4 animate__animated animate__slideInDown "
+                    style={{ borderRadius: '10px' }}
+                  >
                     <CCardBody
                       style={{
                         background: 'linear-gradient(to bottom, #0D6EFD, #69B3FF)',
@@ -394,13 +402,18 @@ const Dashboard = () => {
                           <CIcon icon={cilLayers} size="xl" />
                         </div>
                       </div>
-                      <div className="fs-4 fw-semibold pb-2">{deviceCounts?.iBeatPro?.total || 0}</div>
+                      <div className="fs-4 fw-semibold pb-2">
+                        {deviceCounts?.iBeatPro?.total || 0}
+                      </div>
                     </CCardBody>
                   </CCard>
                 </CCol>
 
                 <CCol sm={4}>
-                  <CCard className="mb-4 animate__animated animate__slideInDown " style={{ borderRadius: '10px' }}>
+                  <CCard
+                    className="mb-4 animate__animated animate__slideInDown "
+                    style={{ borderRadius: '10px' }}
+                  >
                     <CCardBody
                       style={{
                         background: 'linear-gradient(to bottom, #0D6EFD, #69B3FF)',
@@ -417,13 +430,13 @@ const Dashboard = () => {
                           <CIcon icon={cilLayers} size="xl" />
                         </div>
                       </div>
-                      <div className="fs-4 fw-semibold pb-2">{deviceCounts?.iBeatUltra?.total || 0}</div>
+                      <div className="fs-4 fw-semibold pb-2">
+                        {deviceCounts?.iBeatUltra?.total || 0}
+                      </div>
                     </CCardBody>
                   </CCard>
                 </CCol>
               </CRow>
-
-            
             </CCol>
           </CRow>
           {/* pie charts */}
@@ -439,7 +452,14 @@ const Dashboard = () => {
                       </CCardSubtitle>
                     </CCol>
                     <CCol>
-                    <Chart key={usersstate.series.join(',')} options={usersstate.options} series={usersstate.series} type="pie" width={600} height={400} />
+                      <Chart
+                        key={usersstate.series.join(',')}
+                        options={usersstate.options}
+                        series={usersstate.series}
+                        type="pie"
+                        width={600}
+                        height={400}
+                      />
                     </CCol>
                   </CRow>
                 </CCardBody>
@@ -450,7 +470,9 @@ const Dashboard = () => {
                 <CCardBody className="p-4 d-flex justify-content-between">
                   <CRow>
                     <CCol>
-                      <CCardTitle className="fs-4 fw-semibold">{t('Practice and Monitoring Center')}</CCardTitle>
+                      <CCardTitle className="fs-4 fw-semibold">
+                        {t('Practice and Monitoring Center')}
+                      </CCardTitle>
                     </CCol>
                     {/* <CCol className="d-flex align-items-center justify-content-center">
                       <Chart key={chartData.series.join(',')} options={chartData.options} series={chartData.series} type="radialBar" width={500} height={440} />
@@ -461,27 +483,40 @@ const Dashboard = () => {
                       </div>
                     </CCol> */}
                     <CCol className="d-flex align-items-center justify-content-center position-relative">
-                    <Chart key={chartData.series.join(',')} options={chartData.options} series={chartData.series} type="radialBar" width={500} height={440}/>
+                      <Chart
+                        key={chartData.series.join(',')}
+                        options={chartData.options}
+                        series={chartData.series}
+                        type="radialBar"
+                        width={500}
+                        height={440}
+                      />
                       <div
                         style={{
-                          position: "absolute",
-                          top: "50%",
-                          left: "50%",
-                          transform: "translate(-50%, -50%)",
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          textAlign: "center",
-                          fontSize: "18px",
-                          fontWeight: "bold",
-                          color: "#1876FD",
+                          position: 'absolute',
+                          top: '50%',
+                          left: '50%',
+                          transform: 'translate(-50%, -50%)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          textAlign: 'center',
+                          fontSize: '18px',
+                          fontWeight: 'bold',
+                          color: '#1876FD',
                         }}
                       >
                         iBeat
-                        <div className="loading" style={{ marginTop: "8px" }}>
+                        <div className="loading" style={{ marginTop: '8px' }}>
                           <svg width="64px" height="48px">
-                            <polyline points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24" id="back"></polyline>
-                            <polyline points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24" id="front"></polyline>
+                            <polyline
+                              points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24"
+                              id="back"
+                            ></polyline>
+                            <polyline
+                              points="0.157 23.954, 14 23.954, 21.843 48, 43 0, 50 24, 64 24"
+                              id="front"
+                            ></polyline>
                           </svg>
                         </div>
                       </div>
@@ -505,21 +540,28 @@ const Dashboard = () => {
                     </CCol>
                     <CCol xs="auto" className="ms-auto border-bottom mb-3 pb-0">
                       <div className="d-flex justify-content-end position-relative">
-                        <CButton 
-                          className='btn btn-light d-flex align-items-center gap-1'
-                          style={{ maxHeight: "38px", backgroundColor: '#F5F6F8', color: '#000' }} 
-                          color="secondary" 
+                        <CButton
+                          className="btn btn-light d-flex align-items-center gap-1"
+                          style={{ maxHeight: '38px', backgroundColor: '#F5F6F8', color: '#000' }}
+                          color="secondary"
                           onClick={() => handleDateFilter()}
-                        > 
+                        >
                           {filtering && (
                             <span className="position-absolute top-0 end-0 filter-dot" />
                           )}
                           <CIcon icon={cilCalendar} className="me-2" />
-                          {('Filter Date')}
+                          {'Filter Date'}
                         </CButton>
-                        <div 
-                          // className={`me-2 ${isDateFiltered ? "position-absolute" : ""}`} 
-                          style={{ position: "absolute", zIndex: 10, minWidth: "240px", maxWidth: "240px", top: "100%", right: 0 }}
+                        <div
+                          // className={`me-2 ${isDateFiltered ? "position-absolute" : ""}`}
+                          style={{
+                            position: 'absolute',
+                            zIndex: 10,
+                            minWidth: '240px',
+                            maxWidth: '240px',
+                            top: '100%',
+                            right: 0,
+                          }}
                         >
                           {isDateFiltered && (
                             <DateRangePicker
@@ -540,7 +582,9 @@ const Dashboard = () => {
                             <CCardSubtitle className="text-body-secondary text-truncate small">
                               {t('MCT Studies')}
                             </CCardSubtitle>
-                            <div className="fs-5 fw-semibold">{studyCounts?.mctstudycount || '0'}</div>
+                            <div className="fs-5 fw-semibold">
+                              {studyCounts?.mctstudycount || '0'}
+                            </div>
                           </div>
                         </CCol>
                         <CCol xs={6}>
@@ -548,7 +592,9 @@ const Dashboard = () => {
                             <CCardSubtitle className="text-body-secondary text-truncate small">
                               {t('Holter Studies')}
                             </CCardSubtitle>
-                            <div className="fs-5 fw-semibold">{studyCounts?.holterstudycount || '0'}</div>
+                            <div className="fs-5 fw-semibold">
+                              {studyCounts?.holterstudycount || '0'}
+                            </div>
                           </div>
                         </CCol>
                       </CRow>
@@ -561,7 +607,9 @@ const Dashboard = () => {
                             <CCardSubtitle className="text-body-secondary text-truncate small">
                               {t('MCT Patients')}
                             </CCardSubtitle>
-                            <div className="fs-5 fw-semibold">{studyCounts?.mctpatientcount || '0'}</div>
+                            <div className="fs-5 fw-semibold">
+                              {studyCounts?.mctpatientcount || '0'}
+                            </div>
                           </div>
                         </CCol>
                         <CCol xs={6}>
@@ -569,7 +617,9 @@ const Dashboard = () => {
                             <CCardSubtitle className="text-body-secondary text-truncate small">
                               {t('Holter Patients')}
                             </CCardSubtitle>
-                            <div className="fs-5 fw-semibold">{studyCounts?.holterpatientcount || '0'}</div>
+                            <div className="fs-5 fw-semibold">
+                              {studyCounts?.holterpatientcount || '0'}
+                            </div>
                           </div>
                         </CCol>
                       </CRow>
@@ -577,7 +627,6 @@ const Dashboard = () => {
                     </CCol>
                   </CRow>
                   <br />
-
                 </CCardBody>
               </CCard>
             </CCol>
@@ -665,7 +714,6 @@ const Dashboard = () => {
                         </CTableRow>
                       )}
                     </CTableBody>
-
                   </CTable>
                 </CCardBody>
               </CCard>
@@ -673,7 +721,6 @@ const Dashboard = () => {
           </CRow>
         </div>
       )}
-      
     </>
   )
 }

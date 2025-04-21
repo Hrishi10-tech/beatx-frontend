@@ -7,7 +7,6 @@ import {
   CButton,
   CForm,
   CFormInput,
-  CFormSelect,
   CRow,
   CCol,
   CFormLabel,
@@ -86,15 +85,9 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
     { label: 'Technician', value: 4 },
   ]
 
-  const handleUserTypeChange = (e) => {
-    const selectedRole = userTypes.find((type) => type.value === parseInt(e.target.value))
-    setUserType(selectedRole?.label || null)
-    setFormData({ ...formData, roleId: parseInt(e.target.value) })
-  }
-
   const handlePracticeChange = async (selectedOption) => {
     const practiceId = selectedOption ? selectedOption.value : ''
-    setFormData({ ...formData, practiceId ,practiceLocationId:null})
+    setFormData({ ...formData, practiceId, practiceLocationId: null })
 
     if (practiceId) {
       const response = await getPracticeLocation(practiceId)
@@ -106,7 +99,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
 
   const handleMonitoringCenterChange = async (selectedOption) => {
     const monitoringCenterId = selectedOption ? selectedOption.value : ''
-    setFormData({ ...formData, monitoringCenterId,monitoringCenterLocationId:null })
+    setFormData({ ...formData, monitoringCenterId, monitoringCenterLocationId: null })
 
     if (monitoringCenterId) {
       const response = await getMonitoringCenterLocation(monitoringCenterId)
@@ -130,109 +123,108 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
 
   const validateFields = () => {
     if (!formData.roleId) {
-      showToast('User Type is required.', 'danger');
-      return false;
+      showToast('User Type is required.', 'danger')
+      return false
     }
 
     if ([2, 3, 5].includes(formData.roleId)) {
       if (!formData.practiceId) {
-        showToast('Practice is required.', 'danger');
-        return false;
+        showToast('Practice is required.', 'danger')
+        return false
       }
       if (!formData.practiceLocationId) {
-        showToast('Practice Location is required.', 'danger');
-        return false;
+        showToast('Practice Location is required.', 'danger')
+        return false
       }
     }
 
     if (formData.roleId === 4) {
       if (!formData.monitoringCenterId) {
-        showToast('Monitoring Center is required.', 'danger');
-        return false;
+        showToast('Monitoring Center is required.', 'danger')
+        return false
       }
       if (!formData.monitoringCenterLocationId) {
-        showToast('Monitoring Center Location is required.', 'danger');
-        return false;
+        showToast('Monitoring Center Location is required.', 'danger')
+        return false
       }
     }
-  
+
     if (!formData.firstname || formData.firstname.trim() === '') {
-      showToast('First Name is required.', 'danger');
-      return false;
+      showToast('First Name is required.', 'danger')
+      return false
     }
 
     if (!isValidName(formData.firstname)) {
-      showToast('First Name must contain only alphabetic characters.', 'danger');
-      return false;
+      showToast('First Name must contain only alphabetic characters.', 'danger')
+      return false
     }
 
     if (formData.firstname.length > 25) {
-      showToast("First Name must not exceed 25 characters", "danger");
-      return false;
+      showToast('First Name must not exceed 25 characters', 'danger')
+      return false
     }
 
     if (!formData.lastname || formData.lastname.trim() === '') {
-      showToast('Last Name is required.', 'danger');
-      return false;
+      showToast('Last Name is required.', 'danger')
+      return false
     }
 
     if (!isValidName(formData.lastname)) {
-      showToast('Last Name must contain only alphabetic characters.', 'danger');
-      return false;
+      showToast('Last Name must contain only alphabetic characters.', 'danger')
+      return false
     }
 
     if (formData.lastname.length > 25) {
-      showToast("Last Name must not exceed 25 characters", "danger");
-      return false;
+      showToast('Last Name must not exceed 25 characters', 'danger')
+      return false
     }
     // 5. Validate remaining fields
     const remainingFields = [
       { field: 'phone', displayName: 'Phone' },
       { field: 'contactEmail', displayName: 'Contact Email' },
       { field: 'username', displayName: 'User Name' },
-      { field: 'password', displayName: 'Password' }
-    ];
-  
+      { field: 'password', displayName: 'Password' },
+    ]
+
     for (const { field, displayName } of remainingFields) {
-      const fieldValue = formData[field];
+      const fieldValue = formData[field]
       if (!fieldValue || (typeof fieldValue === 'string' && fieldValue.trim() === '')) {
-        showToast(`${displayName} is required.`, 'danger');
-        return false;
+        showToast(`${displayName} is required.`, 'danger')
+        return false
       }
     }
-  
+
     // 6. Validate phone, email, and password formats
     if (!isValidMobileNumber(formData.phone)) {
-      showToast('Please enter a valid phone number.', 'danger');
-      return false;
+      showToast('Please enter a valid phone number.', 'danger')
+      return false
     }
-  
+
     if (!isValidEmail(formData.contactEmail)) {
-      showToast('Please enter a valid Email.', 'danger');
-      return false;
+      showToast('Please enter a valid Email.', 'danger')
+      return false
     }
-  
+
     if (!isValidEmail(formData.username)) {
-      showToast('Please enter a valid User Name.', 'danger');
-      return false;
+      showToast('Please enter a valid User Name.', 'danger')
+      return false
     }
-  
+
     if (!isValidPassword(formData.password)) {
       showToast(
         'Password must be at least 8 characters long, include 1 uppercase letter, 1 number, and 1 special character.',
-        'danger'
-      );
-      return false;
+        'danger',
+      )
+      return false
     }
-  
-    return true;
-  };
-  
+
+    return true
+  }
 
   const cleanFormData = (data) => {
     return Object.fromEntries(
       Object.entries(data)
-        .filter(([_, value]) => value !== '' && value !== null)
+        .filter(([, value]) => value !== '' && value !== null)
         .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]), // Trim white spaces for string values
     )
   }
@@ -249,7 +241,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
     resetForm()
     onClose()
   }
-  
+
   const handleSubmit = async () => {
     if (!validateFields()) return
     // Open confirmation modal
@@ -260,7 +252,9 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
     if (!validateFields()) return
 
     try {
+      console.log(formData)
       const cleanedData = cleanFormData(formData)
+      console.log('cleanedData', cleanedData)
       await addUsers(cleanedData)
       showToast('User created successfully', 'success')
       onUserCreated() // Notify the parent component
@@ -285,7 +279,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
         // Network or unexpected errors
         showToast('An unexpected error occurred', 'danger')
       }
-      setIsModalVisible(false);
+      setIsModalVisible(false)
     }
   }
 
@@ -321,31 +315,30 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                 </CFormSelect> */}
 
                 <Select
-                      className="mb-3 dark-dropdown-select"
-                      classNamePrefix="custom-select"
-                      id="user-type-select"
-                      options={userTypes.map((option) => ({
-                        value: option.value,
-                        label: _.startCase(option.label),
-                      }))}
-                      onChange={(selectedOption) => {
-                        setFormData({
-                          ...formData,
-                          roleId: selectedOption ? selectedOption.value : '',
-                        })
-                      }}
-                      value={userTypes.find(option => option.value === formData.roleId) || null}
-                      placeholder="Select User Type"
-                      isSearchable
-                      styles={{
-                        menu: (provided) => ({
-                          ...provided,
-                          maxHeight: 150,
-                          overflow: 'hidden',
-                        }),
-                      }}
-                    />
-
+                  className="mb-3 dark-dropdown-select"
+                  classNamePrefix="custom-select"
+                  id="user-type-select"
+                  options={userTypes.map((option) => ({
+                    value: option.value,
+                    label: _.startCase(option.label),
+                  }))}
+                  onChange={(selectedOption) => {
+                    setFormData({
+                      ...formData,
+                      roleId: selectedOption ? selectedOption.value : '',
+                    })
+                  }}
+                  value={userTypes.find((option) => option.value === formData.roleId) || null}
+                  placeholder="Select User Type"
+                  isSearchable
+                  styles={{
+                    menu: (provided) => ({
+                      ...provided,
+                      maxHeight: 150,
+                      overflow: 'hidden',
+                    }),
+                  }}
+                />
               </CCol>
             </CRow>
 
@@ -369,7 +362,6 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                       onChange={handlePracticeChange}
                       placeholder="Select Practice"
                       isSearchable
-                      
                       styles={{
                         menu: (provided) => ({
                           ...provided,
@@ -397,7 +389,11 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                           practiceLocationId: selectedOption ? selectedOption.value : '',
                         })
                       }}
-                      value={practiceLocationOptions.find(option => option.value === formData.practiceLocationId) || null}
+                      value={
+                        practiceLocationOptions.find(
+                          (option) => option.value === formData.practiceLocationId,
+                        ) || null
+                      }
                       placeholder="Select Location"
                       isSearchable
                       isDisabled={!formData.practiceId} // Disable until a practice is selected
@@ -428,7 +424,11 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                         label: _.startCase(option.label),
                       }))}
                       onChange={handleMonitoringCenterChange}
-                      value={monitoringCenterOptions.find(option => option.value === formData.monitoringCenterLocationId) || null}
+                      value={
+                        monitoringCenterOptions.find(
+                          (option) => option.value === formData.monitoringCenterLocationId,
+                        ) || null
+                      }
                       placeholder="Select Monitoring"
                       isSearchable
                       className="mb-3 dark-dropdown-select"
@@ -478,8 +478,15 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
 
             <CRow className="mb-3">
               <CCol style={{ paddingRight: '10' }}>
-                <CFormLabel>First Name<span className="text-danger">*</span></CFormLabel>
-                <CFormInput required name="firstname" value={formData.firstname || ''}  onChange={handleInputChange} />
+                <CFormLabel>
+                  First Name<span className="text-danger">*</span>
+                </CFormLabel>
+                <CFormInput
+                  required
+                  name="firstname"
+                  value={formData.firstname || ''}
+                  onChange={handleInputChange}
+                />
               </CCol>
               <CCol style={{ paddingLeft: '0' }}>
                 <CFormLabel>
