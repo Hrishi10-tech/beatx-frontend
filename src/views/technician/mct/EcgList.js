@@ -1,5 +1,5 @@
 import { Activity, ArrowBigRight, Clock } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   CCard,
   CCardBody,
@@ -231,6 +231,26 @@ const EcgList = () => {
       localStorage.setItem('isFilterApplied', 'false')
     }
   }
+
+  const filterRef = useRef(null)
+  
+  const handleClickOutside = (event) => {
+    if (filterRef.current && !filterRef.current.contains(event.target)) {
+      setIsDateFiltered(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isDateFiltered) {
+      document.addEventListener('mousedown', handleClickOutside)
+    } else {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [isDateFiltered])
 
   useEffect(() => {
     const highestBlockNumber = getHighestBlockNumber(allEcgList)
@@ -748,7 +768,7 @@ const EcgList = () => {
                   </div>
 
                   {/* Second Row - Filter & Buttons */}
-                  <div
+                  <div ref={filterRef}
                     className={`d-flex flex-wrap align-items-center w-100 position-relative ${
                       isDesktop ? 'justify-content-md-end gap-2' : 'justify-content-center gap-1'
                     }`}
