@@ -1,5 +1,5 @@
 import { Activity, ArrowBigRight, Clock } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   CCard,
   CCardBody,
@@ -76,10 +76,6 @@ const EcgList = () => {
   })
   const [isSpinning, setIsSpinning] = useState(false)
   const [isDateFiltered, setIsDateFiltered] = useState(false)
-  // const [denoiseEnabled, setdenoiseEnabled] = useState(() => {
-  //   const storedDenoiseEnabled = localStorage.getItem('denoiseEnabled');
-  //   return storedDenoiseEnabled === 'true';
-  // });
   const [timestampFormat, setTimestampFormat] = useState(() => {
     const storedTimeFormat = localStorage.getItem('timestampFormat')
     return storedTimeFormat === 'true'
@@ -110,15 +106,11 @@ const EcgList = () => {
     if (savedFormat !== null) {
       setTimestampFormat(savedFormat === 'true')
     }
-    // const savedEcgFormat = localStorage.getItem("denoiseEnabled");
     if (denoiseEnabled != denoiseEnabledFlag) {
       const nextDenoiseValue = denoiseEnabled
       setDenoiseEnabledFlag((prev) => !prev)
       handleDenoised(nextDenoiseValue)
     }
-    // if (savedEcgFormat !== null) {
-    //   setDenoiseEnabled(savedEcgFormat === "true");
-    // }
     if (AllpatientData) {
       localStorage.setItem('patientData', JSON.stringify(AllpatientData))
       setpatientData(AllpatientData)
@@ -240,6 +232,26 @@ const EcgList = () => {
     }
   }
 
+  const filterRef = useRef(null)
+  
+  const handleClickOutside = (event) => {
+    if (filterRef.current && !filterRef.current.contains(event.target)) {
+      setIsDateFiltered(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isDateFiltered) {
+      document.addEventListener('mousedown', handleClickOutside)
+    } else {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [isDateFiltered])
+
   useEffect(() => {
     const highestBlockNumber = getHighestBlockNumber(allEcgList)
     setTotalCount(highestBlockNumber + 1)
@@ -308,16 +320,12 @@ const EcgList = () => {
       })
     }
 
-    const ecgSource =
-      allEcgList.length > 0 ? ecglistSorted(allEcgList) : ecglistSorted(initialEcgList)
-    // const ecgSource = allEcgList.length > 0 ? allEcgList : initialEcgList;
+    const ecgSource = allEcgList.length > 0 ? ecglistSorted(allEcgList) : ecglistSorted(initialEcgList)
     if (!ecgSource || ecgSource.length === 0) {
       console.error('No ECG data available.')
       return
     }
     const batchSize = 3
-    // const startIndex = Math.max(0, index);
-    // const endIndex = Math.min(index + batchSize, ecgSource.length);
     let startIndex
     let endIndex
 
@@ -374,16 +382,6 @@ const EcgList = () => {
       console.error('Error fetching ECG values:', error)
     }
   }
-
-  // Paginate the processed list (including missing blocks and duplicates)
-  // const paginatedProcessedList = processedEcgList.slice(
-  //   (currentPage - 1) * itemsPerPage,
-  //   currentPage * itemsPerPage
-  // );
-  // const thirdIndex = Math.ceil(paginatedProcessedList.length / 3);
-  // const leftColumn = paginatedProcessedList.slice(0, thirdIndex);
-  // const middleColumn = paginatedProcessedList.slice(thirdIndex, 2 * thirdIndex);
-  // const rightColumn = paginatedProcessedList.slice(2 * thirdIndex);
 
   const paginatedProcessedList = processedEcgList.slice(
     (currentPage - 1) * itemsPerPage,
@@ -566,7 +564,6 @@ const EcgList = () => {
               {`${item.displayIndex}.`}
             </strong>
             <span style={{ color: '#d4b106', fontWeight: '600' }}>
-              {/* {`${formatTimestamp(item.path)}`} (Duplicate of Block {item.blockNumber}) */}
               {`${formatTimestamp(item.path)}`}
             </span>
           </span>
@@ -771,383 +768,230 @@ const EcgList = () => {
                   </div>
 
                   {/* Second Row - Filter & Buttons */}
-                  <div
-                    className={`d-flex flex-column flex-md-row ${
-                      isDesktop ? 'justify-content-between' : 'justify-content-center'
-                    } align-items-start align-items-md-center mb-3 ${isDesktop ? '' : 'gap-2'}`}
+                  <div ref={filterRef}
+                    className={`d-flex flex-wrap align-items-center w-100 position-relative ${
+                      isDesktop ? 'justify-content-md-end gap-2' : 'justify-content-center gap-1'
+                    }`}
                   >
-                    {/* First Row - Study Date Info */}
-                    <div className={`w-100 ${!isDesktop ? 'text-center' : ''}`}>
+                    {selectedFile && (
                       <span
-                        className="fw-bold text-secondary"
-                        style={{ fontSize: isDesktop ? '16px' : '14px' }}
-                      >
-                        {isDesktop && 'Study Date:'}
-                        <span
-                          className={`badge bg-secondary text-white p-2 px-2 rounded ${
-                            isDesktop ? 'ms-2' : 'ms-0'
-                          }`}
-                          style={{ fontSize: isDesktop ? '14px' : '12px' }}
-                        >
-                          {startDate || 'start Date'}
-                        </span>
-                        {startDate !== endDate && (
-                          <>
-                            <ArrowBigRight size={isDesktop ? 20 : 16} />
-                            <span
-                              className="badge bg-secondary text-white p-2 px-2 rounded"
-                              style={{ fontSize: isDesktop ? '14px' : '12px' }}
-                            >
-                              {endDate || 'End Date'}
-                            </span>
-                          </>
-                        )}
-                      </span>
-
-                      <span
-                        className="badge p-2 px-2 rounded ms-2"
+                        className="btn btn-light d-flex align-items-center gap-2"
                         style={{
+                          maxHeight: isDesktop ? '38px' : '32px',
                           fontSize: isDesktop ? '14px' : '12px',
-                          backgroundColor: '#ffefef',
-                          color: '#ed2f2f',
-                        }}
-                      >
-                        {missingCount}
-                      </span>
-                      <Tooltip className="new-tooltip" id="missing-tooltip" />
-
-                      <span
-                        className="badge p-2 px-2 rounded ms-2"
-                        style={{
-                          fontSize: isDesktop ? '14px' : '12px',
-                          backgroundColor: '#faf4dc',
-                          color: '#d4b106',
-                        }}
-                      >
-                        {duplicateCount}
-                      </span>
-                      <Tooltip className="new-tooltip" id="duplicate-tooltip" />
-
-                      <span
-                        className="badge p-2 px-2 rounded ms-2"
-                        style={{
-                          fontSize: isDesktop ? '14px' : '12px',
-                          backgroundColor: '#e1eafa',
-                          color: '#1567eb',
-                        }}
-                      >
-                        {totalcount}
-                      </span>
-                      <Tooltip className="new-tooltip" id="total-tooltip" />
-                    </div>
-
-                    {/* Second Row - Filter & Buttons */}
-                    <div
-                      className={`d-flex flex-wrap align-items-center w-100 position-relative ${
-                        isDesktop ? 'justify-content-md-end gap-2' : 'justify-content-center gap-1'
-                      }`}
-                    >
-                      {selectedFile && (
-                        <span
-                          className="btn btn-light d-flex align-items-center gap-2"
-                          style={{
-                            maxHeight: isDesktop ? '38px' : '32px',
-                            fontSize: isDesktop ? '14px' : '12px',
-                            backgroundColor: '#F5F6F8',
-                            color: '#000',
-                          }}
-                        >
-                          <div
-                            className="indicator-icon"
-                            onClick={() => {
-                              setSelectedFile(null)
-                              setSelectedIndex(null)
-                            }}
-                          >
-                            <label className="indicator"></label>
-                          </div>
-                          <span
-                            onClick={() => {
-                              const basePath = denoiseEnabled
-                                ? 'ibeat_reciever/data/MCT_DENOISED/'
-                                : 'ibeat_reciever/data/MCT_DECOMPRESSED/'
-                              const commonPath = selectedFile.match(
-                                /\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/,
-                              )[1]
-                              const fullPath = basePath + commonPath
-                              fetchEcgValues(fullPath, patientData.patientId)
-                            }}
-                          >
-                            {formatTimestamp(selectedFile)}
-                          </span>
-                        </span>
-                      )}
-
-                      {/* Denoise Switch */}
-                      <div
-                        className="btn btn-light d-flex align-items-center gap-1"
-                        style={{
-                          maxHeight: isDesktop ? '38px' : '30px',
                           backgroundColor: '#F5F6F8',
                           color: '#000',
-                          fontSize: isDesktop ? '14px' : '12px',
                         }}
                       >
-                        <Activity
-                          className={isDesktop ? 'me-2 text-secondary' : 'me-1 text-secondary'}
-                          size={isDesktop ? 20 : 16}
-                        />
-                        <label className="switch" style={{ fontSize: isDesktop ? '10px' : '8px' }}>
-                          <input
-                            type="checkbox"
-                            checked={denoiseEnabled}
-                            onChange={updateHandleDenoise}
-                          />
-                          <span className="slider"></span>
-                        </label>
-                      </div>
-
-                      {/* Timestamp Switch */}
-                      <div
-                        className="btn btn-light d-flex align-items-center gap-1"
-                        style={{
-                          maxHeight: isDesktop ? '38px' : '30px',
-                          backgroundColor: '#F5F6F8',
-                          color: '#000',
-                          fontSize: isDesktop ? '14px' : '12px',
-                        }}
-                      >
-                        <Clock
-                          className={isDesktop ? 'me-2 text-secondary' : 'me-1 text-secondary'}
-                          size={isDesktop ? 20 : 16}
-                        />
-                        <label className="switch" style={{ fontSize: isDesktop ? '10px' : '8px' }}>
-                          <input
-                            type="checkbox"
-                            checked={timestampFormat}
-                            onChange={handleTimeStampFormat}
-                          />
-                          <span className="slider"></span>
-                        </label>
-                      </div>
-
-                      {/* Filter Date Button */}
-                      <CButton
-                        className="btn btn-light d-flex align-items-center gap-1"
-                        style={{
-                          maxHeight: isDesktop ? '38px' : '30px',
-                          backgroundColor: '#F5F6F8',
-                          color: '#000',
-                          fontSize: isDesktop ? '14px' : '12px',
-                        }}
-                        color="secondary"
-                        onClick={() => setIsDateFiltered(!isDateFiltered)}
-                      >
-                        {isFilterApplied ? (
-                          <div
-                            className={isDesktop ? 'indicator-icon me-2' : 'indicator-icon me-0'}
-                            onClick={toggleDateFilter}
-                          >
-                            <label className="indicator"></label>
-                          </div>
-                        ) : (
-                          <CIcon icon={cilCalendar} className="me-2" />
-                        )}
-                        <span>Filter Date</span>
-                      </CButton>
-
-                      {/* Date Picker Dropdown */}
-                      {isDateFiltered && (
                         <div
-                          style={{
-                            position: 'absolute',
-                            zIndex: 10,
-                            minWidth: '240px',
-                            maxWidth: '240px',
-                            top: '100%',
-                            right: 0,
+                          className="indicator-icon"
+                          onClick={() => {
+                            setSelectedFile(null)
+                            setSelectedIndex(null)
                           }}
                         >
-                          <DatePicker
-                            selected={selectedDate}
-                            onChange={handleDateChange}
-                            minDate={minDate}
-                            maxDate={maxDate}
-                            inline
-                          />
+                          <label className="indicator"></label>
                         </div>
-                      )}
-
-                      {/* Refresh Button */}
-                      <button
-                        type="button"
-                        className={`button ${isDesktop ? 'px-3 py-2' : 'px-2 py-1'}`}
-                        style={{
-                          fontSize: isDesktop ? '1rem' : '0.8rem',
-                          lineHeight: isDesktop ? '1.5rem' : '1.2rem',
-                        }}
-                        onClick={handleClick}
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width={isDesktop ? '20' : '16'}
-                          height={isDesktop ? '20' : '16'}
-                          fill="currentColor"
-                          className={`bi bi-arrow-repeat ${isSpinning ? 'spin' : ''}`}
-                          viewBox="0 0 16 16"
+                        <span
+                          onClick={() => {
+                            const basePath = denoiseEnabled
+                              ? 'ibeat_reciever/data/MCT_DENOISED/'
+                              : 'ibeat_reciever/data/MCT_DECOMPRESSED/'
+                            const commonPath = selectedFile.match(
+                              /\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/,
+                            )[1]
+                            const fullPath = basePath + commonPath
+                            fetchEcgValues(fullPath, patientData.patientId)
+                          }}
                         >
-                          <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z" />
-                          <path
-                            fillRule="evenodd"
-                            d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"
-                          />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
+                          {formatTimestamp(selectedFile)}
+                        </span>
+                      </span>
+                    )}
 
-                  <CTable striped>
-                    <CTableBody>
-                      {paginatedProcessedList.length === 0 ? (
-                        <CTableRow>
-                          <CTableDataCell colSpan={3} className="text-center py-3">
-                            No data available for the selected date
-                          </CTableDataCell>
-                        </CTableRow>
-                      ) : isDesktop ? (
-                        // {leftColumn.length === 0 && middleColumn.length === 0 && rightColumn.length === 0 ? (
-                        //   <CTableRow>
-                        //     <CTableDataCell colSpan={3} className="text-center py-3">
-                        //       No data available for the selected date
-                        //     </CTableDataCell>
-                        //   </CTableRow>
-                        // ) : (
-                        <CTableRow>
-                          {[leftColumn, middleColumn, rightColumn].map((column, colIndex) => (
-                            <CTableDataCell
-                              key={colIndex}
-                              className="text-left"
-                              style={{ verticalAlign: 'top', width: '33.33%', padding: '15px' }}
-                            >
-                              {column.map((item, index) => {
-                                // For missing blocks, display placeholder with red text
-                                if (item.type === 'missing') {
-                                  return (
-                                    <div
-                                      key={`missing-${item.blockNumber}-${index}`}
-                                      className="d-flex justify-content-between align-items-center mb-2 ecglist-box"
-                                      style={{
-                                        padding: '10px',
-                                        borderRadius: '5px',
-                                        backgroundColor: '#ffefef',
-                                      }}
-                                    >
-                                      <span>
-                                        <strong
-                                          style={{ marginRight: '10px', color: '#808080' }}
-                                        >{`${item.displayIndex}.`}</strong>
-                                        <span style={{ color: '#ed2f2f', fontWeight: '600' }}>
-                                          Missing Block ({` ${item.blockNumber} `})
-                                        </span>
-                                        <CButton
-                                          shape="rounded-pill"
-                                          style={{ cursor: 'pointer', color: '#ffefef' }}
-                                        >
-                                          View
-                                        </CButton>
+                    {/* Denoise Switch */}
+                    <div
+                      className="btn btn-light d-flex align-items-center gap-1"
+                      style={{
+                        maxHeight: isDesktop ? '38px' : '30px',
+                        backgroundColor: '#F5F6F8',
+                        color: '#000',
+                        fontSize: isDesktop ? '14px' : '12px',
+                      }}
+                    >
+                      <Activity
+                        className={isDesktop ? 'me-2 text-secondary' : 'me-1 text-secondary'}
+                        size={isDesktop ? 20 : 16}
+                      />
+                      <label className="switch" style={{ fontSize: isDesktop ? '10px' : '8px' }}>
+                        <input
+                          type="checkbox"
+                          checked={denoiseEnabled}
+                          onChange={updateHandleDenoise}
+                        />
+                        <span className="slider"></span>
+                      </label>
+                    </div>
+
+                    {/* Timestamp Switch */}
+                    <div
+                      className="btn btn-light d-flex align-items-center gap-1"
+                      style={{
+                        maxHeight: isDesktop ? '38px' : '30px',
+                        backgroundColor: '#F5F6F8',
+                        color: '#000',
+                        fontSize: isDesktop ? '14px' : '12px',
+                      }}
+                    >
+                      <Clock
+                        className={isDesktop ? 'me-2 text-secondary' : 'me-1 text-secondary'}
+                        size={isDesktop ? 20 : 16}
+                      />
+                      <label className="switch" style={{ fontSize: isDesktop ? '10px' : '8px' }}>
+                        <input
+                          type="checkbox"
+                          checked={timestampFormat}
+                          onChange={handleTimeStampFormat}
+                        />
+                        <span className="slider"></span>
+                      </label>
+                    </div>
+
+                    {/* Filter Date Button */}
+                    <CButton
+                      className="btn btn-light d-flex align-items-center gap-1"
+                      style={{
+                        maxHeight: isDesktop ? '38px' : '30px',
+                        backgroundColor: '#F5F6F8',
+                        color: '#000',
+                        fontSize: isDesktop ? '14px' : '12px',
+                      }}
+                      color="secondary"
+                      onClick={() => setIsDateFiltered(!isDateFiltered)}
+                    >
+                      {isFilterApplied ? (
+                        <div
+                          className={isDesktop ? 'indicator-icon me-2' : 'indicator-icon me-0'}
+                          onClick={toggleDateFilter}
+                        >
+                          <label class="indicator"></label>
+                        </div>
+                      ) : (
+                        <CIcon icon={cilCalendar} className="me-2" />
+                      )}
+                      <span>Filter Date</span>
+                    </CButton>
+
+                    {/* Date Picker Dropdown */}
+                    {isDateFiltered && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          zIndex: 10,
+                          minWidth: '240px',
+                          maxWidth: '240px',
+                          top: '100%',
+                          right: 0,
+                        }}
+                      >
+                        <DatePicker
+                          selected={selectedDate}
+                          onChange={handleDateChange}
+                          minDate={minDate}
+                          maxDate={maxDate}
+                          inline
+                        />
+                      </div>
+                    )}
+
+                    {/* Refresh Button */}
+                    <button
+                      type="button"
+                      className={`button ${isDesktop ? 'px-3 py-2' : 'px-2 py-1'}`}
+                      style={{
+                        fontSize: isDesktop ? '1rem' : '0.8rem',
+                        lineHeight: isDesktop ? '1.5rem' : '1.2rem',
+                      }}
+                      onClick={handleClick}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width={isDesktop ? '20' : '16'}
+                        height={isDesktop ? '20' : '16'}
+                        fill="currentColor"
+                        className={`bi bi-arrow-repeat ${isSpinning ? 'spin' : ''}`}
+                        viewBox="0 0 16 16"
+                      >
+                        <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z" />
+                        <path
+                          fillRule="evenodd"
+                          d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <CTable striped>
+                  <CTableBody>
+                    {paginatedProcessedList.length === 0 ? (
+                      <CTableRow>
+                        <CTableDataCell colSpan={3} className="text-center py-3">
+                          No data available for the selected date
+                        </CTableDataCell>
+                      </CTableRow>
+                    ) : isDesktop ? (
+                      <CTableRow>
+                        {[leftColumn, middleColumn, rightColumn].map((column, colIndex) => (
+                          <CTableDataCell
+                            key={colIndex}
+                            className="text-left"
+                            style={{ verticalAlign: 'top', width: '33.33%', padding: '15px' }}
+                          >
+                            {column.map((item, index) => {
+                              // For missing blocks, display placeholder with red text
+                              if (item.type === 'missing') {
+                                return (
+                                  <div
+                                    key={`missing-${item.blockNumber}-${index}`}
+                                    className="d-flex justify-content-between align-items-center mb-2 ecglist-box"
+                                    style={{
+                                      padding: '10px',
+                                      borderRadius: '5px',
+                                      backgroundColor: '#ffefef',
+                                    }}
+                                  >
+                                    <span>
+                                      <strong
+                                        style={{ marginRight: '10px', color: '#808080' }}
+                                      >{`${item.displayIndex}.`}</strong>
+                                      <span style={{ color: '#ed2f2f', fontWeight: '600' }}>
+                                        Missing Block ({` ${item.blockNumber} `})
                                       </span>
-                                      <div style={{ width: '48px' }}></div>
-                                    </div>
-                                  )
-                                }
-                                // For duplicate ECG files
-                                if (item.type === 'duplicate') {
-                                  return (
-                                    <div
-                                      key={`duplicate-${item.blockNumber}-${index}`}
-                                      className={`d-flex justify-content-between align-items-center mb-2 ecglist-box`}
-                                      style={{
-                                        padding: '10px',
-                                        borderRadius: '5px',
-                                        cursor: 'pointer',
-                                        transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-                                        fontWeight: '500',
-                                        backgroundColor: '#fffbea',
-                                      }}
-                                      onMouseEnter={(e) => {
-                                        e.currentTarget.style.transform = 'scale(1.05)'
-                                        e.currentTarget.style.boxShadow =
-                                          '0 4px 8px rgba(0, 0, 0, 0.2)'
-                                      }}
-                                      onMouseLeave={(e) => {
-                                        e.currentTarget.style.transform = 'scale(1)'
-                                        e.currentTarget.style.boxShadow = 'none'
-                                      }}
-                                    >
-                                      <span>
-                                        <strong style={{ marginRight: '10px', color: '#808080' }}>
-                                          {`${item.displayIndex}.`}
-                                        </strong>
-                                        <span style={{ color: '#d4b106', fontWeight: '600' }}>
-                                          {/* {`${formatTimestamp(item.path)}`} (Duplicate of Block {item.blockNumber}) */}
-                                          {`${formatTimestamp(item.path)}`}
-                                        </span>
-                                      </span>
-                                      {/* Extract the common path portion for comparison */}
-                                      {(() => {
-                                        const getCommonPath = (path) => {
-                                          if (!path) return ''
-                                          const match = path.match(
-                                            /\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/,
-                                          )
-                                          return match ? match[1] : path
-                                        }
-                                        const itemCommonPath = getCommonPath(item.path)
-                                        const selectedCommonPath = getCommonPath(selectedFile)
-                                        return (
-                                          itemCommonPath === selectedCommonPath && (
-                                            <div>
-                                              <CButton
-                                                onClick={() => {
-                                                  setSelectedFile(null)
-                                                  setSelectedIndex(null)
-                                                }}
-                                              >
-                                                <div className="indicator-icon">
-                                                  <label className="indicator"></label>
-                                                </div>
-                                              </CButton>
-                                            </div>
-                                          )
-                                        )
-                                      })()}
                                       <CButton
-                                        color="secondary"
                                         shape="rounded-pill"
-                                        onClick={() => {
-                                          setSelectedIndex(getRealIndex(item.path))
-                                          fetchEcgValues(item.path, patientId)
-                                        }}
-                                        style={{ cursor: 'pointer' }}
+                                        style={{ cursor: 'pointer', color: '#ffefef' }}
                                       >
                                         View
                                       </CButton>
-                                    </div>
-                                  )
-                                }
-                                // For regular ECG files
+                                    </span>
+                                    <div style={{ width: '48px' }}></div>
+                                  </div>
+                                )
+                              }
+                              // For duplicate ECG files
+                              if (item.type === 'duplicate') {
                                 return (
                                   <div
-                                    key={`real-${item.blockNumber || index}-${index}`}
-                                    className={`d-flex justify-content-between align-items-center mb-2 ecglist-box ${
-                                      index % 2 === 0 ? 'even-box' : 'odd-box'
-                                    }`}
+                                    key={`duplicate-${item.blockNumber}-${index}`}
+                                    className={`d-flex justify-content-between align-items-center mb-2 ecglist-box`}
                                     style={{
                                       padding: '10px',
                                       borderRadius: '5px',
                                       cursor: 'pointer',
                                       transition: 'transform 0.3s ease, box-shadow 0.3s ease',
                                       fontWeight: '500',
+                                      backgroundColor: '#fffbea',
                                     }}
                                     onMouseEnter={(e) => {
                                       e.currentTarget.style.transform = 'scale(1.05)'
@@ -1163,8 +1007,12 @@ const EcgList = () => {
                                       <strong style={{ marginRight: '10px', color: '#808080' }}>
                                         {`${item.displayIndex}.`}
                                       </strong>
-                                      {`${formatTimestamp(item.path, timestampFormat)}`}
+                                      <span style={{ color: '#d4b106', fontWeight: '600' }}>
+                                        {/* {`${formatTimestamp(item.path)}`} (Duplicate of Block {item.blockNumber}) */}
+                                        {`${formatTimestamp(item.path)}`}
+                                      </span>
                                     </span>
+                                    {/* Extract the common path portion for comparison */}
                                     {(() => {
                                       const getCommonPath = (path) => {
                                         if (!path) return ''
@@ -1205,23 +1053,91 @@ const EcgList = () => {
                                     </CButton>
                                   </div>
                                 )
-                              })}
-                            </CTableDataCell>
-                          ))}
+                              }
+                              // For regular ECG files
+                              return (
+                                <div
+                                  key={`real-${item.blockNumber || index}-${index}`}
+                                  className={`d-flex justify-content-between align-items-center mb-2 ecglist-box ${
+                                    index % 2 === 0 ? 'even-box' : 'odd-box'
+                                  }`}
+                                  style={{
+                                    padding: '10px',
+                                    borderRadius: '5px',
+                                    cursor: 'pointer',
+                                    transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                                    fontWeight: '500',
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.transform = 'scale(1.05)'
+                                    e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)'
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.transform = 'scale(1)'
+                                    e.currentTarget.style.boxShadow = 'none'
+                                  }}
+                                >
+                                  <span>
+                                    <strong style={{ marginRight: '10px', color: '#808080' }}>
+                                      {`${item.displayIndex}.`}
+                                    </strong>
+                                    {`${formatTimestamp(item.path, timestampFormat)}`}
+                                  </span>
+                                  {(() => {
+                                    const getCommonPath = (path) => {
+                                      if (!path) return ''
+                                      const match = path.match(
+                                        /\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/,
+                                      )
+                                      return match ? match[1] : path
+                                    }
+                                    const itemCommonPath = getCommonPath(item.path)
+                                    const selectedCommonPath = getCommonPath(selectedFile)
+                                    return (
+                                      itemCommonPath === selectedCommonPath && (
+                                        <div>
+                                          <CButton
+                                            onClick={() => {
+                                              setSelectedFile(null)
+                                              setSelectedIndex(null)
+                                            }}
+                                          >
+                                            <div className="indicator-icon">
+                                              <label className="indicator"></label>
+                                            </div>
+                                          </CButton>
+                                        </div>
+                                      )
+                                    )
+                                  })()}
+                                  <CButton
+                                    color="secondary"
+                                    shape="rounded-pill"
+                                    onClick={() => {
+                                      setSelectedIndex(getRealIndex(item.path))
+                                      fetchEcgValues(item.path, patientId)
+                                    }}
+                                    style={{ cursor: 'pointer' }}
+                                  >
+                                    View
+                                  </CButton>
+                                </div>
+                              )
+                            })}
+                          </CTableDataCell>
+                        ))}
+                      </CTableRow>
+                    ) : (
+                      paginatedProcessedList.map((item, index) => (
+                        <CTableRow key={index}>
+                          <CTableDataCell style={{ padding: '6px' }}>
+                            {renderEcgItem(item, index)}
+                          </CTableDataCell>
                         </CTableRow>
-                      ) : (
-                        // )}
-                        paginatedProcessedList.map((item, index) => (
-                          <CTableRow key={index}>
-                            <CTableDataCell style={{ padding: '6px' }}>
-                              {renderEcgItem(item, index)}
-                            </CTableDataCell>
-                          </CTableRow>
-                        ))
-                      )}
-                    </CTableBody>
-                  </CTable>
-                </div>
+                      ))
+                    )}
+                  </CTableBody>
+                </CTable>
               </CContainer>
               <div className="pagination-container d-flex align-items-center justify-content-between mt-3">
                 {/* Left Side: Total Items Information */}

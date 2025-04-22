@@ -573,7 +573,6 @@ const Dashboard = () => {
                           {'Filter Date'}
                         </CButton>
                         <div
-                          // className={`me-2 ${isDateFiltered ? "position-absolute" : ""}`}
                           style={{
                             position: 'absolute',
                             zIndex: 10,
