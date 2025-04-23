@@ -1141,6 +1141,49 @@ input::placeholder {
     }
   }
 
+  .styled-checkbox-container {
+    margin-bottom: 10px;
+  }
+  
+  .styled-checkbox {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 3px 0;
+    transition: all 0.2s ease;
+  }
+  
+  .checkbox-inner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #ced4da;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px;
+    transition: all 0.2s ease;
+    background-color: #fff;
+  }
+  
+  .styled-checkbox.checked .checkbox-inner {
+    background-color: #407BFF;
+    border-color: #407BFF;
+  }
+  
+  .checkmark {
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  
+  .checkbox-label {
+    font-size: 14px;
+  }
+  
+  .styled-checkbox:hover .checkbox-inner {
+    border-color: #407BFF;
+  }
 
   table {
     border-spacing: 0 !important;  /* 🔥 Prevent spacing between cells */
