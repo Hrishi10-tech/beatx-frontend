@@ -39,8 +39,8 @@ const QrCodeModal = ({ isVisible, onClose, value }) => {
             value={value}
             size={150}
             logoImage={Logo}
-            logoWidth={25}
-            logoHeight={25}
+            logoWidth={35}
+            logoHeight={35}
             logoOpacity={1}
             removeQrCodeBehindLogo={true}
             ecLevel="H"

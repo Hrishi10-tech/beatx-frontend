@@ -30,6 +30,18 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
     setSelectedReportOption(option)
   }
 
+  const clearForm = () => {
+    setSelectedCheckbox(null)
+    setIsReportChecked(false)
+    setSelectedReportOption('')
+    setOtherText('')
+  }
+
+  const handleClose = () => {
+    clearForm()
+    onClose()
+  }
+
   const handleSave = () => {
     const selectedValues = {
       selectedCheckbox, // Single selected checkbox
@@ -39,16 +51,12 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
     }
     onSubmit(selectedValues)
     // Reset the form fields
-    setSelectedCheckbox(null)
-    setIsReportChecked(false)
-    setSelectedReportOption('')
-    setOtherText('')
-
+    clearForm()
     onClose()
   }
 
   return (
-    <CModal visible={isVisible} onClose={onClose} alignment="center" size="sm">
+    <CModal visible={isVisible} onClose={handleClose} alignment="center" size="sm">
       <CModalHeader>
         <CModalTitle style={{ fontWeight: 600 }}>Rhythm Annotation</CModalTitle>
       </CModalHeader>
@@ -56,7 +64,7 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
         <CRow>
           <CCol>
             {checkboxesLeft.map((label) => (
-              <CFormCheck
+              <StyledCheckbox
                 key={label}
                 label={label}
                 onChange={() => handleCheckboxChange(label)}
@@ -66,7 +74,7 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
           </CCol>
           <CCol>
             {checkboxesRight.map((label) => (
-              <CFormCheck
+              <StyledCheckbox
                 key={label}
                 label={label}
                 onChange={() => handleCheckboxChange(label)}
@@ -75,7 +83,7 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
             ))}
           </CCol>
         </CRow>
-        <CFormCheck
+        <StyledCheckbox
           className="mt-3"
           label="Report"
           onChange={() => setIsReportChecked(!isReportChecked)}
@@ -84,7 +92,7 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
         {isReportChecked && (
           <div className="mt-3">
             {reportOptions.map((option) => (
-              <CFormCheck
+              <StyledCheckbox
                 key={option}
                 type="radio"
                 name="reportOptions"
@@ -95,14 +103,6 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
             ))}
           </div>
         )}
-        {/* <div className="mt-4">
-            <CFormTextarea
-                label="Others"
-                placeholder="Add additional comments here..."
-                value={otherText}
-                onChange={(e) => setOtherText(e.target.value)}
-            />
-        </div> */}
         <div className="mt-4">
           <CFormTextarea
             label="Others"
@@ -124,7 +124,7 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
             backgroundColor: '#ff4d4d',
             color: '#fff',
           }}
-          onClick={onClose}
+          onClick={handleClose}
         >
           Cancel
         </CButton>
@@ -137,6 +137,20 @@ const MdNotification = ({ isVisible, onClose, onSubmit }) => {
         </CButton>
       </CModalFooter>
     </CModal>
+  )
+}
+
+const StyledCheckbox = ({ label, checked, onChange, className = '' }) => {
+  return (
+    <div className={`styled-checkbox-container ${className}`}>
+      <div
+        className={`styled-checkbox ${checked ? 'checked' : ''}`}
+        onClick={() => onChange(label)}
+      >
+        <div className="checkbox-inner">{checked && <span className="checkmark">✓</span>}</div>
+        <span className="checkbox-label">{label}</span>
+      </div>
+    </div>
   )
 }
 

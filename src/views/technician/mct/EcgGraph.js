@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import * as d3 from 'd3'
 import { useLocation } from 'react-router-dom'
 import { FaCaretDown } from 'react-icons/fa'
@@ -15,15 +15,13 @@ import axios from 'axios'
 import { clearDBBasedOnPath } from '../../../utils/indexDB'
 import { formatTimestamp } from '../../../utils/Utility'
 import Loader from '../../../utils/pageLoader'
-// import { Magnifier } from 'react-magnifier';
 const MdNotification = React.lazy(
   () => import('../../../components/models/technician/MdNotification'),
 )
 
 function EcgGraph() {
   const location = useLocation()
-  // const { ecgValues, patientData, cacheKeys, EcgList, clickedIndex, timestampFormat } = location.state || {}
-  const { newEcgValues, patientData, newCacheKeys, newEcgList, clickedIndex, timestampFormat } =
+  const { newEcgValues, patientData, newCacheKeys, clickedIndex, timestampFormat } =
     location.state || {}
   const [ecgValues, setNewEcgValues] = useState(newEcgValues)
   const [cacheKeys, setNewCacheKeys] = useState(newCacheKeys)
@@ -38,16 +36,13 @@ function EcgGraph() {
   const {
     selectedFile,
     setSelectedFile,
-    selectedIndex,
     setSelectedIndex,
     denoiseEnabled,
     setDenoiseEnabled,
     denoiseEnabledFlag,
-    setDenoiseEnabledFlag,
   } = useSelectedFile()
   let startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
   const patientId = patientData.patientId
-  const studyId = patientData.studyId
   const physicianId = patientData.physicianId
   const [isLoading, setIsLoading] = useState(false)
   const [startIndexecg, setStartIndexecg] = useState(startIndexecgs) // Current start index for ECG data
@@ -93,12 +88,6 @@ function EcgGraph() {
   const [currentControl, setcurrentControl] = useState(1)
   const currentControlRef = useRef(null)
   currentControlRef.current = currentControl
-  const [annotationOpen, setAnnotationOpen] = useState(false)
-  const [clickRectStart, setclickRectStart] = useState(-1)
-  const [clickPointerStart, setclickPointerStart] = useState(-1)
-  const [BeatDiv, setBeatDiv] = useState(false)
-  const [selectedMeasurementIndex, setSelectedMeasurementIndex] = useState(-1)
-  const [selectedAnnotationIndex, setSelectedAnnotationIndex] = useState(-1)
   const [LineCount, setLineCount] = useState(0)
   const [invertGraph, setInvertGraph] = useState(0)
   const [GraphStartTime, setGraphStartTime] = useState(0)
@@ -125,12 +114,9 @@ function EcgGraph() {
   let clicks = 0
   let clickTimer
   const dblclicktimespan = 300
-  let annotationDragStarted = false
   let dragStarted = false
   let evtDragStarted = false
   let evtDragMode = ''
-  let dragStartX = 0
-  let dragStartY = 0
 
   let rythmStarted = false
   let rythmStartX = 0
@@ -166,12 +152,9 @@ function EcgGraph() {
   const [svgTop, setsvgTop] = useState(175)
   const svgTopRef = useRef(null)
   svgTopRef.current = svgTop
-  const [ecgRightHeight, setEcgRightHeight] = useState(0)
   const [dimensionsDone, setdimensionsDone] = useState(false)
   const dimensionsDoneRef = useRef(null)
   dimensionsDoneRef.current = dimensionsDone
-
-  const svgScrollRef = useRef()
 
   const handleModalClose = () => {
     if (showRhythmPopup === true) {
@@ -228,7 +211,6 @@ function EcgGraph() {
       // setsvgTop(boundingRect.top);
       const mainSVGHeight = boundingRect?.height
       const ecgRightHeightCal = mainSVGHeight + 40 + 70 + 65
-      setEcgRightHeight(ecgRightHeightCal)
       if (ecgRightHeightCal < window.innerHeight && EcgList.length > 3) {
         await fetchNextData()
       }
@@ -514,10 +496,7 @@ function EcgGraph() {
 
   async function handleScroll() {
     const scrollTop = window.scrollY
-    const windowHeight = window.innerHeight
-    const documentHeight = document.documentElement.scrollHeight
-    const isNearBottom =
-      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 300
+    const isNearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 300
     if (!isLoading) {
       // Fetch previous data when scrolled to the top
       if (scrollTop === 0) {
@@ -635,15 +614,11 @@ function EcgGraph() {
   // mdn selection
 
   function resetVariables() {
-    setSelectedMeasurementIndex(-1)
-    setSelectedAnnotationIndex(-1)
     clearTempStuff()
   }
 
   function clearTempStuff() {
-    setclickRectStart(-1)
     d3.selectAll('.clickRect').remove()
-    setclickPointerStart(-1)
     d3.selectAll('.clickPointerRect').remove()
     d3.selectAll('.rythmMarkers').remove()
     d3.selectAll('.annotationTools').remove()
@@ -672,16 +647,7 @@ function EcgGraph() {
     magnifier: 7,
   }
 
-  const handleAnnotationOpen = (action = false) => {
-    if (action === true) {
-      setAnnotationOpen(action)
-    } else {
-      setAnnotationOpen(false)
-    }
-  }
-
   async function mouseDownOnRhythmStrip(x, y) {
-    setSelectedAnnotationIndex(-1)
     resetVariables()
 
     d3.selectAll('.rythmMarkers').remove()
@@ -825,9 +791,6 @@ function EcgGraph() {
     setTagStartY(rythmStartY)
     setTagEndX(rythmEndX)
     setTagEndY(rythmEndY)
-    // Open the popup to get the rest of the input
-    // setShowRhythmPopup(true);
-
     // Highlight the selection
     for (let li = 0; li < LineCountRef.current; li++) {
       let rx = rythmStartX
@@ -861,21 +824,14 @@ function EcgGraph() {
       if (Array.isArray(ecgValueForBpm) && ecgValueForBpm.length > 0) {
         setProcessBpm(ecgValueForBpm)
       }
-
       const selectedEcgValues = ecgArr?.slice(startindexvalue, endindexvalue)
-
       if (selectedEcgValues.length > 0) {
         setMdnEcgValues(selectedEcgValues)
       }
-
       if (
         (episodeStartTime.current >= x && episodeStartTime.current < y) ||
         (episodeStartTime.current < x && episodeEndTime.current > x)
       ) {
-        //   if (
-        //     (episodeStartTime.current >= lx && episodeStartTime.current < rx) ||
-        //     (episodeStartTime.current < lx && episodeEndTime.current > lx)
-        // ){
         svg
           .append('rect')
           .attr('class', 'rythmSelection')
@@ -930,7 +886,6 @@ function EcgGraph() {
   }, [processBpm])
 
   function mouseDownOnEvent(x, y, mode) {
-    setSelectedAnnotationIndex(-1)
     resetVariables()
 
     d3.selectAll('.rythmMarkers').remove()
@@ -1132,22 +1087,6 @@ function EcgGraph() {
   const MouseDown = (e) => {
     if (currentControlRef.current === CurrentTool.Pointer) {
       let timeInSeconds = findTimeForMainMouseCoordinates(e.pageX, e.pageY)
-      // handlePointClick(timeInSeconds)
-      setclickPointerStart(timeInSeconds)
-      // setlastClick(AppArea.MainGraph)
-      // let convertedTime = Utility.ConvertSecondsIntoTimeFormat(timeInSeconds)
-      // if (pickStartTimeRef.current) {
-      //   setEvtStartTime(convertedTime)
-      //   evtDragMode = 'start'
-      //   evtDragStarted = true
-      //   mouseDownOnEvent(getSVGx(e.pageX), getSVGy(e.pageY), 'start')
-      // } else if (pickEndTimeRef.current) {
-      //   setEvtEndTime(convertedTime)
-      //   evtDragMode = 'end'
-      //   evtDragStarted = true
-      //   mouseDownOnEvent(getSVGx(e.pageX), getSVGy(e.pageY), 'end')
-      // }
-      // END TEST
     } else if (currentControlRef.current === CurrentTool.Caliper) {
       stripSelection = true
       handleHorizontalCaliper(true, getSVGx(e.pageX), getSVGy(e.pageY), false)
@@ -1267,11 +1206,9 @@ function EcgGraph() {
 
   function EcgGraphClick() {
     changeCurrentControl(CurrentTool.Pointer)
-    handleAnnotationOpen(false)
   }
 
   function HorizontalCaliperTool() {
-    handleAnnotationOpen(false)
     if (currentControl !== CurrentTool.Caliper) {
       changeCurrentControl(CurrentTool.Caliper)
     } else {
@@ -1291,14 +1228,12 @@ function EcgGraph() {
 
   function StripTool() {
     resetVariables()
-    handleAnnotationOpen(false)
     if (currentControl !== CurrentTool.StripTool) {
       changeCurrentControl(CurrentTool.StripTool)
     } else {
       changeCurrentControl(CurrentTool.Pointer)
     }
     ShowHideBottomDiv(false, false, false)
-    setBeatDiv(false)
   }
 
   function getSVGx(x) {
@@ -1450,9 +1385,6 @@ function EcgGraph() {
     }
 
     let cpercolor = 'blue'
-    // if(darkmode){
-    //   cpercolor = "#c6ff0ffa";
-    // }
     let timeDisplayText = duration + ' s'
     let fulldisplayText = timeDisplayText + ', ' + bpm + ' bpm'
 
@@ -2541,9 +2473,6 @@ function EcgGraph() {
 
   return (
     <>
-      {/* <>
-    {JSON.stringify(combinedProcessedArraynew, null, 2)}
-    </> */}
       {renderToasts}
       {isLoading && (
         <p
