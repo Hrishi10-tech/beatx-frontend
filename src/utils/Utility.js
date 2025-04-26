@@ -49,22 +49,23 @@ export const calculateAge = async (dob) => {
 export const formatTimestamp = (path, use12HourFormat = false) => {
   const parts = path.split('/')
   const filename = parts[parts.length - 1]
+  if (parts.length < 3) return 'Invalid Path'
+  const blockNumber = parts[parts.length - 2]
   const filenameParts = filename.split('-')
-  if (filenameParts.length < 7) return 'Invalid Filename'
+  if (filenameParts.length < 6) return 'Invalid Filename'
   const timestampPart = filenameParts.slice(0, 6)
-  const blockNumber = filenameParts[6]
   const [year, month, day, hour, minute, second] = timestampPart.map(Number)
   const dateObj = new Date(year, month - 1, day, hour, minute, second)
-
   let formattedDate = use12HourFormat
-    ? format(dateObj, 'yyyy/MM/dd hh:mm:ss a') // 12-hour format with AM/PM
-    : format(dateObj, 'yyyy/MM/dd HH:mm:ss') // 24-hour format
+    ? format(dateObj, 'yyyy/MM/dd hh:mm:ss a')
+    : format(dateObj, 'yyyy/MM/dd HH:mm:ss')
 
-  if (!isNaN(blockNumber) && Number.isInteger(Number(blockNumber))) {
+  if (!isNaN(Number(blockNumber))) {
     formattedDate += ` ( ${blockNumber} )`
   }
   return formattedDate
 }
+
 
 export const studyStatusOptions = [
   { value: 'active', label: 'Active' },
