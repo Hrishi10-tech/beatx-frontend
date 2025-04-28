@@ -323,7 +323,7 @@ function EcgGraph() {
     }
   }
 
-  const handleDenoised = async () => {
+  const handleDenoised = async (denoised = true) => {
     try {
       setIsLoading(true)
       let allEcgData = []
@@ -333,7 +333,7 @@ function EcgGraph() {
         physicianId: patientData.physicianId,
         filter: patientData.startDate,
         studyType: patientData.studyType,
-        denoisedFile: !denoiseEnabled,
+        denoisedFile: denoised ? !denoiseEnabled : denoiseEnabled,
       })
       if (response.data && Array.isArray(response.data) && response.data.length > 0) {
         allEcgData = response.data
@@ -343,21 +343,28 @@ function EcgGraph() {
         return
       }
       await clearDBBasedOnPath()
-      setDenoiseEnabled((prev) => !prev)
-      const ecglistSorted = (allEcgData) => {
-        return allEcgData.sort((a, b) => {
-          const getNumber = (str) => {
-            const match = str.match(/(\d+)-[a-z]+\.txt$/)
-            return match ? parseInt(match[1], 10) : 0
+      if(denoised) {
+        setDenoiseEnabled((prev) => !prev)
+      }
+      const ecglistSorted = (EcgList) => {
+        return EcgList.sort((a, b) => {
+          const getBlockNumber = (path) => {
+            const pathParts = path.split('/')
+            // Extract block number from directory structure (third from end)
+            const blockNumber = parseInt(pathParts[pathParts.length - 2], 10)
+            return isNaN(blockNumber) ? 0 : blockNumber
           }
-          return getNumber(a) - getNumber(b)
+          
+          return getBlockNumber(a) - getBlockNumber(b)
         })
       }
 
       const ecgSource = allEcgData.length > 0 ? ecglistSorted(allEcgData) : ''
       localStorage.setItem('EcgList', JSON.stringify(ecgSource))
       localStorage.setItem('allEcgList', JSON.stringify(ecgSource))
-      denoiseTriggered.current = true
+      // if(denoised) {
+        denoiseTriggered.current = true
+      // }
       setNewEcgList(ecgSource)
     } catch (error) {
       console.log('error', error)
@@ -371,9 +378,7 @@ function EcgGraph() {
           const basePath = denoiseEnabled
             ? 'ibeat_reciever/data/MCT_DENOISED/'
             : 'ibeat_reciever/data/MCT_DECOMPRESSED/'
-
-          const pathMatch = selectedFile.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/)
-
+          const pathMatch = selectedFile.match(/\/(\d+\/\d+\/\d+\/[\d-]+-[a-z]+\.txt)$/)
           if (pathMatch) {
             const commonPath = pathMatch[1]
             const fullPath = basePath + commonPath
@@ -1599,13 +1604,10 @@ function EcgGraph() {
   // Function to update magnified view
   const updateMagnifiedView = (magnifierGroup) => {
     if (!showMagnifier || !magnifierGroup) return
-
     magnifierGroup.attr('transform', `translate(${magnifierPosition.x}, ${magnifierPosition.y})`)
     magnifierGroup.selectAll('*').remove()
-
     // Create a group for clipped content
     const clippedGroup = magnifierGroup.append('g').attr('clip-path', 'url(#magnifier-clip)')
-
     // Create blur background
     clippedGroup
       .append('circle')
@@ -1639,7 +1641,6 @@ function EcgGraph() {
             Math.abs(y - magnifierPosition.y) < magnifierSize / 2
           )
         })
-
         if (visibleData.length > 0) {
           // Draw the magnified line within the clipped group
           clippedGroup
@@ -1685,7 +1686,6 @@ function EcgGraph() {
   const findClosestPoint = (mouseX, mouseY) => {
     let closestPoint = null
     let minDistance = Infinity
-
     chunkValues.forEach((chunk, chunkIndex) => {
       if (chunk && chunk.length > 0) {
         const startTime = chunk[0][0]
@@ -1698,7 +1698,6 @@ function EcgGraph() {
           const x = localXScale(point[0])
           const y = yScale(invertGraph === 0 ? point[1] : -point[1]) + chunkIndex * heightOfRow
           const distance = Math.sqrt(Math.pow(x - mouseX, 2) + Math.pow(y - mouseY, 2))
-
           if (distance < minDistance && distance < 10) {
             minDistance = distance
             closestPoint = { point, x, y, chunkIndex }
@@ -1712,7 +1711,6 @@ function EcgGraph() {
   // strip analys from here
   const analyzeStrips = (fileList) => {
     if (!fileList || fileList.length === 0) return { missing: [], duplicates: [] }
-
     // Extract block numbers from filenames
     const blockInfos = fileList
       .map((path) => {
@@ -1739,11 +1737,9 @@ function EcgGraph() {
         }
       }
     }
-
     // Find duplicates
     const duplicates = []
     const seen = new Map()
-
     blockInfos.forEach((item) => {
       if (seen.has(item.blockNumber)) {
         duplicates.push({
@@ -1754,7 +1750,6 @@ function EcgGraph() {
         seen.set(item.blockNumber, item.path)
       }
     })
-
     return { missing, duplicates, blockInfos }
   }
 
@@ -2179,7 +2174,6 @@ function EcgGraph() {
         if (!hasVariation) {
           // Get the y-value of the flat line
           const flatYValue = yScale(invertGraph === 0 ? chunk[0][1] : -chunk[0][1])
-
           // Add a solid line to make it more visible
           svg
             .append('line')
@@ -2191,7 +2185,6 @@ function EcgGraph() {
             .attr('stroke-width', 0.7)
             .attr('opacity', 0.9)
         }
-
         // row lines
         svg
           .append('line')
@@ -2227,38 +2220,34 @@ function EcgGraph() {
       // const fullFileName = cacheKeysList[index] || '';
       const getCommonPath = (path) => {
         if (!path) return ''
-        const match = path.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/)
+        const match = path.match(/\/(\d+\/\d+\/\d+\/[\d-]+-[a-z]+\.txt)$/)
         return match ? match[1] : path
       }
-
       const fullFileName = cacheKeysList[index] || ''
       const selectedCommonPath = getCommonPath(selectedFile)
       const fullCommonPath = getCommonPath(fullFileName)
-      const fileNameParts = fullFileName.split('/').pop().split('-')
+      const pathParts = fullFileName.split('/')
+      const fileName = pathParts[pathParts.length - 1]
+      const blockNumber = pathParts[pathParts.length - 2] // Folder before the filename
+      const fileNameParts = fileName.split('-')
+      // Insert blockNumber at position 6
+      if (fileNameParts.length >= 6) {
+        fileNameParts.splice(6, 0, blockNumber)
+      }
       let timestamp
       if (timestampFormat) {
-        // Convert YYYY-MM-DD-HH-MM-SS to YYYY/MM/DD HH:MM:SS AM/PM
-        const year = fileNameParts[0]
-        const month = fileNameParts[1]
-        const day = fileNameParts[2]
-        const hour = parseInt(fileNameParts[3], 10)
-        const minute = fileNameParts[4]
-        const second = fileNameParts[5]
-        // Convert 24-hour format to 12-hour format with AM/PM
+        // Convert to YYYY/MM/DD HH:MM:SS AM/PM
+        const [year, month, day, hourStr, minute, second] = fileNameParts
+        const hour = parseInt(hourStr, 10)
         const period = hour >= 12 ? 'PM' : 'AM'
-        const hour12 = hour % 12 || 12 // Convert 0 to 12 for 12 AM
-
-        // Format as YYYY/MM/DD HH:MM:SS AM/PM
+        const hour12 = hour % 12 || 12
         timestamp = `${year}/${month}/${day} ${hour12.toString().padStart(2, '0')}:${minute}:${second} ${period}`
       } else {
-        // Keep original format YYYY-MM-DD-HH-MM-SS
+        // Keep original format
         timestamp = fileNameParts.slice(0, 6).join('-')
       }
-
-      const blockNumber = fileNameParts.length >= 7 ? parseInt(fileNameParts[6], 10) : null
       const number = blockNumber !== null ? `( ${blockNumber} )` : ''
       const formattedTimestamp = `${timestamp} ${number}`
-      // Check if this strip is a duplicate
       const isDuplicate = stripAnalysis.duplicates.some((d) => d.blockNumber === blockNumber)
       // Determine the color for the timestamp container
       let containerColor = 'white'
@@ -2402,20 +2391,7 @@ function EcgGraph() {
         svg.selectAll('.mainViewLine, .mainViewGrid').attr('filter', null)
       }
     }
-  }, [
-    chunkValues,
-    globalW,
-    mmvValue,
-    mmsValue,
-    interval,
-    invertGraph,
-    showGrid,
-    showMagnifier,
-    magnifierPosition,
-    selectedFile,
-    getEcgColor,
-    showAnalysisBox,
-  ])
+  }, [chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid, showMagnifier, magnifierPosition, selectedFile, getEcgColor, showAnalysisBox ])
 
   const ShowHideDropDown = (...args) => {
     setDropDown({
@@ -2718,7 +2694,7 @@ function EcgGraph() {
               {selectedFile && (
                 <div className="info-detail">
                   <span className="c-name study-label">SelectedFile : </span>
-                  <span className="c-text pntxt study-badge">
+                  <span className="c-text pntxt study-badge" style={{ cursor: 'pointer' }} onClick={() => {handleDenoised(false)}}>
                     {formatTimestamp(selectedFile, timestampFormat)}
                   </span>
                 </div>

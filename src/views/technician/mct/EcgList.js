@@ -118,19 +118,17 @@ const EcgList = () => {
     const storedAllEcgList = localStorage.getItem('allEcgList')
     if (!storedAllEcgList || JSON.parse(storedAllEcgList).length === 0) {
       if (EntireEcgData.length > 0) {
-        localStorage.setItem('allEcgList', JSON.stringify(EntireEcgData))
-        setAllEcgList(EntireEcgData)
+        const sortedData = ecglistSorted(EntireEcgData)
+        localStorage.setItem('allEcgList', JSON.stringify(sortedData))
+        setAllEcgList(sortedData)
       }
     }
   }, [])
 
-  // Extract block number from filename using the filename format
   const extractBlockNumber = (path) => {
     const parts = path.split('/')
-    const filename = parts[parts.length - 1]
-    const filenameParts = filename.split('-')
-    if (filenameParts.length >= 7) {
-      const blockNumber = filenameParts[6]
+    if (parts.length >= 5) {
+      const blockNumber = parts[parts.length - 2]
       return !isNaN(blockNumber) ? parseInt(blockNumber) : null
     }
     return null
@@ -246,7 +244,6 @@ const EcgList = () => {
     } else {
       document.removeEventListener('mousedown', handleClickOutside)
     }
-
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
     }
@@ -301,6 +298,18 @@ const EcgList = () => {
     return allEcgList.findIndex((item) => item === path)
   }
 
+  const ecglistSorted = (EcgList) => {
+    return EcgList.sort((a, b) => {
+      const getBlockNumber = (path) => {
+        const pathParts = path.split('/')
+        // Extract block number from directory structure (third from end)
+        const blockNumber = parseInt(pathParts[pathParts.length - 2], 10)
+        return isNaN(blockNumber) ? 0 : blockNumber
+      }
+      return getBlockNumber(a) - getBlockNumber(b)
+    })
+  }
+
   const fetchEcgValues = async (path, patientId) => {
     setLoading(true)
     const { addEcgValue, getEcgValue } = useEcgValue()
@@ -308,16 +317,6 @@ const EcgList = () => {
     if (index === -1) {
       console.error('Cannot find real index for path:', path)
       return
-    }
-
-    const ecglistSorted = (EcgList) => {
-      return EcgList.sort((a, b) => {
-        const getNumber = (str) => {
-          const match = str.match(/(\d+)-[a-z]+\.txt$/)
-          return match ? parseInt(match[1], 10) : 0
-        }
-        return getNumber(a) - getNumber(b)
-      })
     }
 
     const ecgSource = allEcgList.length > 0 ? ecglistSorted(allEcgList) : ecglistSorted(initialEcgList)
@@ -442,12 +441,13 @@ const EcgList = () => {
         allEcgData = response.data
       }
       await clearDBBasedOnPath()
-      setAllEcgList(allEcgData)
-      setEcgList(allEcgData)
+      const sortedEcgData = ecglistSorted(allEcgData)
+      setAllEcgList(sortedEcgData)
+      setEcgList(sortedEcgData)
       setCurrentPage(1)
       localStorage.setItem('currentPage', 1)
-      localStorage.setItem('EcgList', JSON.stringify(allEcgData))
-      localStorage.setItem('allEcgList', JSON.stringify(allEcgData))
+      localStorage.setItem('EcgList', JSON.stringify(sortedEcgData))
+      localStorage.setItem('allEcgList', JSON.stringify(sortedEcgData))
     } catch (error) {
       console.log('error', error)
     }
@@ -476,7 +476,7 @@ const EcgList = () => {
         denoisedFile: denoisedFile ? denoisedFile : false,
       })
       if (response.data && Array.isArray(response.data) && response.data.length > 0) {
-        allEcgData = response.data
+        allEcgData = ecglistSorted(response.data)
       }
       if (allEcgData.length > 0) {
         setAllEcgList(allEcgData)
@@ -508,6 +508,12 @@ const EcgList = () => {
     const newValue = !timestampFormat
     setTimestampFormat(newValue)
     localStorage.setItem('timestampFormat', newValue.toString())
+  }
+
+  const getCommonPath = (path) => {
+    if (!path) return ''
+    const match = path.match(/\/(\d+\/\d+\/\d+\/[\d-]+-[a-z]+\.txt)$/)
+    return match ? match[1] : path
   }
 
   const renderEcgItem = (item, index) => {
@@ -569,11 +575,6 @@ const EcgList = () => {
           </span>
           {/* Extract the common path portion for comparison */}
           {(() => {
-            const getCommonPath = (path) => {
-              if (!path) return ''
-              const match = path.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/)
-              return match ? match[1] : path
-            }
             const itemCommonPath = getCommonPath(item.path)
             const selectedCommonPath = getCommonPath(selectedFile)
             return (
@@ -606,12 +607,6 @@ const EcgList = () => {
           </CButton>
         </div>
       )
-    }
-
-    const getCommonPath = (path) => {
-      if (!path) return ''
-      const match = path.match(/\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/)
-      return match ? match[1] : path
     }
 
     const itemCommonPath = getCommonPath(item.path)
@@ -797,11 +792,16 @@ const EcgList = () => {
                             const basePath = denoiseEnabled
                               ? 'ibeat_reciever/data/MCT_DENOISED/'
                               : 'ibeat_reciever/data/MCT_DECOMPRESSED/'
-                            const commonPath = selectedFile.match(
-                              /\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/,
-                            )[1]
-                            const fullPath = basePath + commonPath
-                            fetchEcgValues(fullPath, patientData.patientId)
+
+                            const match = selectedFile.match(/\/(\d+\/\d+\/\d+\/[\d-]+-[a-z]+\.txt)$/)
+                            const commonPath = match ? match[1] : ''
+
+                            if (commonPath) {
+                              const fullPath = basePath + commonPath
+                              fetchEcgValues(fullPath, patientData.patientId)
+                            } else {
+                              console.error('Invalid path format:', selectedFile)
+                            }
                           }}
                         >
                           {formatTimestamp(selectedFile)}
@@ -1014,13 +1014,6 @@ const EcgList = () => {
                                     </span>
                                     {/* Extract the common path portion for comparison */}
                                     {(() => {
-                                      const getCommonPath = (path) => {
-                                        if (!path) return ''
-                                        const match = path.match(
-                                          /\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/,
-                                        )
-                                        return match ? match[1] : path
-                                      }
                                       const itemCommonPath = getCommonPath(item.path)
                                       const selectedCommonPath = getCommonPath(selectedFile)
                                       return (
@@ -1084,13 +1077,6 @@ const EcgList = () => {
                                     {`${formatTimestamp(item.path, timestampFormat)}`}
                                   </span>
                                   {(() => {
-                                    const getCommonPath = (path) => {
-                                      if (!path) return ''
-                                      const match = path.match(
-                                        /\/(\d+\/\d+\/[\d-]+-\d+-[a-z]+\.txt)$/,
-                                      )
-                                      return match ? match[1] : path
-                                    }
                                     const itemCommonPath = getCommonPath(item.path)
                                     const selectedCommonPath = getCommonPath(selectedFile)
                                     return (
