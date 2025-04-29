@@ -33,6 +33,7 @@ import {
   isValidPassword,
 } from 'src/utils/verifiers.js'
 import _ from 'lodash'
+import { cleanFormData } from 'src/utils/Utility'
 
 const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
   const [userType, setUserType] = useState('')
@@ -53,10 +54,10 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
     lastname: '',
     phone: '',
     contactEmail: '',
-    countryCode: '', // Default to India
+    countryCode: '',
     dialCode: '',
     monitoringCenterId: null,
-    monitoringCenterLocationId: null, // Default dial code for India
+    monitoringCenterLocationId: null,
   }
   const [formData, setFormData] = useState(initialFormData)
 
@@ -221,14 +222,6 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
     return true
   }
 
-  const cleanFormData = (data) => {
-    return Object.fromEntries(
-      Object.entries(data)
-        .filter(([, value]) => value !== '' && value !== null)
-        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]), // Trim white spaces for string values
-    )
-  }
-
   const resetForm = () => {
     setFormData(initialFormData) // Reset form data to initial values
     setUserType('')
@@ -252,9 +245,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
     if (!validateFields()) return
 
     try {
-      console.log(formData)
       const cleanedData = cleanFormData(formData)
-      console.log('cleanedData', cleanedData)
       await addUsers(cleanedData)
       showToast('User created successfully', 'success')
       onUserCreated() // Notify the parent component

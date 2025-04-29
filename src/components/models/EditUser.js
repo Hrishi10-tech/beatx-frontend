@@ -17,6 +17,7 @@ import EditModel from 'src/components/models/Edit.js'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { isValidName, isValidMobileNumber, isValidEmail } from 'src/utils/verifiers.js'
+import { cleanFormData } from 'src/utils/Utility'
 
 const EditUserModal = ({ isVisible, onClose, userId, onUserUpdated }) => {
   const { showToast, renderToasts } = useToast()
@@ -84,14 +85,6 @@ const EditUserModal = ({ isVisible, onClose, userId, onUserUpdated }) => {
         return updatedData
       })
     }
-  }
-
-  const cleanFormData = (data) => {
-    return Object.fromEntries(
-      Object.entries(data)
-        .filter(([, value]) => value !== '' && value !== null)
-        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]), // Trim white spaces for string values
-    )
   }
 
   const snakeToTitleCase = (str) => {

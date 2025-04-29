@@ -14,6 +14,7 @@ import {
 import { changePassword } from '../../service/login'
 import useToast from 'src/utils/toast.js'
 import 'react-phone-input-2/lib/style.css'
+import { cleanFormData } from 'src/utils/Utility'
 
 const ChangePasswordModal = ({ isVisible, onClose }) => {
   const { showToast, renderToasts } = useToast()
@@ -25,14 +26,6 @@ const ChangePasswordModal = ({ isVisible, onClose }) => {
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
-  }
-
-  const cleanFormData = (data) => {
-    return Object.fromEntries(
-      Object.entries(data)
-        .filter(([, value]) => value !== '' && value !== null)
-        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]), // Trim white spaces for string values
-    )
   }
 
   const handleSubmit = async () => {

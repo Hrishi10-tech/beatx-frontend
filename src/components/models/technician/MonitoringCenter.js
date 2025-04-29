@@ -23,6 +23,7 @@ import 'react-phone-input-2/lib/style.css'
 import Select from 'react-select'
 import CreateModel from 'src/components/models/Create.js'
 import { isValidName, isValidMobileNumber, isValidEmail } from 'src/utils/verifiers.js'
+import { cleanFormData } from 'src/utils/Utility'
 
 const AddMonitoringCenterModal = ({ isVisible, onClose, onMonitoringCenterCreated }) => {
   const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])
@@ -290,13 +291,6 @@ const AddMonitoringCenterModal = ({ isVisible, onClose, onMonitoringCenterCreate
     return true
   }
 
-  const cleanFormData = (data) => {
-    return Object.fromEntries(
-      Object.entries(data)
-        .filter(([, value]) => value !== '' && value !== null)
-        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]), // Trim white spaces for string values
-    )
-  }
   const cancelCreate = () => {
     setIsModalVisible(false) // Close modal on cancel
     // setFormData(initialFormData);
