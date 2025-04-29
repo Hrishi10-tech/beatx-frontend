@@ -1,6 +1,13 @@
-import React, { useState } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
-import { useTranslation } from 'react-i18next'
+import {
+  cibSkype,
+  cilCalendar,
+  cilHome,
+  cilList,
+  cilLocationPin,
+  cilSettings,
+  cilSpeech,
+} from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CAvatar,
   CCloseButton,
@@ -16,16 +23,9 @@ import {
   CSidebar,
   CSidebarHeader,
 } from '@coreui/react-pro'
-import CIcon from '@coreui/icons-react'
-import {
-  cibSkype,
-  cilCalendar,
-  cilHome,
-  cilList,
-  cilLocationPin,
-  cilSettings,
-  cilSpeech,
-} from '@coreui/icons'
+import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSelector, useDispatch } from 'react-redux'
 
 import avatar1 from './../assets/images/avatars/1.jpg'
 import avatar2 from './../assets/images/avatars/2.jpg'

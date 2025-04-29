@@ -1,4 +1,3 @@
-import React, { useRef, useState } from 'react'
 import {
   CCard,
   CCardHeader,
@@ -12,6 +11,8 @@ import {
   CToastHeader,
   CToaster,
 } from '@coreui/react-pro'
+import React, { useRef, useState } from 'react'
+
 import { DocsExample } from 'src/components'
 
 const ToastNotification = ({ visible, message, onClose }) => (

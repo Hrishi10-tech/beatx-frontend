@@ -1,6 +1,7 @@
+import { CContainer } from '@coreui/react-pro'
 import React, { Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { CContainer } from '@coreui/react-pro'
+
 import routes from '../routes'
 import { clearDBBasedOnPath } from '../utils/indexDB'
 import Loader from '../utils/pageLoader'

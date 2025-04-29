@@ -1,6 +1,6 @@
-import React from 'react'
 import { CBadge } from '@coreui/react-pro'
 import PropTypes from 'prop-types'
+import React from 'react'
 
 const ProBadge = (props) => {
   let { children, ...attributes } = { ...props }

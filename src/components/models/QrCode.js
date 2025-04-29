@@ -1,7 +1,8 @@
-import { useRef, useCallback } from 'react'
 import { CModal, CModalHeader, CModalBody } from '@coreui/react-pro'
-import { QRCode } from 'react-qrcode-logo'
 import * as htmlToImage from 'html-to-image'
+import { useRef, useCallback } from 'react'
+import { QRCode } from 'react-qrcode-logo'
+
 import Logo from 'src/assets/images/Logo.png'
 
 const QrCodeModal = ({ isVisible, onClose, value }) => {

@@ -1,5 +1,6 @@
-import React from 'react'
 import { CCard, CCardBody, CCardHeader, CCol, CDateRangePicker, CRow } from '@coreui/react-pro'
+import React from 'react'
+
 import { DocsExample } from 'src/components'
 
 const DateRangePicker = () => {

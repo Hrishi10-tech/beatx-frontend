@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react'
+
+import { cilSearch, cilFilter } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CCard,
   CCardBody,
@@ -12,23 +14,23 @@ import {
   CBadge,
   CTooltip,
 } from '@coreui/react-pro'
+import React, { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+
+import useToast from 'src/utils/toast.js'
 
 import patientColumns from './_tableColumns'
-import { cilSearch, cilFilter } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import PatientFilterModal from '../../../components/models/technician/TechnicianPatientFilter'
 import {
   downloadEcgData,
   getECGList,
   getHolterPatients,
   uploadReport,
 } from '../../../service/technician'
-import PatientFilterModal from '../../../components/models/technician/TechnicianPatientFilter'
-import useToast from 'src/utils/toast.js'
-import CustomTable from '../../smart-table/CustomTable'
-import { useNavigate } from 'react-router-dom'
-import { calculateAge } from '../../../utils/Utility'
 import Loader from '../../../utils/pageLoader'
 import useIsDesktop from '../../../utils/useIsDesktop'
+import { calculateAge } from '../../../utils/Utility'
+import CustomTable from '../../smart-table/CustomTable'
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)

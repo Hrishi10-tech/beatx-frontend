@@ -1,20 +1,22 @@
-import React, { useEffect, useRef, useState } from 'react'
+import axios from 'axios'
 import * as d3 from 'd3'
-import { useLocation } from 'react-router-dom'
+import { Activity } from 'lucide-react'
+import React, { useEffect, useRef, useState } from 'react'
 import { FaCaretDown } from 'react-icons/fa'
+import { VscColorMode } from 'react-icons/vsc'
+import { useLocation } from 'react-router-dom'
 import { Tooltip } from 'react-tooltip'
-import NotificationCriteria from '../../../components/models/technician/NotificationCriteria'
-import { calculateBpm, getECGFile, getECGList, postMDN } from '../../../service/technician'
+
 import useToast from 'src/utils/toast.js'
+
+import NotificationCriteria from '../../../components/models/technician/NotificationCriteria'
 import getEcgFileData from '../../../hooks/useEcgs3'
 import useEcgValue from '../../../hooks/useEcgValue'
+import { calculateBpm, getECGFile, getECGList, postMDN } from '../../../service/technician'
 import { useSelectedFile } from '../../../utils/graphContext'
-import { VscColorMode } from 'react-icons/vsc'
-import { Activity } from 'lucide-react'
-import axios from 'axios'
 import { clearDBBasedOnPath } from '../../../utils/indexDB'
-import { formatTimestamp } from '../../../utils/Utility'
 import Loader from '../../../utils/pageLoader'
+import { formatTimestamp } from '../../../utils/Utility'
 const MdNotification = React.lazy(
   () => import('../../../components/models/technician/MdNotification'),
 )

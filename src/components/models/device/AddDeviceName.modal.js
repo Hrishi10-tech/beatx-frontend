@@ -1,4 +1,3 @@
-import React, { useState } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -10,6 +9,8 @@ import {
   CRow,
   CCol,
 } from '@coreui/react-pro'
+import React, { useState } from 'react'
+
 import { addDeviceName } from '../../../service/device'
 
 const AddDeviceNameModal = ({ isVisible, onClose, updatedData }) => {

@@ -1,5 +1,5 @@
-import React from 'react'
-import { useTranslation } from 'react-i18next'
+import { cilListRich } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CBadge,
   CButton,
@@ -10,8 +10,8 @@ import {
   CDropdownToggle,
   CProgress,
 } from '@coreui/react-pro'
-import CIcon from '@coreui/icons-react'
-import { cilListRich } from '@coreui/icons'
+import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 const AppHeaderDropdownTasks = () => {
   const { t } = useTranslation()

@@ -1,4 +1,3 @@
-import React from 'react'
 import {
   CCard,
   CCardBody,
@@ -8,6 +7,8 @@ import {
   CFormSwitch,
   CRow,
 } from '@coreui/react-pro'
+import React from 'react'
+
 import { DocsExample } from 'src/components'
 
 const ChecksRadios = () => {
