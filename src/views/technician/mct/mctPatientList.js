@@ -383,7 +383,7 @@ const Dashboard = () => {
             color="primary"
             variant="ghost"
             size="sm"
-            className="p-1 text-decoration-underline"
+            className="p-1.5 text-decoration-underline hover-button"
             onClick={() => fetchECGList(item)}
           >
             View
@@ -396,7 +396,8 @@ const Dashboard = () => {
         <div className="tooltip-container">
           <CBadge
             shape="rounded-pill"
-            className="styled-badge"
+            // className="styled-badge"
+            className="button2"
             onClick={() => handleFileUpload(item)}
           >
             {'Upload report'}
@@ -413,6 +414,28 @@ const Dashboard = () => {
         />
       </td>
     ),
+    // reportUpload: (item) => (
+    //   <td>
+    //     <div className="tooltip-container">
+    //       <button
+    //         shape="rounded-pill"
+    //         className="button2"
+    //         onClick={() => handleFileUpload(item)}
+    //       >
+    //         {'Upload report'}
+    //       </button>
+    //       <span className="tooltip-text">{`Report count: ${item.reportCount}`}</span>
+    //     </div>
+
+    //     <input
+    //       type="file"
+    //       id="file-upload"
+    //       style={{ display: 'none' }}
+    //       accept=".pdf"
+    //       onChange={(event) => handleFileSelect(event, item)}
+    //     />
+    //   </td>
+    // ),
   }
 
   return (
