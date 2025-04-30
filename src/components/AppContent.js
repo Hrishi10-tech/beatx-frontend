@@ -59,7 +59,6 @@ const AppContent = () => {
         </Suspense>
       ) : (
         <CContainer lg className="px-4">
-          {/* <AppPageTitle /> */}
           <Suspense fallback={<Loader />}>
             <Routes>
               {routes.map((route, idx) => {
