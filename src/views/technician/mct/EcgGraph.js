@@ -325,7 +325,17 @@ function EcgGraph() {
     }
   }
 
+  const extractBlockNumber = (path) => {
+    const parts = path.split('/')
+    if (parts.length >= 5) {
+      const blockNumber = parts[parts.length - 2]
+      return !isNaN(blockNumber) ? parseInt(blockNumber) : null
+    }
+    return null
+  }
+
   const handleDenoised = async (denoised = true) => {
+
     try {
       setIsLoading(true)
       let allEcgData = []
@@ -339,6 +349,18 @@ function EcgGraph() {
       })
       if (response.data && Array.isArray(response.data) && response.data.length > 0) {
         allEcgData = response.data
+        
+        if (denoised) {
+          const seenBlocks = new Set()
+          allEcgData = allEcgData.filter((path) => {
+            const blockNumber = extractBlockNumber(path)
+            if (blockNumber !== null && !seenBlocks.has(blockNumber)) {
+              seenBlocks.add(blockNumber)
+              return true
+            }
+            return false
+          })
+        }
       } else {
         showToast('No data found', 'danger')
         setIsLoading(false)
@@ -364,9 +386,7 @@ function EcgGraph() {
       const ecgSource = allEcgData.length > 0 ? ecglistSorted(allEcgData) : ''
       localStorage.setItem('EcgList', JSON.stringify(ecgSource))
       localStorage.setItem('allEcgList', JSON.stringify(ecgSource))
-      // if(denoised) {
-        denoiseTriggered.current = true
-      // }
+      denoiseTriggered.current = true
       setNewEcgList(ecgSource)
     } catch (error) {
       console.log('error', error)
@@ -1713,23 +1733,18 @@ function EcgGraph() {
   // strip analys from here
   const analyzeStrips = (fileList) => {
     if (!fileList || fileList.length === 0) return { missing: [], duplicates: [] }
-    // Extract block numbers from filenames
     const blockInfos = fileList
-      .map((path) => {
-        const parts = path.split('/')
-        const filename = parts[parts.length - 1]
-        const filenameParts = filename.split('-')
-        if (filenameParts.length < 7) return null
-        return {
-          path,
-          blockNumber: parseInt(filenameParts[6], 10),
-        }
-      })
+    .map((path) => {
+      const parts = path.split('/')
+      if (parts.length < 7) return null
+      const blockNumber = parseInt(parts[parts.length - 2], 10)
+      return {
+        path,
+        blockNumber: blockNumber,
+      }
+    })
       .filter((item) => item !== null && !isNaN(item.blockNumber))
-    // Sort by block number
     blockInfos.sort((a, b) => a.blockNumber - b.blockNumber)
-
-    // Find missing blocks
     const missing = []
     for (let i = 1; i < blockInfos.length; i++) {
       const expectedBlock = blockInfos[i - 1].blockNumber + 1
@@ -1758,8 +1773,6 @@ function EcgGraph() {
   // Add this to create a legend for the analysis
   const createAnalysisLegend = (svg, analysis) => {
     const { missing, duplicates } = analysis
-
-    // If the box is hidden or there are no issues, don't create it
     if (!showAnalysisBox || (missing.length === 0 && duplicates.length === 0)) return
 
     // Create a background for the legend
@@ -2204,9 +2217,9 @@ function EcgGraph() {
     // Before your forEach, analyze the strips
     const stripAnalysis = analyzeStrips(cacheKeysList)
     // Call this after your createAnalysisLegend function
-    createRestoreButton(svg)
+    // createRestoreButton(svg)
     // Add this right before your forEach loop
-    createAnalysisLegend(svg, stripAnalysis)
+    // createAnalysisLegend(svg, stripAnalysis)
     {
       showScrolltopButton && createScrolltopButton()
     }
@@ -2230,7 +2243,7 @@ function EcgGraph() {
       const fullCommonPath = getCommonPath(fullFileName)
       const pathParts = fullFileName.split('/')
       const fileName = pathParts[pathParts.length - 1]
-      const blockNumber = pathParts[pathParts.length - 2] // Folder before the filename
+      const blockNumber = pathParts.length >= 2 ? pathParts[pathParts.length - 2] : null
       const fileNameParts = fileName.split('-')
       // Insert blockNumber at position 6
       if (fileNameParts.length >= 6) {
@@ -2250,7 +2263,11 @@ function EcgGraph() {
       }
       const number = blockNumber !== null ? `( ${blockNumber} )` : ''
       const formattedTimestamp = `${timestamp} ${number}`
-      const isDuplicate = stripAnalysis.duplicates.some((d) => d.blockNumber === blockNumber)
+      // const isDuplicate = stripAnalysis.duplicates.some((d) => d.blockNumber === blockNumber)
+      const isDuplicate = stripAnalysis.duplicates.some((d) => 
+        d.blockNumber == blockNumber || 
+        parseInt(d.blockNumber) === parseInt(blockNumber)
+      );
       // Determine the color for the timestamp container
       let containerColor = 'white'
       let borderColor = 'black'
@@ -2352,13 +2369,13 @@ function EcgGraph() {
 
       // Check if there's a missing strip before this one
       if (index > 0 && blockNumber !== null) {
-        const prevFileName = cacheKeysList[index - 1].split('/').pop().split('-')
-        const prevBlockNumber = prevFileName.length >= 7 ? parseInt(prevFileName[6], 10) : null
-
-        if (prevBlockNumber !== null && blockNumber > prevBlockNumber + 1) {
+        const prevPathParts = cacheKeysList[index - 1].split('/')
+        const prevBlockNumber = prevPathParts.length >= 2 ? parseInt(prevPathParts[prevPathParts.length - 2], 10) : null
+      
+        if (prevBlockNumber !== null && parseInt(blockNumber, 10) > prevBlockNumber + 1) {
           // There's a missing block between the previous and current
           const missingBlocks = []
-          for (let i = prevBlockNumber + 1; i < blockNumber; i++) {
+          for (let i = prevBlockNumber + 1; i < parseInt(blockNumber, 10); i++) {
             missingBlocks.push(i)
           }
           svg
@@ -2371,7 +2388,7 @@ function EcgGraph() {
             .attr('font-size', '10px')
             .attr('text-anchor', 'middle')
             .text(`Missing: ${missingBlocks.join(', ')}`)
-
+      
           // Add a red indicator
           svg
             .append('path')
