@@ -1,5 +1,5 @@
-import React from 'react'
-import { useTranslation } from 'react-i18next'
+import { cilEnvelopeOpen } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CAvatar,
   CBadge,
@@ -10,8 +10,8 @@ import {
   CDropdownMenu,
   CDropdownToggle,
 } from '@coreui/react-pro'
-import CIcon from '@coreui/icons-react'
-import { cilEnvelopeOpen } from '@coreui/icons'
+import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 import avatar1 from './../../assets/images/avatars/1.jpg'
 import avatar2 from './../../assets/images/avatars/2.jpg'

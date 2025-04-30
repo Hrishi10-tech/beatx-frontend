@@ -1,4 +1,3 @@
-import React, { useState } from 'react'
 import {
   CCard,
   CCardBody,
@@ -19,6 +18,7 @@ import {
   CDropdown,
   CButton,
 } from '@coreui/react-pro'
+import React, { useState } from 'react'
 
 const CNavbars = () => {
   const [visible, setVisible] = useState(false)

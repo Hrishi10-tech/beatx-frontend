@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import { cilSearch, cilFilter, cilQrCode, cilPlus, cilPencil, cilTrash } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CCard,
   CCardBody,
@@ -7,25 +8,26 @@ import {
   CInputGroupText,
   CFormInput,
 } from '@coreui/react-pro'
-import { getDevices, deleteDevices } from 'src/service/device'
-import { cilSearch, cilFilter, cilQrCode, cilPlus, cilPencil, cilTrash } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import html2canvas from 'html2canvas'
+import { jsPDF } from 'jspdf'
+import _ from 'lodash'
+import React, { useState, useEffect } from 'react'
+import { createRoot } from 'react-dom/client'
+import { QRCode } from 'react-qrcode-logo'
+
+import Logo from 'src/assets/images/Logo.png'
+import DeleteModal from 'src/components/models/Delete.js'
+import AssignDeviceModal from 'src/components/models/device/AssignDevice.js'
 import AddDeviceModal from 'src/components/models/device/Device.Model.js'
 import DeviceFilterModal from 'src/components/models/device/DeviceFilter.Model.js'
-import AssignDeviceModal from 'src/components/models/device/AssignDevice.js'
 import QrCodeModal from 'src/components/models/QrCode.js'
-import { searchConfig } from '../../utils/tableFilter.js'
-import DeleteModal from 'src/components/models/Delete.js'
-import deviceColumns from './_tableColums'
-import CustomTable from '../smart-table/CustomTable.js'
-import useToast from 'src/utils/toast.js'
-import _ from 'lodash'
+import { getDevices, deleteDevices } from 'src/service/device'
 import { renderStatusBadge, normalizeStatus } from 'src/utils/statusBadges.js'
-import { QRCode } from 'react-qrcode-logo'
-import { createRoot } from 'react-dom/client'
-import { jsPDF } from 'jspdf'
-import html2canvas from 'html2canvas'
-import Logo from 'src/assets/images/Logo.png'
+import useToast from 'src/utils/toast.js'
+
+import deviceColumns from './_tableColums'
+import { searchConfig } from '../../utils/tableFilter.js'
+import CustomTable from '../smart-table/CustomTable.js'
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)

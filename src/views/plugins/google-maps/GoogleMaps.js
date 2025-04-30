@@ -1,7 +1,8 @@
 /* eslint-disable react/prop-types */
-import React from 'react'
 import { CCard, CCardHeader, CCardBody, CNavLink } from '@coreui/react-pro'
 import { GoogleMap, InfoWindow, Marker, useJsApiLoader } from '@react-google-maps/api'
+import React from 'react'
+
 import { ProBadge } from 'src/components'
 
 // To use the Google Maps JavaScript API, you must register your app project on the Google API Console and get a Google API key which you can add to your app

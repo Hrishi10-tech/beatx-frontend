@@ -1,4 +1,5 @@
 import React from 'react'
+
 import { AppAside, AppContent, AppSidebar, AppHeader } from '../components/index'
 
 const DefaultLayout = () => {

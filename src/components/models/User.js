@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -13,6 +12,13 @@ import {
   CInputGroupText,
   CInputGroup,
 } from '@coreui/react-pro'
+import _ from 'lodash'
+import { Eye, EyeOff } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import PhoneInput from 'react-phone-input-2'
+import Select from 'react-select'
+
+import CreateModel from 'src/components/models/Create.js'
 import {
   getPractice,
   getPracticeLocation,
@@ -21,18 +27,14 @@ import {
   getMonitoringCenterLocation,
 } from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js'
-import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
-import Select from 'react-select'
-import CreateModel from 'src/components/models/Create.js'
-import { Eye, EyeOff } from 'lucide-react'
+import { cleanFormData } from 'src/utils/Utility'
 import {
   isValidName,
   isValidMobileNumber,
   isValidEmail,
   isValidPassword,
 } from 'src/utils/verifiers.js'
-import _ from 'lodash'
 
 const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
   const [userType, setUserType] = useState('')
@@ -53,10 +55,10 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
     lastname: '',
     phone: '',
     contactEmail: '',
-    countryCode: '', // Default to India
+    countryCode: '',
     dialCode: '',
     monitoringCenterId: null,
-    monitoringCenterLocationId: null, // Default dial code for India
+    monitoringCenterLocationId: null,
   }
   const [formData, setFormData] = useState(initialFormData)
 
@@ -221,14 +223,6 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
     return true
   }
 
-  const cleanFormData = (data) => {
-    return Object.fromEntries(
-      Object.entries(data)
-        .filter(([, value]) => value !== '' && value !== null)
-        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]), // Trim white spaces for string values
-    )
-  }
-
   const resetForm = () => {
     setFormData(initialFormData) // Reset form data to initial values
     setUserType('')
@@ -252,9 +246,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
     if (!validateFields()) return
 
     try {
-      console.log(formData)
       const cleanedData = cleanFormData(formData)
-      console.log('cleanedData', cleanedData)
       await addUsers(cleanedData)
       showToast('User created successfully', 'success')
       onUserCreated() // Notify the parent component

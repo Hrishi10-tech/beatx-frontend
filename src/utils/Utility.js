@@ -66,7 +66,6 @@ export const formatTimestamp = (path, use12HourFormat = false) => {
   return formattedDate
 }
 
-
 export const studyStatusOptions = [
   { value: 'active', label: 'Active' },
   { value: 'inactive', label: 'Inactive' },
@@ -79,3 +78,11 @@ export const deviceStatusOptions = [
   { value: 'Assigned', label: 'Assigned' },
   { value: 'Un-Assigned - In-active', label: 'UnAssigned' },
 ]
+
+export const cleanFormData = (data) => {
+  return Object.fromEntries(
+    Object.entries(data)
+      .filter(([, value]) => value !== '' && value !== null)
+      .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]), // Trim white spaces for string values
+  )
+}

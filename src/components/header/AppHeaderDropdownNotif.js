@@ -1,5 +1,12 @@
-import React from 'react'
-import { useTranslation } from 'react-i18next'
+import {
+  cilBasket,
+  cilBell,
+  cilChartPie,
+  cilSpeedometer,
+  cilUserFollow,
+  cilUserUnfollow,
+} from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CBadge,
   CDropdown,
@@ -9,15 +16,8 @@ import {
   CDropdownToggle,
   CProgress,
 } from '@coreui/react-pro'
-import CIcon from '@coreui/icons-react'
-import {
-  cilBasket,
-  cilBell,
-  cilChartPie,
-  cilSpeedometer,
-  cilUserFollow,
-  cilUserUnfollow,
-} from '@coreui/icons'
+import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 const AppHeaderDropdownNotif = () => {
   const { t } = useTranslation()

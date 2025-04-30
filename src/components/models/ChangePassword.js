@@ -1,4 +1,3 @@
-import React, { useState } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -11,9 +10,13 @@ import {
   CCol,
   CFormLabel,
 } from '@coreui/react-pro'
-import { changePassword } from '../../service/login'
-import useToast from 'src/utils/toast.js'
+import React, { useState } from 'react'
 import 'react-phone-input-2/lib/style.css'
+
+import useToast from 'src/utils/toast.js'
+import { cleanFormData } from 'src/utils/Utility'
+
+import { changePassword } from '../../service/login'
 
 const ChangePasswordModal = ({ isVisible, onClose }) => {
   const { showToast, renderToasts } = useToast()
@@ -25,14 +28,6 @@ const ChangePasswordModal = ({ isVisible, onClose }) => {
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
-  }
-
-  const cleanFormData = (data) => {
-    return Object.fromEntries(
-      Object.entries(data)
-        .filter(([, value]) => value !== '' && value !== null)
-        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]), // Trim white spaces for string values
-    )
   }
 
   const handleSubmit = async () => {

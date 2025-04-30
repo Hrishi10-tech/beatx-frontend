@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -10,7 +9,9 @@ import {
   CRow,
   CCol,
 } from '@coreui/react-pro'
+import React, { useState, useEffect } from 'react'
 import Select from 'react-select'
+
 import DateRangePicker from 'src/components/DateRangePicker'
 import { getMonitoringCenter } from 'src/service/admin'
 const MonitoringCenterFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }) => {

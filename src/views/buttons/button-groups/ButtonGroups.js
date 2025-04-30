@@ -1,4 +1,3 @@
-import React from 'react'
 import {
   CButton,
   CDropdown,
@@ -18,6 +17,8 @@ import {
   CInputGroupText,
   CRow,
 } from '@coreui/react-pro'
+import React from 'react'
+
 import { DocsExample } from 'src/components'
 
 const ButtonGroups = () => {

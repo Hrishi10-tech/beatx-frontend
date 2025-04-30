@@ -1,15 +1,3 @@
-import React from 'react'
-import {
-  CButtonToolbar,
-  CDropdown,
-  CDropdownToggle,
-  CDropdownMenu,
-  CDropdownItem,
-  CBadge,
-  CButton,
-  CButtonGroup,
-} from '@coreui/react-pro'
-import CIcon from '@coreui/icons-react'
 import {
   cilBookmark,
   cilChevronLeft,
@@ -23,6 +11,18 @@ import {
   cilTags,
   cilTrash,
 } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
+import {
+  CButtonToolbar,
+  CDropdown,
+  CDropdownToggle,
+  CDropdownMenu,
+  CDropdownItem,
+  CBadge,
+  CButton,
+  CButtonGroup,
+} from '@coreui/react-pro'
+import React from 'react'
 
 const Inbox = () => {
   return (

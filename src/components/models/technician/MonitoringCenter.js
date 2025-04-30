@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -11,6 +10,12 @@ import {
   CCol,
   CFormLabel,
 } from '@coreui/react-pro'
+import React, { useState, useEffect } from 'react'
+import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css'
+import Select from 'react-select'
+
+import CreateModel from 'src/components/models/Create.js'
 import {
   getMonitoringCenter,
   addMonitoringCenter,
@@ -18,10 +23,7 @@ import {
   getZipCodeDetails,
 } from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js'
-import PhoneInput from 'react-phone-input-2'
-import 'react-phone-input-2/lib/style.css'
-import Select from 'react-select'
-import CreateModel from 'src/components/models/Create.js'
+import { cleanFormData } from 'src/utils/Utility'
 import { isValidName, isValidMobileNumber, isValidEmail } from 'src/utils/verifiers.js'
 
 const AddMonitoringCenterModal = ({ isVisible, onClose, onMonitoringCenterCreated }) => {
@@ -290,13 +292,6 @@ const AddMonitoringCenterModal = ({ isVisible, onClose, onMonitoringCenterCreate
     return true
   }
 
-  const cleanFormData = (data) => {
-    return Object.fromEntries(
-      Object.entries(data)
-        .filter(([, value]) => value !== '' && value !== null)
-        .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]), // Trim white spaces for string values
-    )
-  }
   const cancelCreate = () => {
     setIsModalVisible(false) // Close modal on cancel
     // setFormData(initialFormData);
