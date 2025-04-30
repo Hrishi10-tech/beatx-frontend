@@ -439,6 +439,18 @@ const EcgList = () => {
       })
       if (response.data && Array.isArray(response.data) && response.data.length > 0) {
         allEcgData = response.data
+  
+        if (denoiseValue) {
+          const seenBlocks = new Set()
+          allEcgData = allEcgData.filter((path) => {
+            const blockNumber = extractBlockNumber(path)
+            if (blockNumber !== null && !seenBlocks.has(blockNumber)) {
+              seenBlocks.add(blockNumber)
+              return true
+            }
+            return false
+          })
+        }
       }
       await clearDBBasedOnPath()
       const sortedEcgData = ecglistSorted(allEcgData)
@@ -477,6 +489,18 @@ const EcgList = () => {
       })
       if (response.data && Array.isArray(response.data) && response.data.length > 0) {
         allEcgData = ecglistSorted(response.data)
+
+        if (denoisedFile) {
+          const seenBlocks = new Set()
+          allEcgData = allEcgData.filter((path) => {
+            const blockNumber = extractBlockNumber(path)
+            if (blockNumber !== null && !seenBlocks.has(blockNumber)) {
+              seenBlocks.add(blockNumber)
+              return true
+            }
+            return false
+          })
+        }
       }
       if (allEcgData.length > 0) {
         setAllEcgList(allEcgData)

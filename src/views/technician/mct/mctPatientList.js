@@ -383,6 +383,7 @@ const Dashboard = () => {
             color="primary"
             variant="ghost"
             size="sm"
+            style={{ color: '#407BFF' }}
             className="p-1.5 text-decoration-underline hover-button"
             onClick={() => fetchECGList(item)}
           >
