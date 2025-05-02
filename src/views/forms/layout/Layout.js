@@ -1,4 +1,3 @@
-import React from 'react'
 import {
   CButton,
   CCard,
@@ -14,6 +13,8 @@ import {
   CInputGroupText,
   CRow,
 } from '@coreui/react-pro'
+import React from 'react'
+
 import { DocsExample } from 'src/components'
 
 const Layout = () => {

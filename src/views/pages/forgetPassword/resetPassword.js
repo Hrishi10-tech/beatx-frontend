@@ -1,10 +1,11 @@
-import React, { useState } from 'react'
 import { CButton, CContainer, CCol, CFormInput } from '@coreui/react-pro'
+import { Eye, EyeOff } from 'lucide-react'
+import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+
 import logo from 'src/assets/images/iBeatLogo.svg' // Replace with your logo path
 import { changePassword } from 'src/service/login.js' // Add your API services here
-import { Eye, EyeOff } from 'lucide-react'
 import useToast from 'src/utils/toast.js'
-import { useNavigate } from 'react-router-dom'
 
 const ResetPassword = () => {
   const [newPassword, setNewPassword] = useState('')

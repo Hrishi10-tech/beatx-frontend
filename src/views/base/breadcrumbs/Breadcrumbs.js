@@ -1,4 +1,3 @@
-import React from 'react'
 import {
   CBreadcrumb,
   CBreadcrumbItem,
@@ -9,6 +8,8 @@ import {
   CRow,
   CLink,
 } from '@coreui/react-pro'
+import React from 'react'
+
 import { DocsExample } from 'src/components'
 
 const Breadcrumbs = () => {

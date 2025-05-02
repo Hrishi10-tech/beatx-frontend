@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import { cilSearch, cilFilter } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CCard,
   CCardBody,
@@ -7,16 +8,17 @@ import {
   CInputGroupText,
   CFormInput,
 } from '@coreui/react-pro'
-import CustomTable from 'src/views/smart-table/CustomTable.js'
-import { getPatients } from 'src/service/practice.js'
-import patientColumns from './_tableColumns'
-import { cilSearch, cilFilter } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import PatientFilterModal from 'src/components/models/PatientFilter.js'
-import { searchConfig } from '../../../utils/tableFilter'
 import _ from 'lodash'
 import moment from 'moment'
+import React, { useState, useEffect } from 'react'
+
+import PatientFilterModal from 'src/components/models/PatientFilter.js'
+import { getPatients } from 'src/service/practice.js'
 import { renderStatusBadge, normalizeStatus } from 'src/utils/statusBadges.js'
+import CustomTable from 'src/views/smart-table/CustomTable.js'
+
+import patientColumns from './_tableColumns'
+import { searchConfig } from '../../../utils/tableFilter'
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)

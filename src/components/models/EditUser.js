@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -11,13 +10,15 @@ import {
   CCol,
   CFormLabel,
 } from '@coreui/react-pro'
+import React, { useState, useEffect } from 'react'
+import PhoneInput from 'react-phone-input-2'
+
+import EditModel from 'src/components/models/Edit.js'
 import { editUsers, getUsers } from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js'
-import EditModel from 'src/components/models/Edit.js'
-import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
-import { isValidName, isValidMobileNumber, isValidEmail } from 'src/utils/verifiers.js'
 import { cleanFormData } from 'src/utils/Utility'
+import { isValidName, isValidMobileNumber, isValidEmail } from 'src/utils/verifiers.js'
 
 const EditUserModal = ({ isVisible, onClose, userId, onUserUpdated }) => {
   const { showToast, renderToasts } = useToast()

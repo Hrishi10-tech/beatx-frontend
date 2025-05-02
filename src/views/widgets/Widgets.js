@@ -1,19 +1,3 @@
-import React from 'react'
-import {
-  CCard,
-  CCardBody,
-  CCardGroup,
-  CCardHeader,
-  CCol,
-  CLink,
-  CRow,
-  CWidgetStatsB,
-  CWidgetStatsC,
-  CWidgetStatsE,
-  CWidgetStatsF,
-} from '@coreui/react-pro'
-import { getStyle } from '@coreui/utils'
-import CIcon from '@coreui/icons-react'
 import {
   cilArrowRight,
   cilBasket,
@@ -28,7 +12,24 @@ import {
   cilUser,
   cilUserFollow,
 } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import { CChartBar, CChartLine } from '@coreui/react-chartjs'
+import {
+  CCard,
+  CCardBody,
+  CCardGroup,
+  CCardHeader,
+  CCol,
+  CLink,
+  CRow,
+  CWidgetStatsB,
+  CWidgetStatsC,
+  CWidgetStatsE,
+  CWidgetStatsF,
+} from '@coreui/react-pro'
+import { getStyle } from '@coreui/utils'
+import React from 'react'
+
 import { DocsExample } from 'src/components'
 
 import WidgetsBrand from './WidgetsBrand'

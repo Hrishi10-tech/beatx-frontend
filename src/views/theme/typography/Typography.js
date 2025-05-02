@@ -1,5 +1,5 @@
-import React from 'react'
 import { CCard, CCardHeader, CCardBody } from '@coreui/react-pro'
+import React from 'react'
 
 const Typography = () => {
   return (

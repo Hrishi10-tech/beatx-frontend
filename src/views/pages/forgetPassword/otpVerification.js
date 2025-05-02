@@ -1,10 +1,10 @@
 /* eslint-disable react/no-unescaped-entities */
-import React, { useState, useEffect } from 'react'
 import { CButton, CContainer, CCol } from '@coreui/react-pro'
+import React, { useState, useEffect } from 'react'
+import { useNavigate , useSearchParams } from 'react-router-dom'
+
 import logo from 'src/assets/images/iBeatLogo.svg' // Replace with your logo path
-import { useNavigate } from 'react-router-dom'
 import { sendOtp, verifyOtp } from 'src/service/login.js' // Add your API services here
-import { useSearchParams } from 'react-router-dom'
 import useToast from 'src/utils/toast.js'
 
 const OTPVerification = () => {

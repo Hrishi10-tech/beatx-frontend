@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import { cilSearch, cilFilter, cilPlus, cilPencil } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CCard,
   CCardBody,
@@ -7,17 +8,18 @@ import {
   CInputGroupText,
   CFormInput,
 } from '@coreui/react-pro'
-import CustomTable from 'src/views/smart-table/CustomTable.js'
-import { getPracticeList } from 'src/service/admin.js'
-import practiceColumns from './_tableColumns'
-import { cilSearch, cilFilter, cilPlus, cilPencil } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import AddPracticeModal from 'src/components/models/Practice.js'
-import PracticeFilterModal from 'src/components/models/PracticeFilter.js'
-import EditPracticeModal from '../../../components/models/EditPractice'
-import { searchConfig } from '../../../utils/tableFilter'
 import _ from 'lodash'
 import moment from 'moment'
+import React, { useState, useEffect } from 'react'
+
+import AddPracticeModal from 'src/components/models/Practice.js'
+import PracticeFilterModal from 'src/components/models/PracticeFilter.js'
+import { getPracticeList } from 'src/service/admin.js'
+import CustomTable from 'src/views/smart-table/CustomTable.js'
+
+import practiceColumns from './_tableColumns'
+import EditPracticeModal from '../../../components/models/EditPractice'
+import { searchConfig } from '../../../utils/tableFilter'
 
 const Dashboard = () => {
   const [PracticeModalVisible, setPracticeModalVisible] = useState(false)

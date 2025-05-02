@@ -1,4 +1,5 @@
 import axios from 'axios'
+
 import { getECGFile } from '../service/technician'
 
 export const getEcgFileData = async (indices, patientId, physicianId) => {

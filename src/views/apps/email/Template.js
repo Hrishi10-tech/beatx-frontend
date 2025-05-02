@@ -1,7 +1,13 @@
-import React from 'react'
-import { NavLink } from 'react-router-dom'
-import { useSelector, useDispatch } from 'react-redux'
-
+import {
+  cilBookmark,
+  cilInbox,
+  cilPaperPlane,
+  cilPencil,
+  cilSpeedometer,
+  cilStar,
+  cilTrash,
+} from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CCloseButton,
   CSidebar,
@@ -16,21 +22,14 @@ import {
   CCardBody,
   CBadge,
 } from '@coreui/react-pro'
-import CIcon from '@coreui/icons-react'
+import React from 'react'
+import { useSelector, useDispatch } from 'react-redux'
+import { NavLink } from 'react-router-dom'
 
 import { logo } from 'src/assets/brand/logo'
 import { sygnet } from 'src/assets/brand/sygnet'
 
 import { AppAside, AppBreadcrumb, AppFooter, AppHeader } from '../../../components'
-import {
-  cilBookmark,
-  cilInbox,
-  cilPaperPlane,
-  cilPencil,
-  cilSpeedometer,
-  cilStar,
-  cilTrash,
-} from '@coreui/icons'
 
 // eslint-disable-next-line react/prop-types
 const EmailNav = ({ children }) => {

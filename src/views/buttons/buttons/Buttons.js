@@ -1,7 +1,8 @@
-import React from 'react'
-import { CButton, CCard, CCardBody, CCardHeader, CCol, CRow } from '@coreui/react-pro'
-import CIcon from '@coreui/icons-react'
 import { cilBell } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
+import { CButton, CCard, CCardBody, CCardHeader, CCol, CRow } from '@coreui/react-pro'
+import React from 'react'
+
 import { DocsExample } from 'src/components'
 
 const Buttons = () => {

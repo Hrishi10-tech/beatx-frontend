@@ -1,7 +1,6 @@
-import React, { useEffect, useRef } from 'react'
-import { useTranslation } from 'react-i18next'
-import PropTypes from 'prop-types'
-
+import { cilArrowBottom, cilArrowTop, cilOptions } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
+import { CChartBar, CChartLine } from '@coreui/react-chartjs'
 import {
   CRow,
   CCol,
@@ -12,9 +11,9 @@ import {
   CWidgetStatsA,
 } from '@coreui/react-pro'
 import { getStyle } from '@coreui/utils'
-import { CChartBar, CChartLine } from '@coreui/react-chartjs'
-import CIcon from '@coreui/icons-react'
-import { cilArrowBottom, cilArrowTop, cilOptions } from '@coreui/icons'
+import PropTypes from 'prop-types'
+import React, { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 const WidgetsDropdown = (props) => {
   const { t } = useTranslation()

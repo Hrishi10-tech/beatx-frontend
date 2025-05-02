@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -11,6 +10,12 @@ import {
   CCol,
   CFormLabel,
 } from '@coreui/react-pro'
+import React, { useState, useEffect } from 'react'
+import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css'
+import Select from 'react-select'
+
+import CreateModel from 'src/components/models/Create.js'
 import {
   getMonitoringCenter,
   addMonitoringCenter,
@@ -18,12 +23,8 @@ import {
   getZipCodeDetails,
 } from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js'
-import PhoneInput from 'react-phone-input-2'
-import 'react-phone-input-2/lib/style.css'
-import Select from 'react-select'
-import CreateModel from 'src/components/models/Create.js'
-import { isValidName, isValidMobileNumber, isValidEmail } from 'src/utils/verifiers.js'
 import { cleanFormData } from 'src/utils/Utility'
+import { isValidName, isValidMobileNumber, isValidEmail } from 'src/utils/verifiers.js'
 
 const AddMonitoringCenterModal = ({ isVisible, onClose, onMonitoringCenterCreated }) => {
   const [monitoringCenterOptions, setMonitoringCenterOptions] = useState([])

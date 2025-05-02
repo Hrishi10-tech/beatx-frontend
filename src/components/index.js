@@ -5,4 +5,11 @@ import DocsCallout from './DocsCallout'
 import DocsExample from './DocsExample'
 import ProBadge from './ProBadge'
 
-export { AppContent, AppHeader, AppSidebar, DocsCallout, DocsExample, ProBadge }
+export {
+  AppContent,
+  AppHeader,
+  AppSidebar,
+  DocsCallout,
+  DocsExample,
+  ProBadge,
+}

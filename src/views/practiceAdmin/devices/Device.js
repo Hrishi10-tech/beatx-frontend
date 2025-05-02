@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars */
-import React, { useState, useEffect } from 'react'
+import { cilSearch, cilFilter, cilQrCode } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import {
   CCard,
   CCardBody,
@@ -8,16 +9,17 @@ import {
   CInputGroupText,
   CFormInput,
 } from '@coreui/react-pro'
-import CustomTable from 'src/views/smart-table/CustomTable.js'
-import { getDevices } from 'src/service/practice.js'
-import deviceColumns from './_tableColumns'
-import { cilSearch, cilFilter, cilQrCode } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import PracticeDeviceFilterModal from 'src/components/models/PracticeDeviceFilter.js'
-import { renderStatusBadge, normalizeStatus } from 'src/utils/statusBadges.js'
-import { searchConfig } from '../../../utils/tableFilter'
-import QrCodeModal from 'src/components/models/QrCode.js'
 import _ from 'lodash'
+import React, { useState, useEffect } from 'react'
+
+import PracticeDeviceFilterModal from 'src/components/models/PracticeDeviceFilter.js'
+import QrCodeModal from 'src/components/models/QrCode.js'
+import { getDevices } from 'src/service/practice.js'
+import { renderStatusBadge, normalizeStatus } from 'src/utils/statusBadges.js'
+import CustomTable from 'src/views/smart-table/CustomTable.js'
+
+import deviceColumns from './_tableColumns'
+import { searchConfig } from '../../../utils/tableFilter'
 
 const Dashboard = () => {
   const [PracticeDeviceFiltermodalVisible, setPracticeDeviceFilterModalVisible] = useState(false)

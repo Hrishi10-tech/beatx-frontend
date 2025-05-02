@@ -1,4 +1,3 @@
-import React, { useState } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -6,11 +5,11 @@ import {
   CModalBody,
   CModalFooter,
   CButton,
-  CFormCheck,
   CRow,
   CCol,
   CFormTextarea,
 } from '@coreui/react-pro'
+import React, { useState } from 'react'
 
 const MdNotification = ({ isVisible, onClose, onSubmit }) => {
   const [selectedCheckbox, setSelectedCheckbox] = useState(null) // Single selection

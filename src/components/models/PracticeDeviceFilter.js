@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -12,10 +11,13 @@ import {
   CCol,
   CFormLabel,
 } from '@coreui/react-pro'
-import DateRangePicker from '../DateRangePicker'
-import { getDeviceType } from 'src/service/device'
+import React, { useState, useEffect } from 'react'
 import Select from 'react-select'
+
+import { getDeviceType } from 'src/service/device'
 import { studyStatusOptions, deviceStatusOptions } from 'src/utils/Utility'
+
+import DateRangePicker from '../DateRangePicker'
 const PracticeDeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }) => {
   const [deviceType, setDeviceType] = useState([])
   // const [studyStatus, setStudyStatus] = useState('');
