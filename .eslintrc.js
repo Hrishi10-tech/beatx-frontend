@@ -25,10 +25,10 @@ module.exports = {
     'import/resolver': {
       alias: {
         map: [['src', './src']],
-        extensions: ['.js', '.jsx', '.ts', '.tsx'],
+        extensions: ['.js', '.jsx', '.ts', '.tsx', '.scss'],
       },
     },
-  },
+  }, 
   rules: {
     'react/prop-types': 'off',
     'react/react-in-jsx-scope': 'off', // if using React 17+
