@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { AppAside, AppContent, AppSidebar, AppHeader } from '../components/index'
+import { AppContent, AppSidebar, AppHeader } from '../components/index'
 
 const DefaultLayout = () => {
   return (
@@ -11,9 +11,7 @@ const DefaultLayout = () => {
         <div className="body flex-grow-1">
           <AppContent />
         </div>
-        {/* <AppFooter /> */}
       </div>
-      <AppAside />
     </>
   )
 }
