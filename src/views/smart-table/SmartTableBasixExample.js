@@ -1,5 +1,5 @@
-import { CBadge, CButton, CCardBody, CCollapse, CSmartTable } from '@coreui/react-pro'
 import React, { useState } from 'react'
+import { CBadge, CButton, CCardBody, CCollapse, CSmartTable } from '@coreui/react-pro'
 
 import data from './_data.js'
 

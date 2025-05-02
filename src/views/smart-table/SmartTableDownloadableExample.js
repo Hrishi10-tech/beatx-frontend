@@ -1,6 +1,5 @@
-import { CCardBody, CButton, CSmartTable } from '@coreui/react-pro'
 import React, { useState } from 'react'
-
+import { CCardBody, CButton, CSmartTable } from '@coreui/react-pro'
 import data from './_data.js'
 
 const SmartTableDownloadableExample = () => {

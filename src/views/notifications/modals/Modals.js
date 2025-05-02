@@ -1,3 +1,4 @@
+import React, { useState } from 'react'
 import {
   CButton,
   CCard,
@@ -14,8 +15,6 @@ import {
   CRow,
   CTooltip,
 } from '@coreui/react-pro'
-import React, { useState } from 'react'
-
 import { DocsExample } from 'src/components'
 
 const LiveDemo = () => {

@@ -1,19 +1,4 @@
-import {
-  cilArrowRight,
-  cilBasket,
-  cilBell,
-  cilChartPie,
-  cilMoon,
-  cilLaptop,
-  cilPeople,
-  cilSettings,
-  cilSpeech,
-  cilSpeedometer,
-  cilUser,
-  cilUserFollow,
-} from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import { CChartBar, CChartLine } from '@coreui/react-chartjs'
+import React from 'react'
 import {
   CCard,
   CCardBody,
@@ -28,8 +13,22 @@ import {
   CWidgetStatsF,
 } from '@coreui/react-pro'
 import { getStyle } from '@coreui/utils'
-import React from 'react'
-
+import CIcon from '@coreui/icons-react'
+import {
+  cilArrowRight,
+  cilBasket,
+  cilBell,
+  cilChartPie,
+  cilMoon,
+  cilLaptop,
+  cilPeople,
+  cilSettings,
+  cilSpeech,
+  cilSpeedometer,
+  cilUser,
+  cilUserFollow,
+} from '@coreui/icons'
+import { CChartBar, CChartLine } from '@coreui/react-chartjs'
 import { DocsExample } from 'src/components'
 
 import WidgetsBrand from './WidgetsBrand'

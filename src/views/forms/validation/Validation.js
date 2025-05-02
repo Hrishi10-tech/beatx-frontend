@@ -1,3 +1,4 @@
+import React, { useState } from 'react'
 import {
   CButton,
   CCard,
@@ -15,8 +16,6 @@ import {
   CInputGroupText,
   CRow,
 } from '@coreui/react-pro'
-import React, { useState } from 'react'
-
 import { DocsExample } from 'src/components'
 
 const CustomStyles = () => {

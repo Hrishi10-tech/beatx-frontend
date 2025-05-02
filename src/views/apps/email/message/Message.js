@@ -1,3 +1,17 @@
+import React from 'react'
+import {
+  CBadge,
+  CButton,
+  CButtonGroup,
+  CButtonToolbar,
+  CDropdown,
+  CDropdownItem,
+  CDropdownMenu,
+  CDropdownToggle,
+  CForm,
+  CFormTextarea,
+} from '@coreui/react-pro'
+import CIcon from '@coreui/icons-react'
 import {
   cilBookmark,
   cilChevronLeft,
@@ -11,20 +25,6 @@ import {
   cilTags,
   cilTrash,
 } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import {
-  CBadge,
-  CButton,
-  CButtonGroup,
-  CButtonToolbar,
-  CDropdown,
-  CDropdownItem,
-  CDropdownMenu,
-  CDropdownToggle,
-  CForm,
-  CFormTextarea,
-} from '@coreui/react-pro'
-import React from 'react'
 
 const Message = () => {
   return (

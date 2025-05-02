@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -11,15 +12,12 @@ import {
   CCol,
   CFormLabel,
 } from '@coreui/react-pro'
-import { CopyPlus } from 'lucide-react'
-import React, { useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
-
 import 'react-datepicker/dist/react-datepicker.css'
-import CreateModel from 'src/components/models/Create.js'
-import useToast from 'src/utils/toast.js'
-
 import { createDevice, getDeviceType } from '../../../service/device'
+import { CopyPlus } from 'lucide-react'
+import useToast from 'src/utils/toast.js'
+import CreateModel from 'src/components/models/Create.js'
 
 const AddDeviceModal = ({ isVisible, onClose, onDeviceCreated }) => {
   const [manufactureDate, setmanufactureDate] = useState()

@@ -1,10 +1,8 @@
-import { freeSet } from '@coreui/icons'
-import { CCard, CCardBody, CCardHeader, CRow } from '@coreui/react-pro'
 import React from 'react'
-
-import { DocsCallout } from 'src/components'
-
+import { CCard, CCardBody, CCardHeader, CRow } from '@coreui/react-pro'
+import { freeSet } from '@coreui/icons'
 import { getIconsView } from '../brands/Brands.js'
+import { DocsCallout } from 'src/components'
 
 const CoreUIIcons = () => {
   return (

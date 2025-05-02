@@ -1,11 +1,13 @@
-import { CSidebar, CSidebarBrand, CSidebarHeader } from '@coreui/react-pro'
 import React from 'react'
-import { useSelector, useDispatch } from 'react-redux'
 import { NavLink } from 'react-router-dom'
+import { useSelector, useDispatch } from 'react-redux'
+
+import { CSidebar, CSidebarBrand, CSidebarHeader } from '@coreui/react-pro'
+
+import { AppSidebarNav } from './AppSidebarNav'
 
 import logo from 'src/assets/images/iBeatLogo.svg'
 
-import { AppSidebarNav } from './AppSidebarNav'
 // sidebar nav config
 import { getUserNav } from '../_nav'
 

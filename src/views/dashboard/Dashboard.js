@@ -1,5 +1,6 @@
-import { cilLayers, cilCalendar } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import React, { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
 import {
   CBadge,
   CButton,
@@ -17,11 +18,10 @@ import {
   CTableRow,
 } from '@coreui/react-pro'
 import { getStyle } from '@coreui/utils'
-import React, { useEffect, useRef, useState } from 'react'
+import CIcon from '@coreui/icons-react'
 import Chart from 'react-apexcharts'
-import { useTranslation } from 'react-i18next'
+import { cilLayers, cilCalendar } from '@coreui/icons'
 
-import DateRangePicker from '../../components/DateRangePicker'
 import {
   getAllUsersCount,
   getDeviceCount,
@@ -29,6 +29,7 @@ import {
   getPracticeCount,
   getStudyCount,
 } from '../../service/admin'
+import DateRangePicker from '../../components/DateRangePicker'
 import Loader from '../../utils/pageLoader'
 
 const Dashboard = () => {

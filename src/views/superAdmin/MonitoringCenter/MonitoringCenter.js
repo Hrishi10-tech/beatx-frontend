@@ -1,5 +1,4 @@
-import { cilSearch, cilFilter, cilPlus, cilPencil } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import React, { useState, useEffect } from 'react'
 import {
   CCard,
   CCardBody,
@@ -8,18 +7,17 @@ import {
   CInputGroupText,
   CFormInput,
 } from '@coreui/react-pro'
-import _ from 'lodash'
-import moment from 'moment'
-import React, { useState, useEffect } from 'react'
-
+import CustomTable from 'src/views/smart-table/CustomTable.js'
+import { getMonitoringCenterList } from 'src/service/admin.js'
+import monitoringCenterColumns from './_tableColumns'
+import { cilSearch, cilFilter, cilPlus, cilPencil } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import AddMonitoringCenterModal from 'src/components/models/technician/MonitoringCenter.js'
 import MonitoringCenterFilterModal from 'src/components/models/technician/MonitoringFilter.js'
-import { getMonitoringCenterList } from 'src/service/admin.js'
-import CustomTable from 'src/views/smart-table/CustomTable.js'
-
-import monitoringCenterColumns from './_tableColumns'
 import EditMonitoringCenterModal from '../../../components/models/technician/EditMonitoringCenter'
 import { searchConfig } from '../../../utils/tableFilter'
+import _ from 'lodash'
+import moment from 'moment'
 
 const Dashboard = () => {
   const [MonitoringCenterModalVisible, setMonitoringCenterModalVisible] = useState(false)

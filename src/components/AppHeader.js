@@ -1,5 +1,6 @@
-import { cilContrast, cilMoon, cilSun, cilMobileLandscape } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import React, { useEffect, useRef } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 import {
   CContainer,
   CDropdown,
@@ -11,14 +12,14 @@ import {
   CHeaderToggler,
   useColorModes,
 } from '@coreui/react-pro'
-import _ from 'lodash'
-import { ArrowBigLeft } from 'lucide-react'
-import React, { useEffect, useRef } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useSelector, useDispatch } from 'react-redux'
-import { useLocation, useNavigate } from 'react-router-dom'
+import CIcon from '@coreui/icons-react'
+import { cilContrast, cilMoon, cilSun, cilMobileLandscape } from '@coreui/icons'
 
 import { AppHeaderDropdown } from './header/index'
+
+import _ from 'lodash'
+import { ArrowBigLeft } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
 const AppHeader = () => {
   const headerRef = useRef()
   const { colorMode, setColorMode } = useColorModes('coreui-pro-react-admin-template-theme-modern')

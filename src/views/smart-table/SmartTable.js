@@ -1,6 +1,5 @@
-import { CCard, CCardBody, CCardHeader, CCol, CRow } from '@coreui/react-pro'
 import React from 'react'
-
+import { CCard, CCardBody, CCardHeader, CCol, CRow } from '@coreui/react-pro'
 import { DocsExample } from 'src/components'
 
 import SmartTableBasixExample from './SmartTableBasixExample'

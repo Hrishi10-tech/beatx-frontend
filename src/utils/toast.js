@@ -1,6 +1,6 @@
 import { CToast, CToastBody, CToaster, CToastClose } from '@coreui/react-pro'
-import { Check, X } from 'lucide-react' // Importing both success and error icons
 import { useState } from 'react'
+import { Check, X } from 'lucide-react' // Importing both success and error icons
 
 const useToast = () => {
   const [toasts, setToasts] = useState([])

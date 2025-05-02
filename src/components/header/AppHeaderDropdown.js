@@ -1,9 +1,8 @@
-import { cilUser, cilAccountLogout } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import { CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle } from '@coreui/react-pro'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-
+import { CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle } from '@coreui/react-pro'
+import { cilUser, cilAccountLogout } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import ChangePasswordModal from 'src/components/models/ChangePassword.js'
 const username = sessionStorage.getItem('username')
 

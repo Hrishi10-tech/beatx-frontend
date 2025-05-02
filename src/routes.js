@@ -1,8 +1,7 @@
 import React from 'react'
 import { Translation } from 'react-i18next'
-
-import EcgGraph from './views/technician/mct/EcgGraph'
 import EcgList from './views/technician/mct/EcgList'
+import EcgGraph from './views/technician/mct/EcgGraph'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const SuperAdmin = React.lazy(() => import('./views/superAdmin/userAccount/UserAccount'))

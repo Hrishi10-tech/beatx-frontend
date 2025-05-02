@@ -1,14 +1,13 @@
-import { cilCheckCircle } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import { CButton, CCol, CContainer, CForm, CFormInput, CRow } from '@coreui/react-pro'
-import { Eye, EyeOff } from 'lucide-react'
 import React, { useState, useEffect, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
-
-import illustration from 'src/assets/images/iBeat-Login.png'
+import { CButton, CCol, CContainer, CForm, CFormInput, CRow } from '@coreui/react-pro'
+import CIcon from '@coreui/icons-react'
+import { cilCheckCircle } from '@coreui/icons'
+import { Eye, EyeOff } from 'lucide-react'
 import logo from 'src/assets/images/iBeatLogo.svg'
 // import illustration from 'src/assets/images/iBeat-Ilustration.png';
+import illustration from 'src/assets/images/iBeat-Login.png'
 import { login } from 'src/service/login.js'
+import { useNavigate } from 'react-router-dom'
 import useToast from 'src/utils/toast.js'
 
 const Login = () => {

@@ -1,6 +1,6 @@
+import React from 'react'
 import { CChartLine } from '@coreui/react-chartjs'
 import { getStyle } from '@coreui/utils'
-import React from 'react'
 
 const MainChart = () => {
   const random = () => Math.round(Math.random() * 100)

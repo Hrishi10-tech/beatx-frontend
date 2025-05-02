@@ -1,5 +1,4 @@
-import { cilMagnifyingGlass } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import React from 'react'
 import {
   CButton,
   CCol,
@@ -9,7 +8,8 @@ import {
   CInputGroupText,
   CRow,
 } from '@coreui/react-pro'
-import React from 'react'
+import CIcon from '@coreui/icons-react'
+import { cilMagnifyingGlass } from '@coreui/icons'
 
 const Page500 = () => {
   return (

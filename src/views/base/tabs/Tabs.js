@@ -1,3 +1,4 @@
+import React from 'react'
 import {
   CRow,
   CCol,
@@ -10,8 +11,6 @@ import {
   CTabPanel,
   CTabs,
 } from '@coreui/react-pro'
-import React from 'react'
-
 import { DocsExample } from 'src/components'
 
 const Navs = () => {

@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -12,8 +13,6 @@ import {
   CTableDataCell,
   CFormCheck,
 } from '@coreui/react-pro'
-import React, { useEffect, useState } from 'react'
-
 import { getMCTPatientsByid } from '../../../service/technician'
 
 const NotificationCriteria = ({ isVisible, onClose, patientId }) => {

@@ -1,3 +1,4 @@
+import React, { useState } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -10,13 +11,10 @@ import {
   CCol,
   CFormLabel,
 } from '@coreui/react-pro'
-import React, { useState } from 'react'
-import 'react-phone-input-2/lib/style.css'
-
-import useToast from 'src/utils/toast.js'
-import { cleanFormData } from 'src/utils/Utility'
-
 import { changePassword } from '../../service/login'
+import useToast from 'src/utils/toast.js'
+import 'react-phone-input-2/lib/style.css'
+import { cleanFormData } from 'src/utils/Utility'
 
 const ChangePasswordModal = ({ isVisible, onClose }) => {
   const { showToast, renderToasts } = useToast()

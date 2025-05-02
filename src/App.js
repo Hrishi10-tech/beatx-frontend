@@ -1,8 +1,8 @@
-import { CSpinner, useColorModes } from '@coreui/react-pro'
 import React, { Suspense, useEffect, useState } from 'react'
-import { useSelector } from 'react-redux'
 import { HashRouter, Route, Routes, Navigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import 'animate.css'
+import { CSpinner, useColorModes } from '@coreui/react-pro'
 import './scss/style.scss'
 
 // We use those styles to show code examples, you should remove them in your application.

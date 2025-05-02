@@ -1,3 +1,4 @@
+import React from 'react'
 import {
   CButton,
   CCard,
@@ -10,10 +11,9 @@ import {
   CPlaceholder,
   CRow,
 } from '@coreui/react-pro'
-import React from 'react'
+import { DocsExample } from 'src/components'
 
 import ReactImg from 'src/assets/images/react.jpg'
-import { DocsExample } from 'src/components'
 
 const Placeholders = () => {
   return (

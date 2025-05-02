@@ -1,6 +1,5 @@
-import { CButton, CCard, CCardBody, CCardHeader, CCol, CBadge, CRow } from '@coreui/react-pro'
 import React from 'react'
-
+import { CButton, CCard, CCardBody, CCardHeader, CCol, CBadge, CRow } from '@coreui/react-pro'
 import { DocsExample } from 'src/components'
 
 const Badges = () => {

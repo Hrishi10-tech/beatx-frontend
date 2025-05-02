@@ -1,5 +1,5 @@
-import { CModal, CModalHeader, CModalBody, CModalFooter, CButton } from '@coreui/react-pro'
 import React from 'react'
+import { CModal, CModalHeader, CModalBody, CModalFooter, CButton } from '@coreui/react-pro'
 
 const DeleteModal = ({ isVisible, onClose, confirmDelete, cancelDelete, text }) => {
   return (

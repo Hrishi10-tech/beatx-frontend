@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable react/no-unknown-property */
-import { CSmartTable, CPagination, CPaginationItem, CRow, CCol } from '@coreui/react-pro'
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { CSmartTable, CPagination, CPaginationItem, CRow, CCol } from '@coreui/react-pro'
 
 const CustomTable = ({
   apiFunction,

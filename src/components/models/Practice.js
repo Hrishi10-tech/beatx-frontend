@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -10,15 +11,14 @@ import {
   CCol,
   CFormLabel,
 } from '@coreui/react-pro'
-import { debounce } from 'lodash'
-import React, { useState, useEffect } from 'react'
-import PhoneInput from 'react-phone-input-2'
-import Select from 'react-select'
-
-import CreateModel from 'src/components/models/Create.js'
-import { getPractice, addPractice, getCountries , getZipCodeDetails } from 'src/service/admin.js'
+import { getPractice, addPractice, getCountries } from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js'
+import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
+import Select from 'react-select'
+import { getZipCodeDetails } from '../../service/admin'
+import CreateModel from 'src/components/models/Create.js'
+import { debounce } from 'lodash'
 import { isValidName, isValidMobileNumber, isValidEmail } from 'src/utils/verifiers.js'
 
 const AddPracticeModal = ({ isVisible, onClose, onPracticeCreated }) => {

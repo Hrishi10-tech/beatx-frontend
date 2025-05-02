@@ -1,3 +1,4 @@
+import React from 'react'
 import {
   CBadge,
   CCard,
@@ -9,8 +10,6 @@ import {
   CListGroupItem,
   CRow,
 } from '@coreui/react-pro'
-import React from 'react'
-
 import { DocsExample } from 'src/components'
 
 const ListGroups = () => {

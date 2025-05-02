@@ -1,3 +1,4 @@
+import React from 'react'
 import {
   CAlert,
   CAlertHeading,
@@ -8,8 +9,6 @@ import {
   CCol,
   CRow,
 } from '@coreui/react-pro'
-import React from 'react'
-
 import { DocsExample } from 'src/components'
 
 const Alerts = () => {

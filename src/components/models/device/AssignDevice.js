@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -10,20 +11,17 @@ import {
   CCol,
   CFormLabel,
 } from '@coreui/react-pro'
-import _ from 'lodash'
-import React, { useState, useEffect } from 'react'
-import Select from 'react-select'
-
-import EditModel from 'src/components/models/Edit.js'
 import {
   getPractice,
   getPracticeLocation,
   getMonitoringCenter,
   getMonitoringCenterLocation,
 } from 'src/service/admin.js'
-import useToast from 'src/utils/toast.js'
-
 import { getDevices, assignDevice } from '../../../service/device'
+import useToast from 'src/utils/toast.js'
+import Select from 'react-select'
+import EditModel from 'src/components/models/Edit.js'
+import _ from 'lodash'
 
 const AssignDeviceModal = ({
   isVisible,

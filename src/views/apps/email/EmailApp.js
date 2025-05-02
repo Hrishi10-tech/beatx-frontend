@@ -1,6 +1,6 @@
-import { CSpinner } from '@coreui/react-pro'
 import React, { Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { CSpinner } from '@coreui/react-pro'
 
 import { Compose, Inbox, Message, Template } from './index'
 

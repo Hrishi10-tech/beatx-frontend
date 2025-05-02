@@ -1,6 +1,5 @@
-import { CLoadingButton, CCard, CCardBody, CCardHeader, CCol, CRow } from '@coreui/react-pro'
 import React from 'react'
-
+import { CLoadingButton, CCard, CCardBody, CCardHeader, CCol, CRow } from '@coreui/react-pro'
 import { DocsExample } from 'src/components'
 
 const LoadingButtons = () => {

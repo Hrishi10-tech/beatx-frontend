@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -7,9 +8,7 @@ import {
   CButton,
   CFormSelect,
 } from '@coreui/react-pro'
-import React, { useEffect, useState } from 'react'
 import Calendar from 'react-calendar'
-
 import 'react-calendar/dist/Calendar.css'
 import { getStudyId } from '../../service/technician'
 

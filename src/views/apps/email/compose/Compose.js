@@ -1,20 +1,4 @@
-import {
-  cilAlignCenter,
-  cilAlignLeft,
-  cilAlignRight,
-  cilBold,
-  cilIndentDecrease,
-  cilIndentIncrease,
-  cilItalic,
-  cilJustifyCenter,
-  cilList,
-  cilListNumbered,
-  cilPaperclip,
-  cilTags,
-  cilTrash,
-  cilUnderline,
-} from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import React from 'react'
 import {
   CButtonToolbar,
   CDropdown,
@@ -31,7 +15,23 @@ import {
   CRow,
   CCol,
 } from '@coreui/react-pro'
-import React from 'react'
+import CIcon from '@coreui/icons-react'
+import {
+  cilAlignCenter,
+  cilAlignLeft,
+  cilAlignRight,
+  cilBold,
+  cilIndentDecrease,
+  cilIndentIncrease,
+  cilItalic,
+  cilJustifyCenter,
+  cilList,
+  cilListNumbered,
+  cilPaperclip,
+  cilTags,
+  cilTrash,
+  cilUnderline,
+} from '@coreui/icons'
 
 const Compose = () => {
   return (

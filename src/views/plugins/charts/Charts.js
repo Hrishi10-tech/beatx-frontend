@@ -1,3 +1,5 @@
+import React from 'react'
+import { CCard, CCardBody, CCol, CCardHeader, CRow } from '@coreui/react-pro'
 import {
   CChartBar,
   CChartDoughnut,
@@ -6,8 +8,6 @@ import {
   CChartPolarArea,
   CChartRadar,
 } from '@coreui/react-chartjs'
-import { CCard, CCardBody, CCol, CCardHeader, CRow } from '@coreui/react-pro'
-import React from 'react'
 
 const Charts = () => {
   const random = () => Math.round(Math.random() * 100)

@@ -1,5 +1,4 @@
-import { cilLockLocked, cilUser } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import React from 'react'
 import {
   CButton,
   CCard,
@@ -12,7 +11,8 @@ import {
   CInputGroupText,
   CRow,
 } from '@coreui/react-pro'
-import React from 'react'
+import CIcon from '@coreui/icons-react'
+import { cilLockLocked, cilUser } from '@coreui/icons'
 
 const Register = () => {
   return (

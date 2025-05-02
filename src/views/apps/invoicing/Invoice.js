@@ -1,5 +1,4 @@
-import { cilDollar, cilPrint, cilSave } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import React from 'react'
 import {
   CButton,
   CCard,
@@ -14,7 +13,8 @@ import {
   CTableHeaderCell,
   CTableRow,
 } from '@coreui/react-pro'
-import React from 'react'
+import CIcon from '@coreui/icons-react'
+import { cilDollar, cilPrint, cilSave } from '@coreui/icons'
 
 const Invoice = () => {
   const print = (e) => {

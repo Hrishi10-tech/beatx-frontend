@@ -1,5 +1,5 @@
-import { cilCalendar } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import { Activity, ArrowBigRight, Clock } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import {
   CCard,
   CCardBody,
@@ -14,20 +14,20 @@ import {
   CPaginationItem,
 } from '@coreui/react-pro'
 import axios from 'axios'
-import { Activity, ArrowBigRight, Clock } from 'lucide-react'
-import React, { useEffect, useRef, useState } from 'react'
-import DatePicker from 'react-datepicker'
+import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Tooltip } from 'react-tooltip'
-import 'react-datepicker/dist/react-datepicker.css'
-
-import useEcgValue from '../../../hooks/useEcgValue'
 import { getECGFile, getECGList } from '../../../service/technician'
-import { useSelectedFile } from '../../../utils/graphContext'
-import { clearDBBasedOnPath } from '../../../utils/indexDB'
-import Loader from '../../../utils/pageLoader'
-import useIsDesktop from '../../../utils/useIsDesktop'
+import useEcgValue from '../../../hooks/useEcgValue'
 import { formatTimestamp } from '../../../utils/Utility'
+import { useSelectedFile } from '../../../utils/graphContext'
+import CIcon from '@coreui/icons-react'
+import { cilCalendar } from '@coreui/icons'
+import DatePicker from 'react-datepicker'
+import 'react-datepicker/dist/react-datepicker.css'
+import { Tooltip } from 'react-tooltip'
+import Loader from '../../../utils/pageLoader'
+import { clearDBBasedOnPath } from '../../../utils/indexDB'
+import useIsDesktop from '../../../utils/useIsDesktop'
 
 const EcgList = () => {
   const user = localStorage.getItem('username')
@@ -898,7 +898,7 @@ const EcgList = () => {
                           className={isDesktop ? 'indicator-icon me-2' : 'indicator-icon me-0'}
                           onClick={toggleDateFilter}
                         >
-                          <label className="indicator"></label>
+                          <label class="indicator"></label>
                         </div>
                       ) : (
                         <CIcon icon={cilCalendar} className="me-2" />

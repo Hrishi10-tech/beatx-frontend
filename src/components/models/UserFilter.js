@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -10,13 +11,10 @@ import {
   CRow,
   CCol,
 } from '@coreui/react-pro'
-import _ from 'lodash'
-import React, { useState, useEffect } from 'react'
-import Select from 'react-select'
-
-import { getPractice, getMonitoringCenter } from 'src/service/admin.js'
-
 import DateRangePicker from '../DateRangePicker'
+import { getPractice, getMonitoringCenter } from 'src/service/admin.js'
+import Select from 'react-select'
+import _ from 'lodash'
 
 const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }) => {
   const [practiceOptions, setPracticeOptions] = useState([])

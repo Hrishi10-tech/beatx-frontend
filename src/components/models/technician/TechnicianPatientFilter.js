@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from 'react'
 import {
   CModal,
   CModalHeader,
@@ -9,9 +10,7 @@ import {
   CCol,
   CFormCheck,
 } from '@coreui/react-pro'
-import React, { useEffect, useState } from 'react'
 import Select from 'react-select'
-
 import { getPatientFilterDatas } from '../../../service/technician'
 import DateRangePicker from '../../DateRangePicker'
 

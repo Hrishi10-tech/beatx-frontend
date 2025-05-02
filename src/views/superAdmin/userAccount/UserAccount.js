@@ -1,5 +1,4 @@
-import { cilSearch, cilFilter, cilTrash, cilPlus, cilPencil } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
+import React, { useState, useEffect } from 'react'
 import {
   CCard,
   CCardBody,
@@ -8,22 +7,21 @@ import {
   CInputGroupText,
   CFormInput,
 } from '@coreui/react-pro'
-import _ from 'lodash'
-import { Info } from 'lucide-react'
-import moment from 'moment'
-import React, { useState, useEffect } from 'react'
-import { Tooltip } from 'react-tooltip'
-
+import CustomTable from 'src/views/smart-table/CustomTable.js'
+import { getUsers, deleteUsers } from 'src/service/admin.js'
+import userColumns from './_tableColums'
+import { cilSearch, cilFilter, cilTrash, cilPlus, cilPencil } from '@coreui/icons'
+import CIcon from '@coreui/icons-react'
 import AddUserModal from 'src/components/models/User.js'
 import UserFilterModal from 'src/components/models/UserFilter.js'
-import { getUsers, deleteUsers } from 'src/service/admin.js'
-import useToast from 'src/utils/toast.js'
-import CustomTable from 'src/views/smart-table/CustomTable.js'
-
-import userColumns from './_tableColums'
-import DeleteModal from '../../../components/models/Delete'
 import EditUserModal from '../../../components/models/EditUser'
+import DeleteModal from '../../../components/models/Delete'
+import useToast from 'src/utils/toast.js'
 import { searchConfig } from '../../../utils/tableFilter'
+import _ from 'lodash'
+import moment from 'moment'
+import { Info } from 'lucide-react'
+import { Tooltip } from 'react-tooltip'
 
 const Dashboard = () => {
   const [UsermodalVisible, setUserModalVisible] = useState(false)

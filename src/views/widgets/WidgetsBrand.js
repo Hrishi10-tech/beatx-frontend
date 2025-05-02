@@ -1,10 +1,11 @@
-import { cibFacebook, cibLinkedin, cibTwitter, cilCalendar } from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import { CChart } from '@coreui/react-chartjs'
-import { CWidgetStatsD, CRow, CCol } from '@coreui/react-pro'
-import PropTypes from 'prop-types'
 import React from 'react'
+import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
+
+import { CWidgetStatsD, CRow, CCol } from '@coreui/react-pro'
+import CIcon from '@coreui/icons-react'
+import { cibFacebook, cibLinkedin, cibTwitter, cilCalendar } from '@coreui/icons'
+import { CChart } from '@coreui/react-chartjs'
 
 const WidgetsBrand = (props) => {
   const { t } = useTranslation()
