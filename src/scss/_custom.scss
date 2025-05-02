@@ -1262,7 +1262,7 @@ input::placeholder {
   }
 
   .hover-button:hover {
-    color: #fff;
+    color: #fff !important; 
     background-color: #407BFF !important;
   }
 
