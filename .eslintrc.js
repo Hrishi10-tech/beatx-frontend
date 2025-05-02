@@ -23,8 +23,41 @@ module.exports = {
     'react/react-in-jsx-scope': 'off', // Not needed for React 17+
   },
   settings: {
+<<<<<<< HEAD
     react: {
       version: 'detect',
     },
+=======
+    'import/resolver': {
+      alias: {
+        map: [['src', './src']],
+        extensions: ['.js', '.jsx', '.ts', '.tsx', '.scss'],
+      },
+    },
+  }, 
+  rules: {
+    'react/prop-types': 'off',
+    'react/react-in-jsx-scope': 'off', // if using React 17+
+    'import/no-unresolved': 'off',
+    'import/order': [
+      'warn',
+      {
+        groups: [['builtin', 'external'], 'internal', ['parent', 'sibling', 'index']],
+        pathGroups: [
+          {
+            pattern: 'src/**',
+            group: 'internal',
+          },
+        ],
+        pathGroupsExcludedImportTypes: ['builtin'],
+        'newlines-between': 'always',
+        alphabetize: {
+          order: 'asc',
+          caseInsensitive: true,
+        },
+      },
+    ],
+    'no-multiple-empty-lines': ['error', { max: 2, maxEOF: 0 }],
+>>>>>>> c67b6fb3cc62c5719da1c9450b06a883a9dd5dae
   },
 }
