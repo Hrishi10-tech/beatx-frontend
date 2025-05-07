@@ -21,6 +21,7 @@ COPY --from=builder /usr/src/app/build ./build/
 COPY --from=builder /usr/src/app/public ./public/
 COPY --from=builder /usr/src/app/index.html ./index.html
 COPY --from=builder /usr/src/app/.env ./.env
+RUN ls build/assets | grep '.css'
 RUN npm install --only=production
 RUN npm install vite@5.4.10
 RUN npm install serve
