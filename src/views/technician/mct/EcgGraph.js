@@ -1,6 +1,6 @@
 import axios from 'axios'
 import * as d3 from 'd3'
-import { Activity } from 'lucide-react'
+import { Activity, Clock } from 'lucide-react'
 import React, { useEffect, useRef, useState } from 'react'
 import { FaCaretDown } from 'react-icons/fa'
 import { VscColorMode } from 'react-icons/vsc'
@@ -17,13 +17,14 @@ import { useSelectedFile } from '../../../utils/graphContext'
 import { clearDBBasedOnPath } from '../../../utils/indexDB'
 import Loader from '../../../utils/pageLoader'
 import { formatTimestamp } from '../../../utils/Utility'
+import EcgStripModal from './EcgStripModal'
 const MdNotification = React.lazy(
   () => import('../../../components/models/technician/MdNotification'),
 )
 
 function EcgGraph() {
   const location = useLocation()
-  const { newEcgValues, patientData, newCacheKeys, clickedIndex, timestampFormat } =
+  const { newEcgValues, patientData, newCacheKeys, clickedIndex } =
     location.state || {}
   const [ecgValues, setNewEcgValues] = useState(newEcgValues)
   const [cacheKeys, setNewCacheKeys] = useState(newCacheKeys)
@@ -54,6 +55,8 @@ function EcgGraph() {
   const [cacheKeysList, setCacheKeysList] = useState(cacheKeys)
   const [chunkTimes, setChunkTimes] = useState([])
   const [showScrolltopButton, setShowScrolltopButton] = useState(false)
+  const [timestampFormat, setTimestampFormat] = useState(false)
+  const [isSpinning, setIsSpinning] = useState(false)
 
   const { showToast, renderToasts } = useToast()
   const [IndexedDataSet, setIndexedDataSet] = useState([])
@@ -334,8 +337,18 @@ function EcgGraph() {
     return null
   }
 
-  const handleDenoised = async (denoised = true) => {
+  const ecglistSorted = (EcgList) => {
+    return EcgList.sort((a, b) => {
+      const getBlockNumber = (path) => {
+        const pathParts = path.split('/')
+        const blockNumber = parseInt(pathParts[pathParts.length - 2], 10)
+        return isNaN(blockNumber) ? 0 : blockNumber
+      }
+      return getBlockNumber(a) - getBlockNumber(b)
+    })
+  }
 
+  const handleDenoised = async (denoised = true) => {
     try {
       setIsLoading(true)
       let allEcgData = []
@@ -370,19 +383,6 @@ function EcgGraph() {
       if(denoised) {
         setDenoiseEnabled((prev) => !prev)
       }
-      const ecglistSorted = (EcgList) => {
-        return EcgList.sort((a, b) => {
-          const getBlockNumber = (path) => {
-            const pathParts = path.split('/')
-            // Extract block number from directory structure (third from end)
-            const blockNumber = parseInt(pathParts[pathParts.length - 2], 10)
-            return isNaN(blockNumber) ? 0 : blockNumber
-          }
-          
-          return getBlockNumber(a) - getBlockNumber(b)
-        })
-      }
-
       const ecgSource = allEcgData.length > 0 ? ecglistSorted(allEcgData) : ''
       localStorage.setItem('EcgList', JSON.stringify(ecgSource))
       localStorage.setItem('allEcgList', JSON.stringify(ecgSource))
@@ -498,6 +498,91 @@ function EcgGraph() {
     setChunkValues(newChunks)
     setIndexedDataSet(pairValue)
     setH(newChunks.length * heightOfRow) // Adjust SVG height dynamically
+  }
+
+  const [filteredStripData, setFilteredStripData] = useState([]);
+
+  const getSingleStripData = async () => {
+    if (selectedFile) {
+      const selectedIndex = cacheKeysList.findIndex((key) => key === selectedFile);
+      if (selectedIndex !== -1) {
+        const selectedStripData = ecgData[selectedIndex];
+        if (!denoiseEnabled) {
+          const filteredData = String(selectedStripData)
+            .split(/[\s,]+/)
+            .filter((val) => val.trim() !== '')
+            .map(Number);
+          setFilteredStripData(filteredData);
+        } else {
+          try {
+            const parsedData = selectedStripData
+              .toString()
+              .replace(/NaN|Infinity|-Infinity/g, 'null')
+              .trim();
+            const parsedJson = JSON.parse(parsedData);
+            const filteredData = parsedJson.denoised_signal?.map(Number) || [];
+            setFilteredStripData(filteredData);
+          } catch (error) {
+            console.error('JSON Parsing Error:', error);
+          }
+        }
+      }
+    } 
+  }
+
+  const handleStripModal = async() => {
+    if(selectedFile) {
+      await getSingleStripData()
+      setEcgStripModalVisible(!EcgStripModalVisible)
+    } else {
+      showToast('No strip selected', 'danger')
+      return
+    }
+  }
+
+  const handleReload = async () => {
+    try {
+      const denoisedFile = localStorage.getItem('denoiseEnabled') === 'true'
+      let allEcgData = []
+      const response = await getECGList({
+        studyId: patientData.studyId,
+        patientId: patientData.patientId,
+        physicianId: patientData.physicianId,
+        filter: patientData.startDate,
+        studyType: patientData.studyType,
+        denoisedFile: denoisedFile ? denoisedFile : false,
+      })
+      if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+        allEcgData = ecglistSorted(response.data)
+
+        if (denoisedFile) {
+          const seenBlocks = new Set()
+          allEcgData = allEcgData.filter((path) => {
+            const blockNumber = extractBlockNumber(path)
+            if (blockNumber !== null && !seenBlocks.has(blockNumber)) {
+              seenBlocks.add(blockNumber)
+              return true
+            }
+            return false
+          })
+        }
+      }
+      if (allEcgData.length > 0) {
+        const ecgSource = allEcgData.length > 0 ? ecglistSorted(allEcgData) : ''
+        localStorage.setItem('EcgList', JSON.stringify(ecgSource))
+        localStorage.setItem('allEcgList', JSON.stringify(ecgSource))
+      }
+    } catch (error) {
+      console.log('error', error)
+    }
+  }
+
+  const handleClick = () => {
+    setIsSpinning(true)
+    handleReload()
+    setTimeout(() => {
+      setIsSpinning(false)
+    }, 500)
   }
 
   useEffect(() => {
@@ -672,6 +757,7 @@ function EcgGraph() {
     gridTool: 5,
     SplitBox: 6,
     magnifier: 7,
+    stripView: 8,
   }
 
   async function mouseDownOnRhythmStrip(x, y) {
@@ -2410,7 +2496,7 @@ function EcgGraph() {
         svg.selectAll('.mainViewLine, .mainViewGrid').attr('filter', null)
       }
     }
-  }, [chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid, showMagnifier, magnifierPosition, selectedFile, getEcgColor, showAnalysisBox ])
+  }, [chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid, showMagnifier, magnifierPosition, selectedFile, getEcgColor, showAnalysisBox, timestampFormat ])
 
   const ShowHideDropDown = (...args) => {
     setDropDown({
@@ -2426,6 +2512,7 @@ function EcgGraph() {
   const ChangeSpeed = () => ShowHideDropDown(false, false, false, false, false, false)
 
   const [NotificationCriteriaVisible, setNotificationCriteriaVisible] = useState(false)
+  const [EcgStripModalVisible, setEcgStripModalVisible] = useState(false)
   const [rhythmAnnotationData, setRhythmAnnotationData] = useState({})
   const handleRhythmSubmit = async (data) => {
     const findings = []
@@ -2557,11 +2644,46 @@ function EcgGraph() {
                     <Tooltip className="new-tooltip" id="caliper-tooltip" />
                     <img src="/images/magnifying-glass.svg" alt="cross" className="e-norm" />
                   </a>
+                  <a
+                    data-tooltip-id="caliper-tooltip"
+                    data-tooltip-content="View strip"
+                    data-tooltip-place="bottom"
+                    onClick={() => handleStripModal()}
+                  >
+                    <Tooltip className="new-tooltip" id="caliper-tooltip" />
+                    <img src="/images/stripview.svg" alt="cross" className="e-norm" />
+                  </a>
                 </div>
               </div>
               <div className="ecg--right__top__controls__right">
                 <div className="controls--pt2">
-                  <div
+                  <div>
+                    <button
+                      type="button"
+                      className={`icon-btn px-2 py-2`}
+                      style={{
+                        fontSize: '1rem',
+                        lineHeight: '1.5rem',
+                      }}
+                      onClick={handleClick}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width='20'
+                        height='20'
+                        fill="currentColor"
+                        className={`bi bi-arrow-repeat ${isSpinning ? 'spin' : ''}`}
+                        viewBox="0 0 16 16"
+                      >
+                        <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z" />
+                        <path
+                          fillRule="evenodd"
+                          d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                  {/* <div
                     className="btn d-flex align-items-center gap-1"
                     style={{ maxHeight: '38px' }}
                   >
@@ -2579,7 +2701,49 @@ function EcgGraph() {
                       />
                       <span className="slider"></span>
                     </label>
-                  </div>
+                  </div> */}
+                  <button
+                    className="icon-btn"
+                    onClick={() => updateDenoised()}
+                    disabled={isLoading}
+                  >
+                    <Activity
+                      size={24}
+                      color={denoiseEnabled ? '#0970E8' : '#99C5F1'}
+                    />
+                  </button>
+
+
+                  {/* <div
+                    className="btn d-flex align-items-center gap-1"
+                    style={{ maxHeight: '38px' }}
+                  >
+                    <Clock
+                      className="me-2 text-secondary"
+                      size={25}
+                      color={timestampFormat ? '#0970E8' : '#99C5F1'}
+                    />
+                    <label className="switch">
+                      <input
+                        type="checkbox"
+                        disabled={isLoading}
+                        checked={timestampFormat}
+                        onChange={() => setTimestampFormat(!timestampFormat)}
+                      />
+                      <span className="slider"></span>
+                    </label>
+                  </div> */}
+                  <button
+                    className="icon-btn"
+                    onClick={() => setTimestampFormat(!timestampFormat)}
+                    disabled={isLoading}
+                  >
+                    <Clock
+                      size={24}
+                      color={timestampFormat ? '#0970E8' : '#99C5F1'}
+                    />
+                  </button>
+
                   {/* Ecg-color */}
                   <div className="controls--pt2__ddl drop_down_controls">
                     <Tooltip className="new-tooltip" id="ecgcolor-tooltip" />
@@ -2754,6 +2918,22 @@ function EcgGraph() {
           isVisible={NotificationCriteriaVisible}
           onClose={() => setNotificationCriteriaVisible(false)}
           patientId={patientData.patientId}
+        />
+        <EcgStripModal
+          isVisible={EcgStripModalVisible}
+          onClose={() => setEcgStripModalVisible(false)}
+          cacheKeysList={cacheKeysList}
+          entireEcgData={ecgData}
+          denoiseEnabled={denoiseEnabled}
+          selectedStrip={{
+            file: selectedFile,
+            ecgData: filteredStripData,
+            sampleRate: sample_rate,
+            invertGraph,
+            mmvValue,
+            mmsValue,
+            selectedFile,
+          }}
         />
       </div>
     </>

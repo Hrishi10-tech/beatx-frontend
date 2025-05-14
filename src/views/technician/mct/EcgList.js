@@ -990,7 +990,7 @@ const EcgList = () => {
                                         style={{ marginRight: '10px', color: '#808080' }}
                                       >{`${item.displayIndex}.`}</strong>
                                       <span style={{ color: '#ed2f2f', fontWeight: '600' }}>
-                                        Missing Block ({` ${item.blockNumber} `})
+                                        Patient Disconnected ({` ${item.blockNumber} `})
                                       </span>
                                       <CButton
                                         shape="rounded-pill"
