@@ -35,20 +35,40 @@ const QrCodeModal = ({ isVisible, onClose, value }) => {
         <h5 className="modal-title w-100">Device QR Code</h5>
       </CModalHeader>
       <CModalBody className="d-flex flex-column align-items-center">
-        <div ref={qrCodeRef}>
+        <div 
+        ref={qrCodeRef}
+        style={{ 
+          padding: '12px', 
+          backgroundColor: 'white', 
+          borderRadius: '8px',
+          boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)'
+        }}
+        >
           <QRCode
             value={value}
-            size={150}
+            size={130}
             logoImage={Logo}
             logoWidth={35}
             logoHeight={35}
             logoOpacity={1}
             removeQrCodeBehindLogo={true}
+            logoPadding={4}
+            logoPaddingStyle="square" 
             ecLevel="H"
             quietZone={10}
             fgColor="#000000"
             bgColor="#FFFFFF"
             qrStyle="dots"
+            eyeColor={[
+              { outer: "#407BFF", inner: "#407BFF" },
+              { outer: "#407BFF", inner: "#407BFF" },
+              { outer: "#407BFF", inner: "#407BFF" },
+            ]}
+            eyeRadius={[
+              { outer: [6, 6, 6, 6], inner: [2, 2, 2, 2] },
+              { outer: [6, 6, 6, 6], inner: [2, 2, 2, 2] },
+              { outer: [6, 6, 6, 6], inner: [2, 2, 2, 2] },
+            ]}
           />
         </div>
         <div className="mt-3 fw-bold text-center">{value}</div>
