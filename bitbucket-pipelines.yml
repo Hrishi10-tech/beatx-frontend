@@ -70,16 +70,16 @@ pipelines:
 
   # CICD - manual trigger
   custom:
-    # --- development --- #
-    development-deploy:
+    # --- staging --- #
+    staging-deploy:
       - step:
           <<: *deployment
-          deployment: development
+          deployment: staging
 
-    development-restart:
+    staging-restart:
       - step:
           <<: *restart
-          deployment: development
+          deployment: staging
 
     # --- production --- #
     production-deploy:
