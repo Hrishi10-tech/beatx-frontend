@@ -319,6 +319,7 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                       ...formData,
                       roleId: selectedOption ? selectedOption.value : '',
                     })
+                    setUserType(selectedOption ? selectedOption.label : '')
                   }}
                   value={userTypes.find((option) => option.value === formData.roleId) || null}
                   placeholder="Select User Type"

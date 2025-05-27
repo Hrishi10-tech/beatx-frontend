@@ -11,6 +11,7 @@ export const getDevices = async ({
   servicedueDateRange,
   deviceId,
   searchName,
+  ids,
 }) => {
   let createdStartDate = null
   let createdEndDate = null
@@ -73,6 +74,7 @@ export const getDevices = async ({
       studyStatus,
       id: deviceId,
       searchName,
+      ids,
     },
   })
   return {
