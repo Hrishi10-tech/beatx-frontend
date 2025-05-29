@@ -95,7 +95,7 @@ const QrCodeModal = ({ isVisible, onClose, value }) => {
             quietZone={2} // No quiet zone to keep only QR code
             fgColor="#000000"
             bgColor="#FFFFFF"
-            qrStyle="square"
+            qrStyle="dots"
             eyeColor={{
               outer: '#407BFF',
               inner: '#407BFF',
