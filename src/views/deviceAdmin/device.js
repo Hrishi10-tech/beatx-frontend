@@ -357,7 +357,7 @@ const Dashboard = () => {
               quietZone={2}
               fgColor="#000000"
               bgColor="#FFFFFF"
-              qrStyle="square"
+              qrStyle="dots"
               eyeColor={{
                 outer: '#407BFF',
                 inner: '#407BFF',
