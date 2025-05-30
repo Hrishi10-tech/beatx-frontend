@@ -52,6 +52,7 @@ const Login = () => {
         device_admin: '/device',
         practice_admin: '/practice/patients',
         technician: '/technician/mct',
+        physician: '/physician/patients',
       }
       const redirectPath = roleRedirects[role] || '/login'
       navigate(redirectPath, { replace: true })
