@@ -20,8 +20,8 @@ const AppSidebar = () => {
         backgroundColor: 'white',
         boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
         position: 'fixed',
-        transition: 'transform 0.3s ease', 
-        transform: sidebarShow ? 'translateX(0)' : 'translateX(-150%)'
+        transition: 'transform 0.3s ease',
+        transform: sidebarShow ? 'translateX(0)' : 'translateX(-150%)',
       }}
       position="fixed"
       unfoldable={unfoldable}

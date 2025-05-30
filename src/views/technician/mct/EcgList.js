@@ -231,7 +231,7 @@ const EcgList = () => {
   }
 
   const filterRef = useRef(null)
-  
+
   const handleClickOutside = (event) => {
     if (filterRef.current && !filterRef.current.contains(event.target)) {
       setIsDateFiltered(false)
@@ -319,7 +319,8 @@ const EcgList = () => {
       return
     }
 
-    const ecgSource = allEcgList.length > 0 ? ecglistSorted(allEcgList) : ecglistSorted(initialEcgList)
+    const ecgSource =
+      allEcgList.length > 0 ? ecglistSorted(allEcgList) : ecglistSorted(initialEcgList)
     if (!ecgSource || ecgSource.length === 0) {
       console.error('No ECG data available.')
       return
@@ -439,7 +440,7 @@ const EcgList = () => {
       })
       if (response.data && Array.isArray(response.data) && response.data.length > 0) {
         allEcgData = response.data
-  
+
         if (denoiseValue) {
           const seenBlocks = new Set()
           allEcgData = allEcgData.filter((path) => {
@@ -787,7 +788,8 @@ const EcgList = () => {
                   </div>
 
                   {/* Second Row - Filter & Buttons */}
-                  <div ref={filterRef}
+                  <div
+                    ref={filterRef}
                     className={`d-flex flex-wrap align-items-center w-100 position-relative ${
                       isDesktop ? 'justify-content-md-end gap-2' : 'justify-content-center gap-1'
                     }`}
@@ -817,7 +819,9 @@ const EcgList = () => {
                               ? 'ibeat_reciever/data/MCT_DENOISED/'
                               : 'ibeat_reciever/data/MCT_DECOMPRESSED/'
 
-                            const match = selectedFile.match(/\/(\d+\/\d+\/\d+\/[\d-]+-[a-z]+\.txt)$/)
+                            const match = selectedFile.match(
+                              /\/(\d+\/\d+\/\d+\/[\d-]+-[a-z]+\.txt)$/,
+                            )
                             const commonPath = match ? match[1] : ''
 
                             if (commonPath) {

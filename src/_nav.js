@@ -1,7 +1,15 @@
 import { cilUser } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import { CNavItem } from '@coreui/react-pro'
-import { UserCog, Hospital, HeartPulse, LayoutDashboard, Layers , CalendarClock, ClockAlert } from 'lucide-react'
+import {
+  UserCog,
+  Hospital,
+  HeartPulse,
+  LayoutDashboard,
+  Layers,
+  CalendarClock,
+  ClockAlert,
+} from 'lucide-react'
 import React from 'react'
 
 // const superAdminNav = [

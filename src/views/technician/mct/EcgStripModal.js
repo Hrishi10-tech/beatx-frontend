@@ -2,32 +2,38 @@ import { CModal, CModalBody, CModalHeader, CModalTitle } from '@coreui/react-pro
 import React, { useEffect, useRef, useState } from 'react'
 import * as d3 from 'd3'
 
-function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entireEcgData, denoiseEnabled }) {
+function EcgStripModal({
+  isVisible,
+  onClose,
+  selectedStrip,
+  cacheKeysList,
+  entireEcgData,
+  denoiseEnabled,
+}) {
   const svgRef = useRef()
   const yAxisRef = useRef()
   const containerRef = useRef()
-  const scrollIntervalRef = useRef(null);
-  const [isAutoScrolling, setIsAutoScrolling] = useState(false);
+  const scrollIntervalRef = useRef(null)
+  const [isAutoScrolling, setIsAutoScrolling] = useState(false)
   const [graphRendered, setGraphRendered] = useState(true)
   const { ecgData, sampleRate, invertGraph, mmvValue, mmsValue, selectedFile } = selectedStrip
   const [data, setData] = useState([])
   const [newmmValue, setNewmmValue] = useState(mmvValue)
   const [newmmsValue, setNewmmsValue] = useState(mmsValue)
-  const [currentFile, setCurrentFile] = useState(selectedFile);
+  const [currentFile, setCurrentFile] = useState(selectedFile)
   const gainValues = [5, 10, 15, 20]
   const speedValues = [15, 20, 25, 30, 35]
 
-
   useEffect(() => {
     if (selectedStrip) {
-      setNewmmValue(mmvValue);
-      setNewmmsValue(mmsValue);
-      setCurrentFile(selectedFile);
+      setNewmmValue(mmvValue)
+      setNewmmsValue(mmsValue)
+      setCurrentFile(selectedFile)
       if (Array.isArray(ecgData) && ecgData.length > 0) {
-        setData(ecgData);
+        setData(ecgData)
       }
     }
-  }, [selectedStrip, ecgData, mmvValue, mmsValue, selectedFile]);
+  }, [selectedStrip, ecgData, mmvValue, mmsValue, selectedFile])
 
   useEffect(() => {
     if (!isVisible) {
@@ -61,66 +67,65 @@ function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entir
   }
 
   const startAutoScroll = () => {
-    if (!containerRef.current) return;
-    const container = containerRef.current;
-  
-    setIsAutoScrolling(true);
-  
+    if (!containerRef.current) return
+    const container = containerRef.current
+
+    setIsAutoScrolling(true)
+
     scrollIntervalRef.current = setInterval(() => {
-      container.scrollLeft += 3; // Adjust speed as needed
-  
+      container.scrollLeft += 3 // Adjust speed as needed
+
       if (container.scrollLeft + container.clientWidth >= container.scrollWidth) {
-        clearInterval(scrollIntervalRef.current);
-        setIsAutoScrolling(false);
+        clearInterval(scrollIntervalRef.current)
+        setIsAutoScrolling(false)
         setTimeout(() => {
-          container.scrollLeft = 0;
-        }, 500); // wait 0.5 seconds before jumping back to start
+          container.scrollLeft = 0
+        }, 500) // wait 0.5 seconds before jumping back to start
       }
-    }, 20); // Adjust interval for smoother or faster scrolling
-  };
-  
+    }, 20) // Adjust interval for smoother or faster scrolling
+  }
+
   const stopAutoScroll = () => {
-    clearInterval(scrollIntervalRef.current);
-    setIsAutoScrolling(false);
-  };
-  
+    clearInterval(scrollIntervalRef.current)
+    setIsAutoScrolling(false)
+  }
+
   const fetchNewStrip = (direction) => {
-    const currentIndex = cacheKeysList.findIndex((key) => key === currentFile);
-    let newIndex = currentIndex;
+    const currentIndex = cacheKeysList.findIndex((key) => key === currentFile)
+    let newIndex = currentIndex
     if (direction === 'next' && currentIndex < cacheKeysList.length - 1) {
-      newIndex = currentIndex + 1;
+      newIndex = currentIndex + 1
     } else if (direction === 'prev' && currentIndex > 0) {
-      newIndex = currentIndex - 1;
+      newIndex = currentIndex - 1
     } else {
-      return; 
+      return
     }
     if (newIndex !== -1) {
-      const newFileName = cacheKeysList[newIndex];
-      const selectedStripData = entireEcgData[newIndex];
-      let processedData = [];
+      const newFileName = cacheKeysList[newIndex]
+      const selectedStripData = entireEcgData[newIndex]
+      let processedData = []
       if (!denoiseEnabled) {
         processedData = String(selectedStripData)
           .split(/[\s,]+/)
           .filter((val) => val.trim() !== '')
-          .map(Number);
+          .map(Number)
       } else {
         try {
           const parsedData = selectedStripData
             .toString()
             .replace(/NaN|Infinity|-Infinity/g, 'null')
-            .trim();
-          const parsedJson = JSON.parse(parsedData);
-          processedData = parsedJson.denoised_signal?.map(Number) || [];
+            .trim()
+          const parsedJson = JSON.parse(parsedData)
+          processedData = parsedJson.denoised_signal?.map(Number) || []
         } catch (error) {
-          console.error('JSON Parsing Error:', error);
-          processedData = [];
+          console.error('JSON Parsing Error:', error)
+          processedData = []
         }
       }
-      setCurrentFile(newFileName);
-      setData(processedData);
+      setCurrentFile(newFileName)
+      setData(processedData)
     }
   }
-  
 
   useEffect(() => {
     if (!isVisible || !Array.isArray(data) || data.length === 0) return
@@ -136,7 +141,7 @@ function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entir
     // Calculate the total duration of the data in seconds
     const totalDuration = data.length / sampleRate
     // Calculate the width of the SVG based on the mmsValue (speed)
-    const mmPerSecond = newmmsValue  // mm/s
+    const mmPerSecond = newmmsValue // mm/s
     const dpi = 96 // Screen DPI
     const mmToPx = (mm) => mm * (dpi / 25.4) // Convert mm to pixels
     const widthPerSecond = mmToPx(mmPerSecond) // Width in pixels per second
@@ -225,7 +230,16 @@ function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entir
     if (containerRef.current) {
       containerRef.current.style.width = `calc(100% - 50px)`
     }
-  }, [ isVisible, selectedStrip, graphRendered, data, sampleRate, invertGraph, newmmValue, newmmsValue, ])
+  }, [
+    isVisible,
+    selectedStrip,
+    graphRendered,
+    data,
+    sampleRate,
+    invertGraph,
+    newmmValue,
+    newmmsValue,
+  ])
 
   if (!isVisible) return null
 
@@ -252,7 +266,7 @@ function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entir
           </span>
         </CModalTitle>
       </CModalHeader>
-      <CModalBody className='stripview-modal-body'>
+      <CModalBody className="stripview-modal-body">
         {/* Tool Box Area */}
         <div className="toolbox-container">
           {/* Left Side - Graph Controls */}
@@ -296,8 +310,12 @@ function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entir
 
           {/* Right Side - Navigation Controls */}
           <div style={{ display: 'flex', gap: '12px' }}>
-            <button onClick={() => fetchNewStrip('prev')} 
-            className="btn btn-sm btn-primary shadow-sm px-3">Previous Strip</button>
+            <button
+              onClick={() => fetchNewStrip('prev')}
+              className="btn btn-sm btn-primary shadow-sm px-3"
+            >
+              Previous Strip
+            </button>
             {!isAutoScrolling ? (
               <button onClick={startAutoScroll} className="btn btn-sm btn-secondary px-3">
                 ▶ Auto Scroll
@@ -307,15 +325,19 @@ function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entir
                 ⏹ Stop Scroll
               </button>
             )}
-            <button  onClick={() => fetchNewStrip('next')} 
-            className="btn btn-sm btn-primary shadow-sm px-3">Next Strip</button>
+            <button
+              onClick={() => fetchNewStrip('next')}
+              className="btn btn-sm btn-primary shadow-sm px-3"
+            >
+              Next Strip
+            </button>
           </div>
         </div>
         <div className="ecg-strip-modal" style={{ position: 'relative', overflow: 'hidden' }}>
-          <div className='stripview-y-axis-container'>
+          <div className="stripview-y-axis-container">
             <svg ref={yAxisRef} width={50} height={250} />
           </div>
-          <div ref={containerRef} className='stripview-scroll-container'>
+          <div ref={containerRef} className="stripview-scroll-container">
             <svg ref={svgRef} height={250} />
           </div>
         </div>
