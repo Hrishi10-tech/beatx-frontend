@@ -53,7 +53,7 @@ const PracticeFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSa
               onClick={() => {
                 onFilterChange({})
               }}
-              style={{ cursor: 'pointer', color: '#5856d6'  }}
+              style={{ cursor: 'pointer', color: '#5856d6' }}
             >
               Reset all
             </span>

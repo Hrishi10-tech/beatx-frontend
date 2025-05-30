@@ -24,8 +24,7 @@ const MdNotification = React.lazy(
 
 function EcgGraph() {
   const location = useLocation()
-  const { newEcgValues, patientData, newCacheKeys, clickedIndex } =
-    location.state || {}
+  const { newEcgValues, patientData, newCacheKeys, clickedIndex } = location.state || {}
   const [ecgValues, setNewEcgValues] = useState(newEcgValues)
   const [cacheKeys, setNewCacheKeys] = useState(newCacheKeys)
   const [EcgList, setNewEcgList] = useState(() => {
@@ -362,7 +361,7 @@ function EcgGraph() {
       })
       if (response.data && Array.isArray(response.data) && response.data.length > 0) {
         allEcgData = response.data
-        
+
         if (denoised) {
           const seenBlocks = new Set()
           allEcgData = allEcgData.filter((path) => {
@@ -380,7 +379,7 @@ function EcgGraph() {
         return
       }
       await clearDBBasedOnPath()
-      if(denoised) {
+      if (denoised) {
         setDenoiseEnabled((prev) => !prev)
       }
       const ecgSource = allEcgData.length > 0 ? ecglistSorted(allEcgData) : ''
@@ -500,38 +499,38 @@ function EcgGraph() {
     setH(newChunks.length * heightOfRow) // Adjust SVG height dynamically
   }
 
-  const [filteredStripData, setFilteredStripData] = useState([]);
+  const [filteredStripData, setFilteredStripData] = useState([])
 
   const getSingleStripData = async () => {
     if (selectedFile) {
-      const selectedIndex = cacheKeysList.findIndex((key) => key === selectedFile);
+      const selectedIndex = cacheKeysList.findIndex((key) => key === selectedFile)
       if (selectedIndex !== -1) {
-        const selectedStripData = ecgData[selectedIndex];
+        const selectedStripData = ecgData[selectedIndex]
         if (!denoiseEnabled) {
           const filteredData = String(selectedStripData)
             .split(/[\s,]+/)
             .filter((val) => val.trim() !== '')
-            .map(Number);
-          setFilteredStripData(filteredData);
+            .map(Number)
+          setFilteredStripData(filteredData)
         } else {
           try {
             const parsedData = selectedStripData
               .toString()
               .replace(/NaN|Infinity|-Infinity/g, 'null')
-              .trim();
-            const parsedJson = JSON.parse(parsedData);
-            const filteredData = parsedJson.denoised_signal?.map(Number) || [];
-            setFilteredStripData(filteredData);
+              .trim()
+            const parsedJson = JSON.parse(parsedData)
+            const filteredData = parsedJson.denoised_signal?.map(Number) || []
+            setFilteredStripData(filteredData)
           } catch (error) {
-            console.error('JSON Parsing Error:', error);
+            console.error('JSON Parsing Error:', error)
           }
         }
       }
-    } 
+    }
   }
 
-  const handleStripModal = async() => {
-    if(selectedFile) {
+  const handleStripModal = async () => {
+    if (selectedFile) {
       await getSingleStripData()
       setEcgStripModalVisible(!EcgStripModalVisible)
     } else {
@@ -608,7 +607,8 @@ function EcgGraph() {
 
   async function handleScroll() {
     const scrollTop = window.scrollY
-    const isNearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 300
+    const isNearBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 300
     if (!isLoading) {
       // Fetch previous data when scrolled to the top
       if (scrollTop === 0) {
@@ -1820,15 +1820,15 @@ function EcgGraph() {
   const analyzeStrips = (fileList) => {
     if (!fileList || fileList.length === 0) return { missing: [], duplicates: [] }
     const blockInfos = fileList
-    .map((path) => {
-      const parts = path.split('/')
-      if (parts.length < 7) return null
-      const blockNumber = parseInt(parts[parts.length - 2], 10)
-      return {
-        path,
-        blockNumber: blockNumber,
-      }
-    })
+      .map((path) => {
+        const parts = path.split('/')
+        if (parts.length < 7) return null
+        const blockNumber = parseInt(parts[parts.length - 2], 10)
+        return {
+          path,
+          blockNumber: blockNumber,
+        }
+      })
       .filter((item) => item !== null && !isNaN(item.blockNumber))
     blockInfos.sort((a, b) => a.blockNumber - b.blockNumber)
     const missing = []
@@ -2350,10 +2350,9 @@ function EcgGraph() {
       const number = blockNumber !== null ? `( ${blockNumber} )` : ''
       const formattedTimestamp = `${timestamp} ${number}`
       // const isDuplicate = stripAnalysis.duplicates.some((d) => d.blockNumber === blockNumber)
-      const isDuplicate = stripAnalysis.duplicates.some((d) => 
-        d.blockNumber == blockNumber || 
-        parseInt(d.blockNumber) === parseInt(blockNumber)
-      );
+      const isDuplicate = stripAnalysis.duplicates.some(
+        (d) => d.blockNumber == blockNumber || parseInt(d.blockNumber) === parseInt(blockNumber),
+      )
       // Determine the color for the timestamp container
       let containerColor = 'white'
       let borderColor = 'black'
@@ -2456,8 +2455,9 @@ function EcgGraph() {
       // Check if there's a missing strip before this one
       if (index > 0 && blockNumber !== null) {
         const prevPathParts = cacheKeysList[index - 1].split('/')
-        const prevBlockNumber = prevPathParts.length >= 2 ? parseInt(prevPathParts[prevPathParts.length - 2], 10) : null
-      
+        const prevBlockNumber =
+          prevPathParts.length >= 2 ? parseInt(prevPathParts[prevPathParts.length - 2], 10) : null
+
         if (prevBlockNumber !== null && parseInt(blockNumber, 10) > prevBlockNumber + 1) {
           // There's a missing block between the previous and current
           const missingBlocks = []
@@ -2474,7 +2474,7 @@ function EcgGraph() {
             .attr('font-size', '10px')
             .attr('text-anchor', 'middle')
             .text(`Missing: ${missingBlocks.join(', ')}`)
-      
+
           // Add a red indicator
           svg
             .append('path')
@@ -2496,7 +2496,21 @@ function EcgGraph() {
         svg.selectAll('.mainViewLine, .mainViewGrid').attr('filter', null)
       }
     }
-  }, [chunkValues, globalW, mmvValue, mmsValue, interval, invertGraph, showGrid, showMagnifier, magnifierPosition, selectedFile, getEcgColor, showAnalysisBox, timestampFormat ])
+  }, [
+    chunkValues,
+    globalW,
+    mmvValue,
+    mmsValue,
+    interval,
+    invertGraph,
+    showGrid,
+    showMagnifier,
+    magnifierPosition,
+    selectedFile,
+    getEcgColor,
+    showAnalysisBox,
+    timestampFormat,
+  ])
 
   const ShowHideDropDown = (...args) => {
     setDropDown({
@@ -2669,8 +2683,8 @@ function EcgGraph() {
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        width='20'
-                        height='20'
+                        width="20"
+                        height="20"
                         fill="currentColor"
                         className={`bi bi-arrow-repeat ${isSpinning ? 'spin' : ''}`}
                         viewBox="0 0 16 16"
@@ -2707,12 +2721,8 @@ function EcgGraph() {
                     onClick={() => updateDenoised()}
                     disabled={isLoading}
                   >
-                    <Activity
-                      size={24}
-                      color={denoiseEnabled ? '#0970E8' : '#99C5F1'}
-                    />
+                    <Activity size={24} color={denoiseEnabled ? '#0970E8' : '#99C5F1'} />
                   </button>
-
 
                   {/* <div
                     className="btn d-flex align-items-center gap-1"
@@ -2738,10 +2748,7 @@ function EcgGraph() {
                     onClick={() => setTimestampFormat(!timestampFormat)}
                     disabled={isLoading}
                   >
-                    <Clock
-                      size={24}
-                      color={timestampFormat ? '#0970E8' : '#99C5F1'}
-                    />
+                    <Clock size={24} color={timestampFormat ? '#0970E8' : '#99C5F1'} />
                   </button>
 
                   {/* Ecg-color */}
@@ -2877,7 +2884,13 @@ function EcgGraph() {
               {selectedFile && (
                 <div className="info-detail">
                   <span className="c-name study-label">SelectedFile : </span>
-                  <span className="c-text pntxt study-badge" style={{ cursor: 'pointer' }} onClick={() => {handleDenoised(false)}}>
+                  <span
+                    className="c-text pntxt study-badge"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      handleDenoised(false)
+                    }}
+                  >
                     {formatTimestamp(selectedFile, timestampFormat)}
                   </span>
                 </div>

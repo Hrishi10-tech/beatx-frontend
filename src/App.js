@@ -18,7 +18,7 @@ const OtpVerification = React.lazy(() => import('./views/pages/forgetPassword/ot
 const ResetPassword = React.lazy(() => import('./views/pages/forgetPassword/resetPassword'))
 
 const App = () => {
-  console.log('✅ App.js loaded');
+  console.log('✅ App.js loaded')
 
   const { isColorModeSet, setColorMode } = useColorModes(
     'coreui-pro-react-admin-template-theme-modern',

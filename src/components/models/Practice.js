@@ -16,7 +16,7 @@ import PhoneInput from 'react-phone-input-2'
 import Select from 'react-select'
 
 import CreateModel from 'src/components/models/Create.js'
-import { getPractice, addPractice, getCountries , getZipCodeDetails } from 'src/service/admin.js'
+import { getPractice, addPractice, getCountries, getZipCodeDetails } from 'src/service/admin.js'
 import useToast from 'src/utils/toast.js'
 import 'react-phone-input-2/lib/style.css'
 import { isValidName, isValidMobileNumber, isValidEmail } from 'src/utils/verifiers.js'
