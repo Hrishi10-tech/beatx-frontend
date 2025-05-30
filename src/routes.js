@@ -18,12 +18,6 @@ const Typography = React.lazy(() => import('./views/theme/typography/Typography'
 const TechnicianHolter = React.lazy(() => import('./views/technician/holter/holterPatientList'))
 const Technicianmct = React.lazy(() => import('./views/technician/mct/mctPatientList'))
 
-// Buttons
-const Buttons = React.lazy(() => import('./views/buttons/buttons/Buttons'))
-const ButtonGroups = React.lazy(() => import('./views/buttons/button-groups/ButtonGroups'))
-const LoadingButtons = React.lazy(() => import('./views/buttons/loading-buttons/LoadingButtons'))
-const Dropdowns = React.lazy(() => import('./views/buttons/dropdowns/Dropdowns'))
-
 //Forms
 const ChecksRadios = React.lazy(() => import('./views/forms/checks-radios/ChecksRadios'))
 const DatePicker = React.lazy(() => import('./views/forms/date-picker/DatePicker'))
@@ -129,16 +123,6 @@ const routes = [
     name: <Translation>{(t) => t('typography')}</Translation>,
     element: Typography,
   },
-  {
-    path: '/buttons',
-    name: <Translation>{(t) => t('buttons')}</Translation>,
-    element: Buttons,
-    exact: true,
-  },
-  { path: '/buttons/buttons', name: 'Buttons', element: Buttons },
-  { path: '/buttons/button-groups', name: 'Button Groups', element: ButtonGroups },
-  { path: '/buttons/loading-buttons', name: 'Loading Buttons', element: LoadingButtons },
-  { path: '/buttons/dropdowns', name: 'Dropdowns', element: Dropdowns },
   {
     path: '/forms',
     name: <Translation>{(t) => t('forms')}</Translation>,
