@@ -58,7 +58,6 @@ const GoogleMaps = React.lazy(() => import('./views/plugins/google-maps/GoogleMa
 
 const Widgets = React.lazy(() => import('./views/widgets/Widgets'))
 
-const Invoice = React.lazy(() => import('./views/apps/invoicing/Invoice'))
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
 const routes = [
@@ -196,18 +195,6 @@ const routes = [
   { path: '/plugins/google-maps', name: 'GoogleMaps', element: GoogleMaps },
   { path: '/smart-table', name: 'Smart Table', element: SmartTable },
   { path: '/widgets', name: <Translation>{(t) => t('widgets')}</Translation>, element: Widgets },
-  {
-    path: '/apps',
-    name: <Translation>{(t) => t('apps')}</Translation>,
-    element: Invoice,
-    exact: true,
-  },
-  { path: '/apps/invoicing', name: 'Invoice', element: Invoice, exact: true },
-  { path: '/apps/invoicing/invoice', name: 'Invoice', element: Invoice },
-  { path: '/apps/email', name: 'Email', exact: true },
-  { path: '/apps/email/inbox', name: 'Inbox', exact: true },
-  { path: '/apps/email/compose', name: 'Compose', exact: true },
-  { path: '/apps/email/message', name: 'Message', exact: true },
 ]
 
 export default routes
