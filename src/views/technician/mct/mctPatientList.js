@@ -450,7 +450,7 @@ const Dashboard = () => {
               <div className="mb-4">
                 {/* Desktop View */}
                 <div className="d-none d-md-flex justify-content-between align-items-center">
-                  <h2>MCT</h2>
+                  <h4>MCT</h4>
 
                   <div className="d-flex gap-3 align-items-center">
                     {/* Search */}

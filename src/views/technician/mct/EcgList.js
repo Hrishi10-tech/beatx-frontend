@@ -541,160 +541,160 @@ const EcgList = () => {
     return match ? match[1] : path
   }
 
-  const renderEcgItem = (item, index) => {
-    if (item.type === 'missing') {
-      return (
-        <div
-          key={`missing-${item.blockNumber}-${index}`}
-          className="d-flex justify-content-between align-items-center mb-0 ecglist-box"
-          style={{
-            padding: '6px',
-            borderRadius: '5px',
-            backgroundColor: '#ffefef',
-          }}
-        >
-          <span>
-            <strong
-              style={{ marginRight: '10px', color: '#808080' }}
-            >{`${item.displayIndex}.`}</strong>
-            <span style={{ color: '#ed2f2f', fontWeight: '600' }}>
-              Missing Block ({` ${item.blockNumber} `})
-            </span>
-          </span>
-          <CButton shape="rounded-pill" style={{ cursor: 'pointer', color: '#ffefef' }}>
-            View
-          </CButton>
-        </div>
-      )
-    }
+  // const renderEcgItem = (item, index) => {
+  //   if (item.type === 'missing') {
+  //     return (
+  //       <div
+  //         key={`missing-${item.blockNumber}-${index}`}
+  //         className="d-flex justify-content-between align-items-center mb-0 ecglist-box"
+  //         style={{
+  //           padding: '6px',
+  //           borderRadius: '5px',
+  //           backgroundColor: '#ffefef',
+  //         }}
+  //       >
+  //         <span>
+  //           <strong
+  //             style={{ marginRight: '10px', color: '#808080' }}
+  //           >{`${item.displayIndex}.`}</strong>
+  //           <span style={{ color: '#ed2f2f', fontWeight: '600' }}>
+  //             Missing Block ({` ${item.blockNumber} `})
+  //           </span>
+  //         </span>
+  //         <CButton shape="rounded-pill" style={{ cursor: 'pointer', color: '#ffefef' }}>
+  //           View
+  //         </CButton>
+  //       </div>
+  //     )
+  //   }
 
-    if (item.type === 'duplicate') {
-      return (
-        <div
-          key={`duplicate-${item.blockNumber}-${index}`}
-          className={`d-flex justify-content-between align-items-center mb-0 ecglist-box`}
-          style={{
-            padding: '6px',
-            borderRadius: '5px',
-            cursor: 'pointer',
-            transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-            fontWeight: '500',
-            backgroundColor: '#fffbea',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'scale(1.05)'
-            e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.boxShadow = 'none'
-          }}
-        >
-          <span>
-            <strong style={{ marginRight: '10px', color: '#808080' }}>
-              {`${item.displayIndex}.`}
-            </strong>
-            <span style={{ color: '#d4b106', fontWeight: '600' }}>
-              {`${formatTimestamp(item.path)}`}
-            </span>
-          </span>
-          {/* Extract the common path portion for comparison */}
-          {(() => {
-            const itemCommonPath = getCommonPath(item.path)
-            const selectedCommonPath = getCommonPath(selectedFile)
-            return (
-              itemCommonPath === selectedCommonPath && (
-                <div>
-                  <CButton
-                    onClick={() => {
-                      setSelectedFile(null)
-                      setSelectedIndex(null)
-                    }}
-                  >
-                    <div className="indicator-icon">
-                      <label className="indicator"></label>
-                    </div>
-                  </CButton>
-                </div>
-              )
-            )
-          })()}
-          <CButton
-            color="secondary"
-            shape="rounded-pill"
-            onClick={() => {
-              setSelectedIndex(getRealIndex(item.path))
-              fetchEcgValues(item.path, patientId)
-            }}
-            style={{ cursor: 'pointer' }}
-          >
-            View
-          </CButton>
-        </div>
-      )
-    }
+  //   if (item.type === 'duplicate') {
+  //     return (
+  //       <div
+  //         key={`duplicate-${item.blockNumber}-${index}`}
+  //         className={`d-flex justify-content-between align-items-center mb-0 ecglist-box`}
+  //         style={{
+  //           padding: '6px',
+  //           borderRadius: '5px',
+  //           cursor: 'pointer',
+  //           transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+  //           fontWeight: '500',
+  //           backgroundColor: '#fffbea',
+  //         }}
+  //         onMouseEnter={(e) => {
+  //           e.currentTarget.style.transform = 'scale(1.05)'
+  //           e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)'
+  //         }}
+  //         onMouseLeave={(e) => {
+  //           e.currentTarget.style.transform = 'scale(1)'
+  //           e.currentTarget.style.boxShadow = 'none'
+  //         }}
+  //       >
+  //         <span>
+  //           <strong style={{ marginRight: '10px', color: '#808080' }}>
+  //             {`${item.displayIndex}.`}
+  //           </strong>
+  //           <span style={{ color: '#d4b106', fontWeight: '600' }}>
+  //             {`${formatTimestamp(item.path)}`}
+  //           </span>
+  //         </span>
+  //         {/* Extract the common path portion for comparison */}
+  //         {(() => {
+  //           const itemCommonPath = getCommonPath(item.path)
+  //           const selectedCommonPath = getCommonPath(selectedFile)
+  //           return (
+  //             itemCommonPath === selectedCommonPath && (
+  //               <div>
+  //                 <CButton
+  //                   onClick={() => {
+  //                     setSelectedFile(null)
+  //                     setSelectedIndex(null)
+  //                   }}
+  //                 >
+  //                   <div className="indicator-icon">
+  //                     <label className="indicator"></label>
+  //                   </div>
+  //                 </CButton>
+  //               </div>
+  //             )
+  //           )
+  //         })()}
+  //         <CButton
+  //           color="secondary"
+  //           shape="rounded-pill"
+  //           onClick={() => {
+  //             setSelectedIndex(getRealIndex(item.path))
+  //             fetchEcgValues(item.path, patientId)
+  //           }}
+  //           style={{ cursor: 'pointer' }}
+  //         >
+  //           View
+  //         </CButton>
+  //       </div>
+  //     )
+  //   }
 
-    const itemCommonPath = getCommonPath(item.path)
-    const selectedCommonPath = getCommonPath(selectedFile)
-    const isSelected = itemCommonPath === selectedCommonPath
+  //   const itemCommonPath = getCommonPath(item.path)
+  //   const selectedCommonPath = getCommonPath(selectedFile)
+  //   const isSelected = itemCommonPath === selectedCommonPath
 
-    return (
-      <div
-        key={`real-${item.blockNumber || index}-${index}`}
-        className={`d-flex justify-content-between align-items-center mb-0 ecglist-box ${
-          index % 2 === 0 ? 'even-box' : 'odd-box'
-        }`}
-        style={{
-          padding: '6px',
-          borderRadius: '5px',
-          cursor: 'pointer',
-          transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-          fontWeight: '500',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = 'scale(1.05)'
-          e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)'
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = 'scale(1)'
-          e.currentTarget.style.boxShadow = 'none'
-        }}
-      >
-        <span>
-          <strong style={{ marginRight: '10px', color: '#808080' }}>
-            {`${item.displayIndex}.`}
-          </strong>
-          {`${formatTimestamp(item.path, timestampFormat)}`}
-        </span>
+  //   return (
+  //     <div
+  //       key={`real-${item.blockNumber || index}-${index}`}
+  //       className={`d-flex justify-content-between align-items-center mb-0 ecglist-box ${
+  //         index % 2 === 0 ? 'even-box' : 'odd-box'
+  //       }`}
+  //       style={{
+  //         padding: '6px',
+  //         borderRadius: '5px',
+  //         cursor: 'pointer',
+  //         transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+  //         fontWeight: '500',
+  //       }}
+  //       onMouseEnter={(e) => {
+  //         e.currentTarget.style.transform = 'scale(1.05)'
+  //         e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.2)'
+  //       }}
+  //       onMouseLeave={(e) => {
+  //         e.currentTarget.style.transform = 'scale(1)'
+  //         e.currentTarget.style.boxShadow = 'none'
+  //       }}
+  //     >
+  //       <span>
+  //         <strong style={{ marginRight: '10px', color: '#808080' }}>
+  //           {`${item.displayIndex}.`}
+  //         </strong>
+  //         {`${formatTimestamp(item.path, timestampFormat)}`}
+  //       </span>
 
-        <div className="d-flex align-items-center gap-2">
-          {isSelected && (
-            <CButton
-              onClick={() => {
-                setSelectedFile(null)
-                setSelectedIndex(null)
-              }}
-            >
-              <div className="indicator-icon">
-                <label className="indicator"></label>
-              </div>
-            </CButton>
-          )}
-          <CButton
-            color="secondary"
-            shape="rounded-pill"
-            onClick={() => {
-              setSelectedIndex(getRealIndex(item.path))
-              fetchEcgValues(item.path, patientId)
-            }}
-            style={{ cursor: 'pointer' }}
-          >
-            View
-          </CButton>
-        </div>
-      </div>
-    )
-  }
+  //       <div className="d-flex align-items-center gap-2">
+  //         {isSelected && (
+  //           <CButton
+  //             onClick={() => {
+  //               setSelectedFile(null)
+  //               setSelectedIndex(null)
+  //             }}
+  //           >
+  //             <div className="indicator-icon">
+  //               <label className="indicator"></label>
+  //             </div>
+  //           </CButton>
+  //         )}
+  //         <CButton
+  //           color="secondary"
+  //           shape="rounded-pill"
+  //           onClick={() => {
+  //             setSelectedIndex(getRealIndex(item.path))
+  //             fetchEcgValues(item.path, patientId)
+  //           }}
+  //           style={{ cursor: 'pointer' }}
+  //         >
+  //           View
+  //         </CButton>
+  //       </div>
+  //     </div>
+  //   )
+  // }
 
   return (
     <>
@@ -1145,7 +1145,7 @@ const EcgList = () => {
                       paginatedProcessedList.map((item, index) => (
                         <CTableRow key={index}>
                           <CTableDataCell style={{ padding: '6px' }}>
-                            {renderEcgItem(item, index)}
+                            {/* {renderEcgItem(item, index)} */}
                           </CTableDataCell>
                         </CTableRow>
                       ))

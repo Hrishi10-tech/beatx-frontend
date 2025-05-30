@@ -1,6 +1,7 @@
 import React from 'react'
 import EcgGraph from './views/technician/mct/EcgGraph'
 import EcgList from './views/technician/mct/EcgList'
+import { path } from 'd3'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const SuperAdmin = React.lazy(() => import('./views/superAdmin/userAccount/UserAccount'))
@@ -13,6 +14,10 @@ const PracticeAdmin = React.lazy(() => import('./views/practiceAdmin/patients/Pa
 const Device = React.lazy(() => import('./views/practiceAdmin/devices/Device'))
 const TechnicianHolter = React.lazy(() => import('./views/technician/holter/holterPatientList'))
 const Technicianmct = React.lazy(() => import('./views/technician/mct/mctPatientList'))
+const physicianPatient = React.lazy(() => import('./views/physician/patients/patientList'))
+const physicianMonitoring = React.lazy(
+  () => import('./views/physician/patientMonitoring/patientMonitoringList'),
+)
 
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
@@ -72,6 +77,16 @@ const routes = [
     path: '/technician/mct/view/graph',
     name: 'MCT',
     element: EcgGraph,
+  },
+  {
+    path: '/physician/patients',
+    name: 'Patients',
+    element: physicianPatient,
+  },
+  {
+    path: '/physician/patientMonitoring',
+    name: 'Patient Monitoring',
+    element: physicianMonitoring,
   },
 ]
 
