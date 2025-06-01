@@ -14,8 +14,6 @@ const Device = React.lazy(() => import('./views/practiceAdmin/devices/Device'))
 const TechnicianHolter = React.lazy(() => import('./views/technician/holter/holterPatientList'))
 const Technicianmct = React.lazy(() => import('./views/technician/mct/mctPatientList'))
 
-const SmartTable = React.lazy(() => import('./views/smart-table/SmartTable'))
-
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
 const routes = [
@@ -75,7 +73,6 @@ const routes = [
     name: 'MCT',
     element: EcgGraph,
   },
-  { path: '/smart-table', name: 'Smart Table', element: SmartTable },
 ]
 
 export default routes
