@@ -16,20 +16,6 @@ const Device = React.lazy(() => import('./views/practiceAdmin/devices/Device'))
 const TechnicianHolter = React.lazy(() => import('./views/technician/holter/holterPatientList'))
 const Technicianmct = React.lazy(() => import('./views/technician/mct/mctPatientList'))
 
-//Forms
-const ChecksRadios = React.lazy(() => import('./views/forms/checks-radios/ChecksRadios'))
-const DatePicker = React.lazy(() => import('./views/forms/date-picker/DatePicker'))
-const DateRangePicker = React.lazy(() => import('./views/forms/date-range-picker/DateRangePicker'))
-const FloatingLabels = React.lazy(() => import('./views/forms/floating-labels/FloatingLabels'))
-const FormControl = React.lazy(() => import('./views/forms/form-control/FormControl'))
-const InputGroup = React.lazy(() => import('./views/forms/input-group/InputGroup'))
-const Layout = React.lazy(() => import('./views/forms/layout/Layout'))
-const MultiSelect = React.lazy(() => import('./views/forms/multi-select/MultiSelect'))
-const Range = React.lazy(() => import('./views/forms/range/Range'))
-const Select = React.lazy(() => import('./views/forms/select/Select'))
-const TimePicker = React.lazy(() => import('./views/forms/time-picker/TimePicker'))
-const Validation = React.lazy(() => import('./views/forms/validation/Validation'))
-
 // Icons
 const CoreUIIcons = React.lazy(() => import('./views/icons/coreui-icons/CoreUIIcons'))
 const Flags = React.lazy(() => import('./views/icons/flags/Flags'))
@@ -107,24 +93,6 @@ const routes = [
     name: 'MCT',
     element: EcgGraph,
   },
-  {
-    path: '/forms',
-    name: <Translation>{(t) => t('forms')}</Translation>,
-    element: FormControl,
-    exact: true,
-  },
-  { path: '/forms/form-control', name: 'Form Control', element: FormControl },
-  { path: '/forms/select', name: 'Select', element: Select },
-  { path: '/forms/multi-select', name: 'Multi Select', element: MultiSelect },
-  { path: '/forms/checks-radios', name: 'Checks & Radios', element: ChecksRadios },
-  { path: '/forms/range', name: 'Range', element: Range },
-  { path: '/forms/input-group', name: 'Input Group', element: InputGroup },
-  { path: '/forms/floating-labels', name: 'Floating Labels', element: FloatingLabels },
-  { path: '/forms/date-picker', name: 'Date Picker', element: DatePicker },
-  { path: '/forms/date-range-picker', name: 'Date Range Picker', element: DateRangePicker },
-  { path: '/forms/time-picker', name: 'Time Picker', element: TimePicker },
-  { path: '/forms/layout', name: 'Layout', element: Layout },
-  { path: '/forms/validation', name: 'Validation', element: Validation },
   {
     path: '/icons',
     exact: true,
