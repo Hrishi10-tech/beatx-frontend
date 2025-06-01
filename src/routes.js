@@ -13,8 +13,6 @@ const MonitoringCenter = React.lazy(
 const DeviceAdmin = React.lazy(() => import('./views/deviceAdmin/device'))
 const PracticeAdmin = React.lazy(() => import('./views/practiceAdmin/patients/Patient'))
 const Device = React.lazy(() => import('./views/practiceAdmin/devices/Device'))
-const Colors = React.lazy(() => import('./views/theme/colors/Colors'))
-const Typography = React.lazy(() => import('./views/theme/typography/Typography'))
 const TechnicianHolter = React.lazy(() => import('./views/technician/holter/holterPatientList'))
 const Technicianmct = React.lazy(() => import('./views/technician/mct/mctPatientList'))
 
@@ -108,18 +106,6 @@ const routes = [
     path: '/technician/mct/view/graph',
     name: 'MCT',
     element: EcgGraph,
-  },
-  {
-    path: '/theme',
-    name: <Translation>{(t) => t('theme')}</Translation>,
-    element: Colors,
-    exact: true,
-  },
-  { path: '/theme/colors', name: <Translation>{(t) => t('colors')}</Translation>, element: Colors },
-  {
-    path: '/theme/typography',
-    name: <Translation>{(t) => t('typography')}</Translation>,
-    element: Typography,
   },
   {
     path: '/forms',
