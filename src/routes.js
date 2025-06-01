@@ -16,12 +16,6 @@ const Device = React.lazy(() => import('./views/practiceAdmin/devices/Device'))
 const TechnicianHolter = React.lazy(() => import('./views/technician/holter/holterPatientList'))
 const Technicianmct = React.lazy(() => import('./views/technician/mct/mctPatientList'))
 
-// Notifications
-const Alerts = React.lazy(() => import('./views/notifications/alerts/Alerts'))
-const Badges = React.lazy(() => import('./views/notifications/badges/Badges'))
-const Modals = React.lazy(() => import('./views/notifications/modals/Modals'))
-const Toasts = React.lazy(() => import('./views/notifications/toasts/Toasts'))
-
 const SmartTable = React.lazy(() => import('./views/smart-table/SmartTable'))
 
 // Plugins
@@ -88,16 +82,6 @@ const routes = [
     name: 'MCT',
     element: EcgGraph,
   },
-  {
-    path: '/notifications',
-    name: <Translation>{(t) => t('notifications')}</Translation>,
-    element: Alerts,
-    exact: true,
-  },
-  { path: '/notifications/alerts', name: 'Alerts', element: Alerts },
-  { path: '/notifications/badges', name: 'Badges', element: Badges },
-  { path: '/notifications/modals', name: 'Modals', element: Modals },
-  { path: '/notifications/toasts', name: 'Toasts', element: Toasts },
   {
     path: '/plugins',
     name: <Translation>{(t) => t('plugins')}</Translation>,
