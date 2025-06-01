@@ -1,6 +1,4 @@
 import React from 'react'
-import { Translation } from 'react-i18next'
-
 import EcgGraph from './views/technician/mct/EcgGraph'
 import EcgList from './views/technician/mct/EcgList'
 
@@ -15,19 +13,6 @@ const PracticeAdmin = React.lazy(() => import('./views/practiceAdmin/patients/Pa
 const Device = React.lazy(() => import('./views/practiceAdmin/devices/Device'))
 const TechnicianHolter = React.lazy(() => import('./views/technician/holter/holterPatientList'))
 const Technicianmct = React.lazy(() => import('./views/technician/mct/mctPatientList'))
-
-// Notifications
-const Alerts = React.lazy(() => import('./views/notifications/alerts/Alerts'))
-const Badges = React.lazy(() => import('./views/notifications/badges/Badges'))
-const Modals = React.lazy(() => import('./views/notifications/modals/Modals'))
-const Toasts = React.lazy(() => import('./views/notifications/toasts/Toasts'))
-
-const SmartTable = React.lazy(() => import('./views/smart-table/SmartTable'))
-
-// Plugins
-const Calendar = React.lazy(() => import('./views/plugins/calendar/Calendar'))
-const Charts = React.lazy(() => import('./views/plugins/charts/Charts'))
-const GoogleMaps = React.lazy(() => import('./views/plugins/google-maps/GoogleMaps'))
 
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
@@ -88,34 +73,6 @@ const routes = [
     name: 'MCT',
     element: EcgGraph,
   },
-  {
-    path: '/notifications',
-    name: <Translation>{(t) => t('notifications')}</Translation>,
-    element: Alerts,
-    exact: true,
-  },
-  { path: '/notifications/alerts', name: 'Alerts', element: Alerts },
-  { path: '/notifications/badges', name: 'Badges', element: Badges },
-  { path: '/notifications/modals', name: 'Modals', element: Modals },
-  { path: '/notifications/toasts', name: 'Toasts', element: Toasts },
-  {
-    path: '/plugins',
-    name: <Translation>{(t) => t('plugins')}</Translation>,
-    element: Calendar,
-    exact: true,
-  },
-  {
-    path: '/plugins/calendar',
-    name: <Translation>{(t) => t('calendar')}</Translation>,
-    element: Calendar,
-  },
-  {
-    path: '/plugins/charts',
-    name: <Translation>{(t) => t('charts')}</Translation>,
-    element: Charts,
-  },
-  { path: '/plugins/google-maps', name: 'GoogleMaps', element: GoogleMaps },
-  { path: '/smart-table', name: 'Smart Table', element: SmartTable },
 ]
 
 export default routes
