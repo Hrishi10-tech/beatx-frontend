@@ -50,8 +50,6 @@ const Calendar = React.lazy(() => import('./views/plugins/calendar/Calendar'))
 const Charts = React.lazy(() => import('./views/plugins/charts/Charts'))
 const GoogleMaps = React.lazy(() => import('./views/plugins/google-maps/GoogleMaps'))
 
-const Widgets = React.lazy(() => import('./views/widgets/Widgets'))
-
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
 const routes = [
@@ -178,7 +176,6 @@ const routes = [
   },
   { path: '/plugins/google-maps', name: 'GoogleMaps', element: GoogleMaps },
   { path: '/smart-table', name: 'Smart Table', element: SmartTable },
-  { path: '/widgets', name: <Translation>{(t) => t('widgets')}</Translation>, element: Widgets },
 ]
 
 export default routes
