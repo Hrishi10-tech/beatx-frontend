@@ -13,7 +13,7 @@ import {
 } from '@coreui/react-pro'
 import _ from 'lodash'
 import { ArrowBigLeft } from 'lucide-react'
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector, useDispatch } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
