@@ -32,6 +32,8 @@ const Login = () => {
       sessionStorage.setItem('id', user.id)
       sessionStorage.setItem('username', user.username)
       sessionStorage.setItem('role', role)
+      sessionStorage.setItem('name', user.name)
+      sessionStorage.setItem('practice', user.practice)
 
       // Set role state to trigger navigation
       setRole(role)

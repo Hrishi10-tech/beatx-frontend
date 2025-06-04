@@ -283,6 +283,7 @@ const Dashboard = () => {
       }
 
       showToast('Generating PDF...')
+      const mmToPixels = (mm) => Math.round((mm * 96) / 25.4)
 
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm' })
       const pageWidth = 210
@@ -295,7 +296,7 @@ const Dashboard = () => {
       const qrCodeSize = 30
       const textHeight = 8
       const textGap = 5
-
+      const qrWidthPx = mmToPixels(qrCodeSize)
       for (let page = 0; page < Math.ceil(validDevices.length / qrCodesPerPage); page++) {
         if (page > 0) pdf.addPage()
 
@@ -347,10 +348,10 @@ const Dashboard = () => {
           root.render(
             <QRCode
               value={device.qrCode}
-              size={qrCodeSize * 3.78} // Convert mm to px (1mm ≈ 3.78px)
+              size={qrWidthPx - 4} // Convert mm to px (1mm ≈ 3.78px)
               logoImage={Logo}
-              logoWidth={qrCodeSize * 0.15 * 3.78}
-              logoHeight={qrCodeSize * 0.15 * 3.78}
+              logoWidth={mmToPixels(6)}
+              logoHeight={mmToPixels(6)}
               logoOpacity={1}
               removeQrCodeBehindLogo
               ecLevel="H"
