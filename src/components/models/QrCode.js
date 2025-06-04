@@ -88,8 +88,8 @@ const QrCodeModal = ({ isVisible, onClose, value }) => {
             value={qrValue}
             size={qrWidthPx - 4} // Full size to avoid padding
             logoImage={Logo}
-            logoWidth={mmToPixels(4)}
-            logoHeight={mmToPixels(4)}
+            logoWidth={mmToPixels(6)}
+            logoHeight={mmToPixels(6)}
             removeQrCodeBehindLogo
             ecLevel="H"
             quietZone={2} // No quiet zone to keep only QR code
