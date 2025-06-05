@@ -12,7 +12,7 @@ import {
     CFormFeedback
 } from '@coreui/react-pro'
 import { BookHeart } from 'lucide-react';
-import { assignStudy } from '../../../service/physician';
+import { assignStudy, getDeviceModelInfo } from '../../../service/physician';
 import useToast from 'src/utils/toast.js'
 
 const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData, refresh }) => {
@@ -22,6 +22,7 @@ const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData,
         deviceId: '',
         studyType: '',
         duration: '',
+        durationType: '',
         orientation: ''
     });
     
@@ -32,29 +33,41 @@ const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData,
     
     // Derived state
     const [availableDevices, setAvailableDevices] = useState([]);
+    const [loadingDevices, setLoadingDevices] = useState(false);
+    
     // show toast
     const { showToast, renderToasts } = useToast()
     
-    // Filter device models with devices length > 0 for the dropdown
-    const availableModels = deviceData ? deviceData.filter(model => model.Devices && model.Devices.length > 0) : [];
+    // Filter only active device models for the dropdown
+    const availableModels = deviceData ? deviceData.filter(model => model.isActive) : [];
     
     // Update available devices when selected model changes
     useEffect(() => {
-        if (formData.deviceModel) {
-            const model = deviceData.find(model => model.id.toString() === formData.deviceModel);
-            if (model && model.Devices) {
-                setAvailableDevices(model.Devices);
+        const fetchAvailableDevices = async () => {
+            if (formData.deviceModel) {
+                setLoadingDevices(true);
+                try {
+                    const response = await getDeviceModelInfo(parseInt(formData.deviceModel));
+                    setAvailableDevices(response || []);
+                } catch (error) {
+                    console.error('Error fetching device model info:', error);
+                    setAvailableDevices([]);
+                    showToast('Error fetching available devices', 'error');
+                } finally {
+                    setLoadingDevices(false);
+                }
             } else {
                 setAvailableDevices([]);
             }
-        } else {
-            setAvailableDevices([]);
-        }
+        };
+
+        fetchAvailableDevices();
+        
         // Reset selected device when model changes
         if (formData.deviceId) {
             setFormData(prev => ({ ...prev, deviceId: '' }));
         }
-    }, [formData.deviceModel, deviceData]);
+    }, [formData.deviceModel]);
     
     // Form validation
     const validate = () => {
@@ -109,11 +122,14 @@ const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData,
             deviceId: '',
             studyType: '',
             duration: '',
+            durationType: '',
             orientation: ''
         });
         setErrors({});
         setTouched({});
         setIsSubmitting(false);
+        setAvailableDevices([]);
+        setLoadingDevices(false);
     };
     
     // Close modal and reset form
@@ -130,24 +146,17 @@ const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData,
             return acc;
         }, {});
         setTouched(allTouched);
-        
-        // Validate form
         const formErrors = validate();
         setErrors(formErrors);
-        
-        // If there are errors, stop here
         if (Object.keys(formErrors).length > 0) {
             return;
         }
-        
         setIsSubmitting(true);
-        
         try {
-            // Find selected model name and device serial number
+            // Find selected model name and device name
             const selectedModel = deviceData.find(model => model.id.toString() === formData.deviceModel);
             const selectedDevice = availableDevices.find(device => device.id.toString() === formData.deviceId);
-            
-            // Map study type and orientation values to their actual names
+
             let studyTypeName = '';
             if (formData.studyType === '1') studyTypeName = 'MCT';
             else if (formData.studyType === '2') studyTypeName = 'HOLTER';
@@ -155,31 +164,24 @@ const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData,
             let orientationName = '';
             if (formData.orientation === '1') orientationName = 'Horizontal';
             else if (formData.orientation === '2') orientationName = 'Vertical';
-            // else if (formData.orientation === '3') orientationName = 'Finger';
-            
-            // Prepare data for API call
+    
             const studyData = {
                 patientId: patientData.id,
                 deviceTypeId: parseInt(formData.deviceModel),
-                deviceName: selectedDevice?.serialNumber || '',
+                deviceName: selectedDevice?.name || '', // Changed from serialNumber to name
                 studyType: studyTypeName,
                 duration: formData.duration.toString(),
                 orientation: orientationName
             };
-            
-            // Call API
             const response = await assignStudy(studyData);
-            
-            // Handle success
             if (response) {
-                // onSave(response);
                 handleClose();
                 showToast('Study assigned successfully', 'success')
                 refresh(Date.now())
             }
         } catch (error) {
             console.error('Error saving study assignment:', error);
-            // You could show an error message here
+            showToast('Error assigning study', 'error');
         } finally {
             setIsSubmitting(false);
         }
@@ -239,12 +241,14 @@ const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData,
                             value={formData.deviceId}
                             onChange={(e) => handleInputChange('deviceId', e.target.value)}
                             onBlur={() => handleBlur('deviceId')}
-                            disabled={!formData.deviceModel}
+                            disabled={!formData.deviceModel || loadingDevices}
                         >
-                            <option value="" disabled>Select Available Devices</option>
+                            <option value="" disabled>
+                                {loadingDevices ? 'Loading devices...' : 'Select Available Devices'}
+                            </option>
                             {availableDevices.map(device => (
                                 <option key={device.id} value={device.id}>
-                                    {device.serialNumber}
+                                    {device.name}
                                 </option>
                             ))}
                         </select>

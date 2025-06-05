@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { CModal, CModalHeader, CModalBody } from '@coreui/react-pro';
 import PatientForm from './PatientForm';
 import NotificationCriteria from './NotificationCriteria';
-import { createNewPatient, getPracticeInfo } from '../../../service/physician';
+import { createNewPatient, getPhysicianAssistantInfo, getPracticeInfo } from '../../../service/physician';
 import useToast from 'src/utils/toast.js'
 
 const AddPatientModal = ({ isVisible, onClose, refresh }) => {
     const [currentStep, setCurrentStep] = useState(1);
     const { showToast, renderToasts } = useToast()
     const [practiceInfo, setPracticeInfo] = useState(null);
+    const [phyAssistants, setPhyAssistants] = useState(null)
     const [patientData, setPatientData] = useState({
         // Personal Information
         title: '',
@@ -359,14 +360,14 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
                 state: patientData.state,
                 zipcode: patientData.pincode,
                 country: patientData.country,
-                physicianAssistantUserId: parseInt(patientData.physicianAssistant, 10), // Convert to integer
+                physicianAssistantUserId: parseInt(patientData.physicianAssistant, 10),
                 properties: {
                     alternatePhoneno: patientData.mobile2,
                     preferredLanguage: patientData.prefLanguage,
-                    height: patientData.height || null, // Add height if available
-                    weight: patientData.weight || null, // Add weight if available
+                    height: patientData.height || null,
+                    weight: patientData.weight || null,
                     complaints: patientData.complaints || [],
-                    otherComplaints: patientData.otherComplaints || [], 
+                    otherComplaints: patientData.otherComplaints || [],
                     diagnosisInformation: {
                         medication: patientData.medication,
                         indication: patientData.indication,
@@ -375,39 +376,56 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
                         alert: patientData.alert,
                         reportType: patientData.reportType,
                         complaints: patientData.complaints || [],
-                        otherComplaints: patientData.otherComplaints || [], 
+                        otherComplaints: patientData.otherComplaints || [],
                     },
-                    complaints: patientData.complaints || [], // for BE validation
-                    otherComplaints: "dumpy", // for BE validation
-                    referringPhysician: patientData.referringPhysician || '', // Add referring physician if available
+                    complaints: patientData.complaints || [],
+                    otherComplaints: "dumpy",
+                    referringPhysician: patientData.referringPhysician || '',
                     notificationCriteria: transformNotificationData(notificationData),
                 },
             };
     
-            // Add insurance data if available
-            const insuranceData = patientData.insuranceData || [];
-            transformedPatientData.insuranceData = insuranceData.map((insurance) => ({
-                name: insurance.name,
-                policyNumber: insurance.policyNumber,
-                carrierName1: insurance.carrierName1,
-                carrierName2: insurance.carrierName2,
-                groupId1: insurance.groupId1,
-                groupId2: insurance.groupId2,
-                expDate: insurance.expDate,
-            }));
+            // Filter out completely empty insurance entries
+            const insuranceData = (patientData.insuranceData || []).filter(ins => {
+                return (
+                    ins.name?.trim() ||
+                    ins.policyNumber?.trim() ||
+                    ins.carrierName1?.trim() ||
+                    ins.carrierName2?.trim() ||
+                    ins.groupId1?.trim() ||
+                    ins.groupId2?.trim() ||
+                    ins.expDate?.trim()
+                );
+            });
+    
+            // Only include insuranceData if non-empty and valid
+            if (insuranceData.length > 0) {
+                transformedPatientData.insuranceData = insuranceData.map((insurance) => ({
+                    name: insurance.name,
+                    policyNumber: insurance.policyNumber,
+                    carrierName1: insurance.carrierName1,
+                    carrierName2: insurance.carrierName2,
+                    groupId1: insurance.groupId1,
+                    groupId2: insurance.groupId2,
+                    expDate: insurance.expDate, // Ensure it's in YYYY-MM-DD format
+                }));
+            } else {
+                transformedPatientData.insuranceData = [];
+            }
     
             // Submit the transformed data
             const response = await createNewPatient(transformedPatientData);
             if (response && response.status === 200) {
                 showToast('Patient added successfully!', 'success');
                 handleCancel();
-                refresh(Date.now())
+                refresh(Date.now());
             }
         } catch (error) {
             console.error('Error submitting patient data:', error);
             alert('An error occurred. Please try again.');
         }
     };
+    
 
     const getPracticeDetails = async () => {
         try {
@@ -420,8 +438,20 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
         }
     }
 
+    const getphyAssistantDetails = async () => {
+        try {
+            const data = await getPhysicianAssistantInfo()
+            if(data) {
+                setPhyAssistants(data)
+            }
+        } catch (error) {
+            console.log('Error fetching physician info:', error)
+        }
+    }
+
     useEffect(() => {
         getPracticeDetails()
+        getphyAssistantDetails()
     }, []);
 
     return (
@@ -448,6 +478,7 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
                         onCancel={handleCancel}
                         onNext={handleNext}
                         practiceInfo={practiceInfo}
+                        phyAssistants={phyAssistants}
                     />
                 ) : (
                     <NotificationCriteria

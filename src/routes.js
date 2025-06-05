@@ -1,7 +1,6 @@
 import React from 'react'
 import EcgGraph from './views/technician/mct/EcgGraph'
 import EcgList from './views/technician/mct/EcgList'
-import { path } from 'd3'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const SuperAdmin = React.lazy(() => import('./views/superAdmin/userAccount/UserAccount'))
@@ -18,46 +17,6 @@ const physicianPatient = React.lazy(() => import('./views/physician/patients/pat
 const physicianMonitoring = React.lazy(
   () => import('./views/physician/patientMonitoring/patientMonitoringList'),
 )
-
-// Buttons
-const Buttons = React.lazy(() => import('./views/buttons/buttons/Buttons'))
-const ButtonGroups = React.lazy(() => import('./views/buttons/button-groups/ButtonGroups'))
-const LoadingButtons = React.lazy(() => import('./views/buttons/loading-buttons/LoadingButtons'))
-const Dropdowns = React.lazy(() => import('./views/buttons/dropdowns/Dropdowns'))
-
-//Forms
-const ChecksRadios = React.lazy(() => import('./views/forms/checks-radios/ChecksRadios'))
-const DatePicker = React.lazy(() => import('./views/forms/date-picker/DatePicker'))
-const DateRangePicker = React.lazy(() => import('./views/forms/date-range-picker/DateRangePicker'))
-const FloatingLabels = React.lazy(() => import('./views/forms/floating-labels/FloatingLabels'))
-const FormControl = React.lazy(() => import('./views/forms/form-control/FormControl'))
-const InputGroup = React.lazy(() => import('./views/forms/input-group/InputGroup'))
-const Layout = React.lazy(() => import('./views/forms/layout/Layout'))
-const MultiSelect = React.lazy(() => import('./views/forms/multi-select/MultiSelect'))
-const Range = React.lazy(() => import('./views/forms/range/Range'))
-const Select = React.lazy(() => import('./views/forms/select/Select'))
-const TimePicker = React.lazy(() => import('./views/forms/time-picker/TimePicker'))
-const Validation = React.lazy(() => import('./views/forms/validation/Validation'))
-
-// Icons
-const CoreUIIcons = React.lazy(() => import('./views/icons/coreui-icons/CoreUIIcons'))
-const Flags = React.lazy(() => import('./views/icons/flags/Flags'))
-const Brands = React.lazy(() => import('./views/icons/brands/Brands'))
-
-// Notifications
-const Alerts = React.lazy(() => import('./views/notifications/alerts/Alerts'))
-const Badges = React.lazy(() => import('./views/notifications/badges/Badges'))
-const Modals = React.lazy(() => import('./views/notifications/modals/Modals'))
-const Toasts = React.lazy(() => import('./views/notifications/toasts/Toasts'))
-
-const SmartTable = React.lazy(() => import('./views/smart-table/SmartTable'))
-
-// Plugins
-const Calendar = React.lazy(() => import('./views/plugins/calendar/Calendar'))
-const Charts = React.lazy(() => import('./views/plugins/charts/Charts'))
-const GoogleMaps = React.lazy(() => import('./views/plugins/google-maps/GoogleMaps'))
-
-const Widgets = React.lazy(() => import('./views/widgets/Widgets'))
 
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
@@ -104,6 +63,16 @@ const routes = [
     element: TechnicianHolter,
   },
   {
+    path: '/physician/patients',
+    name: 'Patients',
+    element: physicianPatient,
+  },
+  {
+    path: '/physician/patientMonitoring',
+    name: 'Patient Monitoring',
+    element: physicianMonitoring,
+  },
+  {
     path: '/technician/mct',
     name: 'MCT',
     element: Technicianmct,
@@ -118,94 +87,6 @@ const routes = [
     name: 'MCT',
     element: EcgGraph,
   },
-  {
-    path: '/physician/patients',
-    name: 'Patients',
-    element: physicianPatient,
-  },
-  {
-    path: '/physician/patientMonitoring',
-    name: 'Patient Monitoring',
-    element: physicianMonitoring,
-  },
-  {
-    path: '/theme',
-    name: <Translation>{(t) => t('theme')}</Translation>,
-    element: Colors,
-    exact: true,
-  },
-  { path: '/theme/colors', name: <Translation>{(t) => t('colors')}</Translation>, element: Colors },
-  {
-    path: '/theme/typography',
-    name: <Translation>{(t) => t('typography')}</Translation>,
-    element: Typography,
-  },
-  {
-    path: '/buttons',
-    name: <Translation>{(t) => t('buttons')}</Translation>,
-    element: Buttons,
-    exact: true,
-  },
-  { path: '/buttons/buttons', name: 'Buttons', element: Buttons },
-  { path: '/buttons/button-groups', name: 'Button Groups', element: ButtonGroups },
-  { path: '/buttons/loading-buttons', name: 'Loading Buttons', element: LoadingButtons },
-  { path: '/buttons/dropdowns', name: 'Dropdowns', element: Dropdowns },
-  {
-    path: '/forms',
-    name: <Translation>{(t) => t('forms')}</Translation>,
-    element: FormControl,
-    exact: true,
-  },
-  { path: '/forms/form-control', name: 'Form Control', element: FormControl },
-  { path: '/forms/select', name: 'Select', element: Select },
-  { path: '/forms/multi-select', name: 'Multi Select', element: MultiSelect },
-  { path: '/forms/checks-radios', name: 'Checks & Radios', element: ChecksRadios },
-  { path: '/forms/range', name: 'Range', element: Range },
-  { path: '/forms/input-group', name: 'Input Group', element: InputGroup },
-  { path: '/forms/floating-labels', name: 'Floating Labels', element: FloatingLabels },
-  { path: '/forms/date-picker', name: 'Date Picker', element: DatePicker },
-  { path: '/forms/date-range-picker', name: 'Date Range Picker', element: DateRangePicker },
-  { path: '/forms/time-picker', name: 'Time Picker', element: TimePicker },
-  { path: '/forms/layout', name: 'Layout', element: Layout },
-  { path: '/forms/validation', name: 'Validation', element: Validation },
-  {
-    path: '/icons',
-    exact: true,
-    name: <Translation>{(t) => t('icons')}</Translation>,
-    element: CoreUIIcons,
-  },
-  { path: '/icons/coreui-icons', name: 'CoreUI Icons', element: CoreUIIcons },
-  { path: '/icons/flags', name: 'Flags', element: Flags },
-  { path: '/icons/brands', name: 'Brands', element: Brands },
-  {
-    path: '/notifications',
-    name: <Translation>{(t) => t('notifications')}</Translation>,
-    element: Alerts,
-    exact: true,
-  },
-  { path: '/notifications/alerts', name: 'Alerts', element: Alerts },
-  { path: '/notifications/badges', name: 'Badges', element: Badges },
-  { path: '/notifications/modals', name: 'Modals', element: Modals },
-  { path: '/notifications/toasts', name: 'Toasts', element: Toasts },
-  {
-    path: '/plugins',
-    name: <Translation>{(t) => t('plugins')}</Translation>,
-    element: Calendar,
-    exact: true,
-  },
-  {
-    path: '/plugins/calendar',
-    name: <Translation>{(t) => t('calendar')}</Translation>,
-    element: Calendar,
-  },
-  {
-    path: '/plugins/charts',
-    name: <Translation>{(t) => t('charts')}</Translation>,
-    element: Charts,
-  },
-  { path: '/plugins/google-maps', name: 'GoogleMaps', element: GoogleMaps },
-  { path: '/smart-table', name: 'Smart Table', element: SmartTable },
-  { path: '/widgets', name: <Translation>{(t) => t('widgets')}</Translation>, element: Widgets },
 ]
 
 export default routes

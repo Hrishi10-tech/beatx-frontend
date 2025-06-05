@@ -6,6 +6,8 @@ export const getPatients = async ({
   createdDateRange,
   updatedDateRange,
   searchName,
+  deviceStatus,
+  studyStatus,
 }) => {
   let createdStartDate = null
   let createdEndDate = null
@@ -31,20 +33,21 @@ export const getPatients = async ({
       ? `${updatedDateRange[1].getFullYear()}-${(updatedDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[1].getDate().toString().padStart(2, '0')}`
       : null
   }
-  const response = await apiClient.get('/physician/patientList', {
+  const response = await apiClient.get('/doctor/patientList', {
     params: {
       page: currentPage,
       limit: itemsPerPage,
+      listType: 'newPatients',
       createdStartDate,
       createdEndDate,
-      updatedStartDate,
-      updatedEndDate,
+      deviceStatus,
+      studyStatus,
       searchName,
     },
   })
   return {
-    resData: response.data.patient,
-    totalCount: response.data.total,
+    resData: response.data.newPatientData,
+    totalCount: response.data.totalCount,
   }
 }
 
@@ -98,6 +101,7 @@ export const getPatientMonitoring = async ({
   }
 }
 
+// unAssign device / terminate study
 export const terminateStudy = async (patientId) => {
   try {
     const response = await apiClient.put(`/doctor/terminate/device-config/${patientId}`)
@@ -107,15 +111,29 @@ export const terminateStudy = async (patientId) => {
   }
 }
 
-export const getStudyAssignInfo = async () => {
+// get device type info
+export const getDeviceTypeInfo = async () => {
   try {
-    const response = await apiClient.get('/physician/studyAssignInfo')
+    const response = await apiClient.get('/doctor/deviceModels')
     return response.data
   } catch (error) {
     console.error('Error fetching study assign info:', error)
   }
 }
 
+// get device model info
+export const getDeviceModelInfo = async (deviceId) => {
+  try {
+    const response = await apiClient.get('doctor/devicesForPhysician', {
+      params: { deviceTypeId: deviceId }
+    })
+    return response.data
+  } catch (error) {
+    console.error('Error fetching device model info:', error)
+  }
+}
+ 
+// Assign study / assign device
 export const assignStudy = async (data) => {
   try {
     const patientId = data.patientId
@@ -135,9 +153,10 @@ export const assignStudy = async (data) => {
   }
 }
 
+// get patient info
 export const patientInfo = async (patientId) => {
   try {
-    const response = await apiClient.get(`/physician/patientInfo/${patientId}`)
+    const response = await apiClient.get(`/doctor/patientData/${patientId}`)
     return response.data
   } catch (error) {
     console.error('Error fetching patient info:', error)
@@ -146,10 +165,19 @@ export const patientInfo = async (patientId) => {
 
 export const getPracticeInfo = async () => {
   try {
-    const resonse = await apiClient.get('/physician/practiceInfo')
+    const resonse = await apiClient.get('/doctor/userData')
     return resonse.data
   } catch (error) {
     console.error('Error fetching practice info:', error)
+  }
+}
+
+export const getPhysicianAssistantInfo = async () => {
+  try {
+    const response = await apiClient.get('/doctor/list/physicianAssistants')
+    return response.data
+  } catch (error) {
+    console.error('Error fetching physician assistant info:', error)
   }
 }
 
