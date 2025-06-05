@@ -15,7 +15,7 @@ import {
 import { getCountries, getZipCodeDetails } from '../../../service/admin';
 import PhoneInput from 'react-phone-input-2'
 
-const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo }) => {
+const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssistants }) => {
     const [formData, setFormData] = useState(data);
     const [errors, setErrors] = useState({});
     const [countriesOptions, setCountriesOptions] = useState([]);
@@ -91,30 +91,58 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo }) => {
 
         // Required field validations
         if (!formData.firstName.trim()) newErrors.firstName = 'First Name is required';
-        if (!formData.lastName.trim()) newErrors.lastName = 'Last Name is required';
+        if (!formData.firstName.trim()) {
+          newErrors.firstName = 'First Name is required';
+        } else if (!/^[A-Za-z\s]+$/.test(formData.firstName.trim())) {
+          newErrors.firstName = 'First Name should contain only letters and spaces';
+        }        
+        if (formData.middleName.trim() && !/^[A-Za-z\s]+$/.test(formData.middleName.trim())) {
+          newErrors.middleName = 'Middle Name should contain only letters and spaces';
+        }        
+        if (!formData.lastName.trim()) {
+          newErrors.lastName = 'Last Name is required';
+        } else if (!/^[A-Za-z\s]+$/.test(formData.lastName.trim())) {
+          newErrors.lastName = 'Last Name should contain only letters and spaces';
+        } 
         if (!formData.gender) newErrors.gender = 'Gender is required';
         if (!formData.dateOfBirth) newErrors.dateOfBirth = 'Date of Birth is required';
         if (!formData.emailId.trim()) newErrors.emailId = 'Email ID is required';
         if (!formData.mobile1.trim()) newErrors.mobile1 = 'Mobile 1 is required';
         if (!formData.prefLanguage) newErrors.prefLanguage = 'Preferred Language is required';
-        if (!formData.street1.trim()) newErrors.street1 = 'Street 1 is required';
-        if (!formData.street2.trim()) newErrors.street2 = 'Street 2 is required';
+        if (!formData.street1.trim()) {
+          newErrors.street1 = 'Street 1 is required';
+        } else if (!/^[A-Za-z0-9\s]+$/.test(formData.street1.trim())) {
+          newErrors.street1 = 'Street 1 should contain only letters and spaces';
+        }
+        if (!formData.street2.trim()) {
+          newErrors.street2 = 'Street 2 is required';
+        } else if (!/^[A-Za-z0-9\s]+$/.test(formData.street2.trim())) {
+          newErrors.street2 = 'Street 2 should contain only letters and spaces';
+        }
         if (!formData.districtCity.trim()) newErrors.districtCity = 'District/City is required';
         if (!formData.pincode.trim()) newErrors.pincode = 'Pincode is required';
         if (!formData.state) newErrors.state = 'State is required';
         if (!formData.country) newErrors.country = 'Country is required';
         if (!formData.reasonforTest.trim()) newErrors.reasonforTest = 'Reason for Test is required';
-        if (!formData.symptoms.trim()) newErrors.symptoms = 'Symptoms are required';
-        if (!formData.alert.trim()) newErrors.alert = 'Alert is required';
+        if (!formData.symptoms.trim()) {
+          newErrors.symptoms = 'Symptoms are required';
+        } else if (!/^[A-Za-z\s]+$/.test(formData.symptoms.trim())) {
+          newErrors.symptoms = 'Symptoms should contain only letters and spaces';
+        }
+        if (!formData.alert.trim()) {
+          newErrors.alert = 'Alert is required';
+        } else if (!/^[A-Za-z\s]+$/.test(formData.alert.trim())) {
+          newErrors.alert = 'Alert should contain only letters and spaces';
+        }
         if (!formData.reportType) newErrors.reportType = 'Report Type is required';
         // if (!formData.practice.trim()) newErrors.practice = 'Practice is required';
         // if (!formData.physician.trim()) newErrors.physician = 'Physician is required';
         if (!formData.physicianAssistant.trim()) newErrors.physicianAssistant = 'Physician Assistant is required';
 
         // Email validation
-        if (formData.emailId && !/\S+@\S+\.\S+/.test(formData.emailId)) {
-            newErrors.emailId = 'Please enter a valid email address';
-        }
+        if (formData.emailId && !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(formData.emailId)) {
+          newErrors.emailId = 'Please enter a valid email address';
+        }        
 
         // Mobile number validation (10 digits)
         if (formData.mobile1) {
@@ -338,7 +366,11 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo }) => {
                     value={formData.middleName}
                     onChange={(e) => handleInputChange('middleName', e.target.value)}
                     placeholder="Middle Name"
+                    invalid={!!errors.middleName}
                   />
+                  {errors.middleName && (
+                    <div className="invalid-feedback d-block">{errors.middleName}</div>
+                  )}
                 </CCol>
                 <CCol md={4}>
                   <CFormLabel>
@@ -609,163 +641,140 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo }) => {
 
           {/* Insurance */}
           <CCard className="mb-4">
-      <CCardHeader className="d-flex justify-content-between align-items-center">
-        <h6>Insurance Information</h6>
-        <CButton
-          color="primary"
-          variant="outline"
-          size="sm"
-          onClick={addInsuranceEntry}
-        >
-          + Add Insurance
-        </CButton>
-      </CCardHeader>
-      <CCardBody>
-        {/* ICD-10 Code and Group (common fields) */}
-        {/* <CRow className="mb-4">
-          <CCol md={6}>
-            <CFormLabel>ICD-10 Code</CFormLabel>
-            <CFormInput
-              value={formData.icd10Code}
-              onChange={(e) => handleInputChange('icd10Code', e.target.value)}
-              placeholder="ICD-10 Code"
-            />
-          </CCol>
-          <CCol md={6}>
-            <CFormLabel>Group</CFormLabel>
-            <CFormSelect
-              value={formData.group}
-              onChange={(e) => handleInputChange('group', e.target.value)}
-            >
-              <option value="">Select</option>
-              <option value="Group A">Group A</option>
-              <option value="Group B">Group B</option>
-              <option value="Group C">Group C</option>
-            </CFormSelect>
-          </CCol>
-        </CRow> */}
+            <CCardHeader className="d-flex justify-content-between align-items-center">
+              <h6>Insurance Information</h6>
+              <CButton
+                color="primary"
+                variant="outline"
+                size="sm"
+                onClick={addInsuranceEntry}
+              >
+                + Add Insurance
+              </CButton>
+            </CCardHeader>
+            <CCardBody>
 
-        {/* Dynamic Insurance Entries */}
-        {formData.insuranceData.map((insurance, index) => (
-          <div key={index} className="border rounded p-3 mb-3" style={{ backgroundColor: '#f8f9fa' }}>
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <h6 className="mb-0">Insurance {index + 1}</h6>
-              {formData.insuranceData.length > 1 && (
-                <CButton
-                  color="danger"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => removeInsuranceEntry(index)}
-                >
-                  Remove
-                </CButton>
-              )}
-            </div>
+              {/* Dynamic Insurance Entries */}
+              {formData.insuranceData.map((insurance, index) => (
+                <div key={index} className="border rounded p-3 mb-3" style={{ backgroundColor: '#f8f9fa' }}>
+                  <div className="d-flex justify-content-between align-items-center mb-3">
+                    <h6 className="mb-0">Insurance {index + 1}</h6>
+                    {formData.insuranceData.length > 1 && (
+                      <CButton
+                        color="danger"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => removeInsuranceEntry(index)}
+                      >
+                        Remove
+                      </CButton>
+                    )}
+                  </div>
 
-            <CRow className="mb-3">
-              <CCol md={4}>
-                <CFormLabel>Insurance Name *</CFormLabel>
-                <CFormInput
-                  value={insurance.name}
-                  onChange={(e) => updateInsuranceField(index, 'name', e.target.value)}
-                  placeholder="Insurance Name"
-                  required
-                />
-              </CCol>
-              <CCol md={4}>
-                <CFormLabel>Policy Number *</CFormLabel>
-                <CFormInput
-                  value={insurance.policyNumber}
-                  onChange={(e) => updateInsuranceField(index, 'policyNumber', e.target.value)}
-                  placeholder="Policy Number"
-                  required
-                />
-              </CCol>
-              <CCol md={4}>
-                <CFormLabel>Expiration Date *</CFormLabel>
-                <CFormInput
-                  type="date"
-                  value={insurance.expDate}
-                  onChange={(e) => updateInsuranceField(index, 'expDate', e.target.value)}
-                  required
-                />
-              </CCol>
-            </CRow>
+                  <CRow className="mb-3">
+                    <CCol md={4}>
+                      <CFormLabel>Insurance Name *</CFormLabel>
+                      <CFormInput
+                        value={insurance.name}
+                        onChange={(e) => updateInsuranceField(index, 'name', e.target.value)}
+                        placeholder="Insurance Name"
+                        required
+                      />
+                    </CCol>
+                    <CCol md={4}>
+                      <CFormLabel>Policy Number *</CFormLabel>
+                      <CFormInput
+                        value={insurance.policyNumber}
+                        onChange={(e) => updateInsuranceField(index, 'policyNumber', e.target.value)}
+                        placeholder="Policy Number"
+                        required
+                      />
+                    </CCol>
+                    <CCol md={4}>
+                      <CFormLabel>Expiration Date *</CFormLabel>
+                      <CFormInput
+                        type="date"
+                        value={insurance.expDate}
+                        onChange={(e) => updateInsuranceField(index, 'expDate', e.target.value)}
+                        required
+                      />
+                    </CCol>
+                  </CRow>
 
-            <CRow className="mb-3">
-              <CCol md={6}>
-                <CFormLabel>Primary Carrier Name</CFormLabel>
-                <CFormInput
-                  value={insurance.carrierName1}
-                  onChange={(e) => updateInsuranceField(index, 'carrierName1', e.target.value)}
-                  placeholder="Primary Carrier Name"
-                />
-              </CCol>
-              <CCol md={6}>
-                <CFormLabel>Secondary Carrier Name</CFormLabel>
-                <CFormInput
-                  value={insurance.carrierName2}
-                  onChange={(e) => updateInsuranceField(index, 'carrierName2', e.target.value)}
-                  placeholder="Secondary Carrier Name"
-                />
-              </CCol>
-            </CRow>
+                  <CRow className="mb-3">
+                    <CCol md={6}>
+                      <CFormLabel>Primary Carrier Name</CFormLabel>
+                      <CFormInput
+                        value={insurance.carrierName1}
+                        onChange={(e) => updateInsuranceField(index, 'carrierName1', e.target.value)}
+                        placeholder="Primary Carrier Name"
+                      />
+                    </CCol>
+                    <CCol md={6}>
+                      <CFormLabel>Secondary Carrier Name</CFormLabel>
+                      <CFormInput
+                        value={insurance.carrierName2}
+                        onChange={(e) => updateInsuranceField(index, 'carrierName2', e.target.value)}
+                        placeholder="Secondary Carrier Name"
+                      />
+                    </CCol>
+                  </CRow>
 
-            <CRow className="mb-3">
-              <CCol md={6}>
-                <CFormLabel>Primary Group ID</CFormLabel>
-                <CFormInput
-                  value={insurance.groupId1}
-                  onChange={(e) => updateInsuranceField(index, 'groupId1', e.target.value)}
-                  placeholder="Primary Group ID"
-                />
-              </CCol>
-              <CCol md={6}>
-                <CFormLabel>Secondary Group ID</CFormLabel>
-                <CFormInput
-                  value={insurance.groupId2}
-                  onChange={(e) => updateInsuranceField(index, 'groupId2', e.target.value)}
-                  placeholder="Secondary Group ID"
-                />
-              </CCol>
-            </CRow>
-          </div>
-        ))}
+                  <CRow className="mb-3">
+                    <CCol md={6}>
+                      <CFormLabel>Primary Group ID</CFormLabel>
+                      <CFormInput
+                        value={insurance.groupId1}
+                        onChange={(e) => updateInsuranceField(index, 'groupId1', e.target.value)}
+                        placeholder="Primary Group ID"
+                      />
+                    </CCol>
+                    <CCol md={6}>
+                      <CFormLabel>Secondary Group ID</CFormLabel>
+                      <CFormInput
+                        value={insurance.groupId2}
+                        onChange={(e) => updateInsuranceField(index, 'groupId2', e.target.value)}
+                        placeholder="Secondary Group ID"
+                      />
+                    </CCol>
+                  </CRow>
+                </div>
+              ))}
 
-        {/* Complaints Section */}
-        <div className="mt-4">
-          <CFormLabel>Complaints</CFormLabel>
-          <CRow>
-            {complaints.map((complaint, index) => (
-              <CCol md={4} key={complaint} className="mb-2">
-                <CFormCheck
-                  id={`complaint-${index}`}
-                  label={complaint}
-                  checked={formData.complaints.includes(complaint)}
-                  onChange={(e) => handleComplaintChange(complaint, e.target.checked)}
-                />
-              </CCol>
-            ))}
-          </CRow>
-          
-          <CRow className="mt-3">
-            <CCol md={8}>
-              <CFormLabel>Other Complaints (separate multiple with commas)</CFormLabel>
-              <CFormInput
-                value={formData.otherComplaintInput || ''}
-                onChange={(e) => handleOtherComplaintChange(e.target.value)}
-                placeholder="e.g., Chest pain, Dizziness, Fatigue"
-              />
-              {formData.otherComplaints && formData.otherComplaints.length > 0 && (
-                <small className="text-muted mt-1 d-block">
-                  Parsed: {formData.otherComplaints.join(', ')}
-                </small>
-              )}
-            </CCol>
-          </CRow>
-        </div>
-      </CCardBody>
-    </CCard>
+              {/* Complaints Section */}
+              <div className="mt-4">
+                <CFormLabel>Complaints</CFormLabel>
+                <CRow>
+                  {complaints.map((complaint, index) => (
+                    <CCol md={4} key={complaint} className="mb-2">
+                      <CFormCheck
+                        id={`complaint-${index}`}
+                        label={complaint}
+                        checked={formData.complaints.includes(complaint)}
+                        onChange={(e) => handleComplaintChange(complaint, e.target.checked)}
+                      />
+                    </CCol>
+                  ))}
+                </CRow>
+                
+                <CRow className="mt-3">
+                  <CCol md={8}>
+                    <CFormLabel>Other Complaints (separate multiple with commas)</CFormLabel>
+                    <CFormInput
+                      value={formData.otherComplaintInput || ''}
+                      onChange={(e) => handleOtherComplaintChange(e.target.value)}
+                      placeholder="e.g., Chest pain, Dizziness, Fatigue"
+                    />
+                    {formData.otherComplaints && formData.otherComplaints.length > 0 && (
+                      <small className="text-muted mt-1 d-block">
+                        Parsed: {formData.otherComplaints.join(', ')}
+                      </small>
+                    )}
+                  </CCol>
+                </CRow>
+              </div>
+            </CCardBody>
+          </CCard>
 
           {/* Diagnosis Information */}
           <CCard className="mb-4">
@@ -869,7 +878,7 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo }) => {
                     Practice <span className="text-danger">*</span>
                   </CFormLabel>
                   <CFormInput
-                    value={practiceInfo?.practiceName}
+                    value={practiceInfo?.practice + ' ' + practiceInfo?.practiceLocation}
                     readOnly
                     placeholder="Fixed oractice"
                     invalid={!!errors.practice}
@@ -883,7 +892,7 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo }) => {
                     Physician <span className="text-danger">*</span>
                   </CFormLabel>
                   <CFormInput
-                    value={practiceInfo?.physicianName}
+                    value={practiceInfo?.name}
                     readOnly
                     placeholder="Fixed name"
                     invalid={!!errors.physician}
@@ -902,9 +911,9 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo }) => {
                     invalid={!!errors.physicianAssistant}
                   >
                     <option value="">Select Physician Assistant</option>
-                    {practiceInfo.physicianAssistants.map((assistant) => (
+                    {phyAssistants.map((assistant) => (
                       <option key={assistant.id} value={assistant.id}>
-                        {assistant.name}
+                        {assistant.firstname + ' ' + assistant.lastname}
                       </option>
                     ))}
                   </CFormSelect>

@@ -3,7 +3,7 @@ import CIcon from '@coreui/icons-react';
 import { cilFilter, cilPlus, cilSearch } from '@coreui/icons';
 import { CButton, CCard, CCardBody, CFormInput, CInputGroup, CInputGroupText } from '@coreui/react-pro';
 import CustomTable from '../../smart-table/CustomTable';
-import { getPatients, getStudyAssignInfo, patientInfo, terminateStudy } from '../../../service/physician';
+import { getPatients, getDeviceTypeInfo, patientInfo, terminateStudy } from '../../../service/physician';
 import patientColumns from './_tableColumns';
 import { format } from 'date-fns';
 import { renderStatusBadge, normalizeStatus } from '../../../utils/statusBadges';
@@ -63,31 +63,57 @@ const Dashboard = () => {
         debounceSearch(value)
     }
 
+    const getValidFilters = (filters) => {
+        const filterKeys = [
+            { key: 'createdDateRange', flag: 'isCreatedDateChecked' },
+            { key: 'deviceStatus', flag: 'deviceStatusChecked' },
+            { key: 'studyStatus', flag: 'studyStatusChecked' },
+        ]
+        return filterKeys.reduce((appliedFilters, { key, flag }) => {
+            if (filters[flag] && filters[key]) {
+            appliedFilters[key] = filters[key]
+            appliedFilters[flag] = filters[flag]
+            }
+            return appliedFilters
+        }, {})
+    }
+
     const handleFilterChange = (updatedFilters) => {
         setTempFilters(updatedFilters)
     }
 
     const applyFilters = () => {
-        // const appliedFilters = getValidFilters(tempFilters)
-        setFilters(tempFilters)
+        const appliedFilters = getValidFilters(tempFilters)
+        setFilters(appliedFilters)
         setShowStudyAssignModal(false) 
     }
 
+    useEffect(() => {
+        const filteredKeys = [
+          'createdDateRange',
+          'deviceStatus',
+          'studyStatus',
+          'searchName',
+        ]
+        const hasFiltersApplied = filteredKeys.some((key) => filters[key])
+        setFiltersApplied(hasFiltersApplied)
+    }, [filters])
+
     const handleStudyAssignModal = async(item) => {
         const patientData = {
-            id: item.id,
-            name: item.fullname,
+            id: item.patientId,
+            name: item.patientName,
             deviceStatus: item.deviceStatus,
             studyStatus: item.studyStatus,
         }
         setPatientDatas(patientData)
-        const devices = await getStudyAssignInfo()
+        const devices = await getDeviceTypeInfo()
         setDeviceDatas(devices)
         setShowStudyAssignModal(true)
     }
 
     const handleStudyUnAssignModal = (item) => {
-        setSelectedPatientId(item.id);
+        setSelectedPatientId(item.patientId);
         setShowUnAssignModal(true);
     }
 
@@ -103,12 +129,12 @@ const Dashboard = () => {
     };
 
     const handleInfoModal = async(item) => {
-        const patientData = await patientInfo(item.id)
+        const patientData = await patientInfo(item.patientId)
         if (patientData) {
             setPatientDatas(patientData)
             setShowPatientInfoModal(true)
         } else {
-            console.log('No patient data found for ID', item.id)
+            console.log('No patient data found for ID', item.patientId)
         }
     }
 
@@ -118,16 +144,16 @@ const Dashboard = () => {
     
 
     const scopedColumns = {
-        fullname: (item) => (<td> <strong>{item.fullname}</strong> </td>),
-        id: (item) => (<td> <strong>{item.id}</strong> </td>),
-        createdAt: (item) => (
+        fullname: (item) => (<td> <strong>{item.patientName}</strong> </td>),
+        id: (item) => (<td> <strong>{item.patientId}</strong> </td>),
+        createdDt: (item) => (
             <td>
-              {item.createdAt ? format(new Date(item.createdAt), 'yyyy/MM/dd HH:mm:ss') : '-'}
+              {item.createdDt ? format(new Date(item.createdDt), 'yyyy/MM/dd HH:mm:ss') : '-'}
             </td>
         ),
         deviceStatus: (item) => (
             <td>
-                {item.studyStatus === 'completed' || item.studyStatus === 'terminated' ? (
+                {item.status === 'completed' || item.status === 'terminated' ? (
                     renderStatusBadge(normalizeStatus('Un-Assigned - In-active'), 'device')
                 ) : item.deviceStatus === 'Assigned - Active' ? (
                 renderStatusBadge(normalizeStatus('Assigned'), 'device')
@@ -136,8 +162,8 @@ const Dashboard = () => {
                 )}
             </td>
         ),
-        studyStatus: (item) => (
-            <td>{renderStatusBadge(normalizeStatus(item.studyStatus), 'study')}</td>
+        status: (item) => (
+            <td>{renderStatusBadge(normalizeStatus(item.status), 'study')}</td>
         ),
         info: (item) => (
             <td style={{ minWidth: '100px' }}>
@@ -147,8 +173,8 @@ const Dashboard = () => {
             </td>
         ),
         assign: (item) => {
-            const isUnassigned = item.deviceStatus === 'Un-Assigned - In-active' || item.studyStatus === 'terminated' || item.studyStatus === 'completed';
-            const ToTerminate = item.studyStatus === 'inactive'
+            const isUnassigned = item.deviceStatus === 'Un-Assigned - In-active' || item.status === 'terminated' || item.status === 'completed' || item.deviceStatus === '-';
+            const ToTerminate = item.status === 'inactive'
 
             return (
                 <td style={{ minWidth: '100px' }}>
@@ -197,7 +223,11 @@ const Dashboard = () => {
                             <CButton
                             color="light"
                             className="d-flex align-items-center gap-1 position-relative"
-                            onClick={() => setShowFilterModal(true)}
+                            onClick={() => {
+                                const appliedFilters = getValidFilters(filters)
+                                setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {})
+                                setShowFilterModal(true)
+                            }}
                             >
                             <CIcon icon={cilFilter} /> Filters
                             </CButton>
@@ -255,7 +285,13 @@ const Dashboard = () => {
 
                     <PatientFilterModal 
                         isVisible={showFilterModal}
-                        onClose={() => setShowFilterModal(false)}
+                        onClose={() => {
+                             setTempFilters({})
+                            setShowFilterModal(false)
+                        }}
+                        filters={tempFilters}
+                        onFilterChange={handleFilterChange}
+                        onSave={() => applyFilters(tempFilters)}
                     />
                 </CCardBody>
             </CCard>

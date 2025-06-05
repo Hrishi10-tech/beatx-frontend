@@ -9,6 +9,7 @@ import patientColumns from './_tableColumns';
 import { differenceInDays, differenceInCalendarDays, format, isBefore, isAfter, isValid, differenceInMinutes  } from 'date-fns';
 import TerminateStudyModal from '../../../components/models/physician/TerminateStudyModal';
 import useToast from 'src/utils/toast.js'
+import MonitoringPatientFilterModal from '../../../components/models/physician/MonitoringPatientFilterModal';
 
 const Dashboard = () => {
 
@@ -19,6 +20,7 @@ const Dashboard = () => {
     const [refresh, setRefresh] = useState(0);
     const [monitoringStatus, setMonitoringStatus] = useState('completed')
     const [showTerminateModal, setShowTerminateModal] = useState(false)
+    const [showFilterModal, setShowFilterModal] = useState(false)
     const [selectedPatientId, setSelectedPatientId] = useState(null);
     const { showToast, renderToasts } = useToast()
 
@@ -62,14 +64,43 @@ const Dashboard = () => {
         setRefresh(Date.now())
     }
 
+    const getValidFilters = (filters) => {
+        const filterKeys = [
+            { key: 'startDateRange', flag: 'isStartDateChecked' },
+            { key: 'daysPrescribedRange', flag: 'isDaysPrescribedChecked' },
+            { key: 'deviceStatus', flag: 'deviceStatusChecked' },
+            { key: 'studyStatus', flag: 'studyStatusChecked' },
+        ]
+        return filterKeys.reduce((appliedFilters, { key, flag }) => {
+            if (filters[flag] && filters[key]) {
+            appliedFilters[key] = filters[key]
+            appliedFilters[flag] = filters[flag]
+            }
+            return appliedFilters
+        }, {})
+    }
+
     const handleFilterChange = (updatedFilters) => {
         setTempFilters(updatedFilters)
     }
 
     const applyFilters = () => {
-        setFilters(tempFilters)
-        setPatientFilterModalVisible(false)
+        const appliedFilters = getValidFilters(tempFilters)
+        setFilters(appliedFilters)
+        setShowStudyAssignModal(false) 
     }
+
+    useEffect(() => {
+        const filteredKeys = [
+            'startDateRange',
+            'daysPrescribedRange',
+            'deviceStatus',
+            'studyStatus',
+            'searchName',
+        ]
+        const hasFiltersApplied = filteredKeys.some((key) => filters[key])
+        setFiltersApplied(hasFiltersApplied)
+    }, [filters])
 
     const handleTerminateModal = (item) => {
         setSelectedPatientId(item.patientId);
@@ -247,6 +278,11 @@ const Dashboard = () => {
                             <CButton
                                 color="light"
                                 className="d-flex align-items-center gap-1 position-relative"
+                                onClick={() => {
+                                    const appliedFilters = getValidFilters(filters)
+                                    setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {})
+                                    setShowFilterModal(true)
+                                }}
                                 >
                                 <CIcon icon={cilFilter} /> Filters
                             </CButton>
@@ -269,6 +305,17 @@ const Dashboard = () => {
                     title="Confirm Terminate Study"
                     message="Are you sure you want to terminate the study?"
                     confirmLabel="Terminate"
+                    />
+
+                    <MonitoringPatientFilterModal
+                        isVisible={showFilterModal}
+                        onClose={() => {
+                             setTempFilters({})
+                            setShowFilterModal(false)
+                        }}
+                        filters={tempFilters}
+                        onFilterChange={handleFilterChange}
+                        onSave={() => applyFilters(tempFilters)}
                     />
 
                 </CCardBody>    

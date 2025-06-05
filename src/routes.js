@@ -1,7 +1,6 @@
 import React from 'react'
 import EcgGraph from './views/technician/mct/EcgGraph'
 import EcgList from './views/technician/mct/EcgList'
-import { path } from 'd3'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const SuperAdmin = React.lazy(() => import('./views/superAdmin/userAccount/UserAccount'))
@@ -62,6 +61,16 @@ const routes = [
     path: '/technician/holter',
     name: 'Holter',
     element: TechnicianHolter,
+  },
+  {
+    path: '/physician/patients',
+    name: 'Patients',
+    element: physicianPatient,
+  },
+  {
+    path: '/physician/patientMonitoring',
+    name: 'Patient Monitoring',
+    element: physicianMonitoring,
   },
   {
     path: '/technician/mct',

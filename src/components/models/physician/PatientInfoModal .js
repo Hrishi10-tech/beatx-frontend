@@ -159,9 +159,9 @@ const PatientInfoModal = ({ isVisible, onClose, patientData }) => {
         {/* Practice */}
         <SectionHeader icon={FaHospital} title="Practice" />
         {renderDetailRow([
-          { label: 'Practice Name', value: patientData?.PracticeLocation?.Practice?.name },
-          { label: 'Physician', value: patientData?.physician?.firstname + ' ' + patientData?.physician?.lastname },
-          { label: 'Physician Assistant', value: patientData?.physicianAssistant?.firstname + ' ' + patientData?.physicianAssistant?.lastname },
+          { label: 'Practice Name', value: patientData?.practice + ' ' + patientData?.practiceLocation },
+          { label: 'Physician', value: patientData?.physicianName },
+          { label: 'Physician Assistant', value: patientData?.physicianAssistantName },
         ])}
 
       </CModalBody>
