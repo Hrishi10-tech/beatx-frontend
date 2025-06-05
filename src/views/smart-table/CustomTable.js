@@ -147,7 +147,7 @@ const CustomTable = ({
 
   const updateReportStatus = useCallback((studyId, status) => {
     setData((prevData) =>
-      prevData.map((patient) => {
+      prevData?.map((patient) => {
         if (patient.studyId === studyId) {
           return {
             ...patient,
@@ -203,7 +203,7 @@ const CustomTable = ({
 
   // Memoize processed data to replace missing values once
   const processedData = useMemo(() => {
-    return data.map((item) => {
+    return data?.map((item) => {
       return columns.reduce(
         (acc, col) => {
           acc[col.key] = getCellValue(item, col.key)
@@ -269,8 +269,8 @@ const CustomTable = ({
   useEffect(() => {
     onSelectionChange(new Set(), new Map())
   }, [refresh])
-  const allOnPageSelected = data.length > 0 && data.every((item) => selectedIds.has(item.id))
-  const updatedColumns = columns.map((col, index) => {
+  const allOnPageSelected = data?.length > 0 && data.every((item) => selectedIds.has(item.id))
+  const updatedColumns = columns?.map((col, index) => {
     if (col.key === 'select') {
       return {
         ...col,

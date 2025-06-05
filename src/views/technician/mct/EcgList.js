@@ -541,6 +541,7 @@ const EcgList = () => {
     return match ? match[1] : path
   }
 
+  // mobile responsive
   const renderEcgItem = (item, index) => {
     if (item.type === 'missing') {
       return (
@@ -905,7 +906,9 @@ const EcgList = () => {
                           <label className="indicator"></label>
                         </div>
                       ) : (
-                        <CIcon icon={cilCalendar} className="me-2" />
+                        {isDesktop} && (
+                          <CIcon icon={cilCalendar} className="me-2" />
+                        )
                       )}
                       <span>Filter Date</span>
                     </CButton>
