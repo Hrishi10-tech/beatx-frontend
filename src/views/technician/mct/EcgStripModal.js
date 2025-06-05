@@ -2,62 +2,94 @@ import { CModal, CModalBody, CModalHeader, CModalTitle } from '@coreui/react-pro
 import React, { useEffect, useRef, useState } from 'react'
 import * as d3 from 'd3'
 
-function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entireEcgData, denoiseEnabled }) {
-  const mainSvgRef = useRef()
-  const stripSvgRef = useRef()
-  const stripContainerRef = useRef()
+function EcgStripModal({
+  isVisible,
+  onClose,
+  selectedStrip,
+  cacheKeysList,
+  entireEcgData,
+  denoiseEnabled,
+}) {
+  const svgRef = useRef()
+  const yAxisRef = useRef()
+  const containerRef = useRef()
   const scrollIntervalRef = useRef(null)
   const [isAutoScrolling, setIsAutoScrolling] = useState(false)
-  const [scrollPosition, setScrollPosition] = useState(0)
   const [graphRendered, setGraphRendered] = useState(true)
   const { ecgData, sampleRate, invertGraph, mmvValue, mmsValue, selectedFile } = selectedStrip
   const [data, setData] = useState([])
+  const [newmmValue, setNewmmValue] = useState(mmvValue)
+  const [newmmsValue, setNewmmsValue] = useState(mmsValue)
   const [currentFile, setCurrentFile] = useState(selectedFile)
-
-  // Constants for display
-  const MAIN_GRAPH_DURATION = 10 // Show 10 seconds in main graph
-  const STRIP_HEIGHT = 70
-  const MAIN_HEIGHT = 350
+  const gainValues = [5, 10, 15, 20]
+  const speedValues = [15, 20, 25, 30, 35]
 
   useEffect(() => {
     if (selectedStrip) {
+      setNewmmValue(mmvValue)
+      setNewmmsValue(mmsValue)
       setCurrentFile(selectedFile)
       if (Array.isArray(ecgData) && ecgData.length > 0) {
         setData(ecgData)
-        setScrollPosition(0) // Reset scroll when new data loads
       }
     }
-  }, [selectedStrip, ecgData, selectedFile])
+  }, [selectedStrip, ecgData, mmvValue, mmsValue, selectedFile])
 
   useEffect(() => {
     if (!isVisible) {
       setGraphRendered(false)
-      setScrollPosition(0)
     }
   }, [isVisible])
 
+  const decreaseGain = () => {
+    const currentIndex = gainValues.indexOf(newmmValue)
+    if (currentIndex > 0) {
+      setNewmmValue(gainValues[currentIndex - 1])
+    }
+  }
+  const increaseGain = () => {
+    const currentIndex = gainValues.indexOf(newmmValue)
+    if (currentIndex < gainValues.length - 1) {
+      setNewmmValue(gainValues[currentIndex + 1])
+    }
+  }
+  const decreaseSpeed = () => {
+    const currentIndex = speedValues.indexOf(newmmsValue)
+    if (currentIndex > 0) {
+      setNewmmsValue(speedValues[currentIndex - 1])
+    }
+  }
+  const increaseSpeed = () => {
+    const currentIndex = speedValues.indexOf(newmmsValue)
+    if (currentIndex < speedValues.length - 1) {
+      setNewmmsValue(speedValues[currentIndex + 1])
+    }
+  }
+
   const startAutoScroll = () => {
-    if (!stripContainerRef.current) return
-    const container = stripContainerRef.current
+    if (!containerRef.current) return
+    const container = containerRef.current
+
     setIsAutoScrolling(true)
-    
+
     scrollIntervalRef.current = setInterval(() => {
-      container.scrollLeft += 2
+      container.scrollLeft += 3 // Adjust speed as needed
+
       if (container.scrollLeft + container.clientWidth >= container.scrollWidth) {
         clearInterval(scrollIntervalRef.current)
         setIsAutoScrolling(false)
         setTimeout(() => {
           container.scrollLeft = 0
-        }, 500)
+        }, 500) // wait 0.5 seconds before jumping back to start
       }
-    }, 30)
+    }, 20) // Adjust interval for smoother or faster scrolling
   }
-  
+
   const stopAutoScroll = () => {
     clearInterval(scrollIntervalRef.current)
     setIsAutoScrolling(false)
   }
-  
+
   const fetchNewStrip = (direction) => {
     const currentIndex = cacheKeysList.findIndex((key) => key === currentFile)
     let newIndex = currentIndex
@@ -68,12 +100,10 @@ function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entir
     } else {
       return
     }
-    
     if (newIndex !== -1) {
       const newFileName = cacheKeysList[newIndex]
       const selectedStripData = entireEcgData[newIndex]
       let processedData = []
-      
       if (!denoiseEnabled) {
         processedData = String(selectedStripData)
           .split(/[\s,]+/)
@@ -92,168 +122,92 @@ function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entir
           processedData = []
         }
       }
-      
       setCurrentFile(newFileName)
       setData(processedData)
-      setScrollPosition(0) // Reset scroll position for new data
     }
   }
 
-  const handleStripScroll = (event) => {
-    const container = event.target
-    const scrollLeft = container.scrollLeft
-    const maxScroll = container.scrollWidth - container.clientWidth
-    const scrollRatio = scrollLeft / maxScroll
-    setScrollPosition(scrollRatio)
-  }
-
-  const renderMainGraph = () => {
+  useEffect(() => {
     if (!isVisible || !Array.isArray(data) || data.length === 0) return
-
-    const svg = d3.select(mainSvgRef.current)
+    const svg = d3.select(svgRef.current)
+    const yAxisSvg = d3.select(yAxisRef.current)
     svg.selectAll('*').remove()
+    yAxisSvg.selectAll('*').remove()
 
-    const width = 900
-    const height = MAIN_HEIGHT
-    const margin = { top: 20, right: 20, bottom: 40, left: 60 }
-
-    // Calculate which portion of data to show based on scroll position
+    if (!Array.isArray(data) || data.length === 0) {
+      console.error('No data available for rendering')
+      return
+    }
+    // Calculate the total duration of the data in seconds
     const totalDuration = data.length / sampleRate
-    const maxStartTime = Math.max(0, totalDuration - MAIN_GRAPH_DURATION)
-    const startTime = scrollPosition * maxStartTime
-    const endTime = Math.min(startTime + MAIN_GRAPH_DURATION, totalDuration)
-    
-    const startIndex = Math.floor(startTime * sampleRate)
-    const endIndex = Math.floor(endTime * sampleRate)
-    const displayData = data.slice(startIndex, endIndex)
+    // Calculate the width of the SVG based on the mmsValue (speed)
+    const mmPerSecond = newmmsValue // mm/s
+    const dpi = 96 // Screen DPI
+    const mmToPx = (mm) => mm * (dpi / 25.4) // Convert mm to pixels
+    const widthPerSecond = mmToPx(mmPerSecond) // Width in pixels per second
+    const svgWidth = totalDuration * widthPerSecond // Total width of the SVG
+
+    const height = 250
+    const margin = { top: 10, right: 10, bottom: 30, left: 10 } // Increased right margin
 
     const xScale = d3
       .scaleLinear()
-      .domain([0, MAIN_GRAPH_DURATION])
-      .range([margin.left, width - margin.right])
+      .domain([0, totalDuration]) // Time in seconds
+      .range([margin.left, svgWidth - margin.right]) // Add margin to ensure content doesn't get cut off
 
     const yScale = d3
       .scaleLinear()
-      .domain(d3.extent(displayData))
-      .nice()
+      .domain([-30000 / newmmValue, 30000 / newmmValue]) // Adjust based on newmmValue
       .range([height - margin.bottom, margin.top])
 
-    // Add background with ECG grid pattern
-    svg.append('rect')
-      .attr('width', width)
-      .attr('height', height)
-      .attr('fill', '#fff')
-      .attr('stroke', '#ddd')
-      .attr('stroke-width', 1)
+    // Add Y-axis to the static SVG
+    const yAxis = d3.axisLeft(yScale)
+    yAxisSvg
+      .append('g')
+      .attr('transform', `translate(${40}, 0)`) // Position y-axis properly
+      .call(yAxis)
 
-    // Add fine grid lines (ECG paper style)
-    const gridGroup = svg.append('g').attr('class', 'grid')
-    
-    // Vertical grid lines
-    for (let i = 0; i <= MAIN_GRAPH_DURATION * 5; i++) {
-      const x = margin.left + (i * (width - margin.left - margin.right)) / (MAIN_GRAPH_DURATION * 5)
-      gridGroup.append('line')
-        .attr('x1', x)
-        .attr('x2', x)
-        .attr('y1', margin.top)
-        .attr('y2', height - margin.bottom)
-        .attr('stroke', i % 5 === 0 ? '#ffb3b3' : '#ffe6e6')
-        .attr('stroke-width', i % 5 === 0 ? 0.8 : 0.4)
-    }
+    // Add background grid lines
+    // X-axis grid lines
+    const gridLinesX = d3
+      .axisBottom(xScale)
+      .tickSize(-height + margin.top + margin.bottom)
+      .tickFormat('')
 
-    // Horizontal grid lines
-    const yTicks = 20
-    for (let i = 0; i <= yTicks; i++) {
-      const y = margin.top + (i * (height - margin.top - margin.bottom)) / yTicks
-      gridGroup.append('line')
-        .attr('x1', margin.left)
-        .attr('x2', width - margin.right)
-        .attr('y1', y)
-        .attr('y2', y)
-        .attr('stroke', i % 5 === 0 ? '#ffb3b3' : '#ffe6e6')
-        .attr('stroke-width', i % 5 === 0 ? 0.8 : 0.4)
-    }
-
-    // Add axes
-    svg.append('g')
+    svg
+      .append('g')
+      .attr('class', 'grid')
       .attr('transform', `translate(0, ${height - margin.bottom})`)
-      .call(d3.axisBottom(xScale).tickFormat(d => `${(startTime + d).toFixed(1)}s`))
+      .call(gridLinesX)
+      .selectAll('line')
+      .attr('stroke', '#e0e0e0')
+      .attr('stroke-opacity', 0.5)
 
-    svg.append('g')
+    // Y-axis grid lines
+    const gridLinesY = d3
+      .axisLeft(yScale)
+      .tickSize(-svgWidth + margin.left + margin.right)
+      .tickFormat('')
+
+    svg
+      .append('g')
+      .attr('class', 'grid')
       .attr('transform', `translate(${margin.left}, 0)`)
-      .call(d3.axisLeft(yScale))
-
-    // Add ECG line
-    if (displayData.length > 0) {
-      const lineGenerator = d3
-        .line()
-        .x((d, i) => xScale(i / sampleRate))
-        .y((d) => yScale(invertGraph ? -d : d))
-        .curve(d3.curveLinear)
-
-      svg.append('path')
-        .datum(displayData)
-        .attr('fill', 'none')
-        .attr('stroke', '#2E8B57')
-        .attr('stroke-width', 2)
-        .attr('d', lineGenerator)
-    }
-
-    svg.attr('width', width).attr('height', height)
-  }
-
-  const renderStripGraph = () => {
-    if (!isVisible || !Array.isArray(data) || data.length === 0) return
-
-    const svg = d3.select(stripSvgRef.current)
-    svg.selectAll('*').remove()
-
-    const totalDuration = data.length / sampleRate
-    const pixelsPerSecond = 50 // Adjust for desired strip width
-    const svgWidth = totalDuration * pixelsPerSecond
-    const height = STRIP_HEIGHT
-    const margin = { top: 5, right: 5, bottom: 20, left: 5 }
-
-    const xScale = d3
-      .scaleLinear()
-      .domain([0, totalDuration])
-      .range([margin.left, svgWidth - margin.right])
-
-    const yScale = d3
-      .scaleLinear()
-      .domain(d3.extent(data))
-      .nice()
-      .range([height - margin.bottom, margin.top])
-
-    // Add background
-    svg.append('rect')
-      .attr('width', svgWidth)
-      .attr('height', height)
-      .attr('fill', '#fff')
-      .attr('stroke', '#ddd')
-      .attr('stroke-width', 1)
-
-    // Add simple grid
-    const gridGroup = svg.append('g').attr('class', 'strip-grid')
-    
-    // Vertical lines every second
-    for (let i = 0; i <= totalDuration; i++) {
-      const x = xScale(i)
-      gridGroup.append('line')
-        .attr('x1', x)
-        .attr('x2', x)
-        .attr('y1', margin.top)
-        .attr('y2', height - margin.bottom)
-        .attr('stroke', '#ffe6e6')
-        .attr('stroke-width', 0.5)
-    }
+      .call(gridLinesY)
+      .selectAll('line')
+      .attr('stroke', '#e0e0e0')
+      .attr('stroke-opacity', 0.5)
 
     // Add x-axis
-    svg.append('g')
+    svg
+      .append('g')
       .attr('transform', `translate(0, ${height - margin.bottom})`)
-      .call(d3.axisBottom(xScale).ticks(Math.min(totalDuration, 20)).tickFormat(d => `${d}s`))
-      .selectAll('text')
-      .style('font-size', '10px')
+      .call(
+        d3
+          .axisBottom(xScale)
+          .ticks(Math.min(totalDuration * 2, 20))
+          .tickFormat((d) => `${d}s`),
+      )
 
     // Add ECG line
     const lineGenerator = d3
@@ -262,39 +216,30 @@ function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entir
       .y((d) => yScale(invertGraph ? -d : d))
       .curve(d3.curveLinear)
 
-    svg.append('path')
+    svg
+      .append('path')
       .datum(data)
       .attr('fill', 'none')
-      .attr('stroke', '#2E8B57')
-      .attr('stroke-width', 1)
+      .attr('stroke', 'green')
+      .attr('stroke-width', 1.5)
       .attr('d', lineGenerator)
 
-    // Add viewport indicator
-    const totalDuration_calc = data.length / sampleRate
-    const maxStartTime = Math.max(0, totalDuration_calc - MAIN_GRAPH_DURATION)
-    const startTime = scrollPosition * maxStartTime
-    const endTime = Math.min(startTime + MAIN_GRAPH_DURATION, totalDuration_calc)
-    
-    const indicatorStart = xScale(startTime)
-    const indicatorEnd = xScale(endTime)
-    
-    svg.append('rect')
-      .attr('x', indicatorStart)
-      .attr('y', margin.top)
-      .attr('width', indicatorEnd - indicatorStart)
-      .attr('height', height - margin.top - margin.bottom)
-      .attr('fill', 'rgba(64, 123, 255, 0.2)')
-      .attr('stroke', '#407BFF')
-      .attr('stroke-width', 1)
-
+    // Set the SVG dimensions
     svg.attr('width', svgWidth).attr('height', height)
     setGraphRendered(true)
-  }
-
-  useEffect(() => {
-    renderMainGraph()
-    renderStripGraph()
-  }, [isVisible, data, sampleRate, invertGraph, scrollPosition])
+    if (containerRef.current) {
+      containerRef.current.style.width = `calc(100% - 50px)`
+    }
+  }, [
+    isVisible,
+    selectedStrip,
+    graphRendered,
+    data,
+    sampleRate,
+    invertGraph,
+    newmmValue,
+    newmmsValue,
+  ])
 
   if (!isVisible) return null
 
@@ -313,144 +258,88 @@ function EcgStripModal({ isVisible, onClose, selectedStrip, cacheKeysList, entir
     <CModal visible={isVisible} onClose={onClose} size="xl" alignment="center">
       <CModalHeader>
         <CModalTitle style={{ fontWeight: 600 }}>
-          ECG Analysis View –{' '}
-          <span style={{ color: '#407BFF', fontWeight: '500', fontSize: '1rem', marginLeft: '4px' }}>
+          ECG Strip View –{' '}
+          <span
+            style={{ color: '#407BFF', fontWeight: '500', fontSize: '1rem', marginLeft: '4px' }}
+          >
             {formatSelectedFile(currentFile)}
           </span>
         </CModalTitle>
       </CModalHeader>
-      <CModalBody style={{ padding: '0', display: 'flex', flexDirection: 'column' }}>
-        
-        {/* Top Toolbar Section */}
-        <div style={{
-          height: '80px',
-          backgroundColor: '#f8f9fa',
-          borderBottom: '2px solid #e9ecef',
-          padding: '10px 20px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-        }}>
-          <div style={{
-            display: 'flex',
-            width: '100%',
-            gap: '20px',
-            alignItems: 'center',
-            backgroundColor: '#fff',
-            padding: '10px 15px',
-            borderRadius: '8px',
-            border: '1px solid #dee2e6'
-          }}>
-            <span style={{ fontSize: '14px', fontWeight: '500', color: '#495057' }}>
-              Analysis Tools:
-            </span>
-            {/* Space for your tools */}
-            <div style={{ 
-              display: 'flex', 
-              gap: '10px', 
-              alignItems: 'center',
-              minWidth: '300px',
-              justifyContent: 'center',
-              color: '#6c757d',
-              fontStyle: 'italic'
-            }}>
-              ECG analysis tools
+      <CModalBody className="stripview-modal-body">
+        {/* Tool Box Area */}
+        <div className="toolbox-container">
+          {/* Left Side - Graph Controls */}
+          <div style={{ display: 'flex', gap: '30px', alignItems: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button
+                onClick={decreaseGain}
+                disabled={gainValues.indexOf(newmmValue) === 0}
+                className="btn btn-sm btn-light border rounded-circle px-2 py-1 shadow-sm"
+              >
+                −
+              </button>
+              <span className="label-box">Gain({newmmValue} mm/mV)</span>
+              <button
+                onClick={increaseGain}
+                disabled={gainValues.indexOf(newmmValue) === gainValues.length - 1}
+                className="btn btn-sm btn-light border rounded-circle px-2 py-1 shadow-sm"
+              >
+                +
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button
+                onClick={decreaseSpeed}
+                disabled={speedValues.indexOf(newmmsValue) === 0}
+                className="btn btn-sm btn-light border rounded-circle px-2 py-1 shadow-sm"
+              >
+                −
+              </button>
+              <span className="label-box">Speed({newmmsValue} mm/s)</span>
+              <button
+                onClick={increaseSpeed}
+                disabled={speedValues.indexOf(newmmsValue) === speedValues.length - 1}
+                className="btn btn-sm btn-light border rounded-circle px-2 py-1 shadow-sm"
+              >
+                +
+              </button>
             </div>
           </div>
-          
-          {/* <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', color: '#6c757d' }}>
-              File: {currentFile ? currentFile.split('/').pop() : 'N/A'}
-            </span>
-          </div> */}
-        </div>
 
-        {/* Main Graph Section */}
-        <div style={{
-          flex: '1',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#ffffff',
-          padding: '20px',
-          borderBottom: '2px solid #e9ecef'
-        }}>
-          <svg ref={mainSvgRef} style={{ display: 'block', border: '1px solid #ddd' }} />
-        </div>
-
-        {/* Strip Graph Section */}
-        <div style={{
-          height: '160px',
-          backgroundColor: '#fefefe',
-          padding: '10px',
-          borderBottom: '1px solid #e9ecef'
-        }}>
-          <div style={{ marginBottom: '5px', fontSize: '12px', color: '#6c757d', textAlign: 'center' }}>
-            Full ECG Strip - Scroll to navigate main view
-          </div>
-          <div
-            ref={stripContainerRef}
-            onScroll={handleStripScroll}
-            style={{
-              width: '100%',
-              height: '90px',
-              overflowX: 'auto',
-              overflowY: 'hidden',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              backgroundColor: '#fff',
-              scrollbarWidth: 'thin',
-            }}
-          >
-            <svg ref={stripSvgRef} style={{ display: 'block' }} />
+          {/* Right Side - Navigation Controls */}
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <button
+              onClick={() => fetchNewStrip('prev')}
+              className="btn btn-sm btn-primary shadow-sm px-3"
+            >
+              Previous Strip
+            </button>
+            {!isAutoScrolling ? (
+              <button onClick={startAutoScroll} className="btn btn-sm btn-secondary px-3">
+                ▶ Auto Scroll
+              </button>
+            ) : (
+              <button onClick={stopAutoScroll} className="btn btn-sm btn-danger px-3">
+                ⏹ Stop Scroll
+              </button>
+            )}
+            <button
+              onClick={() => fetchNewStrip('next')}
+              className="btn btn-sm btn-primary shadow-sm px-3"
+            >
+              Next Strip
+            </button>
           </div>
         </div>
-
-        {/* Bottom Controls */}
-        <div style={{
-          height: '60px',
-          backgroundColor: '#f8f9fa',
-          borderTop: '1px solid #e9ecef',
-          padding: '10px 20px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '15px'
-        }}>
-          <button 
-            onClick={() => fetchNewStrip('prev')} 
-            className="btn btn-outline-primary btn-sm"
-            style={{ minWidth: '100px' }}
-          >
-            ← Previous
-          </button>
-          
-          {!isAutoScrolling ? (
-            <button 
-              onClick={startAutoScroll} 
-              className="btn btn-success btn-sm"
-              style={{ minWidth: '100px' }}
-            >
-              ▶ Auto Scroll
-            </button>
-          ) : (
-            <button 
-              onClick={stopAutoScroll} 
-              className="btn btn-danger btn-sm"
-              style={{ minWidth: '100px' }}
-            >
-              ⏹ Stop
-            </button>
-          )}
-          
-          <button  
-            onClick={() => fetchNewStrip('next')} 
-            className="btn btn-outline-primary btn-sm"
-            style={{ minWidth: '100px' }}
-          >
-            Next →
-          </button>
+        <div className="ecg-strip-modal" style={{ position: 'relative', overflow: 'hidden' }}>
+          <div className="stripview-y-axis-container">
+            <svg ref={yAxisRef} width={50} height={250} />
+          </div>
+          <div ref={containerRef} className="stripview-scroll-container">
+            <svg ref={svgRef} height={250} />
+          </div>
         </div>
       </CModalBody>
     </CModal>

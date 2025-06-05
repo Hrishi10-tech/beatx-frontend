@@ -15,20 +15,6 @@ const AppContent = () => {
   // Check if the current route is a full-screen route
   const isFullScreen = fullScreenRoutes.includes(location.pathname)
 
-  const technicianViewPage = ['/technician/mct/view']
-  const technicianMct = ['/technician/mct']
-  const isTechnician = [...technicianViewPage, ...technicianMct].some((route) =>
-    location.pathname.startsWith(route)
-  );
-  useEffect(() => {
-    const metaTag = document.querySelector("meta[name='viewport']");
-    if (!metaTag) return;
-    const content = isTechnician
-      ? 'width=device-width, initial-scale=1, shrink-to-fit=no'
-      : 'width=1024';
-    metaTag.setAttribute('content', content);
-  }, [isTechnician]);
-
   useEffect(() => {
     async function handlePathAndClearDB() {
       const path = location.pathname
