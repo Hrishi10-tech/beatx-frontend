@@ -585,13 +585,6 @@ function EcgGraph() {
   }
 
   useEffect(() => {
-    const intervalId = setInterval(() => {
-      handleClick()
-    }, 10000)
-    return () => clearInterval(intervalId)
-  }, [])
-
-  useEffect(() => {
     window.addEventListener('resize', screenResized)
   }, [])
 
@@ -672,16 +665,7 @@ function EcgGraph() {
     try {
       setStartIndexecg((prevIndex) => {
         const newIndex = prevIndex + 1
-        const storedEcgDataRaw = localStorage.getItem('allEcgList')
-        if (!storedEcgDataRaw) {
-          console.error('No ECG data found in localStorage')
-          return prevIndex
-        }
-        const storedEcgData = JSON.parse(storedEcgDataRaw)
-        if (newIndex >= storedEcgData.length) {
-          console.log(`No ECG path found at index ${newIndex}`)
-          return prevIndex
-        }
+        if (newIndex > EcgList.length) return
         fetchEcgData(newIndex)
         return newIndex
       })
