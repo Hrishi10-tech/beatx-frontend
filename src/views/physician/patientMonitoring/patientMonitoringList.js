@@ -66,8 +66,11 @@ const Dashboard = () => {
 
     const getValidFilters = (filters) => {
         const filterKeys = [
+            { key: 'deviceType', flag: 'isDeviceTypeChecked' },
             { key: 'startDateRange', flag: 'isStartDateChecked' },
             { key: 'daysPrescribedRange', flag: 'isDaysPrescribedChecked' },
+            { key: 'duration', flag: 'isDaysPrescribedChecked' }, 
+            { key: 'durationType', flag: 'isDaysPrescribedChecked' },
             { key: 'deviceStatus', flag: 'deviceStatusChecked' },
             { key: 'studyStatus', flag: 'studyStatusChecked' },
         ]
@@ -87,13 +90,16 @@ const Dashboard = () => {
     const applyFilters = () => {
         const appliedFilters = getValidFilters(tempFilters)
         setFilters(appliedFilters)
-        setShowStudyAssignModal(false) 
+        setShowFilterModal(false) 
     }
 
     useEffect(() => {
         const filteredKeys = [
+            'deviceType',
             'startDateRange',
             'daysPrescribedRange',
+            'duration',
+            'durationType',
             'deviceStatus',
             'studyStatus',
             'searchName',
@@ -311,7 +317,7 @@ const Dashboard = () => {
                         isVisible={showFilterModal}
                         onClose={() => {
                              setTempFilters({})
-                            setShowFilterModal(false)
+                             setShowFilterModal(false)
                         }}
                         filters={tempFilters}
                         onFilterChange={handleFilterChange}

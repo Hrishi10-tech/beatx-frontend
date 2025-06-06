@@ -427,11 +427,11 @@ const Dashboard = () => {
             <CCardBody className="animated-content d-flex flex-column">
             <div className="mb-4">
               <div
-                className={`d-flex ${isDesktop ? 'justify-content-between align-items-center' : 'flex-column gap-1'}`}
+                className={`d-flex ${isDesktop ? 'justify-content-between align-items-center gap-2' : 'flex-column gap-1'}`}
               >
                 {/* Row 1: MCT + Search */}
                 <div
-                  className={`d-flex ${isDesktop ? 'align-items-center gap-3' : 'justify-content-between align-items-center gap-2 flex-wrap w-100'}`}
+                  className={`d-flex ${isDesktop ? 'justify-content-between align-items-center w-100' : 'justify-content-between align-items-center gap-2 flex-wrap w-100'}`}
                 >
                   <h4 className={`${!isDesktop ? 'mb-0' : ''}`}>MCT</h4>
                   <div className={`${isDesktop ? '' : 'flex-grow-1'}`} style={isDesktop ? { maxWidth: '250px' } : {}}>
@@ -449,7 +449,7 @@ const Dashboard = () => {
                 </div>
 
                 {/* Row 2: Toggle + Filter */}
-                <div className={`d-flex ${isDesktop ? 'gap-3 align-items-center' : 'justify-content-between align-items-center gap-2 w-100'}`}>
+                <div className={`d-flex ${isDesktop ? 'gap-2 align-items-center' : 'justify-content-between align-items-center gap-2 w-100'}`}>
                   <div className={`${isDesktop ? '' : 'flex-grow-1'} ${!isDesktop ? 'me-2' : ''}`}>
                     <div className={`toggle-container d-flex ${isDesktop ? '' : 'w-100'}`}>
                       <div
@@ -481,7 +481,6 @@ const Dashboard = () => {
                 </div>
               </div>
             </div>
-
 
               {/* Table */}
               <CustomTable

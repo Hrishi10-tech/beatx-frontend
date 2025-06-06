@@ -4,15 +4,12 @@ export const getPatients = async ({
   currentPage,
   itemsPerPage,
   createdDateRange,
-  updatedDateRange,
   searchName,
   deviceStatus,
   studyStatus,
 }) => {
   let createdStartDate = null
   let createdEndDate = null
-  let updatedEndDate = null
-  let updatedStartDate = null
 
   if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
     createdStartDate = createdDateRange[0]
@@ -21,16 +18,6 @@ export const getPatients = async ({
 
     createdEndDate = createdDateRange[1]
       ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
-      : null
-  }
-
-  if (Array.isArray(updatedDateRange) && updatedDateRange.length === 2) {
-    updatedStartDate = updatedDateRange[0]
-      ? `${updatedDateRange[0].getFullYear()}-${(updatedDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[0].getDate().toString().padStart(2, '0')}`
-      : null
-
-    updatedEndDate = updatedDateRange[1]
-      ? `${updatedDateRange[1].getFullYear()}-${(updatedDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[1].getDate().toString().padStart(2, '0')}`
       : null
   }
   const response = await apiClient.get('/doctor/patientList', {
@@ -54,44 +41,39 @@ export const getPatients = async ({
 export const getPatientMonitoring = async ({
   currentPage,
   itemsPerPage,
-  createdDateRange,
-  updatedDateRange,
+  startDateRange,
   monitoringStatus,
+  deviceType,
+  duration,
+  durationType,
+  deviceStatus,
+  studyStatus,
   searchName,
 }) => {
-  let createdStartDate = null
+  let startDate = null
   let createdEndDate = null
-  let updatedEndDate = null
-  let updatedStartDate = null
 
-  if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
-    createdStartDate = createdDateRange[0]
-      ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
+  if (Array.isArray(startDateRange) && startDateRange.length === 2) {
+    startDate = startDateRange[0]
+      ? `${startDateRange[0].getFullYear()}-${(startDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${startDateRange[0].getDate().toString().padStart(2, '0')}`
       : null
 
-    createdEndDate = createdDateRange[1]
-      ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
-      : null
-  }
-
-  if (Array.isArray(updatedDateRange) && updatedDateRange.length === 2) {
-    updatedStartDate = updatedDateRange[0]
-      ? `${updatedDateRange[0].getFullYear()}-${(updatedDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[0].getDate().toString().padStart(2, '0')}`
-      : null
-
-    updatedEndDate = updatedDateRange[1]
-      ? `${updatedDateRange[1].getFullYear()}-${(updatedDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${updatedDateRange[1].getDate().toString().padStart(2, '0')}`
+    createdEndDate = startDateRange[1]
+      ? `${startDateRange[1].getFullYear()}-${(startDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${startDateRange[1].getDate().toString().padStart(2, '0')}`
       : null
   }
   const response = await apiClient.get('/physician/patientMonitoringList', {
     params: {
       page: currentPage,
       limit: itemsPerPage,
-      createdStartDate,
+      createdStartDate: startDate,
       createdEndDate,
-      updatedStartDate,
-      updatedEndDate,
       monitoringStatus,
+      deviceType,
+      duration,
+      durationType,
+      deviceStatus,
+      studyStatus,
       searchName,
     },
   })
@@ -142,9 +124,9 @@ export const assignStudy = async (data) => {
       avlDevice:data.deviceName,
       studyType:"MCT",
       parameters:{
-        duration: data.duration,
-        durationType: "days",
-        orientation: data.orientation
+        duration: data?.duration,
+        durationType: data?.durationType,
+        orientation: data?.orientation
       }
     })
     return response

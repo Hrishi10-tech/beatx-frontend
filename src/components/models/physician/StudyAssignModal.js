@@ -85,10 +85,18 @@ const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData,
             newErrors.studyType = 'Study type is required';
         }
         
+        // if (!formData.duration) {
+        //     newErrors.duration = 'Duration is required';
+        // } else if (parseInt(formData.duration) < 1 || parseInt(formData.duration) > 99) {
+        //     newErrors.duration = 'Duration must be between 1 and 99 days';
+        // }
         if (!formData.duration) {
             newErrors.duration = 'Duration is required';
-        } else if (parseInt(formData.duration) < 1 || parseInt(formData.duration) > 99) {
-            newErrors.duration = 'Duration must be between 1 and 99 days';
+        } else if (parseInt(formData.duration) < 1) {
+            newErrors.duration = 'Duration must be at least 1';
+        } else if (parseInt(formData.duration) > getDurationMaxValue(formData.durationType)) {
+            const maxValue = getDurationMaxValue(formData.durationType);
+            newErrors.duration = `Duration cannot exceed ${maxValue} ${formData.durationType}`;
         }
         
         if (!formData.orientation) {
@@ -137,6 +145,28 @@ const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData,
         resetForm();
         onClose();
     };
+
+    const DURATION_TYPE_OPTIONS = [
+        { value: 'mins', label: 'Minutes', placeholder: 'Minutes' },
+        { value: 'hours', label: 'Hours', placeholder: 'Hours' },
+        { value: 'days', label: 'Days', placeholder: 'Days' }
+    ];
+    
+    // Helper function to get placeholder text based on duration type
+    const getDurationPlaceholder = (durationType) => {
+        const option = DURATION_TYPE_OPTIONS.find(opt => opt.value === durationType);
+        return option ? option.placeholder : 'Select duration type first';
+    };
+    
+    // Helper function to get max value based on duration type
+    const getDurationMaxValue = (durationType) => {
+        switch (durationType) {
+            case 'mins': return 1440; // 24 hours in minutes
+            case 'hours': return 168; // 7 days in hours
+            case 'days': return 99; // 99 days
+            default: return 99;
+        }
+    };
     
     // Handle form submission
     const handleSave = async () => {
@@ -171,6 +201,7 @@ const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData,
                 deviceName: selectedDevice?.name || '', // Changed from serialNumber to name
                 studyType: studyTypeName,
                 duration: formData.duration.toString(),
+                durationType: formData.durationType,
                 orientation: orientationName
             };
             const response = await assignStudy(studyData);
@@ -276,7 +307,7 @@ const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData,
                     </CCol>
                 </CRow>
                 <CRow className="mt-3">
-                    <CCol>
+                    {/* <CCol>
                         <CFormLabel className="fw-semibold small">
                             Duration <span className="text-danger">*</span>
                         </CFormLabel>
@@ -294,7 +325,55 @@ const StudyAssignModal = ({ isVisible, onClose, onSave, patientData, deviceData,
                         {touched.duration && errors.duration && (
                             <CFormFeedback invalid>{errors.duration}</CFormFeedback>
                         )}
-                    </CCol>
+                    </CCol> */}
+                    <CCol md={4}>
+        <CFormLabel className="fw-semibold small">
+            Duration Type <span className="text-danger">*</span>
+        </CFormLabel>
+        <select 
+            className={`form-select ${touched.durationType && errors.durationType ? 'is-invalid' : ''}`}
+            value={formData.durationType}
+            onChange={(e) => {
+                handleInputChange('durationType', e.target.value);
+                // Reset duration when duration type changes
+                if (formData.duration) {
+                    handleInputChange('duration', '');
+                }
+            }}
+            onBlur={() => handleBlur('durationType')}
+        >
+            <option value="" disabled>Select Duration Type</option>
+            {DURATION_TYPE_OPTIONS.map(option => (
+                <option key={option.value} value={option.value}>
+                    {option.label}
+                </option>
+            ))}
+        </select>
+        {touched.durationType && errors.durationType && (
+            <CFormFeedback invalid>{errors.durationType}</CFormFeedback>
+        )}
+    </CCol>
+    
+    <CCol md={4}>
+        <CFormLabel className="fw-semibold small">
+            Duration <span className="text-danger">*</span>
+        </CFormLabel>
+        <CFormInput
+            type="number"
+            min={1}
+            max={getDurationMaxValue(formData.durationType)}
+            step={1}
+            placeholder={getDurationPlaceholder(formData.durationType)}
+            value={formData.duration}
+            onChange={(e) => handleInputChange('duration', e.target.value)}
+            onBlur={() => handleBlur('duration')}
+            className={touched.duration && errors.duration ? 'is-invalid' : ''}
+            disabled={!formData.durationType} // Disable until duration type is selected
+        />
+        {touched.duration && errors.duration && (
+            <CFormFeedback invalid>{errors.duration}</CFormFeedback>
+        )}
+    </CCol>
                     <CCol>
                         <CFormLabel className="fw-semibold small">
                             Orientation<span className="text-danger">*</span>
