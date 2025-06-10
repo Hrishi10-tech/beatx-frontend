@@ -785,7 +785,7 @@ const EcgList = () => {
                       {totalcount}
                     </span>
                     <Tooltip className="new-tooltip" id="total-tooltip" />
-                    {patientData?.name && (
+                    {patientData?.patientName && (
                       <span
                         className="badge p-2 px-2 rounded ms-2"
                         style={{
@@ -794,7 +794,7 @@ const EcgList = () => {
                           color: '#00796b',
                         }}
                       >
-                        {patientData.name}
+                        {patientData.patientName}
                       </span>
                     )}
                   </div>
