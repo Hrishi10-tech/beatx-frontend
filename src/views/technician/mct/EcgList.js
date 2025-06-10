@@ -785,6 +785,18 @@ const EcgList = () => {
                       {totalcount}
                     </span>
                     <Tooltip className="new-tooltip" id="total-tooltip" />
+                    {patientData?.name && (
+                      <span
+                        className="badge p-2 px-2 rounded ms-2"
+                        style={{
+                          fontSize: isDesktop ? '14px' : '12px',
+                          backgroundColor: '#f0f5f5',
+                          color: '#00796b',
+                        }}
+                      >
+                        {patientData.name}
+                      </span>
+                    )}
                   </div>
 
                   {/* Second Row - Filter & Buttons */}
