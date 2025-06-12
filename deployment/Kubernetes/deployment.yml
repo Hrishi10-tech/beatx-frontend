@@ -33,6 +33,7 @@ spec:
       containers:
         - name: ibeat-frontend
           image: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/ibeat-frontend:${ECR_TAG}
+          imagePullPolicy: Always
           ports:
             - containerPort: 3060
           envFrom:
