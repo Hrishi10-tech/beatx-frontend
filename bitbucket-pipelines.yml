@@ -21,7 +21,7 @@ definitions:
         caches:
           - docker
         size: '2x'
-        name: 'Build and Deploy: ibeat-denoiser'
+        name: 'Build and Deploy: ibeat-frontend'
         deployment: production-new
         script:
           - |
@@ -35,8 +35,8 @@ definitions:
             apt-get update && apt-get install -y python3 python3-pip curl
             pip3 install awscli
             aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
-            docker tag ibeat-denoiser:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ibeat-denoiser:$ECR_TAG
-            docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ibeat-denoiser:$ECR_TAG
+            docker tag ibeat-frontend:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ibeat-frontend:$ECR_TAG
+            docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ibeat-frontend:$ECR_TAG
 
           - |
             # Getting Public IP
