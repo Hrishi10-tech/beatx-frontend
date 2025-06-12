@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ibeat-frontend-app
+  namespace: ibeat
+spec:
+  replicas: ${MIN_REPLICAS}
+  selector:
+    matchLabels:
+      app: ibeat-frontend
+  template:
+    metadata:
+      annotations:
+        iam.amazonaws.com/role: arn:aws:iam::${AWS_ACCOUNT_ID}:role/${ROLE}
+      labels:
+        app: ibeat-frontend
+    spec:
+      nodeSelector:
+        node-role.kubernetes.io/worker: "true"
+      # Uncomment the following lines to enable pod anti-affinity
+      # affinity:
+      #   podAntiAffinity:
+      #     preferredDuringSchedulingIgnoredDuringExecution:
+      #       - weight: 100
+      #         podAffinityTerm:
+      #           labelSelector:
+      #             matchExpressions:
+      #               - key: app
+      #                 operator: In
+      #                 values:
+      #                   - ibeat-frontend
+      #           topologyKey: "kubernetes.io/hostname"
+      containers:
+        - name: ibeat-frontend
+          image: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/ibeat-frontend:${ECR_TAG}
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: ibeat-frontend-config
+          resources:
+            requests:
+              cpu: '250m' # Minimum CPU required
+              memory: '250Mi' # Minimum memory required
+            limits:
+              cpu: '280m' # Maximum CPU allowed
+              memory: '280Mi' # Maximum memory allowed
+      imagePullSecrets:
+        - name: ecr-secret
