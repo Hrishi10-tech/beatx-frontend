@@ -16,7 +16,12 @@ module.exports = {
     ecmaVersion: 'latest',
     sourceType: 'module',
   },
-  plugins: ['react', 'import'],
+  plugins: ['react', 'prettier'],
+  rules: {
+    'prettier/prettier': 'error',
+    'react/prop-types': 'off', // Optional: if you're not using prop-types
+    'react/react-in-jsx-scope': 'off', // Not needed for React 17+
+  },
   settings: {
     react: {
       version: 'detect',

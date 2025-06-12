@@ -259,45 +259,50 @@ const Dashboard = () => {
     }
 
     try {
-      // Fetch device data
       const ids = Array.from(selectedRows)
-      const devicesData = await Promise.all(
-        ids.map(async (id) => {
-          const response = await getDevices({ currentPage: 1, itemsPerPage: 10 })
-          return response.resData.find((d) => d.id === id)
-        }),
-      )
-
+      const itemsPerPage = 10
+      const totalIds = ids.length
+      const totalPages = Math.ceil(totalIds / itemsPerPage)
+      const devicesData = []
+      for (let page = 1; page <= totalPages; page++) {
+        const startIndex = (page - 1) * itemsPerPage
+        const endIndex = Math.min(startIndex + itemsPerPage, totalIds)
+        const pageIds = ids.slice(startIndex, endIndex)
+        const response = await getDevices({
+          currentPage: 1,
+          itemsPerPage,
+          ids: pageIds,
+        })
+        devicesData.push(...response.resData)
+      }
       const validDevices = devicesData.filter((item) => item && item.qrCode)
       if (validDevices.length === 0) {
         showToast('No valid devices found.', 'danger')
-        setSelectedRows(new Set()) // Clear selection
+        setSelectedRows(new Set())
         return
       }
 
-      // Update status
       showToast('Generating PDF...')
+      const mmToPixels = (mm) => Math.round((mm * 96) / 25.4)
 
-      // PDF configuration
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm' })
       const pageWidth = 210
       const pageHeight = 297
       const qrCodesPerPage = 10
       const qrCodesPerRow = 2
       const margin = 15
-      const gapX = 15
+      const gapX = 10
       const gapY = 10
-      const qrCodeSize = 40
-      const textGap = 10
+      const qrCodeSize = 30
       const textHeight = 8
-
+      const textGap = 5
+      const qrWidthPx = mmToPixels(qrCodeSize)
       for (let page = 0; page < Math.ceil(validDevices.length / qrCodesPerPage); page++) {
         if (page > 0) pdf.addPage()
 
         const startIdx = page * qrCodesPerPage
         const pageDevices = validDevices.slice(startIdx, startIdx + qrCodesPerPage)
 
-        // Create off-screen container
         const tempDiv = document.createElement('div')
         tempDiv.style.position = 'absolute'
         tempDiv.style.left = '-9999px'
@@ -305,9 +310,11 @@ const Dashboard = () => {
         tempDiv.style.height = `${pageHeight}mm`
         tempDiv.style.backgroundColor = 'white'
 
-        // Calculate positions
-        const containerWidth = (pageWidth - 2 * margin - gapX) / qrCodesPerRow
-        const containerHeight = (pageHeight - 2 * margin - 4 * gapY) / 5
+        // Calculate available space and container dimensions
+        const availableWidth = pageWidth - 2 * margin
+        const availableHeight = pageHeight - 2 * margin
+        const containerWidth = (availableWidth - gapX * (qrCodesPerRow - 1)) / qrCodesPerRow
+        const containerHeight = (availableHeight - gapY * 4) / 5
 
         pageDevices.forEach((device, index) => {
           const row = Math.floor(index / qrCodesPerRow)
@@ -315,6 +322,7 @@ const Dashboard = () => {
 
           const qrContainer = document.createElement('div')
           qrContainer.style.position = 'absolute'
+          // Align QR codes to the edges with margin
           qrContainer.style.left = `${margin + col * (containerWidth + gapX)}mm`
           qrContainer.style.top = `${margin + row * (containerHeight + gapY)}mm`
           qrContainer.style.width = `${containerWidth}mm`
@@ -322,55 +330,67 @@ const Dashboard = () => {
           qrContainer.style.display = 'flex'
           qrContainer.style.flexDirection = 'column'
           qrContainer.style.alignItems = 'center'
-          qrContainer.style.justifyContent = 'flex-start'
+          qrContainer.style.justifyContent = 'center'
+          qrContainer.style.borderRadius = '3mm'
+          qrContainer.style.overflow = 'hidden'
+          qrContainer.style.backgroundColor = 'white'
+          qrContainer.style.boxShadow = '0 0 2mm rgba(0,0,0,0.1)'
+          qrContainer.style.padding = '1mm'
 
-          // QR code element
           const qrCodeContainer = document.createElement('div')
           qrCodeContainer.style.width = `${qrCodeSize}mm`
           qrCodeContainer.style.height = `${qrCodeSize}mm`
-          qrCodeContainer.style.marginTop = `${(containerHeight - qrCodeSize - textHeight - textGap) / 2}mm`
+          qrCodeContainer.style.display = 'flex'
+          qrCodeContainer.style.alignItems = 'center'
+          qrCodeContainer.style.justifyContent = 'center'
 
-          // Render QR code
           const root = createRoot(qrCodeContainer)
           root.render(
             <QRCode
               value={device.qrCode}
-              size={qrCodeSize * 3.78}
+              size={qrWidthPx - 4} // Convert mm to px (1mm ≈ 3.78px)
               logoImage={Logo}
-              logoWidth={qrCodeSize * 0.15}
-              logoHeight={qrCodeSize * 0.15}
+              logoWidth={mmToPixels(6)}
+              logoHeight={mmToPixels(6)}
               logoOpacity={1}
-              removeQrCodeBehindLogo={true}
+              removeQrCodeBehindLogo
               ecLevel="H"
-              quietZone={10}
+              quietZone={2}
               fgColor="#000000"
               bgColor="#FFFFFF"
               qrStyle="dots"
+              eyeColor={{
+                outer: '#407BFF',
+                inner: '#407BFF',
+              }}
+              eyeRadius={[
+                { outer: 5, inner: 2 },
+                { outer: 5, inner: 2 },
+                { outer: 5, inner: 2 },
+              ]}
             />,
           )
 
           qrContainer.appendChild(qrCodeContainer)
 
-          // QR code value text
           const qrValueText = document.createElement('div')
           qrValueText.textContent = device.qrCode
           qrValueText.style.marginTop = `${textGap}mm`
-          qrValueText.style.fontSize = '3mm'
+          qrValueText.style.fontSize = '2.8mm'
           qrValueText.style.fontFamily = 'Arial, sans-serif'
           qrValueText.style.textAlign = 'center'
-          qrValueText.style.width = `${qrCodeSize}mm`
+          qrValueText.style.width = '100%'
           qrValueText.style.wordBreak = 'break-word'
+          qrValueText.style.lineHeight = '1.2'
+          qrValueText.style.padding = '0 1mm'
+          qrValueText.style.maxHeight = `${textHeight}mm`
+          qrValueText.style.overflow = 'hidden'
 
           qrContainer.appendChild(qrValueText)
           tempDiv.appendChild(qrContainer)
         })
 
         document.body.appendChild(tempDiv)
-
-        // Update status
-        showToast(
-          `Processing page ${page + 1} of ${Math.ceil(validDevices.length / qrCodesPerPage)}...`,
-        )
 
         await new Promise((resolve) => setTimeout(resolve, 800))
 
@@ -387,14 +407,13 @@ const Dashboard = () => {
         pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pageWidth, pageHeight)
       }
 
-      // Finalize download
       pdf.save('device_qr_codes.pdf')
       showToast('Download complete!', 'success')
-      setSelectedRows(new Set()) // Clear selection after successful download
+      setSelectedRows(new Set())
     } catch (error) {
       console.error('Error generating QR code PDF:', error)
       showToast('Download failed!', 'danger')
-      setSelectedRows(new Set()) // Clear selection even on failure
+      setSelectedRows(new Set())
     }
   }
 
