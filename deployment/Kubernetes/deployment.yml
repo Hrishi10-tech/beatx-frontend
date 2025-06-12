@@ -34,7 +34,7 @@ spec:
         - name: ibeat-frontend
           image: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/ibeat-frontend:${ECR_TAG}
           ports:
-            - containerPort: 5000
+            - containerPort: 3060
           envFrom:
             - configMapRef:
                 name: ibeat-frontend-config
