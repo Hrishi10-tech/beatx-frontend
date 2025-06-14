@@ -1,14 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import {
-    CRow,
-    CCol,
     CFormInput,
     CFormCheck,
     CButton,
     CCard,
     CCardBody,
     CCardHeader,
-    CFormLabel,
     CTable,
     CTableHead,
     CTableRow,
@@ -184,7 +181,7 @@ const NotificationCriteria = ({ data, onChange, onBack, onFinish }) => {
         return errors[fieldKey];
     };
 
-    const renderInputWithValidation = (section, event, field, value, onChange, style = {}, unit = '') => {
+    const renderInputWithValidation = (section, event, field, value, onChange, style = {}) => {
         const error = getFieldError(section, event, field);
         const isFixed = validationRules[section]?.[event]?.[field.includes('Rate') || field === 'rate' ? 'rates' : 'durations']?.fixed;
         
@@ -212,6 +209,173 @@ const NotificationCriteria = ({ data, onChange, onBack, onFinish }) => {
 
     const renderEmergentNotifications = () => {
         const emergent = formData.emergentNotifications;
+        
+        const emergentRows = [
+            {
+                id: 'ventricularFibrillation',
+                event: 'Ventricular Fibrillation/Torsades de Points',
+                rate: 'All Events',
+                duration: 'All Events',
+                type: 'simple'
+            },
+            {
+                id: 'rapidVentricularTachycardia',
+                event: 'Rapid Ventricular Tachycardia',
+                type: 'dual',
+                asymptomatic: {
+                    rateLabel: 'Asymptomatic ≥/=',
+                    rateField: 'asymptomaticRate',
+                    rateUnit: 'bpm',
+                    durationLabel: 'Asymptomatic ≥',
+                    durationField: 'asymptomaticDuration',
+                    durationUnit: 'bts'
+                },
+                symptomatic: {
+                    rateLabel: 'Symptomatic ≥/=',
+                    rateField: 'symptomaticRate',
+                    rateUnit: 'bpm',
+                    durationLabel: 'Symptomatic ≥/=',
+                    durationField: 'symptomaticDuration',
+                    durationUnit: 'bts'
+                }
+            },
+            {
+                id: 'sustainedVentricularTachycardia',
+                event: 'Sustained Ventricular Tachycardia',
+                type: 'simple',
+                rateLabel: '≥',
+                rateField: 'rate',
+                rateUnit: 'bpm',
+                durationLabel: '≥',
+                durationField: 'duration',
+                durationUnit: 'secs'
+            },
+            {
+                id: 'asystoleVentricularStandstill',
+                event: 'Asystole/Ventricular Standstill (≥/= 6 secs)',
+                rate: 'All Events',
+                duration: 'All Events',
+                type: 'simple'
+            }
+        ];
+    
+        const renderRow = (row) => {
+            if (row.type === 'simple') {
+                return (
+                    <CTableRow key={row.id}>
+                        <CTableDataCell>{row.event}</CTableDataCell>
+                        <CTableDataCell>
+                            {row.rate || (
+                                <div className="d-flex align-items-center gap-2">
+                                    <span>{row.rateLabel}</span>
+                                    {renderInputWithValidation(
+                                        'emergentNotifications',
+                                        row.id,
+                                        row.rateField,
+                                        emergent[row.id][row.rateField],
+                                        (e) => handleInputChange('emergentNotifications', row.id, row.rateField, e.target.value),
+                                        { width: '80px' }
+                                    )}
+                                    <span>{row.rateUnit}</span>
+                                </div>
+                            )}
+                        </CTableDataCell>
+                        <CTableDataCell>
+                            {row.duration || (
+                                <div className="d-flex align-items-center gap-2">
+                                    <span>{row.durationLabel}</span>
+                                    {renderInputWithValidation(
+                                        'emergentNotifications',
+                                        row.id,
+                                        row.durationField,
+                                        emergent[row.id][row.durationField],
+                                        (e) => handleInputChange('emergentNotifications', row.id, row.durationField, e.target.value),
+                                        { width: '60px' }
+                                    )}
+                                    <span>{row.durationUnit}</span>
+                                </div>
+                            )}
+                        </CTableDataCell>
+                        <CTableDataCell>
+                            <CFormCheck
+                                checked={emergent[row.id].enabled}
+                                onChange={(e) => handleCheckboxChange('emergentNotifications', row.id, e.target.checked)}
+                            />
+                        </CTableDataCell>
+                    </CTableRow>
+                );
+            } else if (row.type === 'dual') {
+                return [
+                    <CTableRow key={`${row.id}-asymptomatic`}>
+                        <CTableDataCell rowSpan={2}>{row.event}</CTableDataCell>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.asymptomatic.rateLabel}</span>
+                                {renderInputWithValidation(
+                                    'emergentNotifications',
+                                    row.id,
+                                    row.asymptomatic.rateField,
+                                    emergent[row.id][row.asymptomatic.rateField],
+                                    (e) => handleInputChange('emergentNotifications', row.id, row.asymptomatic.rateField, e.target.value),
+                                    { width: '80px' }
+                                )}
+                                <span>{row.asymptomatic.rateUnit}</span>
+                            </div>
+                        </CTableDataCell>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.asymptomatic.durationLabel}</span>
+                                {renderInputWithValidation(
+                                    'emergentNotifications',
+                                    row.id,
+                                    row.asymptomatic.durationField,
+                                    emergent[row.id][row.asymptomatic.durationField],
+                                    (e) => handleInputChange('emergentNotifications', row.id, row.asymptomatic.durationField, e.target.value),
+                                    { width: '60px' }
+                                )}
+                                <span>{row.asymptomatic.durationUnit}</span>
+                            </div>
+                        </CTableDataCell>
+                        <CTableDataCell rowSpan={2}>
+                            <CFormCheck
+                                checked={emergent[row.id].enabled}
+                                onChange={(e) => handleCheckboxChange('emergentNotifications', row.id, e.target.checked)}
+                            />
+                        </CTableDataCell>
+                    </CTableRow>,
+                    <CTableRow key={`${row.id}-symptomatic`}>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.symptomatic.rateLabel}</span>
+                                {renderInputWithValidation(
+                                    'emergentNotifications',
+                                    row.id,
+                                    row.symptomatic.rateField,
+                                    emergent[row.id][row.symptomatic.rateField],
+                                    (e) => handleInputChange('emergentNotifications', row.id, row.symptomatic.rateField, e.target.value),
+                                    { width: '80px' }
+                                )}
+                                <span>{row.symptomatic.rateUnit}</span>
+                            </div>
+                        </CTableDataCell>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.symptomatic.durationLabel}</span>
+                                {renderInputWithValidation(
+                                    'emergentNotifications',
+                                    row.id,
+                                    row.symptomatic.durationField,
+                                    emergent[row.id][row.symptomatic.durationField],
+                                    (e) => handleInputChange('emergentNotifications', row.id, row.symptomatic.durationField, e.target.value),
+                                    { width: '60px' }
+                                )}
+                                <span>{row.symptomatic.durationUnit}</span>
+                            </div>
+                        </CTableDataCell>
+                    </CTableRow>
+                ];
+            }
+        };
     
         return (
             <CTable bordered responsive>
@@ -224,140 +388,7 @@ const NotificationCriteria = ({ data, onChange, onBack, onFinish }) => {
                     </CTableRow>
                 </CTableHead>
                 <CTableBody>
-    
-                    {/* Ventricular Fibrillation/Torsades de Points */}
-                    <CTableRow>
-                        <CTableDataCell>Ventricular Fibrillation/Torsades de Points</CTableDataCell>
-                        <CTableDataCell>All Events</CTableDataCell>
-                        <CTableDataCell>All Events</CTableDataCell>
-                        <CTableDataCell>
-                            <CFormCheck
-                                checked={emergent.ventricularFibrillation.enabled}
-                                onChange={(e) => handleCheckboxChange('emergentNotifications', 'ventricularFibrillation', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-    
-                    {/* Rapid Ventricular Tachycardia */}
-                    <CTableRow>
-                        <CTableDataCell rowSpan={2}>Rapid Ventricular Tachycardia</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Asymptomatic ≥/=</span>
-                                {renderInputWithValidation(
-                                    'emergentNotifications',
-                                    'rapidVentricularTachycardia',
-                                    'asymptomaticRate',
-                                    emergent.rapidVentricularTachycardia.asymptomaticRate,
-                                    (e) => handleInputChange('emergentNotifications', 'rapidVentricularTachycardia', 'asymptomaticRate', e.target.value),
-                                    { width: '80px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Asymptomatic ≥</span>
-                                {renderInputWithValidation(
-                                    'emergentNotifications',
-                                    'rapidVentricularTachycardia',
-                                    'asymptomaticDuration',
-                                    emergent.rapidVentricularTachycardia.asymptomaticDuration,
-                                    (e) => handleInputChange('emergentNotifications', 'rapidVentricularTachycardia', 'asymptomaticDuration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>bts</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell rowSpan={2}>
-                            <CFormCheck
-                                checked={emergent.rapidVentricularTachycardia.enabled}
-                                onChange={(e) => handleCheckboxChange('emergentNotifications', 'rapidVentricularTachycardia', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-                    <CTableRow>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Symptomatic ≥/=</span>
-                                {renderInputWithValidation(
-                                    'emergentNotifications',
-                                    'rapidVentricularTachycardia',
-                                    'symptomaticRate',
-                                    emergent.rapidVentricularTachycardia.symptomaticRate,
-                                    (e) => handleInputChange('emergentNotifications', 'rapidVentricularTachycardia', 'symptomaticRate', e.target.value),
-                                    { width: '80px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Symptomatic ≥/=</span>
-                                {renderInputWithValidation(
-                                    'emergentNotifications',
-                                    'rapidVentricularTachycardia',
-                                    'symptomaticDuration',
-                                    emergent.rapidVentricularTachycardia.symptomaticDuration,
-                                    (e) => handleInputChange('emergentNotifications', 'rapidVentricularTachycardia', 'symptomaticDuration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>bts</span>
-                            </div>
-                        </CTableDataCell>
-                    </CTableRow>
-    
-                    {/* Sustained Ventricular Tachycardia */}
-                    <CTableRow>
-                        <CTableDataCell>Sustained Ventricular Tachycardia</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>≥</span>
-                                {renderInputWithValidation(
-                                    'emergentNotifications',
-                                    'sustainedVentricularTachycardia',
-                                    'rate',
-                                    emergent.sustainedVentricularTachycardia.rate,
-                                    (e) => handleInputChange('emergentNotifications', 'sustainedVentricularTachycardia', 'rate', e.target.value),
-                                    { width: '80px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>≥</span>
-                                {renderInputWithValidation(
-                                    'emergentNotifications',
-                                    'sustainedVentricularTachycardia',
-                                    'duration',
-                                    emergent.sustainedVentricularTachycardia.duration,
-                                    (e) => handleInputChange('emergentNotifications', 'sustainedVentricularTachycardia', 'duration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>secs</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <CFormCheck
-                                checked={emergent.sustainedVentricularTachycardia.enabled}
-                                onChange={(e) => handleCheckboxChange('emergentNotifications', 'sustainedVentricularTachycardia', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-    
-                    {/* Asystole/Ventricular Standstill */}
-                    <CTableRow>
-                        <CTableDataCell>Asystole/Ventricular Standstill (≥/= 6 secs)</CTableDataCell>
-                        <CTableDataCell>All Events</CTableDataCell>
-                        <CTableDataCell>All Events</CTableDataCell>
-                        <CTableDataCell>
-                            <CFormCheck
-                                checked={emergent.asystoleVentricularStandstill.enabled}
-                                onChange={(e) => handleCheckboxChange('emergentNotifications', 'asystoleVentricularStandstill', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
+                    {emergentRows.map(row => renderRow(row))}
                 </CTableBody>
             </CTable>
         );
@@ -366,6 +397,282 @@ const NotificationCriteria = ({ data, onChange, onBack, onFinish }) => {
     const renderUrgentNotifications = () => {
         const urgent = formData.urgentNotifications;
         
+        const urgentRows = [
+            {
+                id: 'bradycardia',
+                event: 'Bradycardia (all rhythms)',
+                type: 'dual',
+                asymptomatic: {
+                    rateLabel: 'Asymptomatic ≥/=',
+                    rateField: 'asymptomaticRate',
+                    rateUnit: 'bpm',
+                    durationLabel: 'Asymptomatic ≥',
+                    durationField: 'asymptomaticDuration',
+                    durationUnit: 'secs'
+                },
+                symptomatic: {
+                    rateLabel: 'Symptomatic ≥/=',
+                    rateField: 'symptomaticRate',
+                    rateUnit: 'bpm',
+                    durationLabel: 'Symptomatic ≥',
+                    durationField: 'symptomaticDuration',
+                    durationUnit: 'secs'
+                }
+            },
+            {
+                id: 'tachycardia',
+                event: 'Tachycardia (all rhythms)',
+                type: 'dual',
+                asymptomatic: {
+                    rateLabel: 'Asymptomatic ≥/=',
+                    rateField: 'asymptomaticRate',
+                    rateUnit: 'bpm',
+                    durationLabel: 'Asymptomatic ≥',
+                    durationField: 'asymptomaticDuration',
+                    durationUnit: 'secs'
+                },
+                symptomatic: {
+                    rateLabel: 'Symptomatic ≥/=',
+                    rateField: 'symptomaticRate',
+                    rateUnit: 'bpm',
+                    durationLabel: 'Symptomatic ≥',
+                    durationField: 'symptomaticDuration',
+                    durationUnit: 'secs'
+                }
+            },
+            {
+                id: 'newOnsetAtrialFibrillation',
+                event: 'New Onset Atrial Fibrillation/flutter',
+                type: 'special',
+                rate: (row) => urgent[row.id].rate,
+                durationLabel: '≥/=',
+                durationField: 'duration',
+                durationUnit: 'secs'
+            },
+            {
+                id: 'atrialFibrillationFlutter',
+                event: 'Atrial Fibrillation/Flutter',
+                type: 'dual',
+                asymptomatic: {
+                    rateLabel: 'Asymptomatic ≥/=',
+                    rateField: 'asymptomaticRate',
+                    rateUnit: 'bpm',
+                    durationLabel: 'Asymptomatic ≥/=',
+                    durationField: 'asymptomaticDuration',
+                    durationUnit: 'secs'
+                },
+                symptomatic: {
+                    rateLabel: 'Symptomatic ≥/=',
+                    rateField: 'symptomaticRate',
+                    rateUnit: 'bpm',
+                    durationLabel: 'Symptomatic ≥',
+                    durationField: 'symptomaticDuration',
+                    durationUnit: 'secs'
+                }
+            },
+            {
+                id: 'pauseAsystole',
+                event: 'Pause/Asystole',
+                type: 'pause',
+                asymptomatic: {
+                    rateLabel: '-',
+                    durationLabel: 'Asymptomatic ≥/=',
+                    durationField: 'asymptomaticDuration',
+                    durationUnit: 'secs'
+                },
+                symptomatic: {
+                    rateLabel: '-',
+                    durationLabel: 'Symptomatic ≥',
+                    durationField: 'symptomaticDuration',
+                    durationUnit: 'secs'
+                }
+            },
+            {
+                id: 'secondDegreeAVB',
+                event: '2ND DEGREE AVB, TYPE II/AHB',
+                rate: 'All Events',
+                duration: 'All Events',
+                type: 'simple'
+            },
+            {
+                id: 'thirdDegreeAVB',
+                event: '3rd Degree AVB/AVD',
+                rate: 'All Events',
+                duration: 'All Events',
+                type: 'simple'
+            },
+            {
+                id: 'failureToSense',
+                event: 'Failure to sense/capture',
+                rate: 'All Events',
+                duration: 'All Events',
+                type: 'simple'
+            }
+        ];
+    
+        const renderRow = (row) => {
+            if (row.type === 'simple') {
+                return (
+                    <CTableRow key={row.id}>
+                        <CTableDataCell>{row.event}</CTableDataCell>
+                        <CTableDataCell>{row.rate}</CTableDataCell>
+                        <CTableDataCell>{row.duration}</CTableDataCell>
+                        <CTableDataCell>
+                            <CFormCheck
+                                checked={urgent[row.id].enabled}
+                                onChange={(e) => handleCheckboxChange('urgentNotifications', row.id, e.target.checked)}
+                            />
+                        </CTableDataCell>
+                    </CTableRow>
+                );
+            } else if (row.type === 'special') {
+                return (
+                    <CTableRow key={row.id}>
+                        <CTableDataCell>{row.event}</CTableDataCell>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{typeof row.rate === 'function' ? row.rate(row) : row.rate}</span>
+                            </div>
+                        </CTableDataCell>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.durationLabel}</span>
+                                {renderInputWithValidation(
+                                    'urgentNotifications',
+                                    row.id,
+                                    row.durationField,
+                                    urgent[row.id][row.durationField],
+                                    (e) => handleInputChange('urgentNotifications', row.id, row.durationField, e.target.value),
+                                    { width: '60px' }
+                                )}
+                                <span>{row.durationUnit}</span>
+                            </div>
+                        </CTableDataCell>
+                        <CTableDataCell>
+                            <CFormCheck
+                                checked={urgent[row.id].enabled}
+                                onChange={(e) => handleCheckboxChange('urgentNotifications', row.id, e.target.checked)}
+                            />
+                        </CTableDataCell>
+                    </CTableRow>
+                );
+            } else if (row.type === 'dual') {
+                return [
+                    <CTableRow key={`${row.id}-asymptomatic`}>
+                        <CTableDataCell rowSpan={2}>{row.event}</CTableDataCell>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.asymptomatic.rateLabel}</span>
+                                {renderInputWithValidation(
+                                    'urgentNotifications',
+                                    row.id,
+                                    row.asymptomatic.rateField,
+                                    urgent[row.id][row.asymptomatic.rateField],
+                                    (e) => handleInputChange('urgentNotifications', row.id, row.asymptomatic.rateField, e.target.value),
+                                    { width: row.asymptomatic.rateUnit === 'bpm' ? '80px' : '60px' }
+                                )}
+                                <span>{row.asymptomatic.rateUnit}</span>
+                            </div>
+                        </CTableDataCell>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.asymptomatic.durationLabel}</span>
+                                {renderInputWithValidation(
+                                    'urgentNotifications',
+                                    row.id,
+                                    row.asymptomatic.durationField,
+                                    urgent[row.id][row.asymptomatic.durationField],
+                                    (e) => handleInputChange('urgentNotifications', row.id, row.asymptomatic.durationField, e.target.value),
+                                    { width: '60px' }
+                                )}
+                                <span>{row.asymptomatic.durationUnit}</span>
+                            </div>
+                        </CTableDataCell>
+                        <CTableDataCell rowSpan={2}>
+                            <CFormCheck
+                                checked={urgent[row.id].enabled}
+                                onChange={(e) => handleCheckboxChange('urgentNotifications', row.id, e.target.checked)}
+                            />
+                        </CTableDataCell>
+                    </CTableRow>,
+                    <CTableRow key={`${row.id}-symptomatic`}>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.symptomatic.rateLabel}</span>
+                                {renderInputWithValidation(
+                                    'urgentNotifications',
+                                    row.id,
+                                    row.symptomatic.rateField,
+                                    urgent[row.id][row.symptomatic.rateField],
+                                    (e) => handleInputChange('urgentNotifications', row.id, row.symptomatic.rateField, e.target.value),
+                                    { width: row.symptomatic.rateUnit === 'bpm' ? '80px' : '60px' }
+                                )}
+                                <span>{row.symptomatic.rateUnit}</span>
+                            </div>
+                        </CTableDataCell>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.symptomatic.durationLabel}</span>
+                                {renderInputWithValidation(
+                                    'urgentNotifications',
+                                    row.id,
+                                    row.symptomatic.durationField,
+                                    urgent[row.id][row.symptomatic.durationField],
+                                    (e) => handleInputChange('urgentNotifications', row.id, row.symptomatic.durationField, e.target.value),
+                                    { width: '60px' }
+                                )}
+                                <span>{row.symptomatic.durationUnit}</span>
+                            </div>
+                        </CTableDataCell>
+                    </CTableRow>
+                ];
+            } else if (row.type === 'pause') {
+                return [
+                    <CTableRow key={`${row.id}-asymptomatic`}>
+                        <CTableDataCell rowSpan={2}>{row.event}</CTableDataCell>
+                        <CTableDataCell>{row.asymptomatic.rateLabel}</CTableDataCell>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.asymptomatic.durationLabel}</span>
+                                {renderInputWithValidation(
+                                    'urgentNotifications',
+                                    row.id,
+                                    row.asymptomatic.durationField,
+                                    urgent[row.id][row.asymptomatic.durationField],
+                                    (e) => handleInputChange('urgentNotifications', row.id, row.asymptomatic.durationField, e.target.value),
+                                    { width: '60px' }
+                                )}
+                                <span>{row.asymptomatic.durationUnit}</span>
+                            </div>
+                        </CTableDataCell>
+                        <CTableDataCell rowSpan={2}>
+                            <CFormCheck
+                                checked={urgent[row.id].enabled}
+                                onChange={(e) => handleCheckboxChange('urgentNotifications', row.id, e.target.checked)}
+                            />
+                        </CTableDataCell>
+                    </CTableRow>,
+                    <CTableRow key={`${row.id}-symptomatic`}>
+                        <CTableDataCell>{row.symptomatic.rateLabel}</CTableDataCell>
+                        <CTableDataCell>
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.symptomatic.durationLabel}</span>
+                                {renderInputWithValidation(
+                                    'urgentNotifications',
+                                    row.id,
+                                    row.symptomatic.durationField,
+                                    urgent[row.id][row.symptomatic.durationField],
+                                    (e) => handleInputChange('urgentNotifications', row.id, row.symptomatic.durationField, e.target.value),
+                                    { width: '60px' }
+                                )}
+                                <span>{row.symptomatic.durationUnit}</span>
+                            </div>
+                        </CTableDataCell>
+                    </CTableRow>
+                ];
+            }
+        };
+    
         return (
             <CTable bordered responsive>
                 <CTableHead>
@@ -377,332 +684,104 @@ const NotificationCriteria = ({ data, onChange, onBack, onFinish }) => {
                     </CTableRow>
                 </CTableHead>
                 <CTableBody>
-                    {/* Bradycardia */}
-                    <CTableRow>
-                        <CTableDataCell rowSpan={2}>Bradycardia (all rhythms)</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Asymptomatic ≥/=</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'bradycardia', 
-                                    'asymptomaticRate',
-                                    urgent.bradycardia.asymptomaticRate,
-                                    (e) => handleInputChange('urgentNotifications', 'bradycardia', 'asymptomaticRate', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Asymptomatic ≥</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'bradycardia', 
-                                    'asymptomaticDuration',
-                                    urgent.bradycardia.asymptomaticDuration,
-                                    (e) => handleInputChange('urgentNotifications', 'bradycardia', 'asymptomaticDuration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>secs</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell rowSpan={2}>
-                            <CFormCheck
-                                checked={urgent.bradycardia.enabled}
-                                onChange={(e) => handleCheckboxChange('urgentNotifications', 'bradycardia', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-                    <CTableRow>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Symptomatic ≥/=</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'bradycardia', 
-                                    'symptomaticRate',
-                                    urgent.bradycardia.symptomaticRate,
-                                    (e) => handleInputChange('urgentNotifications', 'bradycardia', 'symptomaticRate', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Symptomatic ≥</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'bradycardia', 
-                                    'symptomaticDuration',
-                                    urgent.bradycardia.symptomaticDuration,
-                                    (e) => handleInputChange('urgentNotifications', 'bradycardia', 'symptomaticDuration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>secs</span>
-                            </div>
-                        </CTableDataCell>
-                    </CTableRow>
-
-                    {/* Tachycardia */}
-                    <CTableRow>
-                        <CTableDataCell rowSpan={2}>Tachycardia (all rhythms)</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Asymptomatic ≥/=</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'tachycardia', 
-                                    'asymptomaticRate',
-                                    urgent.tachycardia.asymptomaticRate,
-                                    (e) => handleInputChange('urgentNotifications', 'tachycardia', 'asymptomaticRate', e.target.value),
-                                    { width: '80px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Asymptomatic ≥</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'tachycardia', 
-                                    'asymptomaticDuration',
-                                    urgent.tachycardia.asymptomaticDuration,
-                                    (e) => handleInputChange('urgentNotifications', 'tachycardia', 'asymptomaticDuration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>secs</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell rowSpan={2}>
-                            <CFormCheck
-                                checked={urgent.tachycardia.enabled}
-                                onChange={(e) => handleCheckboxChange('urgentNotifications', 'tachycardia', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-                    <CTableRow>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Symptomatic ≥/=</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'tachycardia', 
-                                    'symptomaticRate',
-                                    urgent.tachycardia.symptomaticRate,
-                                    (e) => handleInputChange('urgentNotifications', 'tachycardia', 'symptomaticRate', e.target.value),
-                                    { width: '80px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Symptomatic ≥</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'tachycardia', 
-                                    'symptomaticDuration',
-                                    urgent.tachycardia.symptomaticDuration,
-                                    (e) => handleInputChange('urgentNotifications', 'tachycardia', 'symptomaticDuration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>secs</span>
-                            </div>
-                        </CTableDataCell>
-                    </CTableRow>
-
-                    {/* New Onset Atrial Fibrillation/flutter */}
-                    <CTableRow>
-                        <CTableDataCell>New Onset Atrial Fibrillation/flutter</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>{urgent.newOnsetAtrialFibrillation.rate}</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>≥/=</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'newOnsetAtrialFibrillation', 
-                                    'duration',
-                                    urgent.newOnsetAtrialFibrillation.duration,
-                                    (e) => handleInputChange('urgentNotifications', 'newOnsetAtrialFibrillation', 'duration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>secs</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <CFormCheck
-                                checked={urgent.newOnsetAtrialFibrillation.enabled}
-                                onChange={(e) => handleCheckboxChange('urgentNotifications', 'newOnsetAtrialFibrillation', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-
-                    {/* Atrial Fibrillation/Flutter */}
-                    <CTableRow>
-                        <CTableDataCell rowSpan={2}>Atrial Fibrillation/Flutter</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Asymptomatic ≥/=</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'atrialFibrillationFlutter', 
-                                    'asymptomaticRate',
-                                    urgent.atrialFibrillationFlutter.asymptomaticRate,
-                                    (e) => handleInputChange('urgentNotifications', 'atrialFibrillationFlutter', 'asymptomaticRate', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Asymptomatic ≥/=</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'atrialFibrillationFlutter', 
-                                    'asymptomaticDuration',
-                                    urgent.atrialFibrillationFlutter.asymptomaticDuration,
-                                    (e) => handleInputChange('urgentNotifications', 'atrialFibrillationFlutter', 'asymptomaticDuration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>secs</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell rowSpan={2}>
-                            <CFormCheck
-                                checked={urgent.atrialFibrillationFlutter.enabled}
-                                onChange={(e) => handleCheckboxChange('urgentNotifications', 'atrialFibrillationFlutter', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-                    <CTableRow>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Symptomatic ≥/=</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'atrialFibrillationFlutter', 
-                                    'symptomaticRate',
-                                    urgent.atrialFibrillationFlutter.symptomaticRate,
-                                    (e) => handleInputChange('urgentNotifications', 'atrialFibrillationFlutter', 'symptomaticRate', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Symptomatic ≥</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'atrialFibrillationFlutter', 
-                                    'symptomaticDuration',
-                                    urgent.atrialFibrillationFlutter.symptomaticDuration,
-                                    (e) => handleInputChange('urgentNotifications', 'atrialFibrillationFlutter', 'symptomaticDuration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>secs</span>
-                            </div>
-                        </CTableDataCell>
-                    </CTableRow>
-
-                    {/* Pause/Asystole */}
-                    <CTableRow>
-                        <CTableDataCell rowSpan={2}>Pause/Asystole</CTableDataCell>
-                        <CTableDataCell>-</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Asymptomatic ≥/=</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'pauseAsystole', 
-                                    'asymptomaticDuration',
-                                    urgent.pauseAsystole.asymptomaticDuration,
-                                    (e) => handleInputChange('urgentNotifications', 'pauseAsystole', 'asymptomaticDuration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>secs</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell rowSpan={2}>
-                            <CFormCheck
-                                checked={urgent.pauseAsystole.enabled}
-                                onChange={(e) => handleCheckboxChange('urgentNotifications', 'pauseAsystole', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-                    <CTableRow>
-                        <CTableDataCell>-</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Symptomatic ≥</span>
-                                {renderInputWithValidation(
-                                    'urgentNotifications', 
-                                    'pauseAsystole', 
-                                    'symptomaticDuration',
-                                    urgent.pauseAsystole.symptomaticDuration,
-                                    (e) => handleInputChange('urgentNotifications', 'pauseAsystole', 'symptomaticDuration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>secs</span>
-                            </div>
-                        </CTableDataCell>
-                    </CTableRow>
-
-                    {/* 2ND DEGREE AVB, TYPE II/AHB */}
-                    <CTableRow>
-                        <CTableDataCell>2ND DEGREE AVB, TYPE II/AHB</CTableDataCell>
-                        <CTableDataCell>All Events</CTableDataCell>
-                        <CTableDataCell>All Events</CTableDataCell>
-                        <CTableDataCell>
-                            <CFormCheck
-                                checked={urgent.secondDegreeAVB.enabled}
-                                onChange={(e) => handleCheckboxChange('urgentNotifications', 'secondDegreeAVB', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-
-                    {/* 3rd Degree AVB/AVD */}
-                    <CTableRow>
-                        <CTableDataCell>3rd Degree AVB/AVD</CTableDataCell>
-                        <CTableDataCell>All Events</CTableDataCell>
-                        <CTableDataCell>All Events</CTableDataCell>
-                        <CTableDataCell>
-                            <CFormCheck
-                                checked={urgent.thirdDegreeAVB.enabled}
-                                onChange={(e) => handleCheckboxChange('urgentNotifications', 'thirdDegreeAVB', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-
-                    {/* Failure to sense/capture */}
-                    <CTableRow>
-                        <CTableDataCell>Failure to sense/capture</CTableDataCell>
-                        <CTableDataCell>All Events</CTableDataCell>
-                        <CTableDataCell>All Events</CTableDataCell>
-                        <CTableDataCell>
-                            <CFormCheck
-                                checked={urgent.failureToSense.enabled}
-                                onChange={(e) => handleCheckboxChange('urgentNotifications', 'failureToSense', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
+                    {urgentRows.map(row => renderRow(row))}
                 </CTableBody>
             </CTable>
         );
     };
-
+    
     const renderMandatoryNotifications = () => {
         const mandatory = formData.mandatoryNotifications;
         
+        const mandatoryRows = [
+            {
+                id: 'pause',
+                event: 'Pause',
+                rate: '-',
+                type: 'simple',
+                durationLabel: 'All Duration ≥/=',
+                durationField: 'duration',
+                durationUnit: 'secs'
+            },
+            {
+                id: 'serverTachycardia',
+                event: 'Server Tachycardia(All rhythms)',
+                type: 'simple',
+                rateLabel: '≥/=',
+                rateField: 'rate',
+                rateUnit: 'bpm',
+                durationLabel: 'All Duration ≥/=',
+                durationField: 'duration',
+                durationUnit: 'beats'
+            },
+            {
+                id: 'sustainedVentricularTachycardia',
+                event: 'Sustained Ventricular Tachycardia',
+                type: 'simple',
+                rateLabel: '≤',
+                rateField: 'rate',
+                rateUnit: 'bpm',
+                durationLabel: 'All Duration ≥/=',
+                durationField: 'duration',
+                durationUnit: 'beats'
+            },
+            {
+                id: 'asystoleVentricularStandstill',
+                event: 'Asystole/Ventricular Standstill(≥/=6 secs)',
+                type: 'simple',
+                rateLabel: 'Symptomatic ≥',
+                rateField: 'symptomaticRate',
+                rateUnit: 'bpm',
+                durationLabel: 'Symptomatic ≥/=',
+                durationField: 'symptomaticDuration',
+                durationUnit: 'bts'
+            }
+        ];
+    
+        const renderRow = (row) => {
+            return (
+                <CTableRow key={row.id}>
+                    <CTableDataCell>{row.event}</CTableDataCell>
+                    <CTableDataCell>
+                        {row.rate || (
+                            <div className="d-flex align-items-center gap-2">
+                                <span>{row.rateLabel}</span>
+                                {renderInputWithValidation(
+                                    'mandatoryNotifications',
+                                    row.id,
+                                    row.rateField,
+                                    mandatory[row.id][row.rateField],
+                                    (e) => handleInputChange('mandatoryNotifications', row.id, row.rateField, e.target.value),
+                                    { width: '80px' }
+                                )}
+                                <span>{row.rateUnit}</span>
+                            </div>
+                        )}
+                    </CTableDataCell>
+                    <CTableDataCell>
+                        <div className="d-flex align-items-center gap-2">
+                            <span>{row.durationLabel}</span>
+                            {renderInputWithValidation(
+                                'mandatoryNotifications',
+                                row.id,
+                                row.durationField,
+                                mandatory[row.id][row.durationField],
+                                (e) => handleInputChange('mandatoryNotifications', row.id, row.durationField, e.target.value),
+                                { width: '60px' }
+                            )}
+                            <span>{row.durationUnit}</span>
+                        </div>
+                    </CTableDataCell>
+                    <CTableDataCell>
+                        <CFormCheck
+                            checked={mandatory[row.id].enabled}
+                            onChange={(e) => handleCheckboxChange('mandatoryNotifications', row.id, e.target.checked)}
+                        />
+                    </CTableDataCell>
+                </CTableRow>
+            );
+        };
+    
         return (
             <CTable bordered responsive>
                 <CTableHead>
@@ -714,149 +793,7 @@ const NotificationCriteria = ({ data, onChange, onBack, onFinish }) => {
                     </CTableRow>
                 </CTableHead>
                 <CTableBody>
-
-                    {/* Pause */}
-                    <CTableRow>
-                        <CTableDataCell>Pause</CTableDataCell>
-                        <CTableDataCell>-</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>All Duration ≥/=</span>
-                                {renderInputWithValidation(
-                                    'mandatoryNotifications', 
-                                    'pause', 
-                                    'duration',
-                                    mandatory.pause.duration,
-                                    (e) => handleInputChange('mandatoryNotifications', 'pause', 'duration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>secs</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <CFormCheck
-                                checked={mandatory.pause.enabled}
-                                onChange={(e) => handleCheckboxChange('mandatoryNotifications', 'pause', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-
-                    {/* Server Tachycardia */}
-                    <CTableRow>
-                        <CTableDataCell>Server Tachycardia(All rhythms)</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>≥/=</span>
-                                {renderInputWithValidation(
-                                    'mandatoryNotifications', 
-                                    'serverTachycardia', 
-                                    'rate',
-                                    mandatory.serverTachycardia.rate,
-                                    (e) => handleInputChange('mandatoryNotifications', 'serverTachycardia', 'rate', e.target.value),
-                                    { width: '80px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>All Duration ≥/=</span>
-                                {renderInputWithValidation(
-                                    'mandatoryNotifications', 
-                                    'serverTachycardia', 
-                                    'duration',
-                                    mandatory.serverTachycardia.duration,
-                                    (e) => handleInputChange('mandatoryNotifications', 'serverTachycardia', 'duration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>beats</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <CFormCheck
-                                checked={mandatory.serverTachycardia.enabled}
-                                onChange={(e) => handleCheckboxChange('mandatoryNotifications', 'serverTachycardia', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-
-                    {/* Sustained Ventricular Tachycardia */}
-                    <CTableRow>
-                        <CTableDataCell>Sustained Ventricular Tachycardia</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>≤</span>
-                                {renderInputWithValidation(
-                                    'mandatoryNotifications', 
-                                    'sustainedVentricularTachycardia', 
-                                    'rate',
-                                    mandatory.sustainedVentricularTachycardia.rate,
-                                    (e) => handleInputChange('mandatoryNotifications', 'sustainedVentricularTachycardia', 'rate', e.target.value),
-                                    { width: '80px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>All Duration ≥/=</span>
-                                {renderInputWithValidation(
-                                    'mandatoryNotifications', 
-                                    'sustainedVentricularTachycardia', 
-                                    'duration',
-                                    mandatory.sustainedVentricularTachycardia.duration,
-                                    (e) => handleInputChange('mandatoryNotifications', 'sustainedVentricularTachycardia', 'duration', e.target.value),
-                                    { width: '60px' }
-                                )}
-                                <span>beats</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <CFormCheck
-                                checked={mandatory.sustainedVentricularTachycardia.enabled}
-                                onChange={(e) => handleCheckboxChange('mandatoryNotifications', 'sustainedVentricularTachycardia', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
-
-                    {/* AsystoleVentricular Standstill */}
-                    <CTableRow>
-                        <CTableDataCell>Asystole/Ventricular Standstill(≥/=6 secs)</CTableDataCell>
-                        <CTableDataCell>
-                            <div className="d-flex align-items-center gap-2">
-                                <span>Symptomatic ≥</span>
-                                {renderInputWithValidation(
-                                    'mandatoryNotifications', 
-                                    'asystoleVentricularStandstill', 
-                                    'symptomaticRate',
-                                    mandatory.asystoleVentricularStandstill.symptomaticRate,
-                                    (e) => handleInputChange('mandatoryNotifications', 'asystoleVentricularStandstill', 'symptomaticRate', e.target.value),
-                                    { width: '80px' }
-                                )}
-                                <span>bpm</span>
-                            </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                        <div className="d-flex align-items-center gap-2">
-                            <span>Symptomatic ≥/=</span>
-                            {renderInputWithValidation(
-                                'mandatoryNotifications', 
-                                'asystoleVentricularStandstill', 
-                                'symptomaticDuration',
-                                mandatory.asystoleVentricularStandstill.symptomaticDuration,
-                                (e) => handleInputChange('mandatoryNotifications', 'asystoleVentricularStandstill', 'symptomaticDuration', e.target.value),
-                                { width: '60px' }
-                            )}
-                            <span>bts</span>
-                        </div>
-                        </CTableDataCell>
-                        <CTableDataCell>
-                            <CFormCheck
-                                checked={mandatory.asystoleVentricularStandstill.enabled}
-                                onChange={(e) => handleCheckboxChange('mandatoryNotifications', 'asystoleVentricularStandstill', e.target.checked)}
-                            />
-                        </CTableDataCell>
-                    </CTableRow>
+                    {mandatoryRows.map(row => renderRow(row))}
                 </CTableBody>
             </CTable>
         );

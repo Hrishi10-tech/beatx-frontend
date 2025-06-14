@@ -679,7 +679,6 @@ function EcgGraph() {
         }
         const storedEcgData = JSON.parse(storedEcgDataRaw)
         if (newIndex >= storedEcgData.length) {
-          console.log(`No ECG path found at index ${newIndex}`)
           return prevIndex
         }
         fetchEcgData(newIndex)
@@ -980,36 +979,20 @@ function EcgGraph() {
       const bpmValue = async () => {
         try {
           const res = await calculateBpm({ ecgData: processBpm })
-          let rawData
-          if (typeof res.data === 'string') {
-            rawData = res.data
-          } else if (typeof res.data === 'object') {
-            rawData = JSON.stringify(res.data)
-          } else {
-            throw new Error('Unexpected response format')
-          }
+          const rawData = typeof res.data === 'string' ? res.data : JSON.stringify(res.data)
           const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, 'null')
           const parseData = typeof res.data === 'object' ? res.data : JSON.parse(sanitizedData)
-          const data = parseData.beats.flatMap((beats) =>
-            beats.blips
-              .filter(
-                (b) =>
-                  ['R'].includes(b.type) &&
-                  b.top.x / sample_rate + startSecond >= startSecond &&
-                  b.top.x / sample_rate + startSecond <= endSecond,
-              )
-              .map((blips) => ({
-                ...blips,
-                bpm: beats.bpm,
-              })),
-          )
-          const averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length
-          setAverageBpm(averageBpm)
+      
+          if (parseData.average_bpm !== undefined && !isNaN(parseData.average_bpm)) {
+            setAverageBpm(parseData.average_bpm)
+          } else {
+            console.warn('average_bpm missing or invalid in response')
+            setAverageBpm(null)
+          }      
         } catch (error) {
           console.error('Error calculating BPM:', error)
         }
       }
-
       bpmValue()
     }
   }, [processBpm])
@@ -1444,6 +1427,7 @@ function EcgGraph() {
         if (Array.isArray(ecgValueForBpm) && ecgValueForBpm.length > 0) {
           try {
             const res = await calculateBpm({ ecgData: ecgValueForBpm })
+        
             let rawData
             if (typeof res.data === 'string') {
               rawData = res.data
@@ -1452,45 +1436,39 @@ function EcgGraph() {
             } else {
               throw new Error('Unexpected response format')
             }
+        
             const sanitizedData = rawData.replace(/NaN|Infinity|-Infinity/g, 'null')
             const parseData = typeof res.data === 'object' ? res.data : JSON.parse(sanitizedData)
-            const data = parseData.beats.flatMap((beats) =>
-              beats.blips
-                .filter(
-                  (b) =>
-                    ['R'].includes(b.type) &&
-                    b.top.x / sample_rate + caliperStartTimeInSec >= caliperStartTimeInSec &&
-                    b.top.x / sample_rate + caliperStartTimeInSec <= caliperEndTimeInSec,
-                )
-                .map((blips) => ({
-                  ...blips,
-                  bpm: beats.bpm,
-                })),
-            )
-            const averageBpm = data.reduce((a, b) => a + b.bpm, 0) / data.length
-            let roundedBPM = Math.round(averageBpm)
-            // Redraw the caliper with the actual BPM
-            d3.selectAll('.currentCaliperSplitView').remove()
-            drawHorizontalCaliper(
-              caliperStartX,
-              caliperStartY,
-              caliperEndX,
-              caliperEndY,
-              parseFloat(timeDifference.toFixed(2)),
-              roundedBPM,
-              'currentCaliperSplitView',
-            )
-
-            // Store the measurement
-            PushMeasurementInArray(
-              parseFloat(caliperStartTimeInSec.toFixed(2)),
-              parseFloat(timeDifference.toFixed(2)),
-              roundedBPM,
-            )
+        
+            let roundedBPM = parseData.average_bpm
+              ? Math.round(parseData.average_bpm)
+              : null
+        
+            if (roundedBPM !== null) {
+              d3.selectAll('.currentCaliperSplitView').remove()
+              drawHorizontalCaliper(
+                caliperStartX,
+                caliperStartY,
+                caliperEndX,
+                caliperEndY,
+                parseFloat(timeDifference.toFixed(2)),
+                roundedBPM,
+                'currentCaliperSplitView',
+              )
+        
+              PushMeasurementInArray(
+                parseFloat(caliperStartTimeInSec.toFixed(2)),
+                parseFloat(timeDifference.toFixed(2)),
+                roundedBPM,
+              )
+            } else {
+              console.warn('average_bpm is missing or invalid in response')
+            }
           } catch (error) {
             console.error('Error calculating BPM:', error)
           }
         }
+        
       }
     }
   }

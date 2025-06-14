@@ -62,10 +62,12 @@ export const getPatientMonitoring = async ({
       ? `${startDateRange[1].getFullYear()}-${(startDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${startDateRange[1].getDate().toString().padStart(2, '0')}`
       : null
   }
-  const response = await apiClient.get('/physician/patientMonitoringList', {
+  const listType = monitoringStatus === 'completed' ? 'completedWebApp' : 'ongoing'
+  const response = await apiClient.get('/doctor/patientList', {
     params: {
       page: currentPage,
       limit: itemsPerPage,
+      listType,
       createdStartDate: startDate,
       createdEndDate,
       monitoringStatus,
@@ -78,8 +80,8 @@ export const getPatientMonitoring = async ({
     },
   })
   return {
-    resData: response.data.patient,
-    totalCount: response.data.total,
+    resData: response.data.patientData,
+    totalCount: response.data.totalCount,
   }
 }
 
@@ -122,7 +124,7 @@ export const assignStudy = async (data) => {
     const response = await apiClient.post(`/doctor/device/config/${patientId}`, {
       deviceTypeId:data.deviceTypeId,
       avlDevice:data.deviceName,
-      studyType:"MCT",
+      studyType:data.studyType,
       parameters:{
         duration: data?.duration,
         durationType: data?.durationType,

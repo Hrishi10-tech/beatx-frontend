@@ -1,7 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { CModal, CModalHeader, CModalBody, CRow, CCol, } from '@coreui/react-pro'
-
-// import { CModal, CModalHeader, CModalBody, CRow, CCol } from '@coreui/react';
 import { FaUser, FaMapMarkerAlt, FaNotesMedical, FaStethoscope, FaFileMedical, FaHospital } from 'react-icons/fa';
 
 const SectionHeader = ({ icon: Icon, title }) => (
@@ -12,10 +10,6 @@ const SectionHeader = ({ icon: Icon, title }) => (
 );
 
 const PatientInfoModal = ({ isVisible, onClose, patientData }) => {
-  const dividerStyle = {
-    borderTop: '1px solid #e0e0e0',
-    margin: '20px 0',
-  };
 
   const renderDetailRow = (labels) => (
     <CRow className="mb-2">

@@ -13,7 +13,7 @@ import PatientFilterModal from '../../../components/models/physician/PatientFilt
 import PatientInfoModal from '../../../components/models/physician/PatientInfoModal ';
 import AddPatientModal from '../../../components/models/physician/AddPatientModal';
 import useToast from 'src/utils/toast.js'
-import TerminateStudyModal from '../../../components/models/physician/TerminateStudyModal';
+import DeleteModal from '../../../components/models/Delete';
 
 const Dashboard = () => {
 
@@ -40,27 +40,14 @@ const Dashboard = () => {
         setFiltersApplied(hasFiltersApplied)
     }, [filters])
 
-    const debounceSearch = useCallback(
-        (() => {
-            let timer
-            return (value) => {
-            clearTimeout(timer)
-            timer = setTimeout(() => {
-                setFilters((prevFilters) => ({
-                ...prevFilters,
-                searchName: value.trim(),
-                }))
-                setRefresh(Date.now())
-            }, 300)
-            }
-        })(),
-        [],
-    )
-
     const handleSearch = (e) => {
         const value = e.target.value
         setSearchQuery(value)
-        debounceSearch(value)
+        setFilters((prevFilters) => ({
+            ...prevFilters,
+            searchName: value.trim(),
+        }))
+        setRefresh(Date.now())
     }
 
     const getValidFilters = (filters) => {
@@ -274,13 +261,12 @@ const Dashboard = () => {
                         refresh={setRefresh}
                     />
 
-                    <TerminateStudyModal
-                    isVisible={showUnAssignModal}
-                    onClose={() => setShowUnAssignModal(false)}
-                    onConfirm={() => handleConfirmUnAssign(selectedPatientId)}
-                    title="Confirm Unassign Device"
-                    message="Are you sure you want to unassign the device from this patient?"
-                    confirmLabel="Unassign"
+                    <DeleteModal
+                        isVisible={showUnAssignModal}
+                        onClose={() => setShowUnAssignModal(false)}
+                        confirmDelete={() => handleConfirmUnAssign(selectedPatientId)}
+                        cancelDelete={() => setShowUnAssignModal(false)}
+                        text={`Are you sure you want to unassign the device from this patient?`}
                     />
 
                     <PatientFilterModal 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import {
   CModal,
   CModalHeader,
@@ -8,8 +8,6 @@ import {
   CRow,
   CCol,
   CModalTitle,
-  CFormLabel,
-  CFormInput,
   CFormCheck,
 } from '@coreui/react-pro'
 import DateRangePicker from '../../DateRangePicker'

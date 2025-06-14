@@ -46,16 +46,15 @@ const MonitoringPatientFilterModal = ({ isVisible, onClose, filters, onFilterCha
   }, [])
 
   const DURATION_TYPE_OPTIONS = [
-    { value: 'mins', label: 'Minutes' },
-    { value: 'hours', label: 'Hours' },
-    { value: 'days', label: 'Days' },
-  ]
+    { value: 'mins', label: 'minutes' },
+    { value: 'hours', label: 'hours' },
+    { value: 'days', label: 'days' },
+  ];
 
-  // Helper function to get placeholder text based on duration type
   const getDurationPlaceholder = (durationType) => {
-    const option = DURATION_TYPE_OPTIONS.find((opt) => opt.value === durationType)
-    return option ? `Enter ${option.label.toLowerCase()}` : 'Select duration type first'
-  }
+    const option = DURATION_TYPE_OPTIONS.find((opt) => opt.value === durationType);
+    return option ? `Enter ${option.label}` : 'Select duration type first';
+  };
 
   // Helper function to get max value based on duration type
   const getDurationMaxValue = (durationType) => {

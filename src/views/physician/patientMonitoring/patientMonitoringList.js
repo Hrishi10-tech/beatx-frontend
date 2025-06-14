@@ -7,9 +7,10 @@ import { getPatientMonitoring, terminateStudy } from '../../../service/physician
 import { renderStatusBadge, normalizeStatus } from '../../../utils/statusBadges';
 import patientColumns from './_tableColumns';
 import { differenceInDays, differenceInCalendarDays, format, isBefore, isAfter, isValid, differenceInMinutes  } from 'date-fns';
-import TerminateStudyModal from '../../../components/models/physician/TerminateStudyModal';
 import useToast from 'src/utils/toast.js'
 import MonitoringPatientFilterModal from '../../../components/models/physician/MonitoringPatientFilterModal';
+import { Ban } from 'lucide-react';
+import DeleteModal from '../../../components/models/Delete';
 
 const Dashboard = () => {
 
@@ -32,27 +33,14 @@ const Dashboard = () => {
         setFiltersApplied(hasFiltersApplied)
     }, [filters])
 
-    const debounceSearch = useCallback(
-        (() => {
-            let timer
-            return (value) => {
-            clearTimeout(timer)
-            timer = setTimeout(() => {
-                setFilters((prevFilters) => ({
-                ...prevFilters,
-                searchName: value.trim(),
-                }))
-                setRefresh(Date.now())
-            }, 300)
-            }
-        })(),
-        [],
-    )
-
     const handleSearch = (e) => {
         const value = e.target.value
         setSearchQuery(value)
-        debounceSearch(value)
+        setFilters((prevFilters) => ({
+            ...prevFilters,
+            searchName: value.trim(),
+        }))
+        setRefresh(Date.now())
     }
 
     const handleMonitoringStatus = (status) => {
@@ -125,9 +113,9 @@ const Dashboard = () => {
     };
 
     const scopedColumns = {
-        id: (item) => (<td> <strong>{item.id}</strong> </td>),
+        studyId: (item) => (<td> <strong>{item.studyId}</strong> </td>),
         patientId: (item) => (<td> <strong>{item.patientId}</strong> </td>),
-        fullname: (item) => (<td> <strong>{item.fullname}</strong> </td>),
+        patientName: (item) => (<td> <strong>{item.patientName}</strong> </td>),
         studyStatus: (item) => (
             <td>{renderStatusBadge(normalizeStatus(item.studyStatus), 'study')}</td>
         ),
@@ -147,7 +135,7 @@ const Dashboard = () => {
             </td>
             )
         },
-        Duration: (item) => {
+        duration: (item) => {
             const startDate = item.startDate ? new Date(item.startDate) : null;
             const endDate = item.endDate ? new Date(item.endDate) : null;
             const today = new Date();
@@ -191,55 +179,19 @@ const Dashboard = () => {
                 </td>
             );
         },
-        Daysprescribed: (item) => {
-            const startDate = item.startDate ? new Date(item.startDate) : null
-            const endDate = item.endDate ? new Date(item.endDate) : null
-        
-            if (!startDate || !endDate || !isValid(startDate) || !isValid(endDate)) {
-              return <td>-</td>
-            }
-        
-            const isSameDay =
-              format(startDate, 'yyyy-MM-dd') === format(endDate, 'yyyy-MM-dd')
-        
-            if (isSameDay) {
-              const totalMinutes = differenceInMinutes(endDate, startDate)
-              const hours = Math.floor(totalMinutes / 60)
-              const minutes = totalMinutes % 60
-              const parts = []
-              if (hours > 0) parts.push(`${hours} hr${hours > 1 ? 's' : ''}`)
-              if (minutes > 0) parts.push(`${minutes} min${minutes > 1 ? 's' : ''}`)
-              return <td>{parts.length > 0 ? parts.join(' ') : '0 min'}</td>
-            } else {
-              const totalDays = differenceInCalendarDays(endDate, startDate) + 1
-              return <td>{`${totalDays} day${totalDays > 1 ? 's' : ''}`}</td>
-            }
-          },
-          Terminated: (item) => (
+        timePrescribed: (item) => (
+            <td>{`${item.duration} ${item.durationType}`}</td>
+        ),
+          terminated: (item) => (
             <td>
               {monitoringStatus === 'ongoing' ? (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  height="20px"
-                  viewBox="0 -960 960 960"
-                  width="20px"
-                  fill="red"
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => handleTerminateModal(item)}
-                >
-                  <path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q54 0 104-17.5t92-50.5L228-676q-33 42-50.5 92T160-480q0 134 93 227t227 93Zm252-124q33-42 50.5-92T800-480q0-134-93-227t-227-93q-54 0-104 17.5T284-732l448 448Z" />
-                </svg>
+                <Ban 
+                size={20} color="#ce2222"
+                style={{ cursor: 'pointer' }}
+                onClick={() => handleTerminateModal(item)}
+                />
                ) : (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  height="20px"
-                  viewBox="0 -960 960 960"
-                  width="20px"
-                  fill="#c0c0c0"
-                //   style={{ cursor: 'not-allowed' }}
-                >
-                  <path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q54 0 104-17.5t92-50.5L228-676q-33 42-50.5 92T160-480q0 134 93 227t227 93Zm252-124q33-42 50.5-92T800-480q0-134-93-227t-227-93q-54 0-104 17.5T284-732l448 448Z" />
-                </svg>
+                <Ban size={20} color="#858585"/>
               )}
             </td>
           )
@@ -304,13 +256,12 @@ const Dashboard = () => {
                         // stickyColumns={[0, 1, 2,]}
                     />
 
-                    <TerminateStudyModal
-                    isVisible={showTerminateModal}
-                    onClose={() => setShowTerminateModal(false)}
-                    onConfirm={() => handleConfirmTerminate(selectedPatientId)}
-                    title="Confirm Terminate Study"
-                    message="Are you sure you want to terminate the study?"
-                    confirmLabel="Terminate"
+                    <DeleteModal
+                        isVisible={showTerminateModal}
+                        onClose={() => setShowTerminateModal(false)}
+                        confirmDelete={() => handleConfirmTerminate(selectedPatientId)}
+                        cancelDelete={() => setShowTerminateModal(false)}
+                        text={`Are you sure you want to terminate the study?`}
                     />
 
                     <MonitoringPatientFilterModal

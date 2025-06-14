@@ -14,6 +14,8 @@ import {
 } from '@coreui/react-pro';
 import { getCountries, getZipCodeDetails } from '../../../service/admin';
 import PhoneInput from 'react-phone-input-2'
+import { isValidEmail, isValidName } from '../../../utils/verifiers';
+import { isValidPhoneNumber } from 'libphonenumber-js';
 
 const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssistants }) => {
     const [formData, setFormData] = useState(data);
@@ -86,100 +88,104 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
         }
     };
 
+    const validateNameField = (value, fieldLabel) => {
+      const trimmedValue = value.trim();
+      if (!value.trim()) {
+        return `${fieldLabel} is required`;
+      } else if (!isValidName(value)) {
+        return `${fieldLabel} should contain only letters and spaces`;
+      } else if (trimmedValue.length > 25) {
+        return `${fieldLabel} must be less than 25 characters`;
+      }
+      return null
+    }  
+
     const validateForm = () => {
-        const newErrors = {};
-
-        // Required field validations
-        if (!formData.firstName.trim()) newErrors.firstName = 'First Name is required';
-        if (!formData.firstName.trim()) {
-          newErrors.firstName = 'First Name is required';
-        } else if (!/^[A-Za-z\s]+$/.test(formData.firstName.trim())) {
-          newErrors.firstName = 'First Name should contain only letters and spaces';
-        }        
-        if (formData.middleName.trim() && !/^[A-Za-z\s]+$/.test(formData.middleName.trim())) {
-          newErrors.middleName = 'Middle Name should contain only letters and spaces';
-        }        
-        if (!formData.lastName.trim()) {
-          newErrors.lastName = 'Last Name is required';
-        } else if (!/^[A-Za-z\s]+$/.test(formData.lastName.trim())) {
-          newErrors.lastName = 'Last Name should contain only letters and spaces';
-        } 
-        if (!formData.gender) newErrors.gender = 'Gender is required';
-        if (!formData.dateOfBirth) newErrors.dateOfBirth = 'Date of Birth is required';
-        if (!formData.emailId.trim()) newErrors.emailId = 'Email ID is required';
-        if (!formData.mobile1.trim()) newErrors.mobile1 = 'Mobile 1 is required';
-        if (!formData.prefLanguage) newErrors.prefLanguage = 'Preferred Language is required';
-        if (!formData.street1.trim()) {
-          newErrors.street1 = 'Street 1 is required';
-        } else if (!/^[A-Za-z0-9\s]+$/.test(formData.street1.trim())) {
-          newErrors.street1 = 'Street 1 should contain only letters and spaces';
-        }
-        if (!formData.street2.trim()) {
-          newErrors.street2 = 'Street 2 is required';
-        } else if (!/^[A-Za-z0-9\s]+$/.test(formData.street2.trim())) {
-          newErrors.street2 = 'Street 2 should contain only letters and spaces';
-        }
-        if (!formData.districtCity.trim()) newErrors.districtCity = 'District/City is required';
-        if (!formData.pincode.trim()) newErrors.pincode = 'Pincode is required';
-        if (!formData.state) newErrors.state = 'State is required';
-        if (!formData.country) newErrors.country = 'Country is required';
-        if (!formData.reasonforTest.trim()) newErrors.reasonforTest = 'Reason for Test is required';
-        if (!formData.symptoms.trim()) {
-          newErrors.symptoms = 'Symptoms are required';
-        } else if (!/^[A-Za-z\s]+$/.test(formData.symptoms.trim())) {
-          newErrors.symptoms = 'Symptoms should contain only letters and spaces';
-        }
-        if (!formData.alert.trim()) {
-          newErrors.alert = 'Alert is required';
-        } else if (!/^[A-Za-z\s]+$/.test(formData.alert.trim())) {
-          newErrors.alert = 'Alert should contain only letters and spaces';
-        }
-        if (!formData.reportType) newErrors.reportType = 'Report Type is required';
-        // if (!formData.practice.trim()) newErrors.practice = 'Practice is required';
-        // if (!formData.physician.trim()) newErrors.physician = 'Physician is required';
-        if (!formData.physicianAssistant.trim()) newErrors.physicianAssistant = 'Physician Assistant is required';
-
-        // Email validation
-        if (formData.emailId && !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(formData.emailId)) {
-          newErrors.emailId = 'Please enter a valid email address';
-        }        
-
-        // Mobile number validation (10 digits)
-        if (formData.mobile1) {
-          const digitsOnly = formData.mobile1.replace(/\D/g, ''); 
-          const last10 = digitsOnly.slice(-10);
-        
-          if (last10.length !== 10) {
-            newErrors.mobile1 = 'Mobile number must be 10 digits';
+      const newErrors = {};
+  
+      // Single configuration object for all validations
+      const validationRules = {
+          firstName: { required: true, trim: true, nameValidation: true, displayName: 'First Name' },
+          lastName: { required: true, nameValidation: true, displayName: 'Last Name' },
+          middleName: { required: false, nameValidation: true, message: 'Middle Name should contain only letters and spaces' },
+          title: { required: true, message: 'Title is required' },
+          gender: { required: true, message: 'Gender is required' },
+          dateOfBirth: { required: true, dateValidation: true, message: 'Date of Birth is required' },
+          emailId: { required: true, trim: true, emailValidation: true, message: 'Email ID is required' },
+          mobile1: { required: true, trim: true, mobileValidation: true, message: 'Mobile 1 is required' },
+          mobile2: { required: false, mobileValidation: true },
+          prefLanguage: { required: true, message: 'Preferred Language is required' },
+          street1: { required: true, trim: true, streetValidation: true, message: 'Street 1 is required' },
+          street2: { required: true, trim: true, streetValidation: true, message: 'Street 2 is required' },
+          districtCity: { required: true, trim: true, message: 'District/City is required' },
+          pincode: { required: true, trim: true, message: 'Pincode is required' },
+          state: { required: true, message: 'State is required' },
+          country: { required: true, message: 'Country is required' },
+          reasonforTest: { required: true, trim: true, message: 'Reason for Test is required' },
+          symptoms: { required: true, trim: true, nameValidation: true, message: 'Symptoms are required' },
+          alert: { required: true, trim: true, nameValidation: true, message: 'Alert is required' },
+          reportType: { required: true, message: 'Report Type is required' },
+          physicianAssistant: { required: true, trim: true, message: 'Physician Assistant is required' }
+      };
+  
+      // Loop through all validation rules
+      Object.entries(validationRules).forEach(([fieldName, rules]) => {
+          const value = formData[fieldName];
+          
+          // Required field validation
+          if (rules.required) {
+              const isEmpty = rules.trim ? !value?.trim() : !value;
+              if (isEmpty) {
+                  newErrors[fieldName] = rules.message || `${rules.displayName || fieldName} is required`;
+                  return; // Skip other validations if field is empty and required
+              }
           }
-        }
-
-        if (formData.mobile2) {
-          const digitsOnly = formData.mobile2.replace(/\D/g, ''); 
-          const last10 = digitsOnly.slice(-10);
-        
-          if (last10.length !== 10) {
-            newErrors.mobile2 = 'Mobile number must be 10 digits';
+  
+          // Skip further validation if field is empty and not required
+          if (!value || (rules.trim && !value.trim())) return;
+  
+          // Name validation
+          if (rules.nameValidation) {
+              if (rules.displayName) {
+                  const nameError = validateNameField(value, rules.displayName);
+                  if (nameError) newErrors[fieldName] = nameError;
+              } else if (!isValidName(value)) {
+                  newErrors[fieldName] = rules.message || `${fieldName} should contain only letters and spaces`;
+              }
           }
-        }
-
-        // Pincode validation (6 digits)
-        if (formData.pincode && !/^\d{6}$/.test(formData.pincode)) {
-            newErrors.pincode = 'Pincode must be 6 digits';
-        }
-
-        // Date of birth validation (not future date)
-        if (formData.dateOfBirth) {
-            const today = new Date();
-            const birthDate = new Date(formData.dateOfBirth);
-            if (birthDate > today) {
-                newErrors.dateOfBirth = 'Date of birth cannot be in the future';
-            }
-        }
-
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
-    };
+  
+          // Email validation
+          if (rules.emailValidation && !isValidEmail(value)) {
+              newErrors[fieldName] = 'Please enter a valid email address';
+          }
+  
+          // Mobile validation
+          if (rules.mobileValidation && (rules.required || /\d/.test(value))) {
+              const digitsOnly = value.replace(/\D/g, '');
+              const last10 = digitsOnly.slice(-10);
+              if (last10.length !== 10) {
+                  newErrors[fieldName] = 'Mobile number must be 10 digits';
+              }
+          }
+  
+          // Street validation
+          if (rules.streetValidation && value.trim() && !/^[A-Za-z0-9\s]+$/.test(value.trim())) {
+              newErrors[fieldName] = `${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} should contain only letters and spaces`;
+          }
+  
+          // Date validation
+          if (rules.dateValidation) {
+              const today = new Date();
+              const birthDate = new Date(value);
+              if (birthDate > today) {
+                  newErrors[fieldName] = 'Date of birth cannot be in the future';
+              }
+          }
+      });
+  
+      setErrors(newErrors);
+      return Object.keys(newErrors).length === 0;
+  };
 
     const handleInputChange = (field, value) => {
         const updatedData = { ...formData, [field]: value };
@@ -187,15 +193,6 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
         onChange(updatedData);
         if (errors[field]) {
             setErrors({ ...errors, [field]: '' });
-        }
-        if (field === 'gender') {
-          if (value === 'Male') {
-              updatedData.title = 'Mr';
-          } else if (value === 'Female') {
-              updatedData.title = 'Miss';
-          } else {
-              updatedData.title = '';
-          }
         }
         if (field === 'country') {
             if (value) {
@@ -336,6 +333,13 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
         'Emergent',
     ]
 
+    const salutations = [
+      'Mr',
+      'Mrs',
+      'Miss',
+      'Ms'
+    ]
+
     return (
       <div>
         <CForm>
@@ -346,7 +350,27 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
             </CCardHeader>
             <CCardBody>
               <CRow className="mb-3">
-                <CCol md={4}>
+                <CCol md={3}>
+                  <CFormLabel>
+                    Title <span className="text-danger">*</span>
+                  </CFormLabel>
+                  <CFormSelect
+                    value={formData.title}
+                    onChange={(e) => handleInputChange('title', e.target.value)}
+                    invalid={!!errors.title}
+                  >
+                    <option value="">Select a Salutation</option>
+                    {salutations.map((sal) => (
+                      <option key={sal} value={sal}>
+                        {sal}
+                      </option>
+                    ))}
+                  </CFormSelect>
+                  {errors.title && (
+                    <div className="invalid-feedback d-block">{errors.title}</div>
+                  )}
+                </CCol>
+                <CCol md={3}>
                   <CFormLabel>
                     First Name <span className="text-danger">*</span>
                   </CFormLabel>
@@ -360,7 +384,7 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                     <div className="invalid-feedback d-block">{errors.firstName}</div>
                   )}
                 </CCol>
-                <CCol md={4}>
+                <CCol md={3}>
                   <CFormLabel>Middle Name</CFormLabel>
                   <CFormInput
                     value={formData.middleName}
@@ -372,7 +396,7 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                     <div className="invalid-feedback d-block">{errors.middleName}</div>
                   )}
                 </CCol>
-                <CCol md={4}>
+                <CCol md={3}>
                   <CFormLabel>
                     Last Name <span className="text-danger">*</span>
                   </CFormLabel>
@@ -595,6 +619,7 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                     value={formData.pincode || ''}
                     onChange={(e) => handleInputChange('pincode', e.target.value)}
                     onBlur={handlePincodeBlur}
+                    maxLength={6}
                     placeholder="Enter Pincode"
                     invalid={!!errors.pincode}
                     disabled={!isZipEnabled}

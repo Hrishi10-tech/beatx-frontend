@@ -5,132 +5,141 @@ import NotificationCriteria from './NotificationCriteria';
 import { createNewPatient, getPhysicianAssistantInfo, getPracticeInfo } from '../../../service/physician';
 import useToast from 'src/utils/toast.js'
 
+const DEFAULT_PATIENT_DATA = {
+    // Personal Information
+    title: '',
+    firstName: '',
+    middleName: '',
+    lastName: '',
+    gender: '',
+    dateOfBirth: '',
+    emailId: '',
+    mobile1: '',
+    mobile2: '',
+    prefLanguage: '',
+    height: '',
+    weight: '',
+    
+    // Address
+    street1: '',
+    street2: '',
+    districtCity: '',
+    pincode: '',
+    state: '',
+    country: '',
+    
+    // Insurance
+    insuranceData: [
+        {
+            name: '',
+            policyNumber: '',
+            carrierName1: '',
+            carrierName2: '',
+            groupId1: '',
+            groupId2: '',
+            expDate: ''
+        }
+    ],
+    complaints: [],
+    otherComplaints: [],
+
+    // Diagnosis Information
+    medication: '',
+    indication: '',
+    reasonforTest: '',
+    symptoms: '',
+    alert: '',
+    reportType: '',
+
+    // Practice
+    practice: '',
+    physician: '',
+    physicianAssistant: '',
+};
+
+const DEFAULT_NOTIFICATION_DATA = {
+    emergentNotifications: {
+        ventricularFibrillation: { enabled: true, rate: 'All Events', duration: 'All Events' },
+        rapidVentricularTachycardia: { 
+            enabled: true, 
+            asymptomaticRate: '190', 
+            asymptomaticDuration: '6',
+            symptomaticRate: '190',
+            symptomaticDuration: '4'
+        },
+        sustainedVentricularTachycardia: { 
+            enabled: true, 
+            rate: '150', 
+            duration: '30' 
+        },
+        asystoleVentricularStandstill: { enabled: true, rate: 'All Events', duration: 'All Events' }
+    },
+    urgentNotifications: {
+        bradycardia: { 
+            enabled: true, 
+            asymptomaticRate: '35', 
+            asymptomaticDuration: '30',
+            symptomaticRate: '40',
+            symptomaticDuration: '15'
+        },
+        tachycardia: { 
+            enabled: true, 
+            asymptomaticRate: '190', 
+            asymptomaticDuration: '30',
+            symptomaticRate: '160',
+            symptomaticDuration: '15'
+        },
+        newOnsetAtrialFibrillation: { enabled: true, rate: '1st Event notify(business hrs only)', duration: '10' },
+        atrialFibrillationFlutter: { 
+            enabled: true, 
+            asymptomaticRate: '140', 
+            asymptomaticDuration: '30',
+            symptomaticRate: '130',
+            symptomaticDuration: '15'
+        },
+        pauseAsystole: { 
+            enabled: true, 
+            asymptomaticDuration: '3',
+            symptomaticDuration: '3'
+        },
+        secondDegreeAVB: { enabled: true, rate: 'All Events', duration: 'All Events' },
+        thirdDegreeAVB: { enabled: true, rate: 'All Events', duration: 'All Events' },
+        failureToSense: { enabled: true, rate: 'All Events', duration: 'All Events' }
+    },
+    mandatoryNotifications: {
+        pause: { 
+            enabled: true,
+            duration: '8'
+        },
+        serverTachycardia: { 
+            enabled: true, 
+            rate: '220', 
+            duration: '4' 
+        },
+        sustainedVentricularTachycardia: { 
+            enabled: true, 
+            rate: '25', 
+            duration: '4' 
+        },
+        asystoleVentricularStandstill: {
+            enabled: true, 
+            symptomaticRate: '100', 
+            symptomaticDuration: '2', 
+        }
+    },
+};
+
+const createDeepCopy = (obj) => {
+    return JSON.parse(JSON.stringify(obj));
+};
+
 const AddPatientModal = ({ isVisible, onClose, refresh }) => {
     const [currentStep, setCurrentStep] = useState(1);
     const { showToast, renderToasts } = useToast()
     const [practiceInfo, setPracticeInfo] = useState(null);
     const [phyAssistants, setPhyAssistants] = useState(null)
-    const [patientData, setPatientData] = useState({
-        // Personal Information
-        title: '',
-        firstName: '',
-        middleName: '',
-        lastName: '',
-        gender: '',
-        dateOfBirth: '',
-        emailId: '',
-        mobile1: '',
-        mobile2: '',
-        prefLanguage: '',
-        
-        // Address
-        street1: '',
-        street2: '',
-        districtCity: '',
-        pincode: '',
-        state: '',
-        country: '',
-        
-        // Insurance
-        insuranceData: [
-            {
-              name: '',
-              policyNumber: '',
-              carrierName1: '',
-              carrierName2: '',
-              groupId1: '',
-              groupId2: '',
-              expDate: ''
-            }
-          ],
-        complaints: [],
-        otherComplaints: [],
-
-        // Diagnosis Information
-        medication: '',
-        indication: '',
-        reasonforTest: '',
-        symptoms: '',
-        alert: '',
-        reportType: '',
-
-        // Practice
-        practice: '',
-        physician: '',
-        physicianAssistant: '',
-    });
-
-    const [notificationData, setNotificationData] = useState({
-        emergentNotifications: {
-            ventricularFibrillation: { enabled: true, rate: 'All Events', duration: 'All Events' },
-            rapidVentricularTachycardia: { 
-                enabled: true, 
-                asymptomaticRate: '190', 
-                asymptomaticDuration: '6',
-                symptomaticRate: '190',
-                symptomaticDuration: '4'
-            },
-            sustainedVentricularTachycardia: { 
-                enabled: true, 
-                rate: '150', 
-                duration: '30' 
-            },
-            asystoleVentricularStandstill: { enabled: true, rate: 'All Events', duration: 'All Events' }
-        },
-        urgentNotifications: {
-            bradycardia: { 
-                enabled: true, 
-                asymptomaticRate: '35', 
-                asymptomaticDuration: '30',
-                symptomaticRate: '40',
-                symptomaticDuration: '15'
-            },
-            tachycardia: { 
-                enabled: true, 
-                asymptomaticRate: '190', 
-                asymptomaticDuration: '30',
-                symptomaticRate: '160',
-                symptomaticDuration: '15'
-            },
-            newOnsetAtrialFibrillation: { enabled: true, rate: '1st Event notify(business hrs only)', duration: '10' },
-            atrialFibrillationFlutter: { 
-                enabled: true, 
-                asymptomaticRate: '140', 
-                asymptomaticDuration: '30',
-                symptomaticRate: '130',
-                symptomaticDuration: '15'
-            },
-            pauseAsystole: { 
-                enabled: true, 
-                asymptomaticDuration: '3',
-                symptomaticDuration: '3'
-            },
-            secondDegreeAVB: { enabled: true, rate: 'All Events', duration: 'All Events' },
-            thirdDegreeAVB: { enabled: true, rate: 'All Events', duration: 'All Events' },
-            failureToSense: { enabled: true, rate: 'All Events', duration: 'All Events' }
-        },
-        mandatoryNotifications: {
-            pause: { 
-                enabled: true,
-                duration: '8'
-            },
-            serverTachycardia: { 
-                enabled: true, 
-                rate: '220', 
-                duration: '4' 
-            },
-            sustainedVentricularTachycardia: { 
-                enabled: true, 
-                rate: '25', 
-                duration: '4' 
-            },
-            asystoleVentricularStandstill: {
-                enabled: true, 
-                symptomaticRate: '100', 
-                symptomaticDuration: '2', 
-            }
-        },
-    });
+    const [patientData, setPatientData] = useState(() => createDeepCopy(DEFAULT_PATIENT_DATA));
+    const [notificationData, setNotificationData] = useState(() => createDeepCopy(DEFAULT_NOTIFICATION_DATA));
 
     const handlePatientDataChange = (data) => {
         setPatientData(data);
@@ -148,120 +157,14 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
         setCurrentStep(1);
     };
 
-    const handleCancel = () => {
-        // Reset all data
-        setPatientData({
-            title: '',
-            firstName: '',
-            middleName: '',
-            lastName: '',
-            gender: '',
-            dateOfBirth: '',
-            emailId: '',
-            mobile1: '',
-            mobile2: '',
-            prefLanguage: '',
-            street1: '',
-            street2: '',
-            districtCity: '',
-            pincode: '',
-            state: '',
-            country: '',
-            insuranceData: [
-                {
-                  name: '',
-                  policyNumber: '',
-                  carrierName1: '',
-                  carrierName2: '',
-                  groupId1: '',
-                  groupId2: '',
-                  expDate: ''
-                }
-              ],
-            complaints: [],
-            otherComplaints: [],
-            medication: '',
-            indication: '',
-            reasonforTest: '',
-            symptoms: '',
-            alert: '',
-            reportType: '',
-            practice: '',
-            physician: '',
-            physicianAssistant: '',
-        });
-        setNotificationData({
-            emergentNotifications: {
-                ventricularFibrillation: { enabled: true, rate: 'All Events', duration: 'All Events' },
-                rapidVentricularTachycardia: { 
-                    enabled: true, 
-                    asymptomaticRate: '190', 
-                    asymptomaticDuration: '6',
-                    symptomaticRate: '190',
-                    symptomaticDuration: '4'
-                },
-                sustainedVentricularTachycardia: { 
-                    enabled: true, 
-                    rate: '150', 
-                    duration: '30' 
-                },
-                asystoleVentricularStandstill: { enabled: true, rate: 'All Events', duration: 'All Events' }
-            },
-            urgentNotifications: {
-                bradycardia: { 
-                    enabled: true, 
-                    asymptomaticRate: '35', 
-                    asymptomaticDuration: '30',
-                    symptomaticRate: '40',
-                    symptomaticDuration: '15'
-                },
-                tachycardia: { 
-                    enabled: true, 
-                    asymptomaticRate: '190', 
-                    asymptomaticDuration: '30',
-                    symptomaticRate: '160',
-                    symptomaticDuration: '15'
-                },
-                newOnsetAtrialFibrillation: { enabled: true, rate: '30', duration: '' },
-                atrialFibrillationFlutter: { 
-                    enabled: true, 
-                    asymptomaticRate: '35', 
-                    asymptomaticDuration: '30',
-                    symptomaticRate: '40',
-                    symptomaticDuration: '15'
-                },
-                pauseAsystole: { 
-                    enabled: true, 
-                    asymptomaticDuration: '4',
-                    symptomaticDuration: '3'
-                },
-                secondDegreeAVB: { enabled: true, rate: 'All Events', duration: 'All Events' },
-                thirdDegreeAVB: { enabled: true, rate: 'All Events', duration: 'All Events' },
-                failureToSense: { enabled: true, rate: 'All Events', duration: 'All Events' }
-            },
-            mandatoryNotifications: {
-                pause: { 
-                    enabled: true,
-                    duration: '8'
-                },
-                serverTachycardia: { 
-                    enabled: true, 
-                    rate: '220', 
-                    duration: '4' 
-                },
-                sustainedVentricularTachycardia: { 
-                    enabled: true, 
-                    rate: '25', 
-                    duration: '4' 
-                },
-                asystoleVentricularStandstill: {
-                    enabled: true, 
-                    symptomaticRate: '100', 
-                    symptomaticDuration: '25', 
-                }
-            },
-        });
+    const resetToDefaults = () => {
+        setPatientData(createDeepCopy(DEFAULT_PATIENT_DATA));
+        setNotificationData(createDeepCopy(DEFAULT_NOTIFICATION_DATA));
         setCurrentStep(1);
+    };
+
+    const handleCancel = () => {
+        resetToDefaults();
         onClose();
     };
 
@@ -349,25 +252,24 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
             const transformedPatientData = {
                 title: patientData.title,
                 firstname: patientData.firstName,
+                ...(patientData.middleName?.trim() && { middlename: patientData.middleName }),
                 lastname: patientData.lastName,
                 gender: patientData.gender,
                 email: patientData.emailId,
                 dob: patientData.dateOfBirth,
                 phone: patientData.mobile1,
                 address1: patientData.street1,
-                address2: patientData.street2,
+                ...(patientData.street2?.trim() && { address2: patientData.street2 }),
                 city: patientData.districtCity,
                 state: patientData.state,
                 zipcode: patientData.pincode,
                 country: patientData.country,
-                physicianAssistantUserId: parseInt(patientData.physicianAssistant, 10),
+                physicianAssistantUserId: +patientData.physicianAssistant,
                 properties: {
-                    alternatePhoneno: patientData.mobile2,
+                    ...(patientData.mobile2?.trim() && { alternatePhoneno: patientData.mobile2 }),
                     preferredLanguage: patientData.prefLanguage,
-                    height: patientData.height || null,
-                    weight: patientData.weight || null,
-                    complaints: patientData.complaints || [],
-                    otherComplaints: patientData.otherComplaints || [],
+                    ...(patientData.height?.trim() && { height: patientData.height }),
+                    ...(patientData.weight?.trim() && { weight: patientData.weight }),
                     diagnosisInformation: {
                         medication: patientData.medication,
                         indication: patientData.indication,
@@ -376,10 +278,10 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
                         alert: patientData.alert,
                         reportType: patientData.reportType,
                         complaints: patientData.complaints || [],
-                        otherComplaints: patientData.otherComplaints || [],
+                        otherComplaints: Array.isArray(patientData.otherComplaints) 
+                        ? patientData.otherComplaints.join(', ') 
+                        : (patientData.otherComplaints || ''),
                     },
-                    complaints: patientData.complaints || [],
-                    otherComplaints: "dumpy",
                     referringPhysician: patientData.referringPhysician || '',
                     notificationCriteria: transformNotificationData(notificationData),
                 },
@@ -407,7 +309,7 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
                     carrierName2: insurance.carrierName2,
                     groupId1: insurance.groupId1,
                     groupId2: insurance.groupId2,
-                    expDate: insurance.expDate, // Ensure it's in YYYY-MM-DD format
+                    expDate: insurance.expDate,
                 }));
             } else {
                 transformedPatientData.insuranceData = [];
