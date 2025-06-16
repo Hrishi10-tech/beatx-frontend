@@ -990,6 +990,7 @@ const EcgList = () => {
                                       padding: '10px',
                                       borderRadius: '5px',
                                       backgroundColor: '#ffefef',
+                                      minHeight: '55px',
                                     }}
                                   >
                                     <span>
@@ -999,12 +1000,6 @@ const EcgList = () => {
                                       <span style={{ color: '#ed2f2f', fontWeight: '600' }}>
                                         Patient Disconnected ({` ${item.blockNumber} `})
                                       </span>
-                                      <CButton
-                                        shape="rounded-pill"
-                                        style={{ cursor: 'pointer', color: '#ffefef' }}
-                                      >
-                                        View
-                                      </CButton>
                                     </span>
                                     <div style={{ width: '48px' }}></div>
                                   </div>
@@ -1023,6 +1018,7 @@ const EcgList = () => {
                                       transition: 'transform 0.3s ease, box-shadow 0.3s ease',
                                       fontWeight: '500',
                                       backgroundColor: '#fffbea',
+                                      minHeight: '55px',
                                     }}
                                     onMouseEnter={(e) => {
                                       e.currentTarget.style.transform = 'scale(1.05)'
@@ -1091,6 +1087,7 @@ const EcgList = () => {
                                     cursor: 'pointer',
                                     transition: 'transform 0.3s ease, box-shadow 0.3s ease',
                                     fontWeight: '500',
+                                    minHeight: '55px',
                                   }}
                                   onMouseEnter={(e) => {
                                     e.currentTarget.style.transform = 'scale(1.05)'

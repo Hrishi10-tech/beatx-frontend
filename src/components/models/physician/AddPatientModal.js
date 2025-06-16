@@ -4,6 +4,7 @@ import PatientForm from './PatientForm';
 import NotificationCriteria from './NotificationCriteria';
 import { createNewPatient, getPhysicianAssistantInfo, getPracticeInfo } from '../../../service/physician';
 import useToast from 'src/utils/toast.js'
+import Loader from '../../../utils/pageLoader';
 
 const DEFAULT_PATIENT_DATA = {
     // Personal Information
@@ -136,6 +137,7 @@ const createDeepCopy = (obj) => {
 const AddPatientModal = ({ isVisible, onClose, refresh }) => {
     const [currentStep, setCurrentStep] = useState(1);
     const { showToast, renderToasts } = useToast()
+    const [loading, setLoading] = useState(false)
     const [practiceInfo, setPracticeInfo] = useState(null);
     const [phyAssistants, setPhyAssistants] = useState(null)
     const [patientData, setPatientData] = useState(() => createDeepCopy(DEFAULT_PATIENT_DATA));
@@ -248,6 +250,7 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
     
     const handleFinish = async () => {
         try {
+            setLoading(true);
             // Transform patient data
             const transformedPatientData = {
                 title: patientData.title,
@@ -325,6 +328,8 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
         } catch (error) {
             console.error('Error submitting patient data:', error);
             alert('An error occurred. Please try again.');
+        } finally {
+            setLoading(false);
         }
     };
     
@@ -358,40 +363,47 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
 
     return (
         <>
-        {renderToasts}
-        <CModal 
-            visible={isVisible} 
-            onClose={handleCancel} 
-            alignment="center" 
-            size="xl" 
-            backdrop="static"
-        >
-            <CModalHeader className="border-0 pb-0">
-                <h5 className="modal-title">
-                    {currentStep === 1 ? 'Create New Patient' : 'Notification Criteria'}
-                </h5>
-            </CModalHeader>
-            <div className="mt-3" style={{ borderTop: '1px solid #DEE2E6', margin: 0 }}></div>
-            <CModalBody className="pt-0 pb-4 px-4">
-                {currentStep === 1 ? (
-                    <PatientForm
-                        data={patientData}
-                        onChange={handlePatientDataChange}
-                        onCancel={handleCancel}
-                        onNext={handleNext}
-                        practiceInfo={practiceInfo}
-                        phyAssistants={phyAssistants}
-                    />
-                ) : (
-                    <NotificationCriteria
-                        data={notificationData}
-                        onChange={handleNotificationDataChange}
-                        onBack={handleBack}
-                        onFinish={handleFinish}
-                    />
-                )}
-            </CModalBody>
-        </CModal>
+            {loading ? (
+                <Loader/>
+            ) : (
+                <>
+                    {renderToasts}
+                    
+                    <CModal 
+                        visible={isVisible} 
+                        onClose={handleCancel} 
+                        alignment="center" 
+                        size="xl" 
+                        backdrop="static"
+                    >
+                        <CModalHeader className="border-0 pb-0">
+                            <h5 className="modal-title">
+                                {currentStep === 1 ? 'Create New Patient' : 'Notification Criteria'}
+                            </h5>
+                        </CModalHeader>
+                        <div className="mt-3" style={{ borderTop: '1px solid #DEE2E6', margin: 0 }}></div>
+                        <CModalBody className="pt-0 pb-4 px-4">
+                            {currentStep === 1 ? (
+                                <PatientForm
+                                    data={patientData}
+                                    onChange={handlePatientDataChange}
+                                    onCancel={handleCancel}
+                                    onNext={handleNext}
+                                    practiceInfo={practiceInfo}
+                                    phyAssistants={phyAssistants}
+                                />
+                            ) : (
+                                <NotificationCriteria
+                                    data={notificationData}
+                                    onChange={handleNotificationDataChange}
+                                    onBack={handleBack}
+                                    onFinish={handleFinish}
+                                />
+                            )}
+                        </CModalBody>
+                    </CModal>
+                </>
+            ) }
         </>
     );
 };

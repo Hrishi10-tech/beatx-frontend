@@ -112,25 +112,27 @@ const PatientInfoModal = ({ isVisible, onClose, patientData }) => {
           ))}
         </CRow>
         {/* Other Complaints */}
-        {patientData?.diagnosisInformation?.otherComplaints?.length > 0 && (
+        {patientData?.diagnosisInformation?.otherComplaints?.trim().length > 0 && (
           <>
             <h6 className="mt-2 ms-2 text-muted">Other Complaints:</h6>
             <CRow className="mb-2">
-              {patientData.diagnosisInformation.otherComplaints.map((item, idx) => (
-                <CCol key={idx} className="d-flex align-items-center mb-1" xs={4}>
-                  <span
-                    style={{
-                      display: 'inline-block',
-                      width: '8px',
-                      height: '8px',
-                      backgroundColor: 'green',
-                      borderRadius: '50%',
-                      marginRight: '8px',
-                    }}
-                  />
-                  <span>{item}</span>
-                </CCol>
-              ))}
+              {patientData.diagnosisInformation.otherComplaints
+                .split(',')
+                .map((item, idx) => (
+                  <CCol key={idx} className="d-flex align-items-center mb-1" xs={4}>
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        width: '8px',
+                        height: '8px',
+                        backgroundColor: 'green',
+                        borderRadius: '50%',
+                        marginRight: '8px',
+                      }}
+                    />
+                    <span>{item.trim()}</span>
+                  </CCol>
+                ))}
             </CRow>
           </>
         )}
