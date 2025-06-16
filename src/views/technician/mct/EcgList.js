@@ -525,7 +525,7 @@ const EcgList = () => {
   useEffect(() => {
     const intervalId = setInterval(() => {
       handleClick()
-    }, 10000)
+    }, 3000)
     return () => clearInterval(intervalId)
   }, [])
 
