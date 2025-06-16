@@ -38,6 +38,11 @@ export const getPatients = async ({
   }
 }
 
+export const ListType = {
+  ONGOING: 'ongoing',
+  COMPLETED_WEB_APP: 'completedWebApp',
+}
+
 export const getPatientMonitoring = async ({
   currentPage,
   itemsPerPage,
@@ -62,7 +67,7 @@ export const getPatientMonitoring = async ({
       ? `${startDateRange[1].getFullYear()}-${(startDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${startDateRange[1].getDate().toString().padStart(2, '0')}`
       : null
   }
-  const listType = monitoringStatus === 'completed' ? 'completedWebApp' : 'ongoing'
+  const listType = monitoringStatus === 'completed' ? ListType.COMPLETED_WEB_APP : ListType.ONGOING
   const response = await apiClient.get('/doctor/patientList', {
     params: {
       page: currentPage,

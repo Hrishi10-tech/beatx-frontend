@@ -698,7 +698,7 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
 
                   <CRow className="mb-3">
                     <CCol md={4}>
-                      <CFormLabel>Insurance Name *</CFormLabel>
+                      <CFormLabel>Insurance Name</CFormLabel>
                       <CFormInput
                         value={insurance.name}
                         onChange={(e) => updateInsuranceField(index, 'name', e.target.value)}
@@ -707,7 +707,7 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                       />
                     </CCol>
                     <CCol md={4}>
-                      <CFormLabel>Policy Number *</CFormLabel>
+                      <CFormLabel>Policy Number</CFormLabel>
                       <CFormInput
                         value={insurance.policyNumber}
                         onChange={(e) => updateInsuranceField(index, 'policyNumber', e.target.value)}
@@ -716,7 +716,7 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                       />
                     </CCol>
                     <CCol md={4}>
-                      <CFormLabel>Expiration Date *</CFormLabel>
+                      <CFormLabel>Expiration Date</CFormLabel>
                       <CFormInput
                         type="date"
                         value={insurance.expDate}

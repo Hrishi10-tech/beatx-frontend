@@ -17,7 +17,6 @@ import useToast from 'src/utils/toast.js'
 import Select from 'react-select'
 
 const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh }) => {
-    // Form state
     const [formData, setFormData] = useState({
         deviceModel: '',
         deviceId: '',
@@ -27,22 +26,14 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
         orientation: ''
     });
     
-    // Validation state
     const [errors, setErrors] = useState({});
     const [touched, setTouched] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
-    
-    // Derived state
     const [availableDevices, setAvailableDevices] = useState([]);
     const [loadingDevices, setLoadingDevices] = useState(false);
-    
-    // show toast
     const { showToast, renderToasts } = useToast()
-    
-    // Filter only active device models for the dropdown
     const availableModels = deviceData ? deviceData.filter(model => model.isActive) : [];
     
-    // Update available devices when selected model changes
     useEffect(() => {
         const fetchAvailableDevices = async () => {
             if (formData.deviceModel) {
@@ -64,13 +55,11 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
 
         fetchAvailableDevices();
         
-        // Reset selected device when model changes
         if (formData.deviceId) {
             setFormData(prev => ({ ...prev, deviceId: '' }));
         }
     }, [formData.deviceModel]);
     
-    // Form validation
     const validate = () => {
         const requiredFields = [
             { field: 'deviceModel', message: 'Device model is required' },
@@ -80,7 +69,6 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
             { field: 'orientation', message: 'Orientation is required' }
         ];
         
-        // Check required fields
         const requiredErrors = requiredFields.reduce((errors, { field, message }) => {
             if (!formData[field] || (typeof formData[field] === 'string' && !formData[field].trim())) {
                 errors[field] = message;
@@ -88,7 +76,6 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
             return errors;
         }, {});
         
-        // Add custom duration validation
         if (formData.duration && !requiredErrors.duration) {
             const duration = parseInt(formData.duration);
             if (duration < 1) {
@@ -117,7 +104,6 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
         }
     };
     
-    // Reset form
     const resetForm = () => {
         setFormData({
             deviceModel: '',
@@ -134,7 +120,6 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
         setLoadingDevices(false);
     };
     
-    // Close modal and reset form
     const handleClose = () => {
         resetForm();
         onClose();
@@ -150,26 +135,27 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
         { value: 'hours', label: 'Hours', placeholder: 'Hours' },
         { value: 'days', label: 'Days', placeholder: 'Days' }
     ];
+
+    const orientationOptions = [
+        { label: 'Horizontal', value: '1' },
+        { label: 'Vertical', value: '2' },
+    ];
     
-    // Helper function to get placeholder text based on duration type
     const getDurationPlaceholder = (durationType) => {
         const option = DURATION_TYPE_OPTIONS.find(opt => opt.value === durationType);
         return option ? option.placeholder : 'Select duration type first';
     };
     
-    // Helper function to get max value based on duration type
     const getDurationMaxValue = (durationType) => {
         switch (durationType) {
-            case 'mins': return 1440; // 24 hours in minutes
-            case 'hours': return 168; // 7 days in hours
-            case 'days': return 99; // 99 days
+            case 'mins': return 1440; 
+            case 'hours': return 168; 
+            case 'days': return 99; 
             default: return 99;
         }
     };
     
-    // Handle form submission
     const handleSave = async () => {
-        // Set all fields as touched
         const allTouched = Object.keys(formData).reduce((acc, key) => {
             acc[key] = true;
             return acc;
@@ -182,7 +168,6 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
         }
         setIsSubmitting(true);
         try {
-            // Find selected model name and device name
             const selectedModel = deviceData.find(model => model.id.toString() === formData.deviceModel);
             const selectedDevice = availableDevices.find(device => device.id.toString() === formData.deviceId);
 
@@ -197,9 +182,10 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
             const studyData = {
                 patientId: patientData.id,
                 deviceTypeId: parseInt(formData.deviceModel),
-                deviceName: selectedDevice?.name || '', // Changed from serialNumber to name
+                deviceId: parseInt(formData.deviceId), 
+                deviceName: selectedDevice?.name || '',
                 studyType: studyTypeName,
-                duration: formData.duration.toString(),
+                duration: parseInt(formData.duration), 
                 durationType: formData.durationType,
                 orientation: orientationName
             };
@@ -260,6 +246,8 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
                                 handleInputChange('deviceId', '');
                             }}
                             onBlur={() => handleBlur('deviceModel')}
+                            placeholder="Select Device Model"
+                            classNamePrefix="react-select"
                             className={touched.deviceModel && errors.deviceModel ? 'is-invalid' : ''}
                         />
                         {touched.deviceModel && errors.deviceModel && (
@@ -280,7 +268,6 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
                             label: device.name,
                             }))}
                             value={
-                                // Only show value if it exists in current options and has devices available
                                 availableDevices.length > 0 && formData.deviceId
                                     ? availableDevices
                                         .map(device => ({
@@ -288,7 +275,7 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
                                             label: device.name,
                                         }))
                                         .find(option => option.value === String(formData.deviceId))
-                                    : null // Return null when no devices available or no selection
+                                    : null 
                             }
                             onChange={(selectedOption) => handleInputChange('deviceId', selectedOption?.value || '')}
                             onBlur={() => handleBlur('deviceId')}
@@ -305,19 +292,17 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
                         <CFormLabel className="fw-semibold small">
                             Study Type<span className="text-danger">*</span>
                         </CFormLabel>
-                        <select 
-                            className={`form-select ${touched.studyType && errors.studyType ? 'is-invalid' : ''}`}
-                            value={formData.studyType}
-                            onChange={(e) => handleInputChange('studyType', e.target.value)}
+                        <Select
+                            options={studyTypeOptions}
+                            value={studyTypeOptions.find(option => option.value === formData.studyType)}
+                            onChange={(selectedOption) => handleInputChange('studyType', selectedOption?.value || '')}
                             onBlur={() => handleBlur('studyType')}
-                        >
-                            <option value="" disabled>Select Study Type</option>
-                            {studyTypeOptions.map(({ label, value }) => (
-                            <option key={value} value={value}>{label}</option>
-                            ))}
-                        </select>
+                            placeholder="Select Study Type"
+                            classNamePrefix="react-select"
+                            className={touched.studyType && errors.studyType ? 'is-invalid' : ''}
+                        />
                         {touched.studyType && errors.studyType && (
-                            <CFormFeedback invalid>{errors.studyType}</CFormFeedback>
+                            <div className="invalid-feedback d-block">{errors.studyType}</div>
                         )}
                     </CCol>
                 </CRow>
@@ -326,27 +311,22 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
                         <CFormLabel className="fw-semibold small">
                             Duration Type <span className="text-danger">*</span>
                         </CFormLabel>
-                        <select 
-                            className={`form-select ${touched.durationType && errors.durationType ? 'is-invalid' : ''}`}
-                            value={formData.durationType}
-                            onChange={(e) => {
-                                handleInputChange('durationType', e.target.value);
-                                // Reset duration when duration type changes
+                        <Select
+                            options={DURATION_TYPE_OPTIONS}
+                            value={DURATION_TYPE_OPTIONS.find(option => option.value === formData.durationType)}
+                            onChange={(selectedOption) => {
+                                handleInputChange('durationType', selectedOption?.value || '');
                                 if (formData.duration) {
                                     handleInputChange('duration', '');
                                 }
                             }}
                             onBlur={() => handleBlur('durationType')}
-                        >
-                            <option value="" disabled>Select Duration Type</option>
-                            {DURATION_TYPE_OPTIONS.map(option => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
+                            placeholder="Select Duration Type"
+                            classNamePrefix="react-select"
+                            className={touched.durationType && errors.durationType ? 'is-invalid' : ''}
+                        />
                         {touched.durationType && errors.durationType && (
-                            <CFormFeedback invalid>{errors.durationType}</CFormFeedback>
+                            <div className="invalid-feedback d-block">{errors.durationType}</div>
                         )}
                     </CCol>
                     
@@ -364,7 +344,7 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
                             onChange={(e) => handleInputChange('duration', e.target.value)}
                             onBlur={() => handleBlur('duration')}
                             className={touched.duration && errors.duration ? 'is-invalid' : ''}
-                            disabled={!formData.durationType} // Disable until duration type is selected
+                            disabled={!formData.durationType}
                         />
                         {touched.duration && errors.duration && (
                             <CFormFeedback invalid>{errors.duration}</CFormFeedback>
@@ -374,19 +354,17 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
                         <CFormLabel className="fw-semibold small">
                             Orientation<span className="text-danger">*</span>
                         </CFormLabel>
-                        <select 
-                            className={`form-select ${touched.orientation && errors.orientation ? 'is-invalid' : ''}`}
-                            value={formData.orientation}
-                            onChange={(e) => handleInputChange('orientation', e.target.value)}
+                        <Select
+                            options={orientationOptions}
+                            value={orientationOptions.find(option => option.value === formData.orientation)}
+                            onChange={(selectedOption) => handleInputChange('orientation', selectedOption?.value || '')}
                             onBlur={() => handleBlur('orientation')}
-                        >
-                            <option value="" disabled>Select Orientation</option>
-                            <option value="1">Horizontal</option>
-                            <option value="2">Vertical</option>
-                            {/* <option value="3">Finger</option> */}
-                        </select>
+                            placeholder="Select Orientation"
+                            classNamePrefix="react-select"
+                            className={touched.orientation && errors.orientation ? 'is-invalid' : ''}
+                        />
                         {touched.orientation && errors.orientation && (
-                            <CFormFeedback invalid>{errors.orientation}</CFormFeedback>
+                            <div className="invalid-feedback d-block">{errors.orientation}</div>
                         )}
                     </CCol>
                 </CRow>

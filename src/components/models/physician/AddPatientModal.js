@@ -5,6 +5,7 @@ import NotificationCriteria from './NotificationCriteria';
 import { createNewPatient, getPhysicianAssistantInfo, getPracticeInfo } from '../../../service/physician';
 import useToast from 'src/utils/toast.js'
 import Loader from '../../../utils/pageLoader';
+import cloneDeep from 'lodash/cloneDeep'
 
 const DEFAULT_PATIENT_DATA = {
     // Personal Information
@@ -53,9 +54,9 @@ const DEFAULT_PATIENT_DATA = {
     reportType: '',
 
     // Practice
-    practice: '',
-    physician: '',
-    physicianAssistant: '',
+    practice: null,
+    physician: null,
+    physicianAssistant: null,
 };
 
 const DEFAULT_NOTIFICATION_DATA = {
@@ -130,18 +131,14 @@ const DEFAULT_NOTIFICATION_DATA = {
     },
 };
 
-const createDeepCopy = (obj) => {
-    return JSON.parse(JSON.stringify(obj));
-};
-
 const AddPatientModal = ({ isVisible, onClose, refresh }) => {
     const [currentStep, setCurrentStep] = useState(1);
     const { showToast, renderToasts } = useToast()
     const [loading, setLoading] = useState(false)
     const [practiceInfo, setPracticeInfo] = useState(null);
     const [phyAssistants, setPhyAssistants] = useState(null)
-    const [patientData, setPatientData] = useState(() => createDeepCopy(DEFAULT_PATIENT_DATA));
-    const [notificationData, setNotificationData] = useState(() => createDeepCopy(DEFAULT_NOTIFICATION_DATA));
+    const [patientData, setPatientData] = useState(() => cloneDeep(DEFAULT_PATIENT_DATA));
+    const [notificationData, setNotificationData] = useState(() => cloneDeep(DEFAULT_NOTIFICATION_DATA));
 
     const handlePatientDataChange = (data) => {
         setPatientData(data);
@@ -160,8 +157,8 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
     };
 
     const resetToDefaults = () => {
-        setPatientData(createDeepCopy(DEFAULT_PATIENT_DATA));
-        setNotificationData(createDeepCopy(DEFAULT_NOTIFICATION_DATA));
+        setPatientData(cloneDeep(DEFAULT_PATIENT_DATA));
+        setNotificationData(cloneDeep(DEFAULT_NOTIFICATION_DATA));
         setCurrentStep(1);
     };
 
@@ -281,16 +278,21 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
                         alert: patientData.alert,
                         reportType: patientData.reportType,
                         complaints: patientData.complaints || [],
-                        otherComplaints: Array.isArray(patientData.otherComplaints) 
-                        ? patientData.otherComplaints.join(', ') 
-                        : (patientData.otherComplaints || ''),
+                        ...(patientData.otherComplaints &&
+                            (Array.isArray(patientData.otherComplaints)
+                              ? patientData.otherComplaints.length > 0
+                              : !!patientData.otherComplaints.trim())
+                            && {
+                              otherComplaints: Array.isArray(patientData.otherComplaints)
+                                ? patientData.otherComplaints.join(', ')
+                                : patientData.otherComplaints,
+                            }),
                     },
-                    referringPhysician: patientData.referringPhysician || '',
+                    ...(patientData.referringPhysician?.trim() && { referringPhysician: patientData.referringPhysician }),
                     notificationCriteria: transformNotificationData(notificationData),
                 },
             };
     
-            // Filter out completely empty insurance entries
             const insuranceData = (patientData.insuranceData || []).filter(ins => {
                 return (
                     ins.name?.trim() ||
@@ -303,7 +305,6 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
                 );
             });
     
-            // Only include insuranceData if non-empty and valid
             if (insuranceData.length > 0) {
                 transformedPatientData.insuranceData = insuranceData.map((insurance) => ({
                     name: insurance.name,
@@ -318,7 +319,6 @@ const AddPatientModal = ({ isVisible, onClose, refresh }) => {
                 transformedPatientData.insuranceData = [];
             }
     
-            // Submit the transformed data
             const response = await createNewPatient(transformedPatientData);
             if (response && response.status === 200) {
                 showToast('Patient added successfully!', 'success');
