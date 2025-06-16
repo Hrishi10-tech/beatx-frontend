@@ -150,8 +150,9 @@ export const getStudyId = async (patientId, date) => {
 
 export const calculateBpm = async ({ ecgData }) => {
   try {
-    const response = await apiClient.post('https://processor.corewhitemarketing.com/pqrst', {
-      ecg_data: ecgData,
+    // const response = await apiClient.post('https://processor.corewhitemarketing.com/pqrst', {
+    const response = await apiClient.post('https://pqrst-dot-einthoven-tb.el.r.appspot.com/api/process-ecg', {
+      ecg_values: ecgData,
       sampling_rate: 250,
     })
     return response

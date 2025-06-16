@@ -9,6 +9,8 @@ import {
   Layers,
   CalendarClock,
   ClockAlert,
+  UserRound, 
+  Activity
 } from 'lucide-react'
 
 export const getUserNav = (userRole) => [
@@ -88,4 +90,20 @@ export const getUserNav = (userRole) => [
         },
       ]
     : []),
+    ...(userRole === 'physician'
+      ? [
+          {
+            component: CNavItem,
+            name: 'Patient',
+            to: '/physician/patients',
+            icon: <UserRound customClassName="nav-icon" style={{ marginRight: '12px' }} />,
+          },
+          {
+            component: CNavItem,
+            name: 'Patient Monitoring',
+            to: '/physician/patientMonitoring',
+            icon: <Activity customClassName="nav-icon" style={{ marginRight: '12px' }} />,
+          },
+        ]
+      : []),
 ]
