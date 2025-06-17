@@ -34,7 +34,6 @@ const Login = () => {
       sessionStorage.setItem('role', role)
       sessionStorage.setItem('name', user.name)
       sessionStorage.setItem('practice', user.practice)
-      console.log(role)
       // Set role state to trigger navigation
       setRole(role)
       window.location.reload()
@@ -49,7 +48,6 @@ const Login = () => {
   }
 
   const redirectToRolePage = useCallback(() => {
-    console.log(role)
     if (role) {
       const roleRedirects = {
         super_admin: '/superAdmin/dashboard',
@@ -58,7 +56,7 @@ const Login = () => {
         technician: '/technician/mct',
         physician: '/physician/patients',
       }
-      const redirectPath = roleRedirects[role.trim().toLowerCase()] || '/login'
+      const redirectPath = roleRedirects[role] || '/login'
       navigate(redirectPath, { replace: true })
     }
   }, [role, navigate])
