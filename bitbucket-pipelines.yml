@@ -1,7 +1,4 @@
 image: atlassian/default-image:4
-# runtime:
-#   cloud:
-#     arch: arm
 
 options:
   docker: true
@@ -13,112 +10,63 @@ definitions:
 
   steps:
     - step: &deployment
-        image: atlassian/default-image:4
-        # runtime:
-        #   cloud:
-        #     arch: arm
         services: [docker]
         caches:
           - docker
         size: '2x'
-        name: 'Build and Deploy: ibeat-frontend'
-        deployment: production-new
+        name: 'Build and Deploy'
+        deployment: production
         script:
-          - |
-            # Docker build
-            export DOCKER_BUILDKIT=1
-            # sh deployment/docker-build-arm64.sh
-            sh deployment/docker-build.sh
+          - sh scripts/build-env.sh
+          - export DOCKER_BUILDKIT=1
+          - sh scripts/docker-build.sh
+          - pipe: atlassian/aws-ecr-push-image:2.3.0
+            variables:
+              AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+              AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+              AWS_DEFAULT_REGION: $AWS_REGION
+              IMAGE_NAME: $ECR_REPO
+          - pipe: atlassian/ssh-run:0.8.0
+            variables:
+              SERVER: $SSH_HOST
+              SSH_KEY: $SSH_KEY         # to generate base64 supprted key run - "base64 < ec2_ssh_key"
+              SSH_USER: $SSH_USERNAME   # default to ec2-user
+              MODE: 'script'
+              COMMAND: 'scripts/pipeline-deploy-service.sh'
+              ENV_VARS: >-
+                AWS_REGION=${AWS_REGION}
+                ECR_REGISTRY=${ECR_REGISTRY}
+                ECR_IMAGE_URI=${ECR_IMAGE_URI}
+                DOCKER_SERVICE=${DOCKER_SERVICE}
+                REPLICAS=${REPLICAS}
+                DOCKER_NETWORK=${DOCKER_NETWORK}
+                DOCKER_PUBLISHED_PORT=${DOCKER_PUBLISHED_PORT}
+                DOCKER_TARGET_PORT=${DOCKER_TARGET_PORT}
 
-          - |
-            # Setup AWS CLI and Push Docker
-            apt-get update && apt-get install -y python3 python3-pip curl
-            pip3 install awscli
-            aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
-            docker tag ibeat-frontend:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ibeat-frontend:$ECR_TAG
-            docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ibeat-frontend:$ECR_TAG
-
-          - |
-            # Getting Public IP
-            PUBLIC_IP=$(curl -s https://checkip.amazonaws.com) && \
-            echo "My public IP is $PUBLIC_IP"
-
-          # Define a cleanup function and set a trap to run it on exit
-          - |
-            # Cleanup Script
-            cleanup() {
-              echo "Revoking IP in AWS SG."
-              aws ec2 revoke-security-group-ingress --region $AWS_REGION --group-id $AWS_SECURITY_GROUP_ID --protocol tcp --port 6443 --cidr ${PUBLIC_IP}/32
-            }
-            trap cleanup EXIT
-
-          - |
-            # Whitelisting IP in AWS SG
-            if ! aws ec2 authorize-security-group-ingress --region "$AWS_REGION" --group-id "$AWS_SECURITY_GROUP_ID" --protocol tcp --port 6443 --cidr "${PUBLIC_IP}/32"; then
-              echo "⚠️ Failed to whitelist IP in AWS Security Group. Continuing anyway..."
-            fi
-
-          # Install kubectl and setup kubeconfig
-          - |
-            # Install kubectl
-            apt-get update && apt-get install -y curl
-            # curl -LO "https://dl.k8s.io/release/$(curl -sL https://dl.k8s.io/release/stable.txt)/bin/linux/arm64/kubectl"
-            curl -LO "https://dl.k8s.io/release/v1.29.3/bin/linux/amd64/kubectl"
-            chmod +x kubectl && mv kubectl /usr/local/bin/
-
-            # Setup kubeconfig
-            mkdir -p ~/.kube
-            echo "$KUBECONFIG" | base64 -d > ~/.kube/config
-            chmod 600 ~/.kube/config
-            export KUBECONFIG=~/.kube/config
-            cat ~/.kube/config
-            kubectl get pods -A
-
-          # Set environment vars
-          - |
-            # Set environment vars
-            export APP_NAME="ibeat-frontend-app"
-            export PORT=3060
-            export AWS_ACCOUNT_ID="$AWS_ACCOUNT_ID"
-            export AWS_REGION="$AWS_REGION"
-            export NAMESPACE=ibeat
-            export ECR_TAG="$ECR_TAG"
-            export ROLE="$ROLE"
-            export MIN_REPLICAS="$MIN_REPLICAS"
-            export MAX_REPLICAS="$MAX_REPLICAS"
-            export VITE_API_BASE_URL="$VITE_API_BASE_URL"
-
-          # Render deployment template
-          - |
-            # Render templates
-            envsubst < deployment/Kubernetes/configMap.yml > /tmp/configMap.yml
-            envsubst < deployment/Kubernetes/deployment.yml > /tmp/deployment.yml
-            envsubst < deployment/Kubernetes/hpa.yml > /tmp/hpa.yml
-            envsubst < deployment/Kubernetes/service.yml > /tmp/service.yml
-
-            cat /tmp/configMap.yml
-            cat /tmp/deployment.yml
-            cat /tmp/hpa.yml
-            cat /tmp/service.yml
-
-          # Apply deployment
-          - |
-            # Apply deployments
-            kubectl apply -f /tmp/configMap.yml
-            kubectl apply -f /tmp/deployment.yml
-            kubectl apply -f /tmp/service.yml
-            kubectl apply -f /tmp/hpa.yml
-
-            kubectl rollout restart deployment $APP_NAME -n "$NAMESPACE"
+    - step: &restart
+        name: 'Restart'
+        deployment: production
+        script:
+          - pipe: atlassian/ssh-run:0.8.0
+            variables:
+              SERVER: $SSH_HOST
+              SSH_KEY: $SSH_KEY         # to generate base64 supprted key run - "base64 < ec2_ssh_key"
+              SSH_USER: $SSH_USERNAME   # default to ec2-user
+              MODE: 'script'
+              COMMAND: 'scripts/pipeline-restart-service.sh'
+              ENV_VARS: >-
+                AWS_REGION=${AWS_REGION}
+                ECR_REGISTRY=${ECR_REGISTRY}
+                ECR_IMAGE_URI=${ECR_IMAGE_URI}
+                DOCKER_SERVICE=${DOCKER_SERVICE}
+                REPLICAS=${REPLICAS}
 
 pipelines:
   # CICD - auto trigger on main push
   # branches:
-  #   # change to main branch
   #   main:
   #     - step:
   #         <<: *deployment
-  #         deployment: development-new
 
   # CICD - manual trigger
   custom:
@@ -126,9 +74,18 @@ pipelines:
     staging-deploy:
       - step:
           <<: *deployment
-          deployment: staging-new
+          deployment: staging
+
+    staging-restart:
+      - step:
+          <<: *restart
+          deployment: staging
 
     # --- production --- #
     production-deploy:
       - step:
           <<: *deployment
+
+    production-restart:
+      - step:
+          <<: *restart
