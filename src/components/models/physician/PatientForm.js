@@ -24,6 +24,7 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
     const [fetchedState, setFetchedState] = useState(''); 
     const [fetchedCity, setFetchedCity] = useState('');
     const [isZipEnabled, setIsZipEnabled] = useState(false);
+    const [insuranceErrors, setInsuranceErrors] = useState([]);
     const [selectedCountryIsoCode, setSelectedCountryIsoCode] = useState('');
 
     useEffect(() => {
@@ -128,23 +129,17 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
           physicianAssistant: { required: true, trim: true, message: 'Physician Assistant is required' }
       };
   
-      // Loop through all validation rules
       Object.entries(validationRules).forEach(([fieldName, rules]) => {
           const value = formData[fieldName];
           
-          // Required field validation
           if (rules.required) {
               const isEmpty = rules.trim ? !value?.trim() : !value;
               if (isEmpty) {
                   newErrors[fieldName] = rules.message || `${rules.displayName || fieldName} is required`;
-                  return; // Skip other validations if field is empty and required
+                  return; 
               }
           }
-  
-          // Skip further validation if field is empty and not required
           if (!value || (rules.trim && !value.trim())) return;
-  
-          // Name validation
           if (rules.nameValidation) {
               if (rules.displayName) {
                   const nameError = validateNameField(value, rules.displayName);
@@ -153,13 +148,9 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                   newErrors[fieldName] = rules.message || `${fieldName} should contain only letters and spaces`;
               }
           }
-  
-          // Email validation
           if (rules.emailValidation && !isValidEmail(value)) {
               newErrors[fieldName] = 'Please enter a valid email address';
           }
-  
-          // Mobile validation
           if (rules.mobileValidation && (rules.required || /\d/.test(value))) {
               const digitsOnly = value.replace(/\D/g, '');
               const last10 = digitsOnly.slice(-10);
@@ -167,13 +158,9 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                   newErrors[fieldName] = 'Mobile number must be 10 digits';
               }
           }
-  
-          // Street validation
           if (rules.streetValidation && value.trim() && !/^[A-Za-z0-9\s]+$/.test(value.trim())) {
               newErrors[fieldName] = `${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} should contain only letters and spaces`;
           }
-  
-          // Date validation
           if (rules.dateValidation) {
               const today = new Date();
               const birthDate = new Date(value);
@@ -182,9 +169,48 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
               }
           }
       });
+
+      const insuranceValidationErrors = [];
+      let hasInsuranceErrors = false;
+      
+      if (formData.insuranceData && formData.insuranceData.length > 0) {
+          formData.insuranceData.forEach((insurance, index) => {
+              const errors = {};
+              
+              // Check if any field in this insurance entry has data
+              const hasAnyData = insurance.name?.trim() || 
+                                insurance.policyNumber?.trim() || 
+                                insurance.carrierName1?.trim() || 
+                                insurance.carrierName2?.trim() || 
+                                insurance.groupId1?.trim() || 
+                                insurance.groupId2?.trim() || 
+                                insurance.expDate?.trim();
+              
+              // If any field has data, validate mandatory fields
+              if (hasAnyData) {
+                  if (!insurance.name?.trim()) {
+                      errors.name = 'Insurance name is required when insurance information is provided';
+                      hasInsuranceErrors = true;
+                  }
+                  
+                  if (!insurance.policyNumber?.trim()) {
+                      errors.policyNumber = 'Policy number is required when insurance information is provided';
+                      hasInsuranceErrors = true;
+                  }
+                  
+                  if (!insurance.expDate?.trim()) {
+                      errors.expDate = 'Expiry date is required when insurance information is provided';
+                      hasInsuranceErrors = true;
+                  }
+              }
+              
+              insuranceValidationErrors[index] = errors;
+          });
+      }
   
       setErrors(newErrors);
-      return Object.keys(newErrors).length === 0;
+      setInsuranceErrors(insuranceValidationErrors);
+      return Object.keys(newErrors).length === 0 && !hasInsuranceErrors;
   };
 
     const handleInputChange = (field, value) => {
@@ -296,6 +322,14 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
       
       setFormData(updatedData);
       onChange(updatedData);
+
+      if (insuranceErrors[index]?.[field]) {
+        const updatedErrors = [...insuranceErrors];
+        if (updatedErrors[index]) {
+            delete updatedErrors[index][field];
+            setInsuranceErrors(updatedErrors);
+        }
+      }
     };
 
     const handleNext = () => {
@@ -703,8 +737,11 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                         value={insurance.name}
                         onChange={(e) => updateInsuranceField(index, 'name', e.target.value)}
                         placeholder="Insurance Name"
-                        required
+                        invalid={!!(insuranceErrors[index]?.name)}
                       />
+                      {insuranceErrors[index]?.name && (
+                        <div className="invalid-feedback d-block">{insuranceErrors[index].name}</div>
+                      )}
                     </CCol>
                     <CCol md={4}>
                       <CFormLabel>Policy Number</CFormLabel>
@@ -712,8 +749,11 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                         value={insurance.policyNumber}
                         onChange={(e) => updateInsuranceField(index, 'policyNumber', e.target.value)}
                         placeholder="Policy Number"
-                        required
+                        invalid={!!(insuranceErrors[index]?.policyNumber)}
                       />
+                      {insuranceErrors[index]?.policyNumber && (
+                        <div className="invalid-feedback d-block">{insuranceErrors[index].policyNumber}</div>
+                      )}
                     </CCol>
                     <CCol md={4}>
                       <CFormLabel>Expiration Date</CFormLabel>
@@ -721,8 +761,11 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                         type="date"
                         value={insurance.expDate}
                         onChange={(e) => updateInsuranceField(index, 'expDate', e.target.value)}
-                        required
+                        invalid={!!(insuranceErrors[index]?.expDate)}
                       />
+                      {insuranceErrors[index]?.expDate && (
+                        <div className="invalid-feedback d-block">{insuranceErrors[index].expDate}</div>
+                      )}
                     </CCol>
                   </CRow>
 
