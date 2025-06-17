@@ -13,6 +13,10 @@ const PracticeAdmin = React.lazy(() => import('./views/practiceAdmin/patients/Pa
 const Device = React.lazy(() => import('./views/practiceAdmin/devices/Device'))
 const TechnicianHolter = React.lazy(() => import('./views/technician/holter/holterPatientList'))
 const Technicianmct = React.lazy(() => import('./views/technician/mct/mctPatientList'))
+const PhysicianPatient = React.lazy(() => import('./views/physician/patients/patientList'))
+const physicianMonitoring = React.lazy(
+  () => import('./views/physician/patientMonitoring/patientMonitoringList'),
+)
 
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
@@ -57,6 +61,16 @@ const routes = [
     path: '/technician/holter',
     name: 'Holter',
     element: TechnicianHolter,
+  },
+  {
+    path: '/physician/patients',
+    name: 'Physician',
+    element: PhysicianPatient,
+  },
+  {
+    path: '/physician/patientMonitoring',
+    name: 'Patient Monitoring',
+    element: physicianMonitoring,
   },
   {
     path: '/technician/mct',

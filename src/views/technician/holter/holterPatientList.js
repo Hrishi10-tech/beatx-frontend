@@ -421,7 +421,7 @@ const Dashboard = () => {
             <CCardBody className="animated-content">
               <div className="d-flex justify-content-between align-items-center mb-4">
                 {/* Title */}
-                <h2>HOLTER</h2>
+                <h4>HOLTER</h4>
 
                 <div className="d-flex gap-2 align-items-center">
                   <CInputGroup style={{ maxWidth: '250px' }}>

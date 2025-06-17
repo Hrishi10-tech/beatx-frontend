@@ -34,7 +34,6 @@ const Login = () => {
       sessionStorage.setItem('role', role)
       sessionStorage.setItem('name', user.name)
       sessionStorage.setItem('practice', user.practice)
-
       // Set role state to trigger navigation
       setRole(role)
       window.location.reload()
@@ -47,6 +46,7 @@ const Login = () => {
       }
     }
   }
+
   const redirectToRolePage = useCallback(() => {
     if (role) {
       const roleRedirects = {
@@ -54,6 +54,7 @@ const Login = () => {
         device_admin: '/device',
         practice_admin: '/practice/patients',
         technician: '/technician/mct',
+        physician: '/physician/patients',
       }
       const redirectPath = roleRedirects[role] || '/login'
       navigate(redirectPath, { replace: true })
@@ -62,6 +63,7 @@ const Login = () => {
 
   useEffect(() => {
     if (role && !loading) {
+      console.log(role)
       redirectToRolePage()
     }
   }, [role, loading, redirectToRolePage]) // Ensure useEffect runs only once after role is set

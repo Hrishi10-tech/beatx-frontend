@@ -16,7 +16,6 @@ const Login = React.lazy(() => import('./views/pages/login/Login'))
 const ForgetPassword = React.lazy(() => import('./views/pages/forgetPassword/forgetPassword'))
 const OtpVerification = React.lazy(() => import('./views/pages/forgetPassword/otpVerification'))
 const ResetPassword = React.lazy(() => import('./views/pages/forgetPassword/resetPassword'))
-
 const App = () => {
   console.log('✅ App.js loaded')
 
