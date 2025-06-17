@@ -47,6 +47,7 @@ const Login = () => {
       }
     }
   }
+
   const redirectToRolePage = useCallback(() => {
     if (role) {
       const roleRedirects = {
