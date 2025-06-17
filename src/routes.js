@@ -63,7 +63,7 @@ const routes = [
     element: TechnicianHolter,
   },
   {
-    path: '/patients',
+    path: '/physician/patients',
     name: 'Physician',
     element: PhysicianPatient,
   },
@@ -86,11 +86,6 @@ const routes = [
     path: '/technician/mct/view/graph',
     name: 'MCT',
     element: EcgGraph,
-  },
-  {
-    path: '/physician/patientMonitoring',
-    name: 'Patient Monitoring',
-    element: physicianMonitoring,
   },
 ]
 
