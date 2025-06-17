@@ -1441,8 +1441,8 @@ function EcgGraph() {
             const parseData = typeof res.data === 'object' ? res.data : JSON.parse(sanitizedData)
         
             let roundedBPM = parseData.average_bpm
-              ? Math.round(parseData.average_bpm)
-              : null
+              // ? Math.round(parseData.average_bpm)
+              // : null
         
             if (roundedBPM !== null) {
               d3.selectAll('.currentCaliperSplitView').remove()
