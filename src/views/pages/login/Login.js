@@ -34,7 +34,7 @@ const Login = () => {
       sessionStorage.setItem('role', role)
       sessionStorage.setItem('name', user.name)
       sessionStorage.setItem('practice', user.practice)
-
+      console.log(role)
       // Set role state to trigger navigation
       setRole(role)
       window.location.reload()
@@ -49,6 +49,7 @@ const Login = () => {
   }
 
   const redirectToRolePage = useCallback(() => {
+    console.log(role)
     if (role) {
       const roleRedirects = {
         super_admin: '/superAdmin/dashboard',
@@ -64,6 +65,7 @@ const Login = () => {
 
   useEffect(() => {
     if (role && !loading) {
+      console.log(role)
       redirectToRolePage()
     }
   }, [role, loading, redirectToRolePage]) // Ensure useEffect runs only once after role is set
