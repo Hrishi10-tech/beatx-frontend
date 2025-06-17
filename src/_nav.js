@@ -95,7 +95,7 @@ export const getUserNav = (userRole) => [
         {
           component: CNavItem,
           name: 'Physician',
-          to: '/physician/patients',
+          to: '/patients',
           icon: <UserRound customClassName="nav-icon" style={{ marginRight: '12px' }} />,
         },
         {

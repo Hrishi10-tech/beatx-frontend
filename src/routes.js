@@ -63,7 +63,7 @@ const routes = [
     element: TechnicianHolter,
   },
   {
-    path: '/physician/patients',
+    path: '/patients',
     name: 'Physician',
     element: PhysicianPatient,
   },
