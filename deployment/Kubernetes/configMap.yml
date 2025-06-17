@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ibeat-frontend-config
+  namespace: ibeat
+data:
+  GIT_HASH: ${BITBUCKET_BRANCH}-${BITBUCKET_COMMIT}

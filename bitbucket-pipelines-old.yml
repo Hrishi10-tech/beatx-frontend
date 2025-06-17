@@ -1,0 +1,91 @@
+image: atlassian/default-image:4
+
+options:
+  docker: true
+
+definitions:
+  services:
+    docker:
+      memory: 3072
+
+  steps:
+    - step: &deployment
+        services: [docker]
+        caches:
+          - docker
+        size: '2x'
+        name: 'Build and Deploy'
+        deployment: production
+        script:
+          - sh scripts/build-env.sh
+          - export DOCKER_BUILDKIT=1
+          - sh scripts/docker-build.sh
+          - pipe: atlassian/aws-ecr-push-image:2.3.0
+            variables:
+              AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+              AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+              AWS_DEFAULT_REGION: $AWS_REGION
+              IMAGE_NAME: $ECR_REPO
+          - pipe: atlassian/ssh-run:0.8.0
+            variables:
+              SERVER: $SSH_HOST
+              SSH_KEY: $SSH_KEY         # to generate base64 supprted key run - "base64 < ec2_ssh_key"
+              SSH_USER: $SSH_USERNAME   # default to ec2-user
+              MODE: 'script'
+              COMMAND: 'scripts/pipeline-deploy-service.sh'
+              ENV_VARS: >-
+                AWS_REGION=${AWS_REGION}
+                ECR_REGISTRY=${ECR_REGISTRY}
+                ECR_IMAGE_URI=${ECR_IMAGE_URI}
+                DOCKER_SERVICE=${DOCKER_SERVICE}
+                REPLICAS=${REPLICAS}
+                DOCKER_NETWORK=${DOCKER_NETWORK}
+                DOCKER_PUBLISHED_PORT=${DOCKER_PUBLISHED_PORT}
+                DOCKER_TARGET_PORT=${DOCKER_TARGET_PORT}
+
+    - step: &restart
+        name: 'Restart'
+        deployment: production
+        script:
+          - pipe: atlassian/ssh-run:0.8.0
+            variables:
+              SERVER: $SSH_HOST
+              SSH_KEY: $SSH_KEY         # to generate base64 supprted key run - "base64 < ec2_ssh_key"
+              SSH_USER: $SSH_USERNAME   # default to ec2-user
+              MODE: 'script'
+              COMMAND: 'scripts/pipeline-restart-service.sh'
+              ENV_VARS: >-
+                AWS_REGION=${AWS_REGION}
+                ECR_REGISTRY=${ECR_REGISTRY}
+                ECR_IMAGE_URI=${ECR_IMAGE_URI}
+                DOCKER_SERVICE=${DOCKER_SERVICE}
+                REPLICAS=${REPLICAS}
+
+pipelines:
+  # CICD - auto trigger on main push
+  # branches:
+  #   main:
+  #     - step:
+  #         <<: *deployment
+
+  # CICD - manual trigger
+  custom:
+    # --- staging --- #
+    staging-deploy:
+      - step:
+          <<: *deployment
+          deployment: staging
+
+    staging-restart:
+      - step:
+          <<: *restart
+          deployment: staging
+
+    # --- production --- #
+    production-deploy:
+      - step:
+          <<: *deployment
+
+    production-restart:
+      - step:
+          <<: *restart

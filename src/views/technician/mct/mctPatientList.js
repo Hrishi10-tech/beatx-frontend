@@ -415,28 +415,6 @@ const Dashboard = () => {
         />
       </td>
     ),
-    // reportUpload: (item) => (
-    //   <td>
-    //     <div className="tooltip-container">
-    //       <button
-    //         shape="rounded-pill"
-    //         className="button2"
-    //         onClick={() => handleFileUpload(item)}
-    //       >
-    //         {'Upload report'}
-    //       </button>
-    //       <span className="tooltip-text">{`Report count: ${item.reportCount}`}</span>
-    //     </div>
-
-    //     <input
-    //       type="file"
-    //       id="file-upload"
-    //       style={{ display: 'none' }}
-    //       accept=".pdf"
-    //       onChange={(event) => handleFileSelect(event, item)}
-    //     />
-    //   </td>
-    // ),
   }
 
   return (
@@ -447,14 +425,17 @@ const Dashboard = () => {
           {renderToasts}
           <CCard className="rounded-content-card">
             <CCardBody className="animated-content d-flex flex-column">
-              <div className="mb-4">
-                {/* Desktop View */}
-                <div className="d-none d-md-flex justify-content-between align-items-center">
-                  <h2>MCT</h2>
-
-                  <div className="d-flex gap-3 align-items-center">
-                    {/* Search */}
-                    <CInputGroup style={{ maxWidth: '250px' }}>
+            <div className="mb-4">
+              <div
+                className={`d-flex ${isDesktop ? 'justify-content-between align-items-center gap-2' : 'flex-column gap-1'}`}
+              >
+                {/* Row 1: MCT + Search */}
+                <div
+                  className={`d-flex ${isDesktop ? 'justify-content-between align-items-center w-100' : 'justify-content-between align-items-center gap-2 flex-wrap w-100'}`}
+                >
+                  <h4 className={`${!isDesktop ? 'mb-0' : ''}`}>MCT</h4>
+                  <div className={`${isDesktop ? '' : 'flex-grow-1'}`} style={isDesktop ? { maxWidth: '250px' } : {}}>
+                    <CInputGroup>
                       <CInputGroupText>
                         <CIcon icon={cilSearch} />
                       </CInputGroupText>
@@ -464,90 +445,42 @@ const Dashboard = () => {
                         onChange={handleSearch}
                       />
                     </CInputGroup>
-
-                    <div className="d-flex align-items-center">
-                      <div className="toggle-container">
-                        <div
-                          className={`option ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
-                          onClick={() => handleMonitoringStatus('completed')}
-                        >
-                          Completed
-                        </div>
-                        <div
-                          className={`option ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
-                          onClick={() => handleMonitoringStatus('ongoing')}
-                        >
-                          On-Going
-                        </div>
-                      </div>
-                    </div>
-
-                    <CButton
-                      color="light"
-                      className="d-flex align-items-center gap-1 position-relative"
-                      onClick={() => setPatientFilterModalVisible(true)}
-                    >
-                      <CIcon icon={cilFilter} /> Filters
-                      {filtersApplied && (
-                        <span className="position-absolute top-0 end-0 filter-dot" />
-                      )}
-                    </CButton>
-
-                    {renderToasts}
                   </div>
                 </div>
 
-                {/* Mobile View */}
-                <div className="d-flex d-md-none flex-column gap-2">
-                  {/* Row 1: MCT + Search */}
-                  <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                    <h4 className="mb-0">MCT</h4>
-                    <div className="flex-grow-1">
-                      <CInputGroup>
-                        <CInputGroupText>
-                          <CIcon icon={cilSearch} />
-                        </CInputGroupText>
-                        <CFormInput
-                          placeholder="Patient Name"
-                          value={searchQuery}
-                          onChange={handleSearch}
-                        />
-                      </CInputGroup>
-                    </div>
-                  </div>
-
-                  {/* Row 2: Toggle + Filter */}
-                  <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                    <div className="flex-grow-1">
-                      <div className="toggle-container d-flex w-100">
-                        <div
-                          className={`option flex-fill text-center ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
-                          onClick={() => handleMonitoringStatus('completed')}
-                        >
-                          Completed
-                        </div>
-                        <div
-                          className={`option flex-fill text-center ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
-                          onClick={() => handleMonitoringStatus('ongoing')}
-                        >
-                          On-Going
-                        </div>
+                {/* Row 2: Toggle + Filter */}
+                <div className={`d-flex ${isDesktop ? 'gap-2 align-items-center' : 'justify-content-between align-items-center gap-2 w-100'}`}>
+                  <div className={`${isDesktop ? '' : 'flex-grow-1'} ${!isDesktop ? 'me-2' : ''}`}>
+                    <div className={`toggle-container d-flex ${isDesktop ? '' : 'w-100'}`}>
+                      <div
+                        className={`option ${isDesktop ? '' : 'flex-fill text-center'} ${monitoringStatus === 'completed' ? 'selected' : 'unselected'}`}
+                        onClick={() => handleMonitoringStatus('completed')}
+                      >
+                        Completed
+                      </div>
+                      <div
+                        className={`option ${isDesktop ? '' : 'flex-fill text-center'} ${monitoringStatus === 'ongoing' ? 'selected' : 'unselected'}`}
+                        onClick={() => handleMonitoringStatus('ongoing')}
+                      >
+                        On-Going
                       </div>
                     </div>
-
-                    <CButton
-                      color="light"
-                      className="d-flex align-items-center gap-1 position-relative"
-                      onClick={() => setPatientFilterModalVisible(true)}
-                    >
-                      <CIcon icon={cilFilter} /> Filters
-                      {filtersApplied && (
-                        <span className="position-absolute top-0 end-0 filter-dot" />
-                      )}
-                    </CButton>
                   </div>
+
+                  <CButton
+                    color="light"
+                    className={`d-flex align-items-center gap-1 position-relative ${!isDesktop ? 'flex-shrink-0' : ''}`}
+                    onClick={() => setPatientFilterModalVisible(true)}
+                  >
+                    <CIcon icon={cilFilter} /> Filters
+                    {filtersApplied && (
+                      <span className="position-absolute top-0 end-0 filter-dot" />
+                    )}
+                  </CButton>
+                  {isDesktop && renderToasts}
                 </div>
               </div>
+            </div>
 
               {/* Table */}
               <CustomTable
