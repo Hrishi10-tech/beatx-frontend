@@ -1,4 +1,5 @@
 import { apiClient } from './api'
+import axios from 'axios';
 
 export const getMCTPatients = async ({
   currentPage,
@@ -150,17 +151,21 @@ export const getStudyId = async (patientId, date) => {
 
 export const calculateBpm = async ({ ecgData }) => {
   try {
-    // const response = await apiClient.post('https://processor.corewhitemarketing.com/pqrst', {
-    const response = await apiClient.post('https://pqrst-dot-einthoven-tb.el.r.appspot.com/api/process-ecg', {
+    const response = await axios.post('https://pqrst-dot-einthoven-tb.el.r.appspot.com/api/process-ecg', {
       ecg_values: ecgData,
       sampling_rate: 250,
-    })
-    return response
+    }, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    return response;
   } catch (error) {
-    console.log('error', error)
-    return error
+    console.error('Error in calculateBpm:', error);
+    return error;
   }
-}
+};
 
 export const getPatientFilterDatas = async () => {
   try {
