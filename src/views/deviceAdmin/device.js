@@ -61,7 +61,7 @@ const Dashboard = () => {
 
     setRefresh(Date.now()) // Trigger table refresh if needed
   }
-  const userRole = sessionStorage.getItem('role')
+  const userRole = localStorage.getItem('role')
 
   const handleDeviceCreated = () => {
     setRefresh(Date.now())

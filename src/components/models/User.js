@@ -325,10 +325,10 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                   placeholder="Select User Type"
                   isSearchable
                   styles={{
-                    menu: (provided) => ({
+                    menuList: (provided) => ({
                       ...provided,
-                      maxHeight: 150,
-                      overflow: 'hidden',
+                      maxHeight: '140px', // ~4 items * 40px each
+                      overflowY: 'auto',
                     }),
                   }}
                 />
@@ -356,10 +356,10 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                       placeholder="Select Practice"
                       isSearchable
                       styles={{
-                        menu: (provided) => ({
+                        menuList: (provided) => ({
                           ...provided,
-                          maxHeight: 150,
-                          overflow: 'hidden',
+                          maxHeight: '140px', // ~4 items * 40px each
+                          overflowY: 'auto',
                         }),
                       }}
                     />
@@ -391,10 +391,10 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                       isSearchable
                       isDisabled={!formData.practiceId} // Disable until a practice is selected
                       styles={{
-                        menu: (provided) => ({
+                        menuList: (provided) => ({
                           ...provided,
-                          maxHeight: 150,
-                          overflow: 'hidden',
+                          maxHeight: '140px', // ~4 items * 40px each
+                          overflowY: 'auto',
                         }),
                       }}
                     />
@@ -427,10 +427,10 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                       className="mb-3 dark-dropdown-select"
                       classNamePrefix="custom-select"
                       styles={{
-                        menu: (provided) => ({
+                        menuList: (provided) => ({
                           ...provided,
-                          maxHeight: 150,
-                          overflow: 'hidden',
+                          maxHeight: '140px', // ~4 items * 40px each
+                          overflowY: 'auto',
                         }),
                       }}
                     />
@@ -457,10 +457,10 @@ const AddUserModal = ({ isVisible, onClose, onUserCreated }) => {
                       isSearchable
                       isDisabled={!formData.monitoringCenterId} // Disable until a monitoring location is selected
                       styles={{
-                        menu: (provided) => ({
+                        menuList: (provided) => ({
                           ...provided,
-                          maxHeight: 150,
-                          overflow: 'hidden',
+                          maxHeight: '140px', // ~4 items * 40px each
+                          overflowY: 'auto',
                         }),
                       }}
                     />

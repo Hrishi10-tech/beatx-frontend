@@ -79,10 +79,10 @@ const PracticeFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSa
               className="mb-3 dark-dropdown-select"
               classNamePrefix="custom-select"
               styles={{
-                menu: (provided) => ({
+                menuList: (provided) => ({
                   ...provided,
-                  maxHeight: 150,
-                  overflow: 'hidden',
+                  maxHeight: '140px', // ~4 items * 40px each
+                  overflowY: 'auto',
                 }),
               }}
             />

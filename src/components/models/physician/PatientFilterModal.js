@@ -14,8 +14,7 @@ import DateRangePicker from '../../DateRangePicker'
 import Select from 'react-select'
 import { studyStatusOptions, deviceStatusOptions } from 'src/utils/Utility'
 
-const PatientFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave, }) => {
-
+const PatientFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }) => {
   const handleChange = (filterKey, value) => {
     onFilterChange({ ...filters, [filterKey]: value })
   }
@@ -84,10 +83,10 @@ const PatientFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSav
                 placeholder="Select Status"
                 isSearchable
                 styles={{
-                  menu: (provided) => ({
+                  menuList: (provided) => ({
                     ...provided,
-                    maxHeight: 150,
-                    overflow: 'auto',
+                    maxHeight: '140px', // ~4 items * 40px each
+                    overflowY: 'auto',
                   }),
                 }}
               />
@@ -111,10 +110,10 @@ const PatientFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSav
               placeholder="Select Status"
               isSearchable
               styles={{
-                menu: (provided) => ({
+                menuList: (provided) => ({
                   ...provided,
-                  maxHeight: 150,
-                  overflow: 'auto',
+                  maxHeight: '140px', // ~4 items * 40px each
+                  overflowY: 'auto',
                 }),
               }}
             />

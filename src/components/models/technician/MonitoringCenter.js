@@ -391,10 +391,10 @@ const AddMonitoringCenterModal = ({ isVisible, onClose, onMonitoringCenterCreate
                     )
                   }
                   styles={{
-                    menu: (provided) => ({
+                    menuList: (provided) => ({
                       ...provided,
-                      maxHeight: 150,
-                      overflow: 'hidden',
+                      maxHeight: '140px', // ~4 items * 40px each
+                      overflowY: 'auto',
                     }),
                   }}
                 />
@@ -555,10 +555,10 @@ const AddMonitoringCenterModal = ({ isVisible, onClose, onMonitoringCenterCreate
                   placeholder="Select Location"
                   isSearchable
                   styles={{
-                    menu: (provided) => ({
+                    menuList: (provided) => ({
                       ...provided,
-                      maxHeight: 150,
-                      overflow: 'hidden',
+                      maxHeight: '140px', // ~4 items * 40px each
+                      overflowY: 'auto',
                     }),
                   }}
                 />

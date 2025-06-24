@@ -1,13 +1,12 @@
 import { CSpinner, useColorModes } from '@coreui/react-pro'
 import React, { Suspense, useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { HashRouter, Route, Routes, Navigate } from 'react-router-dom'
+import { Route, Routes, Navigate } from 'react-router-dom'
 import 'animate.css'
 import './scss/style.scss'
 
-// We use those styles to show code examples, you should remove them in your application.
 import './scss/examples.scss'
-
+import useAutoLogout from './hooks/autoLogout'
 // Containers
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
@@ -18,27 +17,62 @@ const OtpVerification = React.lazy(() => import('./views/pages/forgetPassword/ot
 const ResetPassword = React.lazy(() => import('./views/pages/forgetPassword/resetPassword'))
 const App = () => {
   console.log('✅ App.js loaded')
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    localStorage.getItem('isLoggedIn') === 'true',
+  )
+
+  const [hasStartedPolling, setHasStartedPolling] = useState(false)
+  useAutoLogout(setIsAuthenticated)
 
   const { isColorModeSet, setColorMode } = useColorModes(
     'coreui-pro-react-admin-template-theme-modern',
   )
   const storedTheme = useSelector((state) => state.theme)
-  const [isAuthenticated, setIsAuthenticated] = useState(!!sessionStorage.getItem('IdToken'))
 
+  // Listen to login events manually via a custom event
   useEffect(() => {
-    // Function to monitor token changes
-    const updateAuthState = () => {
-      const token = sessionStorage.getItem('IdToken')
-      setIsAuthenticated(!!token)
+    const onAuthChanged = () => {
+      const token = localStorage.getItem('isLoggedIn')
+      if (token == 'true') {
+        setIsAuthenticated(true)
+        setHasStartedPolling(true)
+      }
     }
 
-    // Listen to storage events and manual updates
-    const interval = setInterval(updateAuthState, 1000) // Polling as sessionStorage doesn't trigger storage events in the same tab
+    // Listen for login
+    window.addEventListener('authChanged', onAuthChanged)
+
+    // If token already exists (on refresh), start polling
+    if (localStorage.getItem('isLoggedIn') == 'true') {
+      setIsAuthenticated(true)
+      setHasStartedPolling(true)
+    }
 
     return () => {
-      clearInterval(interval) // Cleanup on unmount
+      window.removeEventListener('authChanged', onAuthChanged)
     }
   }, [])
+
+  useEffect(() => {
+    if (!hasStartedPolling) return
+
+    const updateAuthState = () => {
+      const token = localStorage.getItem('isLoggedIn')
+      setIsAuthenticated(token == 'true')
+    }
+
+    updateAuthState()
+
+    const rapidInterval = setInterval(updateAuthState, 10)
+    const rapidStopper = setTimeout(() => clearInterval(rapidInterval), 3000)
+    const longInterval = setInterval(updateAuthState, 50000)
+
+    return () => {
+      clearInterval(rapidInterval)
+      clearTimeout(rapidStopper)
+      clearInterval(longInterval)
+    }
+  }, [hasStartedPolling])
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href.split('?')[1])
@@ -53,36 +87,30 @@ const App = () => {
 
     setColorMode(storedTheme)
   }, [])
-
   return (
-    <HashRouter>
-      <Suspense
-        fallback={
-          <div className="pt-3 text-center">
-            <CSpinner color="primary" variant="grow" />
-          </div>
-        }
-      >
-        <Routes>
-          {/* Root route redirects to login */}
-          <Route path="/" element={<Navigate to="/login" />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/forgetPassword" element={<ForgetPassword />} />
-          <Route path="/otpVerification" element={<OtpVerification />} />
-          {/* <Route path="/resetPassword" element={<ResetPassword />} /> */}
-          <Route
-            path="/resetPassword"
-            element={isAuthenticated ? <ResetPassword /> : <Navigate to="/login" />}
-          />
+    <Suspense
+      fallback={
+        <div className="pt-3 text-center">
+          <CSpinner color="primary" variant="grow" />
+        </div>
+      }
+    >
+      <Routes>
+        {/* Root route redirects to login */}
+        <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/forgetPassword" element={<ForgetPassword />} />
+        <Route path="/otpVerification" element={<OtpVerification />} />
+        {/* <Route path="/resetPassword" element={<ResetPassword />} /> */}
+        <Route
+          path="/resetPassword"
+          element={isAuthenticated ? <ResetPassword /> : <Navigate to="/login" />}
+        />
 
-          {/* <Route path="*" element={<DefaultLayout />} /> */}
-          <Route
-            path="/*"
-            element={isAuthenticated ? <DefaultLayout /> : <Navigate to="/login" />}
-          />
-        </Routes>
-      </Suspense>
-    </HashRouter>
+        {/* <Route path="*" element={<DefaultLayout />} /> */}
+        <Route path="/*" element={isAuthenticated ? <DefaultLayout /> : <Navigate to="/login" />} />
+      </Routes>
+    </Suspense>
   )
 }
 

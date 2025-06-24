@@ -2,94 +2,85 @@ import { cilCheckCircle } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import { CButton, CCol, CContainer, CForm, CFormInput, CRow } from '@coreui/react-pro'
 import { Eye, EyeOff } from 'lucide-react'
-import React, { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-
+import { isValidEmail } from '../../../utils/verifiers'
 import illustration from 'src/assets/images/iBeat-Login.png'
 import logo from 'src/assets/images/iBeatLogo.svg'
-// import illustration from 'src/assets/images/iBeat-Ilustration.png';
 import { login } from 'src/service/login.js'
 import useToast from 'src/utils/toast.js'
 
 const Login = () => {
   const navigate = useNavigate()
-  const [passwordVisible, setPasswordVisible] = useState(false) // State for password visibility
-  const [password, setPassword] = useState('') // State for password value
-  const [username, setUsername] = useState('') // State for email value
+  const [passwordVisible, setPasswordVisible] = useState(false)
+  const [password, setPassword] = useState('')
+  const [username, setUsername] = useState('')
   const [isUsernameValid, setIsUsernameValid] = useState(false)
-  const [role, setRole] = useState(sessionStorage.getItem('role'))
   const [loading, setLoading] = useState(false)
   const { showToast, renderToasts } = useToast()
+
+  const getRedirectPath = (role) => {
+    const roleRedirects = {
+      super_admin: '/superAdmin/dashboard',
+      device_admin: '/device',
+      practice_admin: '/practice/patients',
+      technician: '/technician/mct',
+      physician: '/physician/patients',
+    }
+    const path = roleRedirects[role] || '/login'
+    return path
+  }
+
   const handleLogin = async (e) => {
     e.preventDefault()
-    setLoading(true) // Set loading true before starting login process
+    setLoading(true)
     try {
-      const data = await login(username, password)
-      const { IdToken, user, role } = data
+      if (!username || !password) {
+        showToast('Enter Valid Details', 'danger')
+        return
+      }
+      if (username && password) {
+        const data = await login(username, password)
+        const { status, user, role } = data
 
-      // Store data in sessionStorage
-      sessionStorage.setItem('IdToken', IdToken)
-      sessionStorage.setItem('id', user.id)
-      sessionStorage.setItem('username', user.username)
-      sessionStorage.setItem('role', role)
-      sessionStorage.setItem('name', user.name)
-      sessionStorage.setItem('practice', user.practice)
-      // Set role state to trigger navigation
-      setRole(role)
-      window.location.reload()
+        // Store data in localStorage
+        localStorage.setItem('isLoggedIn', status)
+        localStorage.setItem('id', user.id)
+        localStorage.setItem('username', user.username)
+        localStorage.setItem('role', role)
+        localStorage.setItem('name', user.name)
+        localStorage.setItem('practice', user.practice)
+        window.dispatchEvent(new Event('authChanged'))
+        // Directly navigate after successful login and session storage update
+        const redirectPath = getRedirectPath(role)
+        navigate(redirectPath, { replace: true })
+      }
     } catch (error) {
-      setLoading(false) // Stop loading
+      setLoading(false)
+      console.error('Login error:', error)
       if (error.response?.status === 400) {
-        showToast('Invalid Credentials. Please try again.', 'danger')
+        showToast(error.response?.data.message, 'danger')
       } else {
         showToast('An error occurred during login. Please try again.', 'danger')
       }
+    } finally {
+      setLoading(false) // Ensure loading is always set to false
     }
-  }
-
-  const redirectToRolePage = useCallback(() => {
-    if (role) {
-      const roleRedirects = {
-        super_admin: '/superAdmin/dashboard',
-        device_admin: '/device',
-        practice_admin: '/practice/patients',
-        technician: '/technician/mct',
-        physician: '/physician/patients',
-      }
-      const redirectPath = roleRedirects[role] || '/login'
-      navigate(redirectPath, { replace: true })
-    }
-  }, [role, navigate])
-
-  useEffect(() => {
-    if (role && !loading) {
-      console.log(role)
-      redirectToRolePage()
-    }
-  }, [role, loading, redirectToRolePage]) // Ensure useEffect runs only once after role is set
-
-  // Email validation regex
-  const validateUsername = (username) => {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/ // Basic email format regex
-    return regex.test(username)
   }
 
   const handleUsernameChange = (e) => {
     const inputUsername = e.target.value
     setUsername(inputUsername)
-    setIsUsernameValid(validateUsername(inputUsername)) // Set validity based on email input
+    setIsUsernameValid(isValidEmail(inputUsername))
   }
 
   return (
     <CContainer fluid className="login-page">
       {renderToasts}
       <CRow className="h-100">
-        {/* Left Side - Full Illustration */}
         <CCol md={8} className="login-left">
           <img src={illustration} alt="Illustration" className="illustration-img" />
         </CCol>
-
-        {/* Right Side - Sign In Form */}
         <CCol
           md={4}
           className="login-right d-flex flex-column align-items-center justify-content-center"
@@ -105,7 +96,7 @@ const Login = () => {
                 placeholder="User Name"
                 className="mb-3 input-field"
                 value={username}
-                onChange={handleUsernameChange} // Use the new handler
+                onChange={handleUsernameChange}
               />
               {isUsernameValid && (
                 <CIcon
@@ -115,47 +106,50 @@ const Login = () => {
                     right: '10px',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    color: 'green', // Change color to green for tick
+                    color: 'green',
                   }}
                 />
               )}
             </div>
             <div style={{ position: 'relative', width: '100%' }}>
               <CFormInput
-                type={passwordVisible ? 'text' : 'password'} // Toggle between text and password
+                type={passwordVisible ? 'text' : 'password'}
                 placeholder="Password"
-                icon={<EyeOff />} // Icon for password input
-                className="mb-3 input-field" // Use input-field class
+                className="mb-3 input-field"
                 id="passwordField"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)} // Update password state
+                onChange={(e) => setPassword(e.target.value)}
               />
               <div
-                onClick={() => setPasswordVisible((prev) => !prev)} // Toggle visibility state
+                onClick={() => setPasswordVisible((prev) => !prev)}
                 style={{
                   position: 'absolute',
                   right: '10px',
                   top: '50%',
-                  transform: 'translateY(-50%)', // Center vertically
-                  cursor: 'pointer', // Change cursor to pointer
+                  transform: 'translateY(-50%)',
+                  cursor: 'pointer',
                   color: 'white',
                 }}
               >
                 {passwordVisible ? (
-                  <EyeOff strokeWidth={1.5} size={20} /> // Change to a lock icon or any other available icon
+                  <EyeOff strokeWidth={1.5} size={20} />
                 ) : (
-                  <Eye strokeWidth={1.5} size={20} /> // Change to a lock icon or any other available icon
+                  <Eye strokeWidth={1.5} size={20} />
                 )}
               </div>
             </div>
-            <CButton color="primary" className="login-button w-100 mt-3" type="submit">
-              Login
+            <CButton
+              color="primary"
+              className="login-button w-100 mt-3"
+              type="submit"
+              disabled={loading}
+            >
+              {loading ? 'Logging in...' : 'Login'}
             </CButton>
             <p
-              onClick={() => navigate('/forgetPassword')} // Navigate to Forgot Password page
+              onClick={() => navigate('/forgetPassword')}
               style={{
                 cursor: 'pointer',
-                // textDecoration: 'underline',
                 color: '#0058cbca',
                 textAlign: 'right',
                 marginTop: '10px',
