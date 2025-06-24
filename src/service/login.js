@@ -5,8 +5,12 @@ export const login = async (username, password) => {
   return response.data
 }
 
+export const logout = async () => {
+  const response = await apiClient.post('/auth/logout')
+  return response.data
+}
+
 export const changePassword = async (data) => {
-  //          // Store data in sessionStorage
   const response = await apiClient.put('/auth/reset-password', data)
   return response.data
 }

@@ -34,7 +34,7 @@ const AddDeviceModal = ({ isVisible, onClose, onDeviceCreated }) => {
     modelNo: '',
   })
 
-  const adminId = sessionStorage.getItem('id')
+  const adminId = localStorage.getItem('id')
 
   const resetForm = () => {
     setFormData({ deviceTypeId: '', deviceSerialNo: '', modelNo: '' })
@@ -222,12 +222,15 @@ const AddDeviceModal = ({ isVisible, onClose, onDeviceCreated }) => {
                 <CFormInput
                   placeholder="Device Serial No"
                   name="deviceSerialNo"
+                  onInput={(e) => {
+                    e.target.value = e.target.value.replace(/[^0-9]/g, '')
+                  }}
                   onChange={handleChange}
                   value={formData.deviceSerialNo}
                   required
                   maxLength={7}
-                  pattern="[A-Za-z0-9]{7}"
-                  title="Device Serial No should be 7 characters long and only contain uppercase letters and numbers"
+                  pattern="^\d{7}$"
+                  title="Device Serial No should be 7 characters long and only contain numbers"
                 />
               </CCol>
             </CRow>

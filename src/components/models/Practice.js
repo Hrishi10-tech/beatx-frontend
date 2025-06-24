@@ -382,10 +382,10 @@ const AddPracticeModal = ({ isVisible, onClose, onPracticeCreated }) => {
                     )
                   }
                   styles={{
-                    menu: (provided) => ({
+                    menuList: (provided) => ({
                       ...provided,
-                      maxHeight: 150,
-                      overflow: 'hidden',
+                      maxHeight: '140px', // ~4 items * 40px each
+                      overflowY: 'auto',
                     }),
                   }}
                   className="mb-3 dark-dropdown-select"
@@ -549,10 +549,10 @@ const AddPracticeModal = ({ isVisible, onClose, onPracticeCreated }) => {
                   placeholder="Select Location"
                   isSearchable
                   styles={{
-                    menu: (provided) => ({
+                    menuList: (provided) => ({
                       ...provided,
-                      maxHeight: 150,
-                      overflow: 'hidden',
+                      maxHeight: '140px', // ~4 items * 40px each
+                      overflowY: 'auto',
                     }),
                   }}
                 />

@@ -49,12 +49,12 @@ const MonitoringPatientFilterModal = ({ isVisible, onClose, filters, onFilterCha
     { value: 'mins', label: 'minutes' },
     { value: 'hours', label: 'hours' },
     { value: 'days', label: 'days' },
-  ];
+  ]
 
   const getDurationPlaceholder = (durationType) => {
-    const option = DURATION_TYPE_OPTIONS.find((opt) => opt.value === durationType);
-    return option ? `Enter ${option.label}` : 'Select duration type first';
-  };
+    const option = DURATION_TYPE_OPTIONS.find((opt) => opt.value === durationType)
+    return option ? `Enter ${option.label}` : 'Select duration type first'
+  }
 
   // Helper function to get max value based on duration type
   const getDurationMaxValue = (durationType) => {
@@ -205,10 +205,10 @@ const MonitoringPatientFilterModal = ({ isVisible, onClose, filters, onFilterCha
                 placeholder="Select Status"
                 isSearchable
                 styles={{
-                  menu: (provided) => ({
+                  menuList: (provided) => ({
                     ...provided,
-                    maxHeight: 150,
-                    overflow: 'auto',
+                    maxHeight: '140px', // ~4 items * 40px each
+                    overflowY: 'auto',
                   }),
                 }}
               />
@@ -232,10 +232,10 @@ const MonitoringPatientFilterModal = ({ isVisible, onClose, filters, onFilterCha
               placeholder="Select Status"
               isSearchable
               styles={{
-                menu: (provided) => ({
+                menuList: (provided) => ({
                   ...provided,
-                  maxHeight: 150,
-                  overflow: 'auto',
+                  maxHeight: '140px', // ~4 items * 40px each
+                  overflowY: 'auto',
                 }),
               }}
             />

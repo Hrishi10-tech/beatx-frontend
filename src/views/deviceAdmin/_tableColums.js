@@ -1,4 +1,4 @@
-const userRole = sessionStorage.getItem('role')
+const userRole = localStorage.getItem('role')
 
 let deviceColumns = [
   { key: 'deviceType', label: 'Device', _props: { className: 'sticky-header' } },

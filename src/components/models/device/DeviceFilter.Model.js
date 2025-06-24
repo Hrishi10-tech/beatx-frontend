@@ -212,10 +212,10 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               placeholder="Select Status"
               isSearchable
               styles={{
-                menu: (provided) => ({
+                menuList: (provided) => ({
                   ...provided,
-                  maxHeight: 150,
-                  overflow: 'auto',
+                  maxHeight: '140px', // ~4 items * 40px each
+                  overflowY: 'auto',
                 }),
               }}
             />
@@ -254,10 +254,10 @@ const DeviceFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave
               placeholder="Select Status"
               isSearchable
               styles={{
-                menu: (provided) => ({
+                menuList: (provided) => ({
                   ...provided,
-                  maxHeight: 150,
-                  overflow: 'auto',
+                  maxHeight: '140px', // ~4 items * 40px each
+                  overflowY: 'auto',
                 }),
               }}
             />

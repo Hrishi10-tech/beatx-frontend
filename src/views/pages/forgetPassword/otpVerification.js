@@ -67,9 +67,8 @@ const OTPVerification = () => {
 
     try {
       const response = await verifyOtp({ otp: enteredOtp, credential: contact }) // Call the verify OTP API
-      const { IdToken } = response
-      // Store data in sessionStorage
-      sessionStorage.setItem('IdToken', IdToken)
+      const { otpVerified } = response
+      localStorage.setItem('isLoggedIn', otpVerified)
       if (response.otpVerified) {
         showToast('OTP verified successfully!', 'success')
         setVerified(true) // Set verified state to true

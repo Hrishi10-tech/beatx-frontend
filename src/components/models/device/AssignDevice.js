@@ -481,10 +481,10 @@ const AssignDeviceModal = ({
                   placeholder="Select Practice"
                   isSearchable={true} // Enables search
                   styles={{
-                    menu: (provided) => ({
+                    menuList: (provided) => ({
                       ...provided,
-                      maxHeight: 150,
-                      overflow: 'hidden',
+                      maxHeight: '140px', // ~4 items * 40px each
+                      overflowY: 'auto',
                     }),
                   }}
                 />
@@ -502,10 +502,10 @@ const AssignDeviceModal = ({
                   placeholder="Select Location"
                   isSearchable={true} // Enables search
                   styles={{
-                    menu: (provided) => ({
+                    menuList: (provided) => ({
                       ...provided,
-                      maxHeight: 150,
-                      overflow: 'hidden',
+                      maxHeight: '140px', // ~4 items * 40px each
+                      overflowY: 'auto',
                     }),
                   }}
                 />
@@ -526,10 +526,10 @@ const AssignDeviceModal = ({
                   placeholder="Select Monitoring Center"
                   isSearchable={true} // Enables search
                   styles={{
-                    menu: (provided) => ({
+                    menuList: (provided) => ({
                       ...provided,
-                      maxHeight: 150,
-                      overflow: 'hidden',
+                      maxHeight: '140px', // ~4 items * 40px each
+                      overflowY: 'auto',
                     }),
                   }}
                 />
@@ -547,10 +547,10 @@ const AssignDeviceModal = ({
                   placeholder="Select Monitoring Center Location"
                   isSearchable={true} // Enables search
                   styles={{
-                    menu: (provided) => ({
+                    menuList: (provided) => ({
                       ...provided,
-                      maxHeight: 150,
-                      overflow: 'hidden',
+                      maxHeight: '140px', // ~4 items * 40px each
+                      overflowY: 'auto',
                     }),
                   }}
                 />

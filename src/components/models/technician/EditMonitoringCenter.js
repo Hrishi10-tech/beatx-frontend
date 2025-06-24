@@ -389,10 +389,10 @@ const EditMonitoringCenterModal = ({
                   classNamePrefix="custom-select"
                   isSearchable
                   styles={{
-                    menu: (provided) => ({
+                    menuList: (provided) => ({
                       ...provided,
-                      maxHeight: 150,
-                      overflow: 'hidden',
+                      maxHeight: '140px', // ~4 items * 40px each
+                      overflowY: 'auto',
                     }),
                   }}
                 />

@@ -150,10 +150,10 @@ const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }
               isSearchable
               isDisabled={!filters.isPracticeChecked} // Disable when checkbox is not checked
               styles={{
-                menu: (provided) => ({
+                menuList: (provided) => ({
                   ...provided,
-                  maxHeight: 150,
-                  overflow: 'hidden',
+                  maxHeight: '140px', // ~4 items * 40px each
+                  overflowY: 'auto',
                 }),
               }}
               className="mb-3 dark-dropdown-select"
@@ -185,10 +185,10 @@ const UserFilterModal = ({ isVisible, onClose, filters, onFilterChange, onSave }
               isSearchable
               isDisabled={!filters.isMonitoringChecked} // Disable when checkbox is not checked
               styles={{
-                menu: (provided) => ({
+                menuList: (provided) => ({
                   ...provided,
-                  maxHeight: 150,
-                  overflow: 'hidden',
+                  maxHeight: '140px', // ~4 items * 40px each
+                  overflowY: 'auto',
                 }),
               }}
             />
