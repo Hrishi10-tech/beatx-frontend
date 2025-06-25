@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { logout } from 'src/service/login.js'
 import ChangePasswordModal from 'src/components/models/ChangePassword.js'
-const username = localStorage.getItem('username')
+const username = sessionStorage.getItem('username')
 
 const handleLogout = async () => {
   await logout()
