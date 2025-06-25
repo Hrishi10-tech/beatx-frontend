@@ -42,15 +42,23 @@ const Login = () => {
       if (username && password) {
         const data = await login(username, password)
         const { status, user, role } = data
-
+        const oldUser = localStorage.getItem('currentUser')
+        const newUser = user.username
         // Store data in localStorage
-        localStorage.setItem('isLoggedIn', status)
+        sessionStorage.setItem('isLoggedIn', status)
         localStorage.setItem('id', user.id)
-        localStorage.setItem('username', user.username)
+        sessionStorage.setItem('username', user.username) // tab-specific
+        localStorage.setItem('currentUser', user.username) // shared across tabs
         localStorage.setItem('role', role)
-        localStorage.setItem('name', user.name)
+        localStorage.setItem('name', newUser)
         localStorage.setItem('practice', user.practice)
         window.dispatchEvent(new Event('authChanged'))
+        if (oldUser && oldUser !== newUser) {
+          localStorage.setItem(
+            'logoutReason',
+            'You have been logged out because another user logged in.',
+          )
+        }
         // Directly navigate after successful login and session storage update
         const redirectPath = getRedirectPath(role)
         navigate(redirectPath, { replace: true })

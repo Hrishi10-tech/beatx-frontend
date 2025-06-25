@@ -4,9 +4,9 @@ import { useSelector } from 'react-redux'
 import { Route, Routes, Navigate } from 'react-router-dom'
 import 'animate.css'
 import './scss/style.scss'
-
 import './scss/examples.scss'
 import useAutoLogout from './hooks/autoLogout'
+
 // Containers
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 
@@ -15,13 +15,13 @@ const Login = React.lazy(() => import('./views/pages/login/Login'))
 const ForgetPassword = React.lazy(() => import('./views/pages/forgetPassword/forgetPassword'))
 const OtpVerification = React.lazy(() => import('./views/pages/forgetPassword/otpVerification'))
 const ResetPassword = React.lazy(() => import('./views/pages/forgetPassword/resetPassword'))
-const App = () => {
-  console.log('✅ App.js loaded')
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    localStorage.getItem('isLoggedIn') === 'true',
-  )
 
+const App = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    sessionStorage.getItem('isLoggedIn') === 'true',
+  )
   const [hasStartedPolling, setHasStartedPolling] = useState(false)
+
   useAutoLogout(setIsAuthenticated)
 
   const { isColorModeSet, setColorMode } = useColorModes(
@@ -29,21 +29,17 @@ const App = () => {
   )
   const storedTheme = useSelector((state) => state.theme)
 
-  // Listen to login events manually via a custom event
+  // Sync auth state on login event
   useEffect(() => {
     const onAuthChanged = () => {
-      const token = localStorage.getItem('isLoggedIn')
-      if (token == 'true') {
-        setIsAuthenticated(true)
-        setHasStartedPolling(true)
-      }
+      const token = sessionStorage.getItem('isLoggedIn')
+      setIsAuthenticated(token === 'true')
+      setHasStartedPolling(token === 'true')
     }
 
-    // Listen for login
     window.addEventListener('authChanged', onAuthChanged)
 
-    // If token already exists (on refresh), start polling
-    if (localStorage.getItem('isLoggedIn') == 'true') {
+    if (sessionStorage.getItem('isLoggedIn') === 'true') {
       setIsAuthenticated(true)
       setHasStartedPolling(true)
     }
@@ -53,12 +49,46 @@ const App = () => {
     }
   }, [])
 
+  // ✅ Auto logout if another user logs in (cross-tab)
+  useEffect(() => {
+    const logoutIfUserChanged = () => {
+      const isLoggedIn = sessionStorage.getItem('isLoggedIn') === 'true'
+      const thisTabUser = sessionStorage.getItem('username')
+      const globalUser = localStorage.getItem('currentUser')
+
+      if (isLoggedIn && thisTabUser && globalUser && thisTabUser !== globalUser) {
+        // Another user logged in — logout this tab
+        const reason = localStorage.getItem('logoutReason')
+        if (reason) {
+          alert(reason)
+          localStorage.removeItem('logoutReason')
+        }
+
+        sessionStorage.clear()
+        sessionStorage.setItem('isLoggedIn', 'false')
+        setIsAuthenticated(false)
+        window.location.href = '/'
+      }
+    }
+
+    const interval = setInterval(logoutIfUserChanged, 2000)
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        logoutIfUserChanged()
+      }
+    })
+
+    return () => clearInterval(interval)
+  }, [])
+
+  // Fast and long polling for token state changes
   useEffect(() => {
     if (!hasStartedPolling) return
 
     const updateAuthState = () => {
-      const token = localStorage.getItem('isLoggedIn')
-      setIsAuthenticated(token == 'true')
+      const token = sessionStorage.getItem('isLoggedIn')
+      setIsAuthenticated(token === 'true')
     }
 
     updateAuthState()
@@ -74,6 +104,7 @@ const App = () => {
     }
   }, [hasStartedPolling])
 
+  // Theme handling
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href.split('?')[1])
     const theme = urlParams.get('theme') && urlParams.get('theme').match(/^[A-Za-z0-9\s]+/)[0]
@@ -81,12 +112,11 @@ const App = () => {
       setColorMode(theme)
     }
 
-    if (isColorModeSet()) {
-      return
+    if (!isColorModeSet()) {
+      setColorMode(storedTheme)
     }
-
-    setColorMode(storedTheme)
   }, [])
+
   return (
     <Suspense
       fallback={
@@ -96,18 +126,14 @@ const App = () => {
       }
     >
       <Routes>
-        {/* Root route redirects to login */}
         <Route path="/" element={<Navigate to="/login" />} />
         <Route path="/login" element={<Login />} />
         <Route path="/forgetPassword" element={<ForgetPassword />} />
         <Route path="/otpVerification" element={<OtpVerification />} />
-        {/* <Route path="/resetPassword" element={<ResetPassword />} /> */}
         <Route
           path="/resetPassword"
           element={isAuthenticated ? <ResetPassword /> : <Navigate to="/login" />}
         />
-
-        {/* <Route path="*" element={<DefaultLayout />} /> */}
         <Route path="/*" element={isAuthenticated ? <DefaultLayout /> : <Navigate to="/login" />} />
       </Routes>
     </Suspense>

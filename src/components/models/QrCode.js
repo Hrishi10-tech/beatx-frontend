@@ -77,7 +77,7 @@ const QrCodeModal = ({ isVisible, onClose, value }) => {
           style={{
             width: `${qrWidthPx}px`,
             height: `${qrHeightPx}px`,
-            borderRadius: `${qrRadiusPx}px`,
+            // borderRadius: `${qrRadiusPx}px`,
             overflow: 'hidden', // Clip the QR code to rounded corners
             display: 'flex',
             justifyContent: 'center',
