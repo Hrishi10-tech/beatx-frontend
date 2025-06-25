@@ -3,13 +3,13 @@ import CIcon from '@coreui/icons-react';
 import { cilFilter, cilSearch } from '@coreui/icons';
 import { CButton, CCard, CCardBody, CFormInput, CInputGroup, CInputGroupText } from '@coreui/react-pro';
 import CustomTable from '../../smart-table/CustomTable';
-import { getPatientMonitoring, terminateStudy } from '../../../service/physician';
+import { downloadReport, getPatientMonitoring, terminateStudy } from '../../../service/physician';
 import { renderStatusBadge, normalizeStatus } from '../../../utils/statusBadges';
 import patientColumns from './_tableColumns';
 import { differenceInDays, differenceInCalendarDays, format, isBefore, isAfter, isValid, differenceInMinutes  } from 'date-fns';
 import useToast from 'src/utils/toast.js'
 import MonitoringPatientFilterModal from '../../../components/models/physician/MonitoringPatientFilterModal';
-import { Ban } from 'lucide-react';
+import { Ban, Download } from 'lucide-react';
 import DeleteModal from '../../../components/models/Delete';
 
 const Dashboard = () => {
@@ -75,11 +75,16 @@ const Dashboard = () => {
         setTempFilters(updatedFilters)
     }
 
-    const applyFilters = () => {
-        const appliedFilters = getValidFilters(tempFilters)
-        setFilters(appliedFilters)
-        setShowFilterModal(false) 
-    }
+    const applyFilters = (tempFilters) => {
+        const validFilters = getValidFilters(tempFilters);
+        const mergedFilters = {
+            monitoringStatus, 
+            ...validFilters,
+        };
+        setFilters(mergedFilters);
+        setShowFilterModal(false);
+        setRefresh(Date.now());
+    };
 
     useEffect(() => {
         const filteredKeys = [
@@ -111,6 +116,31 @@ const Dashboard = () => {
             console.error('Failed to terminate study:', error);
         }
     };
+
+    const getReport = async (item) => {
+        try {
+            if (!item.report || !Array.isArray(item.report) || item.report.length === 0) {
+            showToast('Report not available', 'danger')
+            return
+            }
+            const reportData = {
+            patientId: item.patientId,
+            studyId: item.studyId,
+            reportId: item.report[0].id,
+            }
+            const preSignedResponse = await downloadReport({ reportData })
+            const preSignedUrl = preSignedResponse?.data?.url
+            if (!preSignedUrl) {
+            showToast('Patient study not found for downloading report.', 'danger')
+            return
+            }
+            window.open(preSignedUrl, '_blank')
+            showToast('Report downloaded successfully', 'success')
+        } catch (error) {
+            console.error('Failed to get report:', error)
+            showToast('Failed to get report', 'danger')
+        }
+    }
 
     const scopedColumns = {
         studyId: (item) => (<td> <strong>{item.studyId}</strong> </td>),
@@ -182,6 +212,15 @@ const Dashboard = () => {
         timePrescribed: (item) => (
             <td>{`${item.duration} ${item.durationType}`}</td>
         ),
+        downloadReport: (item) => (
+            <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
+                <Download
+                size={20}
+                onClick={() => getReport(item)}
+                className={`${item.report.length > 0 ? 'report-available' : 'download-icon'}`}
+                />
+            </td>
+        ),
           terminated: (item) => (
             <td>
               {monitoringStatus === 'ongoing' ? (
@@ -212,7 +251,7 @@ const Dashboard = () => {
                                     <CIcon icon={cilSearch} />
                                 </CInputGroupText>
                                 <CFormInput 
-                                    placeholder="Search"
+                                    placeholder="Search Name"
                                     value={searchQuery}
                                     onChange={handleSearch}  
                                 />

@@ -10,6 +10,7 @@ const patientColumns = [
     { key: 'startDate', label: 'Start date' },
     { key: 'endDate', label: 'End date' },
     { key: 'timePrescribed', label: 'Time prescribed' },
+    { key: 'downloadReport', label: 'Report' },
     { key: 'terminated', label: 'Terminated' },
 ]
 
