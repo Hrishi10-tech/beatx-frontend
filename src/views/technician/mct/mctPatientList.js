@@ -228,6 +228,10 @@ const Dashboard = () => {
   }
 
   const handleFileUpload = async (item) => {
+    if (item.reportCount > 0) {
+      showToast('Report already uploaded', 'danger')
+      return
+    }
     const patientDatas = await processPatientData(item)
     setPatientData(patientDatas)
     document.getElementById('file-upload').click()
@@ -254,33 +258,39 @@ const Dashboard = () => {
   }
 
   const viewEcgData = async (item) => {
-    try {
-      const patientDatas = await processPatientData(item)
-      setPatientData(patientDatas)
-      const reportData = {
-        patientId: patientDatas.patientId,
-        studyId: patientDatas.studyId,
-      }
+  try {
+    const patientDatas = await processPatientData(item)
+    setPatientData(patientDatas)
+    const reportData = {
+      patientId: patientDatas.patientId,
+      studyId: patientDatas.studyId,
+    }
 
-      const preSignedResponse = await downloadEcgData({ reportData })
-      const preSignedUrl = preSignedResponse.data.url
-      window.open(preSignedUrl, '_blank')
+    const preSignedResponse = await downloadEcgData({ reportData })
+    const preSignedUrl = preSignedResponse.data.url
 
-      if (!preSignedUrl) {
-        showToast('Patient study not found for downloading report.', 'danger')
-        return
-      } else {
-        showToast('Ecg file downloaded successfully', 'success')
-      }
-    } catch (error) {
-      console.error('Error while downloading report:', error)
-      if (error.response && error.response.data && error.response.data.message) {
-        showToast(error.response.data.message, 'danger')
-      } else {
-        showToast('An unexpected error occurred while downloading the report', 'danger')
-      }
+    if (!preSignedUrl) {
+      showToast('Patient study not found for downloading report.', 'danger')
+      return
+    }
+
+    const link = document.createElement('a')
+    link.href = preSignedUrl
+    link.download = '' // or 'ecg-file.txt'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    showToast('ECG file downloaded successfully', 'success')
+  } catch (error) {
+    console.error('Error while downloading report:', error)
+    if (error.response?.data?.message) {
+      showToast(error.response.data.message, 'danger')
+    } else {
+      showToast('An unexpected error occurred while downloading the report', 'danger')
     }
   }
+}
 
   const scopedColumns = {
     studyId: (item) => <td className="sticky-column">{item.studyId}</td>,

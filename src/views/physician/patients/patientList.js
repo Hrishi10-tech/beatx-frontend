@@ -203,50 +203,54 @@ const Dashboard = () => {
     },
   }
 
-  return (
-    <>
-      {renderToasts}
-      <CCard className="rounded-content-card">
-        <CCardBody className="d-flex flex-column">
-          <div className="d-flex justify-content-between align-items-center mb-4">
-            <h4>Patient List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <CInputGroup style={{ maxWidth: '250px' }}>
-                <CInputGroupText>
-                  <CIcon icon={cilSearch} />
-                </CInputGroupText>
-                <CFormInput placeholder="Search" value={searchQuery} onChange={handleSearch} />
-              </CInputGroup>
-              <CButton
-                color="light"
-                className="d-flex align-items-center gap-1 position-relative"
-                onClick={() => {
-                  const appliedFilters = getValidFilters(filters)
-                  setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {})
-                  setShowFilterModal(true)
-                }}
-              >
-                <CIcon icon={cilFilter} /> Filters
-              </CButton>
-              <CButton
-                color="primary"
-                className="d-flex align-items-center gap-1 text-white"
-                onClick={handleAddPatientModal}
-              >
-                <CIcon icon={cilPlus} />
-                <span style={{ whiteSpace: 'nowrap' }}>Add Patient</span>
-              </CButton>
-            </div>
-          </div>
-          <CustomTable
-            apiFunction={getPatients}
-            columns={patientColumns}
-            searchQuery={searchQuery}
-            apiQueryParams={filters}
-            refresh={refresh}
-            scopedColumns={scopedColumns}
-            // stickyColumns={[0, 1, 2,]}
-          />
+    return (
+        <>
+            {renderToasts}
+            <CCard className="rounded-content-card">
+                <CCardBody className="d-flex flex-column">
+                    <div className="d-flex justify-content-between align-items-center mb-4">
+                        <h4>Patient List</h4>
+                        <div className="d-flex gap-2 align-items-center">
+                            <CInputGroup style={{ maxWidth: '250px' }}>
+                            <CInputGroupText>
+                                <CIcon icon={cilSearch} />
+                            </CInputGroupText>
+                            <CFormInput 
+                                placeholder="Search Name"
+                                value={searchQuery}
+                                onChange={handleSearch}  
+                            />
+                            </CInputGroup>
+                            <CButton
+                            color="light"
+                            className="d-flex align-items-center gap-1 position-relative"
+                            onClick={() => {
+                                const appliedFilters = getValidFilters(filters)
+                                setTempFilters(Object.keys(appliedFilters).length > 0 ? appliedFilters : {})
+                                setShowFilterModal(true)
+                            }}
+                            >
+                            <CIcon icon={cilFilter} /> Filters
+                            </CButton>
+                            <CButton
+                            color="primary"
+                            className="d-flex align-items-center gap-1 text-white"
+                            onClick={handleAddPatientModal}
+                            >
+                            <CIcon icon={cilPlus} /> 
+                                <span style={{ whiteSpace: 'nowrap' }}>Add Patient</span>
+                            </CButton>
+                        </div>
+                    </div>
+                    <CustomTable
+                        apiFunction={getPatients}
+                        columns={patientColumns}
+                        searchQuery={searchQuery}
+                        apiQueryParams={filters}
+                        refresh={refresh}
+                        scopedColumns={scopedColumns}
+                        // stickyColumns={[0, 1, 2,]}
+                    />
 
           <StudyAssignModal
             isVisible={showStudyAssignModal}
