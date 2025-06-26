@@ -3,7 +3,7 @@ import { CButton, CContainer, CForm, CFormInput, CCol } from '@coreui/react-pro'
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import logo from 'src/assets/images/iBeatLogo.svg' // Replace with your logo path
+import logo from 'src/assets/images/BeatXLogo.png' // Replace with your logo path
 import { sendOtp } from 'src/service/login.js'
 import useToast from 'src/utils/toast.js'
 import { isValidMobileNumber, isValidEmail } from 'src/utils/verifiers.js'
