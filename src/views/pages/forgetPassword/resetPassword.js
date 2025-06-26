@@ -3,7 +3,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import logo from 'src/assets/images/iBeatLogo.svg' // Replace with your logo path
+import logo from 'src/assets/images/BeatXLogo.png' // Replace with your logo path
 import { changePassword } from 'src/service/login.js' // Add your API services here
 import useToast from 'src/utils/toast.js'
 

@@ -3,7 +3,7 @@ import React from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { NavLink } from 'react-router-dom'
 
-import logo from 'src/assets/images/iBeatLogo.svg'
+import logo from 'src/assets/images/BeatXLogo.png'
 
 import { AppSidebarNav } from './AppSidebarNav'
 // sidebar nav config

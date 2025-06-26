@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { isValidEmail } from '../../../utils/verifiers'
 import illustration from 'src/assets/images/iBeat-Login.png'
-import logo from 'src/assets/images/iBeatLogo.svg'
+import logo from 'src/assets/images/BeatXLogo.png'
 import { login } from 'src/service/login.js'
 import useToast from 'src/utils/toast.js'
 
