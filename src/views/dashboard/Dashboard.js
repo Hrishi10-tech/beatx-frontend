@@ -174,29 +174,36 @@ const Dashboard = () => {
   const getAllUsers = async () => {
     try {
       const response = await getAllUsersCount()
-      const filteredUsers = response.filter((user) => user.name !== 'super_admin')
-      const totalUserCount = filteredUsers.reduce(
-        (acc, user) => acc + parseInt(user.userCount, 10),
-        0,
-      )
-      setTotalUserCount(totalUserCount)
-
-      const formattedLabels = filteredUsers.map(
-        (user) =>
-          user.name
-            .split('_') // Split words at underscores
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1)) // Capitalize first letter
-            .join(' '), // Join back into a string
-      )
-      const seriesData = filteredUsers.map((user) => parseInt(user.userCount, 10))
-      setUsersState((prevState) => ({
-        ...prevState,
-        series: seriesData,
-        options: {
-          ...prevState.options,
-          labels: formattedLabels, // Use formatted labels
-        },
-      }))
+      if (response && Array.isArray(response)) {
+        const filteredUsers = response.filter((user) => user.name !== 'super_admin');
+        const totalUserCount = filteredUsers.reduce(
+          (acc, user) => acc + parseInt(user.userCount, 10),
+          0
+        );
+        setTotalUserCount(totalUserCount);
+  
+        const formattedLabels = filteredUsers.map(
+          (user) =>
+            user.name
+              .split('_')
+              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+              .join(' ')
+        );
+        const seriesData = filteredUsers.map((user) => parseInt(user.userCount, 10));
+        if (seriesData.length === 0) {
+          return;
+        }
+        setUsersState((prevState) => ({
+          ...prevState,
+          series: seriesData,
+          options: {
+            ...prevState.options,
+            labels: formattedLabels,
+          },
+        }));
+      } else {
+        console.error('Invalid response for user data:', response);
+      }
     } catch (error) {
       console.error('Error fetching user data:', error)
     }
@@ -273,9 +280,6 @@ const Dashboard = () => {
 
   const getStudy = async () => {
     try {
-      // if (createdDateRange[0] === null && createdDateRange[1] === null) {
-      //   const createdDateRange = [null, null]
-      // }
       const response = await getStudyCount(createdDateRange)
       if (response.data) {
         setStudyCounts(response.data)
@@ -471,14 +475,18 @@ const Dashboard = () => {
                       </CCardSubtitle>
                     </CCol>
                     <CCol>
-                      <Chart
-                        key={usersstate.series.join(',')}
-                        options={usersstate.options}
-                        series={usersstate.series}
-                        type="pie"
-                        width={600}
-                        height={400}
-                      />
+                      {usersstate.series.length > 0 ? (
+                        <Chart
+                          key={usersstate.series.join(',')}
+                          options={usersstate.options}
+                          series={usersstate.series}
+                          type="pie"
+                          width={600}
+                          height={400}
+                        />
+                      ) : (
+                        <div>No data available</div>
+                      )}
                     </CCol>
                   </CRow>
                 </CCardBody>
@@ -502,7 +510,7 @@ const Dashboard = () => {
                       </div>
                     </CCol> */}
                     <CCol className="d-flex align-items-center justify-content-center position-relative">
-                      <Chart
+                    <Chart
                         key={chartData.series.join(',')}
                         options={chartData.options}
                         series={chartData.series}
