@@ -42,7 +42,7 @@ const EcgFileDownloadModal = ({ isVisible, onClose, patientItem }) => {
             dataType: formData.dataType,
             dataFormat: formData.dataFormat,
         }
-        await new Promise((resolve) => setTimeout(resolve, 5000));
+        // await new Promise((resolve) => setTimeout(resolve, 5000));
         const preSignedResponse = await downloadEcgData({ reportData })
         const preSignedUrl = preSignedResponse.data.url
 

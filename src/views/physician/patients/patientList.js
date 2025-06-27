@@ -293,7 +293,10 @@ const Dashboard = () => {
             }}
             filters={tempFilters}
             onFilterChange={handleFilterChange}
-            onSave={() => applyFilters(tempFilters)}
+            onSave={() => {
+              setShowFilterModal(false)
+              applyFilters(tempFilters)
+            }}
           />
         </CCardBody>
       </CCard>
