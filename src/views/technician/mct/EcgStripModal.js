@@ -206,36 +206,30 @@ function EcgStripModal({isVisible,onClose,selectedStrip,cacheKeysList,entireEcgD
 
   const setMainDimensions = async () => {
     let containerElement;
-    
     if (isFullPage) {
-        // In fullscreen, use the entire viewport
         containerElement = containerRef.current;
     } else {
-        // Normal modal view - use the modal body or fallback to window
         containerElement = containerRef.current || document.querySelector('.custom-modal-width .modal-body');
     }
-    
     const containerWidth = containerElement?.clientWidth || window.innerWidth;
     const containerHeight = containerElement?.clientHeight || window.innerHeight;
     
     let w = globalW;
     if (containerWidth) {
-        w = containerWidth - 40; // Account for padding
+        // Reduce padding for fullscreen, keep minimal for normal mode
+        const padding = isFullPage ? 20 : 40;
+        w = containerWidth - padding; 
         setglobalW(w);
     }
     
-    // Update container dimensions
     setContainerDimensions({ 
         width: containerWidth, 
         height: containerHeight 
     });
     
-    // For strip modal, we don't need the complex interval calculation
-    // Just use a simple duration calculation based on mmsValue
     const returnObj = { w: w, mmsValue: mmsValue };
-    // setdimensionsDone(true);
     return returnObj;
-};
+  };
 
   const screenResized = (e) => {
     setTimeout(() => {
@@ -458,7 +452,6 @@ function EcgStripModal({isVisible,onClose,selectedStrip,cacheKeysList,entireEcgD
   
   const renderStripGraph = () => {
     if (!data || !sampleRate || data.length === 0 || !stripSvgRef.current) return;
-    
     const svg = d3.select(stripSvgRef.current);
     svg.selectAll('*').remove();
     
@@ -468,25 +461,25 @@ function EcgStripModal({isVisible,onClose,selectedStrip,cacheKeysList,entireEcgD
     const startIndex = Math.floor(startTime * sampleRate);
     const endIndex = Math.min(startIndex + MAIN_GRAPH_DURATION * sampleRate, data.length);
     const visibleData = data.slice(startIndex, endIndex);
-
-    // Calculate width based on mmsValue (speed) and duration
-    const pixelsPerSecond = mmsValue * 9; // 9 pixels per mm at standard scale
+    const pixelsPerSecond = mmsValue * 9; 
     
-    // Dynamic dimensions based on fullscreen state
     let svgWidth, height;
     
     if (isFullPage && containerDimensions.width > 0) {
-        // In fullscreen, use available width but respect minimum based on speed
-        const minWidth = MAIN_GRAPH_DURATION * pixelsPerSecond;
-        svgWidth = Math.max(containerDimensions.width - 40, minWidth);
-        height = containerDimensions.height - 200; // Account for header and controls
+        // Use almost full width for fullscreen, minimal padding
+        svgWidth = containerDimensions.width - 20;
+        height = containerDimensions.height - 200;
     } else {
-        // Normal modal view - use speed-based width
-        svgWidth = MAIN_GRAPH_DURATION * pixelsPerSecond;
+        // For normal mode, still try to use available width
+        const minWidth = MAIN_GRAPH_DURATION * pixelsPerSecond;
+        svgWidth = containerDimensions.width > 0 ? 
+                   Math.max(containerDimensions.width - 40, minWidth) : 
+                   minWidth;
         height = STRIP_HEIGHT;
     }
     
-    const margin = { top: 5, right: 5, bottom: 20, left: 5 };
+    // Reduce margins for more graph space
+    const margin = { top: 5, right: 10, bottom: 20, left: 10 };
 
     const xScale = d3
         .scaleLinear()
@@ -500,7 +493,6 @@ function EcgStripModal({isVisible,onClose,selectedStrip,cacheKeysList,entireEcgD
         .nice()
         .range([height - margin.bottom, margin.top]);
 
-    // Grid pattern (if enabled)
     if (showGrid == 1) {
         svg
             .append('pattern')
@@ -538,29 +530,30 @@ function EcgStripModal({isVisible,onClose,selectedStrip,cacheKeysList,entireEcgD
         .attr('stroke-width', 2)
         .attr('d', lineGenerator);
 
-    // Set final SVG dimensions
     svg.attr('width', svgWidth).attr('height', height);
 };
 
-// Modified renderMainGraph function
+// Fix 3: Update renderMainGraph for full width
 const renderMainGraph = () => {
     if (!data || !sampleRate || data.length === 0 || !stripSvgBottomRef.current) return;
-
     const svg = d3.select(stripSvgBottomRef.current);
     svg.selectAll('*').remove();
-
-    const totalDuration = 60;
     
-    // Dynamic width for main graph
+    const totalDuration = 60;
     let svgWidth;
+    
     if (isFullPage && containerDimensions.width > 0) {
-        svgWidth = containerDimensions.width - 40;
+        // Use almost full width for fullscreen
+        svgWidth = containerDimensions.width - 20;
     } else {
-        svgWidth = MAIN_GRAPH_DURATION * mmsValue * 9;
+        // For normal mode, use available width or fallback
+        svgWidth = containerDimensions.width > 0 ? 
+                   containerDimensions.width - 40 : 
+                   MAIN_GRAPH_DURATION * mmsValue * 9;
     }
     
     const height = 60;
-    const margin = { top: 5, right: 5, bottom: 20, left: 5 };
+    const margin = { top: 5, right: 10, bottom: 20, left: 10 };
 
     const xScale = d3
         .scaleLinear()
@@ -624,18 +617,14 @@ const renderMainGraph = () => {
                     if (newScrollPosition >= 0 && newScrollPosition <= 1) {
                         setScrollPosition(newScrollPosition);
                     }
-
                     d3.select(this).attr('x', boundedStartX);
-
                     if (scrollContainerRef.current) {
                         const container = scrollContainerRef.current;
                         const viewportX = boundedStartX;
                         const viewportWidth = indicatorEnd - indicatorStart;
                         const scrollMargin = 20;
-
                         const visibleStart = container.scrollLeft;
                         const visibleEnd = visibleStart + container.clientWidth;
-
                         if (viewportX + viewportWidth + scrollMargin > visibleEnd) {
                             container.scrollLeft =
                                 viewportX + viewportWidth - container.clientWidth + scrollMargin;
@@ -821,15 +810,30 @@ const renderMainGraph = () => {
   useEffect(() => {
     if (isFullPage) {
         document.body.style.overflow = 'hidden';
-        // Trigger resize when entering fullscreen
-        setTimeout(() => {
-            setMainDimensions();
-        }, 100);
+        // Multiple triggers to ensure proper sizing
+        const triggerResize = async () => {
+            await setMainDimensions();
+            // Trigger graph re-render after dimensions are set
+            setTimeout(() => {
+                renderStripGraph();
+                renderMainGraph();
+            }, 50);
+        };
+        
+        // Immediate trigger
+        triggerResize();
+        
+        // Delayed trigger to handle any animation/layout delays
+        setTimeout(triggerResize, 200);
+        
     } else {
         document.body.style.overflow = 'unset';
-        // Trigger resize when exiting fullscreen
-        setTimeout(() => {
-            setMainDimensions();
+        setTimeout(async () => {
+            await setMainDimensions();
+            setTimeout(() => {
+                renderStripGraph();
+                renderMainGraph();
+            }, 50);
         }, 100);
     }
     
@@ -837,6 +841,13 @@ const renderMainGraph = () => {
         document.body.style.overflow = 'unset';
     };
 }, [isFullPage]);
+
+useEffect(() => {
+    if (containerDimensions.width > 0) {
+        renderStripGraph();
+        renderMainGraph();
+    }
+}, [containerDimensions]);
 
   if (!isVisible) return null
   
@@ -1042,7 +1053,7 @@ const renderMainGraph = () => {
         }}
     >
         <div style={{ 
-            padding: '10px', 
+            padding: isFullPage ? '5px' : '10px', 
             backgroundColor: 'white',
             flex: isFullPage ? '1' : 'none',
             display: 'flex',
@@ -1078,21 +1089,28 @@ const renderMainGraph = () => {
             </div>
           </div>
           <div />
-          <div className="container-xl" style={{ flex: isFullPage ? '1' : 'none' }}>
-                <div className="row justify-content-center" style={{ height: '100%' }}>
-                    <div className="rounded-3 p-2 ml-auto overflow-hidden" 
+          <div className="container-xl" style={{ 
+            flex: isFullPage ? '1' : 'none',
+            // padding: isFullPage ? '0' : 'inherit' 
+        }}>
+                <div className="row justify-content-center" style={{ 
+                height: '100%',
+                // margin: isFullPage ? '0' : 'inherit' 
+            }}>
+                    <div className="rounded-3 p-0 ml-auto overflow-hidden" 
                          style={{ 
                              height: isFullPage ? 'calc(100% - 10px)' : 'auto',
                              display: 'flex',
                              alignItems: 'center',
-                             justifyContent: 'center'
+                             justifyContent: 'center',
+                             width: '100%'
                          }}>
                         <svg ref={stripSvgRef} className="w-100" style={{ maxHeight: '100%' }}></svg>
                     </div>
                 </div>
             </div>
             
-            <div className="bg-white rounded p-4">
+            <div className="bg-white rounded pb-2">
                 <div className="d-flex align-items-center justify-content-between">
                     <div
                         className="flex-grow-1"
