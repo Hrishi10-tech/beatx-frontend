@@ -15,6 +15,10 @@ export const SelectedFileProvider = ({ children }) => {
     const storedDenoiseEnabled = localStorage.getItem('denoiseEnabledFlag')
     return storedDenoiseEnabled === 'true'
   })
+  const [isEcgStripUpdate, setEcgStripUpdate] = useState(() => {
+    const stored = localStorage.getItem('isEcgStripUpdate')
+    return stored === 'true' // true if stored as string "true", otherwise false
+  })
 
   useEffect(() => {
     localStorage.setItem('denoiseEnabled', denoiseEnabled)
@@ -23,6 +27,10 @@ export const SelectedFileProvider = ({ children }) => {
   useEffect(() => {
     localStorage.setItem('denoiseEnabledFlag', denoiseEnabledFlag)
   }, [denoiseEnabledFlag])
+
+  useEffect(() => {
+    localStorage.setItem('isEcgStripUpdate', isEcgStripUpdate)
+  }, [isEcgStripUpdate])
 
   return (
     <SelectedFileContext.Provider
@@ -35,6 +43,8 @@ export const SelectedFileProvider = ({ children }) => {
         setDenoiseEnabled,
         denoiseEnabledFlag,
         setDenoiseEnabledFlag,
+        isEcgStripUpdate,
+        setEcgStripUpdate,
       }}
     >
       {children}
