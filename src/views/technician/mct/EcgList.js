@@ -28,6 +28,7 @@ import { clearDBBasedOnPath } from '../../../utils/indexDB'
 import Loader from '../../../utils/pageLoader'
 import useIsDesktop from '../../../utils/useIsDesktop'
 import { formatTimestamp } from '../../../utils/Utility'
+import useToast from 'src/utils/toast.js'
 
 const EcgList = () => {
   const user = localStorage.getItem('username')
@@ -35,6 +36,7 @@ const EcgList = () => {
   const location = useLocation()
   const isDesktop = useIsDesktop()
   const [loading, setLoading] = useState(false)
+  const { showToast, renderToasts } = useToast()
   const { EntireEcgData = [], AllpatientData } = location.state || {}
   const [patientData, setpatientData] = useState(() => {
     const storedPatientData = localStorage.getItem('patientData')
@@ -216,11 +218,20 @@ const EcgList = () => {
     if (applyFilter) {
       const formattedDate = date.toISOString().split('T')[0]
       const filteredStrips = allEcgList.filter((strip) => strip.includes(formattedDate))
-      setEcgList([...filteredStrips])
-      localStorage.setItem('EcgList', JSON.stringify(filteredStrips))
-      localStorage.setItem('selectedDate', date.toISOString())
-      setIsFilterApplied(true)
-      localStorage.setItem('isFilterApplied', 'true')
+      if (filteredStrips.length > 0) {
+        setEcgList([...filteredStrips])
+        localStorage.setItem('EcgList', JSON.stringify(filteredStrips))
+        localStorage.setItem('selectedDate', date.toISOString())
+        setIsFilterApplied(true)
+        localStorage.setItem('isFilterApplied', 'true')
+      } else {
+        showToast('No data available for selected date', 'danger')
+        setEcgList([...allEcgList])
+        localStorage.setItem('EcgList', JSON.stringify(allEcgList))
+        localStorage.removeItem('selectedDate')
+        setIsFilterApplied(false)
+        localStorage.setItem('isFilterApplied', 'false')
+      }
     } else {
       setEcgList([...allEcgList])
       localStorage.setItem('EcgList', JSON.stringify(allEcgList))
@@ -703,6 +714,7 @@ const EcgList = () => {
         <Loader />
       ) : (
         <>
+          {renderToasts}
           <CCard className="rounded-content-card">
             <CCardHeader>
               <h5>{user}</h5>

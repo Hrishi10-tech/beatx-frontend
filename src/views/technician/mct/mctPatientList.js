@@ -30,9 +30,12 @@ import Loader from '../../../utils/pageLoader'
 import useIsDesktop from '../../../utils/useIsDesktop'
 import { calculateAge } from '../../../utils/Utility'
 import CustomTable from '../../smart-table/CustomTable'
+import EcgFileDownloadModal from './EcgFileDownloadModal'
 
 const Dashboard = () => {
   const [PatientFiltermodalVisible, setPatientFilterModalVisible] = useState(false)
+  const [downloadFileModalVisible, setDownloadFileModalVisible] = useState(false)
+  const [selectedPatientItem, setSelectedPatientItem] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [refresh, setRefresh] = useState(Date.now())
   const [monitoringStatus, setMonitoringStatus] = useState('completed')
@@ -258,39 +261,44 @@ const Dashboard = () => {
   }
 
   const viewEcgData = async (item) => {
-  try {
-    const patientDatas = await processPatientData(item)
-    setPatientData(patientDatas)
-    const reportData = {
-      patientId: patientDatas.patientId,
-      studyId: patientDatas.studyId,
-    }
+    try {
+      const patientDatas = await processPatientData(item)
+      setPatientData(patientDatas)
+      const reportData = {
+        patientId: patientDatas.patientId,
+        studyId: patientDatas.studyId,
+      }
 
-    const preSignedResponse = await downloadEcgData({ reportData })
-    const preSignedUrl = preSignedResponse.data.url
+      const preSignedResponse = await downloadEcgData({ reportData })
+      const preSignedUrl = preSignedResponse.data.url
 
-    if (!preSignedUrl) {
-      showToast('Patient study not found for downloading report.', 'danger')
-      return
-    }
+      if (!preSignedUrl) {
+        showToast('Patient study not found for downloading report.', 'danger')
+        return
+      }
 
-    const link = document.createElement('a')
-    link.href = preSignedUrl
-    link.download = '' // or 'ecg-file.txt'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+      const link = document.createElement('a')
+      link.href = preSignedUrl
+      link.download = '' // or 'ecg-file.txt'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
 
-    showToast('ECG file downloaded successfully', 'success')
-  } catch (error) {
-    console.error('Error while downloading report:', error)
-    if (error.response?.data?.message) {
-      showToast(error.response.data.message, 'danger')
-    } else {
-      showToast('An unexpected error occurred while downloading the report', 'danger')
+      showToast('ECG file downloaded successfully', 'success')
+    } catch (error) {
+      console.error('Error while downloading report:', error)
+      if (error.response?.data?.message) {
+        showToast(error.response.data.message, 'danger')
+      } else {
+        showToast('An unexpected error occurred while downloading the report', 'danger')
+      }
     }
   }
-}
+
+  const handleDownloadFile = (item) => {
+    setSelectedPatientItem(item)
+    setDownloadFileModalVisible(true)
+  }
 
   const scopedColumns = {
     studyId: (item) => <td className="sticky-column">{item.studyId}</td>,
@@ -373,7 +381,7 @@ const Dashboard = () => {
     ),
     ecgData: (item) => (
       <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
-        <button className="Btn" onClick={() => viewEcgData(item)} style={{ margin: '0 auto' }}>
+        <button className="Btn" onClick={() => handleDownloadFile(item)} style={{ margin: '0 auto' }}>
           <svg
             className="svgIcon"
             viewBox="0 0 384 512"
@@ -543,6 +551,15 @@ const Dashboard = () => {
                 onFilterChange={handleFilterChange}
                 onSave={() => applyFilters(tempFilters)}
                 pageView={pageView}
+              />
+
+              <EcgFileDownloadModal
+                isVisible={downloadFileModalVisible}
+                onClose={() => {
+                  setDownloadFileModalVisible(false)
+                  setSelectedPatientItem(null) // Clear selected item when closing
+                }}
+                patientItem={selectedPatientItem}
               />
             </CCardBody>
           </CCard>

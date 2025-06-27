@@ -6,12 +6,11 @@ import CustomTable from '../../smart-table/CustomTable';
 import { downloadReport, getPatientMonitoring, terminateStudy } from '../../../service/physician';
 import { renderStatusBadge, normalizeStatus } from '../../../utils/statusBadges';
 import patientColumns from './_tableColumns';
-import { differenceInDays, differenceInCalendarDays, format, isBefore, isAfter, isValid, differenceInMinutes  } from 'date-fns';
+import { differenceInDays, differenceInCalendarDays, format, isBefore, isAfter, isValid, differenceInMinutes, parseISO  } from 'date-fns';
 import useToast from 'src/utils/toast.js'
 import MonitoringPatientFilterModal from '../../../components/models/physician/MonitoringPatientFilterModal';
 import { Ban, Download } from 'lucide-react';
 import DeleteModal from '../../../components/models/Delete';
-
 const Dashboard = () => {
 
     const [searchQuery, setSearchQuery] = useState('');
@@ -157,61 +156,105 @@ const Dashboard = () => {
             </td>
             )
         },
+        // endDate: (item) => {
+        //     const date = item.endDate ? new Date(item.endDate) : null
+        //     return (
+        //     <td>
+        //         {date && !isNaN(date.getTime()) ? format(date, 'yyyy/MM/dd HH:mm:ss') : '-'}
+        //     </td>
+        //     )
+        // },
         endDate: (item) => {
-            const date = item.endDate ? new Date(item.endDate) : null
+            const dateValue = item.studyStatus === 'terminated' ? item.terminatedDt : item.endDate
+            const date = dateValue ? new Date(dateValue) : null
+            
             return (
-            <td>
-                {date && !isNaN(date.getTime()) ? format(date, 'yyyy/MM/dd HH:mm:ss') : '-'}
-            </td>
+                <td>
+                    {date && !isNaN(date.getTime()) ? format(date, 'yyyy/MM/dd HH:mm:ss') : '-'}
+                </td>
             )
         },
         duration: (item) => {
+            const isValidDate = (date) => date && date !== '-' && !isNaN(new Date(date).getTime())
             const startDate = item.startDate ? new Date(item.startDate) : null;
-            const endDate = item.endDate ? new Date(item.endDate) : null;
-            const today = new Date();
-        
+            let endDate
+            if(item.studyStatus === 'terminated' && isValidDate(item.terminatedDt)) {
+                endDate = item.terminatedDt ? new Date(item.terminatedDt) : null;
+            } else {
+                endDate = item.endDate ? new Date(item.endDate) : null;
+            }
+            const now = new Date();
+
             if (!startDate || !endDate || isNaN(startDate) || isNaN(endDate)) {
                 return <td>-</td>;
             }
-        
+            const totalDuration = endDate.getTime() - startDate.getTime();
+            let elapsedDuration = now.getTime() - startDate.getTime();
+            if (elapsedDuration < 0) {
+                elapsedDuration = 0;
+            }
+            if (now > endDate) {
+                elapsedDuration = totalDuration;
+            }
+            const percent = totalDuration > 0 ? Math.round((elapsedDuration / totalDuration) * 100) : 0;
             const totalDays = differenceInCalendarDays(endDate, startDate) + 1;
-            let passedDays = differenceInCalendarDays(today, startDate) + 1;
-
-            if (passedDays < 1) passedDays = 0;
-            if (isAfter(today, endDate)) passedDays = totalDays;
-        
-            const percent = Math.round((passedDays / totalDays) * 100);
-        
+            let passedDays = Math.floor(elapsedDuration / (24 * 60 * 60 * 1000));
+            if (now >= startDate && passedDays === 0) {
+                passedDays = 1;
+            }
             return (
                 <td style={{ minWidth: '150px', fontSize: '12px' }}>
-                <div className="d-flex justify-content-between mb-1">
-                    <span>{`${passedDays} of ${totalDays} days`}</span>
-                    <span>{`${percent}%`}</span>
-                </div>
-                <div
-                    style={{
-                    height: '5px',
-                    width: '100%',
-                    backgroundColor: '#e0e0e0',
-                    borderRadius: '3px',
-                    }}
-                >
+                    <div className="d-flex justify-content-between mb-1">
+                        <span>{`${passedDays} of ${totalDays} days`}</span>
+                        <span>{`${percent}%`}</span>
+                    </div>
                     <div
-                    style={{
-                        width: `${percent}%`,
-                        height: '100%',
-                        backgroundColor: 'green',
-                        borderRadius: '3px',
-                        transition: 'width 0.3s ease',
-                    }}
-                    />
-                </div>
+                        style={{
+                            height: '5px',
+                            width: '100%',
+                            backgroundColor: '#e0e0e0',
+                            borderRadius: '3px',
+                        }}
+                    >
+                        <div
+                            style={{
+                                width: `${percent}%`,
+                                height: '100%',
+                                backgroundColor: percent >= 100 ? '#28a745' : '#007bff',
+                                borderRadius: '3px',
+                                transition: 'width 0.3s ease',
+                            }}
+                        />
+                    </div>
                 </td>
             );
         },
-        timePrescribed: (item) => (
-            <td>{`${item.duration} ${item.durationType}`}</td>
-        ),
+        // timePrescribed: (item) => (
+        //     <td>{`${item.duration} ${item.durationType}`}</td>
+        // ),
+        timePrescribed: (item) => {
+        const { studyStatus, startDate, terminatedDt, duration, durationType } = item
+        const isValidDate = (date) => date && date !== '-' && !isNaN(new Date(date).getTime())
+        if (
+            studyStatus === 'terminated' &&
+            isValidDate(startDate) &&
+            isValidDate(terminatedDt)
+        ) {
+            const start = new Date(startDate)
+            const end = new Date(terminatedDt)
+            const diffMinutes = differenceInMinutes(end, start)
+            let display = ''
+            if (diffMinutes < 60) {
+            display = `${diffMinutes} Minutes`
+            } else if (diffMinutes < 1440) {
+            display = `${Math.round(diffMinutes / 60)} Hours`
+            } else {
+            display = `${Math.round(diffMinutes / 1440)} Days`
+            }
+            return <td>{display}</td>
+        }
+        return <td>{`${duration} ${durationType}`}</td>
+        },
         downloadReport: (item) => (
             <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
                 <Download

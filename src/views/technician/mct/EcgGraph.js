@@ -42,12 +42,14 @@ function EcgGraph() {
     denoiseEnabled,
     setDenoiseEnabled,
     denoiseEnabledFlag,
+    isEcgStripUpdate,
+    setEcgStripUpdate,
   } = useSelectedFile()
   let startIndexecgs = EcgList?.indexOf(cacheKeys[cacheKeys.length - 1])
   const patientId = patientData.patientId
   const physicianId = patientData.physicianId
   const [isLoading, setIsLoading] = useState(false)
-  const [startIndexecg, setStartIndexecg] = useState(startIndexecgs) // Current start index for ECG data
+  const [startIndexecg, setStartIndexecg] = useState(startIndexecgs) 
   const [firstIndex, setFirstIndex] = useState(clickedIndex)
   const [updatedIndex, setUpdatedIndex] = useState(clickedIndex)
   const [ecgData, setEcgData] = useState(ecgValues)
@@ -96,6 +98,7 @@ function EcgGraph() {
   const [invertGraph, setInvertGraph] = useState(0)
   const [GraphStartTime, setGraphStartTime] = useState(0)
   const [ecgArr, setEcgArr] = useState()
+
   const [mdnEcgValues, setMdnEcgValues] = useState([])
   const [processBpm, setProcessBpm] = useState([])
   const [startSecond, onsetSecond] = useState(null)
@@ -127,12 +130,10 @@ function EcgGraph() {
   let rythmStartY = 0
   let rythmEndX = 0
   let rythmEndY = 0
-
   let caliperStartX = 0
   let caliperStartY = 0
   let caliperEndX = 0
   let caliperEndY = 0
-
   const episodeStartTime = useRef(0)
   const episodeEndTime = useRef(0)
   const episodeStarted = useRef(false)
@@ -140,7 +141,6 @@ function EcgGraph() {
   const episodeStartY = useRef(0)
   const episodeEndX = useRef(0)
   const episodeEndY = useRef(0)
-
   const [tagStartX, setTagStartX] = useState(0)
   const [tagStartY, setTagStartY] = useState(0)
   const [tagEndX, setTagEndX] = useState(0)
@@ -152,41 +152,33 @@ function EcgGraph() {
   const [svgLeft, setsvgLeft] = useState(0)
   const svgLeftRef = useRef(null)
   svgLeftRef.current = svgLeft
-
   const [svgTop, setsvgTop] = useState(175)
   const svgTopRef = useRef(null)
   svgTopRef.current = svgTop
   const [dimensionsDone, setdimensionsDone] = useState(false)
   const dimensionsDoneRef = useRef(null)
   dimensionsDoneRef.current = dimensionsDone
-
   const handleModalClose = () => {
     if (showRhythmPopup === true) {
       setShowRhythmPopup(false)
     }
   }
-
   const [svgScrollTop, setsvgScrollTop] = useState(0)
   const svgScrollTopRef = useRef(null)
   svgScrollTopRef.current = svgScrollTop
-
   const globalWRef = useRef(null)
   globalWRef.current = globalW
   const heightOfRow = 129
   const sample_rate = 250
-
   const mmToPx = (mm, dpi = 96) => mm * (dpi / 25.4)
-
   function ChangeColor() {
     ShowHideDropDown(false, false, false, false, false, false)
   }
-
   function getAndUpdateInterval(width, splitVisible, localMMSValue) {
     let oneMMperSec = heightOfRow / 20
     let widthOfOneSecond = localMMSValue * oneMMperSec
     let numberOfSecondsInWidth = width / widthOfOneSecond
     let localInterval = numberOfSecondsInWidth
-
     // If we are in split View, ignore these intervals and a smaller scale
     if (splitVisible === true) {
       localInterval = width / 12
@@ -194,11 +186,9 @@ function EcgGraph() {
     setinterval(localInterval)
     return localInterval
   }
-
   function getYatTopOfZone(inputY) {
     return Math.floor(inputY / heightOfRow) * heightOfRow
   }
-
   // updated denoised function
   const setMainDimensions = async () => {
     const BottomDivWidth =
@@ -271,7 +261,7 @@ function EcgGraph() {
       if (ecgSource && ecgSource.length > 0) {
         index = 0
       } else {
-        showToast('Selected strip is not available for this study.', 'danger')
+        showToast('Selected strip is not available for this study in fetchecgvalues.', 'danger')
         setIsLoading(false)
         return
       }
@@ -316,6 +306,7 @@ function EcgGraph() {
         if (data) await addEcgValue(cacheKeys[offsetIndex], data)
       })
       const finalData = fetchedData.map((data, idx) => data || cachedValues[idx])
+ 
       setNewCacheKeys(cacheKeys)
       setCacheKeysList(cacheKeys)
       setNewEcgValues(finalData)
@@ -349,16 +340,24 @@ function EcgGraph() {
 
   const handleDenoised = async (denoised = true) => {
     try {
-      setIsLoading(true)
-      let allEcgData = []
-      const response = await getECGList({
-        studyId: patientData.studyId,
-        patientId: patientData.patientId,
-        physicianId: patientData.physicianId,
-        filter: patientData.startDate,
-        studyType: patientData.studyType,
-        denoisedFile: denoised ? !denoiseEnabled : denoiseEnabled,
-      })
+    const isEcgStripUpdated = localStorage.getItem('isEcgStripUpdate')
+    setIsLoading(true)
+    
+    // Get the current denoise state - prioritize localStorage if coming from modal
+    let currentDenoiseState = denoiseEnabled
+    if (isEcgStripUpdated === 'true') {
+      currentDenoiseState = localStorage.getItem('denoiseEnabled') === 'true'
+    }
+    
+    let allEcgData = []
+    const response = await getECGList({
+      studyId: patientData.studyId,
+      patientId: patientData.patientId,
+      physicianId: patientData.physicianId,
+      filter: patientData.startDate,
+      studyType: patientData.studyType,
+      denoisedFile: denoised ? !currentDenoiseState : currentDenoiseState,
+    })
       if (response.data && Array.isArray(response.data) && response.data.length > 0) {
         allEcgData = response.data
 
@@ -379,9 +378,18 @@ function EcgGraph() {
         return
       }
       await clearDBBasedOnPath()
-      if (denoised) {
-        setDenoiseEnabled((prev) => !prev)
-      }
+      if (denoised && isEcgStripUpdated !== 'true') {
+      const newDenoiseState = !currentDenoiseState
+      setDenoiseEnabled(newDenoiseState)
+      localStorage.setItem('denoiseEnabled', String(newDenoiseState))
+    } else if (isEcgStripUpdated === 'true') {
+      // Sync context state with localStorage when coming from modal
+      const storedState = localStorage.getItem('denoiseEnabled') === 'true'
+      setDenoiseEnabled(storedState)
+    }
+    
+    setEcgStripUpdate(false)
+    localStorage.setItem('isEcgStripUpdate', 'false')
       const ecgSource = allEcgData.length > 0 ? ecglistSorted(allEcgData) : ''
       localStorage.setItem('EcgList', JSON.stringify(ecgSource))
       localStorage.setItem('allEcgList', JSON.stringify(ecgSource))
@@ -409,12 +417,12 @@ function EcgGraph() {
               setFirstIndex(fileIndex)
             } else {
               fetchEcgValues(EcgList[0], patientData.patientId)
-              showToast('Selected strip is not available for this study.', 'danger')
+              showToast('Selected strip is not available for this study in useeffect 1st.', 'danger')
               setFirstIndex(0)
             }
           } else {
             fetchEcgValues(EcgList[0], patientData.patientId)
-            showToast('Selected strip is not available for this study.', 'danger')
+            showToast('Selected strip is not available for this study in useeffect 2nd.', 'danger')
             setFirstIndex(0)
           }
         } else {
@@ -440,6 +448,7 @@ function EcgGraph() {
 
   const decodeData = async () => {
     let combinedProcessedArray = []
+  
     if (!denoiseEnabled) {
       combinedProcessedArray = ecgData?.flatMap((values) =>
         String(values)
@@ -449,6 +458,7 @@ function EcgGraph() {
       )
     } else {
       try {
+       
         const parsedDataArray = ecgData.map((item) => {
           const rawData = item
             .toString()
@@ -456,9 +466,12 @@ function EcgGraph() {
             .trim()
           return JSON.parse(rawData)
         })
+ 
         combinedProcessedArray = parsedDataArray.flatMap(
           (data) => data.denoised_signal?.map(Number) || [],
         )
+      
+        
       } catch (error) {
         console.error('JSON Parsing Error:', error)
       }
@@ -1395,10 +1408,10 @@ function EcgGraph() {
       }
       caliperEndY = zoneY * heightOfRow
       caliperEndX = rx
-
       let pixelDifference = caliperEndX - caliperStartX
       let timeDifference = (pixelDifference / globalW) * secondsInSplit
-
+ 
+  
       drawHorizontalCaliper(
         caliperStartX,
         caliperStartY,
@@ -1468,7 +1481,6 @@ function EcgGraph() {
             console.error('Error calculating BPM:', error)
           }
         }
-        
       }
     }
   }
@@ -1497,7 +1509,6 @@ function EcgGraph() {
 
     // Create a group for the caliper lines
     let caliperGroup = svg.append('g').attr('class', className)
-
     // Draw the Start Bar
     caliperGroup
       .append('line')
@@ -1531,7 +1542,7 @@ function EcgGraph() {
         .attr('y1', caliperStartY + 25)
         .attr('x2', caliperEndX)
         .attr('y2', caliperEndY + 25)
-
+  
       var caliperText = caliperGroup
         .append('text')
         .attr('class', className)
@@ -1540,7 +1551,6 @@ function EcgGraph() {
         .attr('font-size', '12px')
         .attr('x', -1000)
         .attr('y', 0)
-
       var textWidth = caliperText.node().getComputedTextLength()
       // Append a rect element for the background
       caliperGroup
@@ -2053,7 +2063,7 @@ function EcgGraph() {
       .attr('rx', 8)
       .attr('ry', 8)
 
-    // Arrow path for a more refined look
+ 
     scrolltopbtn
       .append('path')
       .attr(
@@ -2090,8 +2100,7 @@ function EcgGraph() {
       setMagnifierPosition({ x, y })
     }
 
-    const svg = d3
-      .select(svgRef.current)
+    const svg = d3.select(svgRef.current)
       .attr('width', globalW)
       .attr('height', h)
       .attr('clip-path', 'url(#clip)')
@@ -2557,9 +2566,27 @@ function EcgGraph() {
     }
   }
 
-  const viewNotificationCriteria = () => {
-    setNotificationCriteriaVisible(true)
+  const handleEcgStripModalClose = () => {
+  const isEcgStripUpdated = localStorage.getItem('isEcgStripUpdate')
+  if (isEcgStripUpdated === 'true') {
+    // First sync the denoise state from localStorage to context
+    const storedDenoiseEnabled = localStorage.getItem('denoiseEnabled') === 'true'
+    
+    // Update context state if it's different from localStorage
+    if (storedDenoiseEnabled !== denoiseEnabled) {
+      setDenoiseEnabled(storedDenoiseEnabled)
+    }
+    
+    setEcgStripModalVisible(false)
+    
+    // Use setTimeout to ensure state updates are completed before calling handleDenoised
+    setTimeout(() => {
+      handleDenoised(false) // Pass false to avoid toggling again
+    }, 100)
+  } else {
+    setEcgStripModalVisible(false)
   }
+}
 
   return (
     <>
@@ -2691,25 +2718,6 @@ function EcgGraph() {
                       </svg>
                     </button>
                   </div>
-                  {/* <div
-                    className="btn d-flex align-items-center gap-1"
-                    style={{ maxHeight: '38px' }}
-                  >
-                    <Activity
-                      className="me-2 text-secondary"
-                      size={25}
-                      color={denoiseEnabled ? '#0970E8' : '#99C5F1'}
-                    />
-                    <label className="switch">
-                      <input
-                        type="checkbox"
-                        disabled={isLoading}
-                        checked={denoiseEnabled}
-                        onChange={() => updateDenoised()}
-                      />
-                      <span className="slider"></span>
-                    </label>
-                  </div> */}
                   <button
                     className="icon-btn"
                     onClick={() => updateDenoised()}
@@ -2717,26 +2725,6 @@ function EcgGraph() {
                   >
                     <Activity size={24} color={denoiseEnabled ? '#0970E8' : '#99C5F1'} />
                   </button>
-
-                  {/* <div
-                    className="btn d-flex align-items-center gap-1"
-                    style={{ maxHeight: '38px' }}
-                  >
-                    <Clock
-                      className="me-2 text-secondary"
-                      size={25}
-                      color={timestampFormat ? '#0970E8' : '#99C5F1'}
-                    />
-                    <label className="switch">
-                      <input
-                        type="checkbox"
-                        disabled={isLoading}
-                        checked={timestampFormat}
-                        onChange={() => setTimestampFormat(!timestampFormat)}
-                      />
-                      <span className="slider"></span>
-                    </label>
-                  </div> */}
                   <button
                     className="icon-btn"
                     onClick={() => setTimestampFormat(!timestampFormat)}
@@ -2875,6 +2863,10 @@ function EcgGraph() {
                 <span className="c-name study-label">Study Id : </span>
                 <span className="c-text pntxt study-badge">{patientData?.studyId}</span>
               </div>
+              <div className="info-detail">
+                <span className="c-name study-label">Patient Name : </span>
+                <span className="c-text pntxt study-badge">{patientData?.patientName}</span>
+              </div>
               {selectedFile && (
                 <div className="info-detail">
                   <span className="c-name study-label">SelectedFile : </span>
@@ -2928,7 +2920,7 @@ function EcgGraph() {
         />
         <EcgStripModal
           isVisible={EcgStripModalVisible}
-          onClose={() => setEcgStripModalVisible(false)}
+          onClose={() => handleEcgStripModalClose()}
           cacheKeysList={cacheKeysList}
           entireEcgData={ecgData}
           denoiseEnabled={denoiseEnabled}
@@ -2940,6 +2932,7 @@ function EcgGraph() {
             mmvValue,
             mmsValue,
             selectedFile,
+            location:patientData.practiceLocation
           }}
         />
       </div>

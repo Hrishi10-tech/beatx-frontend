@@ -130,7 +130,7 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
 
     const studyTypeOptions = [
         { label: 'MCT', value: '1' },
-        { label: 'HOLTER', value: '2' },
+        // { label: 'HOLTER', value: '2' },
     ];
       
     const DURATION_TYPE_OPTIONS = [

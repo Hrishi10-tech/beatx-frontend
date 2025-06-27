@@ -40,7 +40,7 @@ export const getPatients = async ({
 
 export const ListType = {
   ONGOING: 'ongoing',
-  COMPLETED: 'completed',
+  COMPLETED: 'completedWebApp',
 }
 
 export const getPatientMonitoring = async ({
