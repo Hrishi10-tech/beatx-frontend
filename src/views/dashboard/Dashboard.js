@@ -533,7 +533,7 @@ const Dashboard = () => {
                           color: '#1876FD',
                         }}
                       >
-                        iBeat
+                        BeatX
                         <div className="loading" style={{ marginTop: '8px' }}>
                           <svg width="64px" height="48px">
                             <polyline

@@ -99,7 +99,9 @@ const Dashboard = () => {
     }
     setPatientDatas(patientData)
     const devices = await getDeviceTypeInfo()
-    setDeviceDatas(devices)
+    const liteOnly = (devices || []).filter((device) => device.name === 'iBeat Lite')
+    setDeviceDatas(liteOnly)
+    // setDeviceDatas(devices)
     setShowStudyAssignModal(true)
   }
 
@@ -291,7 +293,10 @@ const Dashboard = () => {
             }}
             filters={tempFilters}
             onFilterChange={handleFilterChange}
-            onSave={() => applyFilters(tempFilters)}
+            onSave={() => {
+              setShowFilterModal(false)
+              applyFilters(tempFilters)
+            }}
           />
         </CCardBody>
       </CCard>

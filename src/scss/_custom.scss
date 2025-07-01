@@ -848,6 +848,105 @@ th:not(.sticky-column)::after {
     }
   }
 
+  // downloading file style
+  .botao {
+  position: relative;
+  width: 125px;
+  height: 45px;
+  border-radius: 20px;
+  border: none;
+  box-shadow: 1px 1px rgba(107, 221, 215, 0.37);
+  padding: 5px 10px;
+  background-color: rgb(59, 190, 230);
+  color: #fff;
+  font-family: Roboto, sans-serif;
+  font-weight: 505;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  filter: drop-shadow(0 0 10px rgba(59, 190, 230, 0.568));
+  transition: all 0.4s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.botao .mysvg {
+  margin-right: 8px;
+  transition: transform 0.3s ease;
+}
+
+.botao .texto {
+  transition: opacity 0.3s ease;
+}
+
+/* === Hover animation (when NOT loading) === */
+.botao:hover {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+
+.botao:hover .texto {
+  display: none;
+}
+
+.botao:hover .mysvg {
+  margin: 0;
+}
+
+/* === Loading state === */
+.botao.loading {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  pointer-events: none;
+  justify-content: center;
+}
+
+.botao.loading .texto {
+  display: none;
+}
+
+.botao.loading .mysvg {
+  // animation: rotate 1s linear infinite;
+  margin: 0;
+}
+
+/* Optional spinner ring (circular outline) */
+.botao.loading::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spinRing 1s linear infinite;
+}
+
+/* === Animations === */
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinRing {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+  
   //  ecg graph style
   @media screen and (max-width: 768px) {
   .ecg--right__top__controls__main {

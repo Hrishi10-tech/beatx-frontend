@@ -120,7 +120,6 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
           pincode: { required: true, trim: true, message: 'Pincode is required' },
           state: { required: true, message: 'State is required' },
           country: { required: true, message: 'Country is required' },
-          physicianAssistant: { required: true, trim: true, message: 'Physician Assistant is required' }
       };
   
       Object.entries(validationRules).forEach(([fieldName, rules]) => {
@@ -974,7 +973,7 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                 </CCol>
                 <CCol md={4}>
                   <CFormLabel>
-                    Physician Assistant <span className="text-danger">*</span>
+                    Physician Assistant
                   </CFormLabel>
                   <CFormSelect
                     value={formData.physicianAssistant}

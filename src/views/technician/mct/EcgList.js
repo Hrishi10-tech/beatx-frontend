@@ -28,6 +28,7 @@ import { clearDBBasedOnPath } from '../../../utils/indexDB'
 import Loader from '../../../utils/pageLoader'
 import useIsDesktop from '../../../utils/useIsDesktop'
 import { formatTimestamp } from '../../../utils/Utility'
+import useToast from 'src/utils/toast.js'
 
 const EcgList = () => {
   const user = sessionStorage.getItem('username')
@@ -35,6 +36,7 @@ const EcgList = () => {
   const location = useLocation()
   const isDesktop = useIsDesktop()
   const [loading, setLoading] = useState(false)
+  const { showToast, renderToasts } = useToast()
   const { EntireEcgData = [], AllpatientData } = location.state || {}
   const [patientData, setpatientData] = useState(() => {
     const storedPatientData = sessionStorage.getItem('patientData')
@@ -703,6 +705,7 @@ const EcgList = () => {
         <Loader />
       ) : (
         <>
+          {renderToasts}
           <CCard className="rounded-content-card">
             <CCardHeader>
               <h5>{user}</h5>
@@ -930,9 +933,7 @@ const EcgList = () => {
                           <label className="indicator"></label>
                         </div>
                       ) : (
-                        {isDesktop} && (
-                          <CIcon icon={cilCalendar} className="me-2" />
-                        )
+                        { isDesktop } && <CIcon icon={cilCalendar} className="me-2" />
                       )}
                       <span>Filter Date</span>
                     </CButton>

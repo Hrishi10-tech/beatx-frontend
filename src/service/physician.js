@@ -8,15 +8,15 @@ export const getPatients = async ({
   deviceStatus,
   studyStatus,
 }) => {
-  let createdStartDate = null
-  let createdEndDate = null
+  let startDate = null
+  let endDate = null
 
   if (Array.isArray(createdDateRange) && createdDateRange.length === 2) {
-    createdStartDate = createdDateRange[0]
+    startDate = createdDateRange[0]
       ? `${createdDateRange[0].getFullYear()}-${(createdDateRange[0].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[0].getDate().toString().padStart(2, '0')}`
       : null
 
-    createdEndDate = createdDateRange[1]
+    endDate = createdDateRange[1]
       ? `${createdDateRange[1].getFullYear()}-${(createdDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${createdDateRange[1].getDate().toString().padStart(2, '0')}`
       : null
   }
@@ -25,11 +25,10 @@ export const getPatients = async ({
       page: currentPage,
       limit: itemsPerPage,
       listType: 'newPatients',
-      createdStartDate,
-      createdEndDate,
       deviceStatus,
       studyStatus,
       searchName,
+      ...(startDate && endDate ? { startDate, endDate } : {}),
     },
   })
   return {
@@ -40,7 +39,7 @@ export const getPatients = async ({
 
 export const ListType = {
   ONGOING: 'ongoing',
-  COMPLETED: 'completed',
+  COMPLETED: 'completedWebApp',
 }
 
 export const getPatientMonitoring = async ({
