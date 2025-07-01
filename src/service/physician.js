@@ -40,7 +40,7 @@ export const getPatients = async ({
 
 export const ListType = {
   ONGOING: 'ongoing',
-  COMPLETED_WEB_APP: 'completedWebApp',
+  COMPLETED: 'completed',
 }
 
 export const getPatientMonitoring = async ({
@@ -67,7 +67,7 @@ export const getPatientMonitoring = async ({
       ? `${startDateRange[1].getFullYear()}-${(startDateRange[1].getMonth() + 1).toString().padStart(2, '0')}-${startDateRange[1].getDate().toString().padStart(2, '0')}`
       : null
   }
-  const listType = monitoringStatus === 'completed' ? ListType.COMPLETED_WEB_APP : ListType.ONGOING
+  const listType = monitoringStatus === 'completed' ? ListType.COMPLETED : ListType.ONGOING
   const response = await apiClient.get('/doctor/patientList', {
     params: {
       page: currentPage,
@@ -178,3 +178,18 @@ export const createNewPatient = async (data) => {
     console.log('Error creating new patient:', error)
   }
 }
+
+export const downloadReport = async({ reportData }) => {
+  try {
+    const { patientId, studyId, reportId } = reportData
+    if (!reportData) {
+      console.error('No report data provided.')
+      return
+    }
+    const response = await apiClient.get(`/doctor/reportFile/${patientId}/${studyId}/${reportId}`)
+    return response
+  } catch (error) {
+    console.error('Error downloading report:', error)
+  }
+}
+

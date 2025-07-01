@@ -103,8 +103,6 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
 
     const validateForm = () => {
       const newErrors = {};
-  
-      // Single configuration object for all validations
       const validationRules = {
           firstName: { required: true, trim: true, nameValidation: true, displayName: 'First Name' },
           lastName: { required: true, nameValidation: true, displayName: 'Last Name' },
@@ -122,10 +120,6 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
           pincode: { required: true, trim: true, message: 'Pincode is required' },
           state: { required: true, message: 'State is required' },
           country: { required: true, message: 'Country is required' },
-          reasonforTest: { required: true, trim: true, message: 'Reason for Test is required' },
-          symptoms: { required: true, trim: true, nameValidation: true, message: 'Symptoms are required' },
-          alert: { required: true, trim: true, nameValidation: true, message: 'Alert is required' },
-          reportType: { required: true, message: 'Report Type is required' },
           physicianAssistant: { required: true, trim: true, message: 'Physician Assistant is required' }
       };
   
@@ -158,8 +152,8 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                   newErrors[fieldName] = 'Mobile number must be 10 digits';
               }
           }
-          if (rules.streetValidation && value.trim() && !/^[A-Za-z0-9\s]+$/.test(value.trim())) {
-              newErrors[fieldName] = `${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} should contain only letters and spaces`;
+          if (rules.streetValidation && value.trim() && !/^[A-Za-z0-9\s.,#\/\-&']+$/.test(value.trim())) {
+            newErrors[fieldName] = `${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} contains invalid characters`;
           }
           if (rules.dateValidation) {
               const today = new Date();
@@ -176,8 +170,6 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
       if (formData.insuranceData && formData.insuranceData.length > 0) {
           formData.insuranceData.forEach((insurance, index) => {
               const errors = {};
-              
-              // Check if any field in this insurance entry has data
               const hasAnyData = insurance.name?.trim() || 
                                 insurance.policyNumber?.trim() || 
                                 insurance.carrierName1?.trim() || 
@@ -186,7 +178,6 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                                 insurance.groupId2?.trim() || 
                                 insurance.expDate?.trim();
               
-              // If any field has data, validate mandatory fields
               if (hasAnyData) {
                   if (!insurance.name?.trim()) {
                       errors.name = 'Insurance name is required when insurance information is provided';
@@ -372,6 +363,12 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
       'Mrs',
       'Miss',
       'Ms'
+    ]
+
+    const cptCode = [
+      '93000',
+      '93005',
+      '93010',
     ]
 
     return (
@@ -869,14 +866,20 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                 </CCol>
                 <CCol md={4}>
                   <CFormLabel>
-                    Reason for Test (CPT Code) <span className="text-danger">*</span>
+                    Reason for Test (CPT Code)
                   </CFormLabel>
-                  <CFormInput
+                  <CFormSelect
                     value={formData.reasonforTest}
                     onChange={(e) => handleInputChange('reasonforTest', e.target.value)}
-                    placeholder="Reason for Test (CPT Code)"
                     invalid={!!errors.reasonforTest}
-                  />
+                  >
+                    <option value="">Select</option>
+                    {cptCode.map((code) => (
+                      <option key={code} value={code}>
+                        {code}
+                      </option>
+                    ))}
+                  </CFormSelect>
                   {errors.reasonforTest && (
                     <div className="invalid-feedback d-block">{errors.reasonforTest}</div>
                   )}
@@ -886,12 +889,12 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
               <CRow className="mb-3">
                 <CCol md={4}>
                   <CFormLabel>
-                    Symptoms <span className="text-danger">*</span>
+                    Symptoms
                   </CFormLabel>
                   <CFormInput
                     value={formData.symptoms}
                     onChange={(e) => handleInputChange('symptoms', e.target.value)}
-                    placeholder="Type and select"
+                    placeholder="Symptoms"
                     invalid={!!errors.symptoms}
                   />
                   {errors.symptoms && (
@@ -900,19 +903,19 @@ const PatientForm = ({ data, onChange, onCancel, onNext, practiceInfo, phyAssist
                 </CCol>
                 <CCol md={4}>
                   <CFormLabel>
-                    Alert <span className="text-danger">*</span>
+                    Alert
                   </CFormLabel>
                   <CFormInput
                     value={formData.alert}
                     onChange={(e) => handleInputChange('alert', e.target.value)}
-                    placeholder="Type and select"
+                    placeholder="Alert"
                     invalid={!!errors.alert}
                   />
                   {errors.alert && <div className="invalid-feedback d-block">{errors.alert}</div>}
                 </CCol>
                 <CCol md={4}>
                   <CFormLabel>
-                    Report Type <span className="text-danger">*</span>
+                    Report Type
                   </CFormLabel>
                   <CFormSelect
                     value={formData.reportType}

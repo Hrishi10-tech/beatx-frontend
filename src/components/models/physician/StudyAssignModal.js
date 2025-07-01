@@ -40,7 +40,10 @@ const StudyAssignModal = ({ isVisible, onClose, patientData, deviceData, refresh
                 setLoadingDevices(true);
                 try {
                     const response = await getDeviceModelInfo(parseInt(formData.deviceModel));
-                    setAvailableDevices(response || []);
+                    const sortedDevices = (response || []).sort((a, b) => 
+                        a.name.localeCompare(b.name)
+                    );
+                    setAvailableDevices(sortedDevices);
                 } catch (error) {
                     console.error('Error fetching device model info:', error);
                     setAvailableDevices([]);

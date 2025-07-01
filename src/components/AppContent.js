@@ -42,8 +42,6 @@ const AppContent = () => {
         } catch (error) {
           console.error('Failed to clear database:', error)
         }
-      } else {
-        console.log(`No action needed for path: ${path}`)
       }
     }
 
