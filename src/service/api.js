@@ -7,8 +7,21 @@ export const API_BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/ibeat-api/v1`
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
+    'content-type': 'application/json',
   },
   paramsSerializer: (params) => qs.stringify(params, { arrayFormat: 'repeat' }),
-  withCredentials: true, // This is crucial for cookies to be sent with requests
 })
+
+// Add a request interceptor to dynamically include the IdToken
+apiClient.interceptors.request.use(
+  (config) => {
+    const IdToken = sessionStorage.getItem('IdToken') // Fetch the token from sessionStorage
+    if (IdToken) {
+      config.headers.Authorization = `Bearer ${IdToken}`
+    }
+    return config
+  },
+  (error) => {
+    return Promise.reject(error)
+  },
+)

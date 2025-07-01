@@ -10,9 +10,7 @@ import { HashRouter } from 'react-router-dom'
 createRoot(document.getElementById('root')).render(
   <Provider store={store}>
     <SelectedFileProvider>
-      <HashRouter>
         <App />
-      </HashRouter>
     </SelectedFileProvider>
   </Provider>,
 )

@@ -34,7 +34,7 @@ const AddDeviceModal = ({ isVisible, onClose, onDeviceCreated }) => {
     modelNo: '',
   })
 
-  const adminId = localStorage.getItem('id')
+  const adminId = sessionStorage.getItem('id')
 
   const resetForm = () => {
     setFormData({ deviceTypeId: '', deviceSerialNo: '', modelNo: '' })

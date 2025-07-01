@@ -65,7 +65,7 @@ const ResetPassword = () => {
       const response = await changePassword({ password: newPassword })
       if (response.success) {
         showToast('Password reset successfully.', 'success')
-        localStorage.clear() // Clear session storage only after successful password reset
+        sessionStorage.clear() // Clear session storage only after successful password reset
         navigate('/') // Navigate to login page
       } else {
         // Display error message from the API response

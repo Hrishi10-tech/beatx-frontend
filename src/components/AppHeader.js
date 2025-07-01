@@ -40,7 +40,7 @@ const AppHeader = () => {
         headerRef.current.classList.toggle('shadow-sm', document.documentElement.scrollTop > 0)
     })
   }, [])
-  const userRole = localStorage.getItem('role')
+  const userRole = sessionStorage.getItem('role')
   return (
     <CHeader
       position="sticky"

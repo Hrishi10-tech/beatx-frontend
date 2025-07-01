@@ -30,28 +30,28 @@ import useIsDesktop from '../../../utils/useIsDesktop'
 import { formatTimestamp } from '../../../utils/Utility'
 
 const EcgList = () => {
-  const user = localStorage.getItem('username')
+  const user = sessionStorage.getItem('username')
   const navigate = useNavigate()
   const location = useLocation()
   const isDesktop = useIsDesktop()
   const [loading, setLoading] = useState(false)
   const { EntireEcgData = [], AllpatientData } = location.state || {}
   const [patientData, setpatientData] = useState(() => {
-    const storedPatientData = localStorage.getItem('patientData')
+    const storedPatientData = sessionStorage.getItem('patientData')
     return storedPatientData ? JSON.parse(storedPatientData) : AllpatientData
   })
   const [allEcgList, setAllEcgList] = useState(() => {
-    const storedEcgData = localStorage.getItem('allEcgList')
+    const storedEcgData = sessionStorage.getItem('allEcgList')
     return storedEcgData ? JSON.parse(storedEcgData) : EntireEcgData
   })
   const [EcgList, setEcgList] = useState(() => {
-    const storedEcgList = localStorage.getItem('EcgList')
+    const storedEcgList = sessionStorage.getItem('EcgList')
     return storedEcgList ? JSON.parse(storedEcgList) : allEcgList
   })
   const patientId = patientData.patientId
   const physicianId = patientData.physicianId
   const [currentPage, setCurrentPage] = useState(() => {
-    return parseInt(localStorage.getItem('currentPage')) || 1
+    return parseInt(sessionStorage.getItem('currentPage')) || 1
   })
   const {
     selectedFile,
@@ -67,7 +67,7 @@ const EcgList = () => {
   const startDate = new Date(patientData.startDate).toISOString().split('T')[0]
   const endDate = new Date(patientData.endDate).toISOString().split('T')[0]
   const [selectedDate, setSelectedDate] = useState(() => {
-    const storedDate = localStorage.getItem('selectedDate')
+    const storedDate = sessionStorage.getItem('selectedDate')
     if (storedDate) {
       return new Date(storedDate)
     } else {
@@ -77,11 +77,11 @@ const EcgList = () => {
   const [isSpinning, setIsSpinning] = useState(false)
   const [isDateFiltered, setIsDateFiltered] = useState(false)
   const [timestampFormat, setTimestampFormat] = useState(() => {
-    const storedTimeFormat = localStorage.getItem('timestampFormat')
+    const storedTimeFormat = sessionStorage.getItem('timestampFormat')
     return storedTimeFormat === 'true'
   })
   const [isFilterApplied, setIsFilterApplied] = useState(() => {
-    const storedFilterState = localStorage.getItem('isFilterApplied')
+    const storedFilterState = sessionStorage.getItem('isFilterApplied')
     return storedFilterState === 'true'
   })
   const [processedEcgList, setProcessedEcgList] = useState([])
@@ -94,15 +94,15 @@ const EcgList = () => {
 
   useEffect(() => {
     getHighestBlockNumber(allEcgList)
-    const storedPage = localStorage.getItem('currentPage')
+    const storedPage = sessionStorage.getItem('currentPage')
     if (storedPage) {
       setCurrentPage(parseInt(storedPage, 10))
     }
     if (!isFilterApplied) {
       setEcgList([...allEcgList])
-      localStorage.setItem('EcgList', JSON.stringify(allEcgList))
+      sessionStorage.setItem('EcgList', JSON.stringify(allEcgList))
     }
-    const savedFormat = localStorage.getItem('timestampFormat')
+    const savedFormat = sessionStorage.getItem('timestampFormat')
     if (savedFormat !== null) {
       setTimestampFormat(savedFormat === 'true')
     }
@@ -112,14 +112,14 @@ const EcgList = () => {
       handleDenoised(nextDenoiseValue)
     }
     if (AllpatientData) {
-      localStorage.setItem('patientData', JSON.stringify(AllpatientData))
+      sessionStorage.setItem('patientData', JSON.stringify(AllpatientData))
       setpatientData(AllpatientData)
     }
-    const storedAllEcgList = localStorage.getItem('allEcgList')
+    const storedAllEcgList = sessionStorage.getItem('allEcgList')
     if (!storedAllEcgList || JSON.parse(storedAllEcgList).length === 0) {
       if (EntireEcgData.length > 0) {
         const sortedData = ecglistSorted(EntireEcgData)
-        localStorage.setItem('allEcgList', JSON.stringify(sortedData))
+        sessionStorage.setItem('allEcgList', JSON.stringify(sortedData))
         setAllEcgList(sortedData)
       }
     }
@@ -217,16 +217,16 @@ const EcgList = () => {
       const formattedDate = date.toISOString().split('T')[0]
       const filteredStrips = allEcgList.filter((strip) => strip.includes(formattedDate))
       setEcgList([...filteredStrips])
-      localStorage.setItem('EcgList', JSON.stringify(filteredStrips))
-      localStorage.setItem('selectedDate', date.toISOString())
+      sessionStorage.setItem('EcgList', JSON.stringify(filteredStrips))
+      sessionStorage.setItem('selectedDate', date.toISOString())
       setIsFilterApplied(true)
-      localStorage.setItem('isFilterApplied', 'true')
+      sessionStorage.setItem('isFilterApplied', 'true')
     } else {
       setEcgList([...allEcgList])
-      localStorage.setItem('EcgList', JSON.stringify(allEcgList))
-      localStorage.removeItem('selectedDate')
+      sessionStorage.setItem('EcgList', JSON.stringify(allEcgList))
+      sessionStorage.removeItem('selectedDate')
       setIsFilterApplied(false)
-      localStorage.setItem('isFilterApplied', 'false')
+      sessionStorage.setItem('isFilterApplied', 'false')
     }
   }
 
@@ -401,7 +401,7 @@ const EcgList = () => {
 
   const handlePageChange = (page) => {
     setCurrentPage(page)
-    localStorage.setItem('currentPage', page)
+    sessionStorage.setItem('currentPage', page)
   }
 
   const toggleDateFilter = (e) => {
@@ -409,9 +409,9 @@ const EcgList = () => {
     if (isFilterApplied) {
       filterEcgByDate(selectedDate, false)
       setIsFilterApplied(false)
-      localStorage.setItem('isFilterApplied', 'false')
+      sessionStorage.setItem('isFilterApplied', 'false')
       setCurrentPage(1)
-      localStorage.setItem('currentPage', 1)
+      sessionStorage.setItem('currentPage', 1)
     } else {
       filterEcgByDate(selectedDate, true)
     }
@@ -423,7 +423,7 @@ const EcgList = () => {
       filterEcgByDate(date, true)
       setIsDateFiltered(false)
       setCurrentPage(1)
-      localStorage.setItem('currentPage', 1)
+      sessionStorage.setItem('currentPage', 1)
     }
   }
 
@@ -458,9 +458,9 @@ const EcgList = () => {
       setAllEcgList(sortedEcgData)
       setEcgList(sortedEcgData)
       setCurrentPage(1)
-      localStorage.setItem('currentPage', 1)
-      localStorage.setItem('EcgList', JSON.stringify(sortedEcgData))
-      localStorage.setItem('allEcgList', JSON.stringify(sortedEcgData))
+      sessionStorage.setItem('currentPage', 1)
+      sessionStorage.setItem('EcgList', JSON.stringify(sortedEcgData))
+      sessionStorage.setItem('allEcgList', JSON.stringify(sortedEcgData))
     } catch (error) {
       console.log('error', error)
     }
@@ -478,7 +478,7 @@ const EcgList = () => {
 
   const handleReload = async () => {
     try {
-      const denoisedFile = localStorage.getItem('denoiseEnabled') === 'true'
+      const denoisedFile = sessionStorage.getItem('denoiseEnabled') === 'true'
       let allEcgData = []
       const response = await getECGList({
         studyId: patientData.studyId,
@@ -506,8 +506,8 @@ const EcgList = () => {
       if (allEcgData.length > 0) {
         setAllEcgList(allEcgData)
         setEcgList(allEcgData)
-        localStorage.setItem('EcgList', JSON.stringify(allEcgData))
-        localStorage.setItem('allEcgList', JSON.stringify(allEcgData))
+        sessionStorage.setItem('EcgList', JSON.stringify(allEcgData))
+        sessionStorage.setItem('allEcgList', JSON.stringify(allEcgData))
       }
     } catch (error) {
       console.log('error', error)
@@ -532,7 +532,7 @@ const EcgList = () => {
   const handleTimeStampFormat = () => {
     const newValue = !timestampFormat
     setTimestampFormat(newValue)
-    localStorage.setItem('timestampFormat', newValue.toString())
+    sessionStorage.setItem('timestampFormat', newValue.toString())
   }
 
   const getCommonPath = (path) => {

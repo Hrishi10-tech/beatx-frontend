@@ -28,7 +28,7 @@ function EcgGraph() {
   const [ecgValues, setNewEcgValues] = useState(newEcgValues)
   const [cacheKeys, setNewCacheKeys] = useState(newCacheKeys)
   const [EcgList, setNewEcgList] = useState(() => {
-    const storedList = localStorage.getItem('allEcgList')
+    const storedList = sessionStorage.getItem('allEcgList')
     try {
       return storedList ? JSON.parse(storedList) : []
     } catch {
@@ -383,8 +383,8 @@ function EcgGraph() {
         setDenoiseEnabled((prev) => !prev)
       }
       const ecgSource = allEcgData.length > 0 ? ecglistSorted(allEcgData) : ''
-      localStorage.setItem('EcgList', JSON.stringify(ecgSource))
-      localStorage.setItem('allEcgList', JSON.stringify(ecgSource))
+      sessionStorage.setItem('EcgList', JSON.stringify(ecgSource))
+      sessionStorage.setItem('allEcgList', JSON.stringify(ecgSource))
       denoiseTriggered.current = true
       setNewEcgList(ecgSource)
     } catch (error) {
@@ -541,7 +541,7 @@ function EcgGraph() {
 
   const handleReload = async () => {
     try {
-      const denoisedFile = localStorage.getItem('denoiseEnabled') === 'true'
+      const denoisedFile = sessionStorage.getItem('denoiseEnabled') === 'true'
       let allEcgData = []
       const response = await getECGList({
         studyId: patientData.studyId,
@@ -568,8 +568,8 @@ function EcgGraph() {
       }
       if (allEcgData.length > 0) {
         const ecgSource = allEcgData.length > 0 ? ecglistSorted(allEcgData) : ''
-        localStorage.setItem('EcgList', JSON.stringify(ecgSource))
-        localStorage.setItem('allEcgList', JSON.stringify(ecgSource))
+        sessionStorage.setItem('EcgList', JSON.stringify(ecgSource))
+        sessionStorage.setItem('allEcgList', JSON.stringify(ecgSource))
       }
     } catch (error) {
       console.log('error', error)
@@ -648,9 +648,9 @@ function EcgGraph() {
   const fetchPreviousEcgData = async (index) => {
     const { addPreviousEcgValue, getEcgValue } = useEcgValue()
     try {
-      const storedEcgDataRaw = localStorage.getItem('allEcgList')
+      const storedEcgDataRaw = sessionStorage.getItem('allEcgList')
       if (!storedEcgDataRaw) {
-        console.error('No ECG data found in localStorage')
+        console.error('No ECG data found in sessionStorage')
         return
       }
       const storedEcgData = JSON.parse(storedEcgDataRaw)
@@ -672,9 +672,9 @@ function EcgGraph() {
     try {
       setStartIndexecg((prevIndex) => {
         const newIndex = prevIndex + 1
-        const storedEcgDataRaw = localStorage.getItem('allEcgList')
+        const storedEcgDataRaw = sessionStorage.getItem('allEcgList')
         if (!storedEcgDataRaw) {
-          console.error('No ECG data found in localStorage')
+          console.error('No ECG data found in sessionStorage')
           return prevIndex
         }
         const storedEcgData = JSON.parse(storedEcgDataRaw)
@@ -692,9 +692,9 @@ function EcgGraph() {
   const fetchEcgData = async (index) => {
     const { addEcgValue, getEcgValue } = useEcgValue()
     try {
-      const storedEcgDataRaw = localStorage.getItem('allEcgList')
+      const storedEcgDataRaw = sessionStorage.getItem('allEcgList')
       if (!storedEcgDataRaw) {
-        console.error('No ECG data found in localStorage')
+        console.error('No ECG data found in sessionStorage')
         return
       }
       const storedEcgData = JSON.parse(storedEcgDataRaw)

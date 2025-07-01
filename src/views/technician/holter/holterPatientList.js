@@ -98,7 +98,7 @@ const Dashboard = () => {
 
   const processPatientData = async (item) => {
     const patientAge = await calculateAge(item.age)
-    const technicianId = localStorage.getItem('id')
+    const technicianId = sessionStorage.getItem('id')
     const patientDatas = {
       patientId: item.id,
       patientName: item.fullname,

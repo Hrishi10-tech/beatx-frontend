@@ -107,7 +107,7 @@ const Dashboard = () => {
 
   const processPatientData = async (item) => {
     const patientAge = await calculateAge(item.age)
-    const technicianId = localStorage.getItem('id')
+    const technicianId = sessionStorage.getItem('id')
     const patientDatas = {
       patientId: item.id,
       patientName: item.fullname,
@@ -130,13 +130,13 @@ const Dashboard = () => {
   const fetchECGList = async (item) => {
     setLoading(true)
     const patientDatas = await processPatientData(item)
-    localStorage.removeItem('currentPage')
-    localStorage.removeItem('EcgList')
-    localStorage.removeItem('allEcgList')
-    localStorage.removeItem('patientData')
-    localStorage.removeItem('selectedDate')
-    localStorage.removeItem('isFilterApplied')
-    localStorage.removeItem('timestampFormat')
+    sessionStorage.removeItem('currentPage')
+    sessionStorage.removeItem('EcgList')
+    sessionStorage.removeItem('allEcgList')
+    sessionStorage.removeItem('patientData')
+    sessionStorage.removeItem('selectedDate')
+    sessionStorage.removeItem('isFilterApplied')
+    sessionStorage.removeItem('timestampFormat')
     setSelectedFile(null)
     setDenoiseEnabled(false)
     setDenoiseEnabledFlag(false)
