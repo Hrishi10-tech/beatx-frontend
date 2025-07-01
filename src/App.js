@@ -1,11 +1,11 @@
 import { CSpinner, useColorModes } from '@coreui/react-pro'
 import React, { Suspense, useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { Route, Routes, Navigate } from 'react-router-dom'
+import { HashRouter, Route, Routes, Navigate } from 'react-router-dom'
 import 'animate.css'
 import './scss/style.scss'
 import './scss/examples.scss'
-import useAutoLogout from './hooks/autoLogout'
+// import useAutoLogout from './hooks/autoLogout'
 
 // Containers
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
@@ -17,92 +17,27 @@ const OtpVerification = React.lazy(() => import('./views/pages/forgetPassword/ot
 const ResetPassword = React.lazy(() => import('./views/pages/forgetPassword/resetPassword'))
 
 const App = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    sessionStorage.getItem('isLoggedIn') === 'true',
-  )
-  const [hasStartedPolling, setHasStartedPolling] = useState(false)
-
-  useAutoLogout(setIsAuthenticated)
-
   const { isColorModeSet, setColorMode } = useColorModes(
     'coreui-pro-react-admin-template-theme-modern',
   )
   const storedTheme = useSelector((state) => state.theme)
+  const [isAuthenticated, setIsAuthenticated] = useState(!!sessionStorage.getItem('IdToken'))
 
   // Sync auth state on login event
   useEffect(() => {
-    const onAuthChanged = () => {
-      const token = sessionStorage.getItem('isLoggedIn')
-      setIsAuthenticated(token === 'true')
-      setHasStartedPolling(token === 'true')
-    }
-
-    window.addEventListener('authChanged', onAuthChanged)
-
-    if (sessionStorage.getItem('isLoggedIn') === 'true') {
-      setIsAuthenticated(true)
-      setHasStartedPolling(true)
-    }
-
-    return () => {
-      window.removeEventListener('authChanged', onAuthChanged)
-    }
-  }, [])
-
-  // ✅ Auto logout if another user logs in (cross-tab)
-  useEffect(() => {
-    const logoutIfUserChanged = () => {
-      const isLoggedIn = sessionStorage.getItem('isLoggedIn') === 'true'
-      const thisTabUser = sessionStorage.getItem('username')
-      const globalUser = localStorage.getItem('currentUser')
-
-      if (isLoggedIn && thisTabUser && globalUser && thisTabUser !== globalUser) {
-        // Another user logged in — logout this tab
-        const reason = localStorage.getItem('logoutReason')
-        if (reason) {
-          alert(reason)
-          localStorage.removeItem('logoutReason')
-        }
-
-        sessionStorage.clear()
-        sessionStorage.setItem('isLoggedIn', 'false')
-        setIsAuthenticated(false)
-        window.location.href = '/'
-      }
-    }
-
-    const interval = setInterval(logoutIfUserChanged, 2000)
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        logoutIfUserChanged()
-      }
-    })
-
-    return () => clearInterval(interval)
-  }, [])
-
-  // Fast and long polling for token state changes
-  useEffect(() => {
-    if (!hasStartedPolling) return
-
+    // Function to monitor token changes
     const updateAuthState = () => {
-      const token = sessionStorage.getItem('isLoggedIn')
-      setIsAuthenticated(token === 'true')
+      const token = sessionStorage.getItem('IdToken')
+      setIsAuthenticated(!!token)
     }
 
-    updateAuthState()
-
-    const rapidInterval = setInterval(updateAuthState, 10)
-    const rapidStopper = setTimeout(() => clearInterval(rapidInterval), 3000)
-    const longInterval = setInterval(updateAuthState, 50000)
+    // Listen to storage events and manual updates
+    const interval = setInterval(updateAuthState, 1000)
 
     return () => {
-      clearInterval(rapidInterval)
-      clearTimeout(rapidStopper)
-      clearInterval(longInterval)
+      clearInterval(interval) // Cleanup on unmount
     }
-  }, [hasStartedPolling])
+  }, [])
 
   // Theme handling
   useEffect(() => {
@@ -118,25 +53,33 @@ const App = () => {
   }, [])
 
   return (
-    <Suspense
-      fallback={
-        <div className="pt-3 text-center">
-          <CSpinner color="primary" variant="grow" />
-        </div>
-      }
-    >
-      <Routes>
-        <Route path="/" element={<Navigate to="/login" />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/forgetPassword" element={<ForgetPassword />} />
-        <Route path="/otpVerification" element={<OtpVerification />} />
-        <Route
-          path="/resetPassword"
-          element={isAuthenticated ? <ResetPassword /> : <Navigate to="/login" />}
-        />
-        <Route path="/*" element={isAuthenticated ? <DefaultLayout /> : <Navigate to="/login" />} />
-      </Routes>
-    </Suspense>
+    <HashRouter>
+      <Suspense
+        fallback={
+          <div className="pt-3 text-center">
+            <CSpinner color="primary" variant="grow" />
+          </div>
+        }
+      >
+        <Routes>
+          {/* Root route redirects to login */}
+          <Route path="/" element={<Navigate to="/login" />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/forgetPassword" element={<ForgetPassword />} />
+          <Route path="/otpVerification" element={<OtpVerification />} />
+          {/* <Route path="/resetPassword" element={<ResetPassword />} /> */}
+          <Route
+            path="/resetPassword"
+            element={isAuthenticated ? <ResetPassword /> : <Navigate to="/login" />}
+          />
+          {/* <Route path="*" element={<DefaultLayout />} /> */}
+          <Route
+            path="/*"
+            element={isAuthenticated ? <DefaultLayout /> : <Navigate to="/login" />}
+          />
+        </Routes>
+      </Suspense>
+    </HashRouter>
   )
 }
 

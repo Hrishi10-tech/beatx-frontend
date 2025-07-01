@@ -10,17 +10,17 @@ const useAutoLogout = (setIsAuthenticated) => {
   useEffect(() => {
     const handleLogout = () => {
       logout()
-      localStorage.clear()
+      sessionStorage.clear()
       setIsAuthenticated(false)
       navigate('/login', { replace: true })
     }
 
     const updateActivity = () => {
-      localStorage.setItem('lastActivityTime', Date.now().toString())
+      sessionStorage.setItem('lastActivityTime', Date.now().toString())
     }
 
     const checkInactivity = () => {
-      const last = parseInt(localStorage.getItem('lastActivityTime') || '0', 10)
+      const last = parseInt(sessionStorage.getItem('lastActivityTime') || '0', 10)
       if (Date.now() - last > INACTIVITY_LIMIT) {
         handleLogout()
       }

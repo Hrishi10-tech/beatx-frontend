@@ -2,7 +2,7 @@ import { cilCheckCircle } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import { CButton, CCol, CContainer, CForm, CFormInput, CRow } from '@coreui/react-pro'
 import { Eye, EyeOff } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { isValidEmail } from '../../../utils/verifiers'
 import illustration from 'src/assets/images/iBeat-Login.png'
@@ -16,20 +16,9 @@ const Login = () => {
   const [password, setPassword] = useState('')
   const [username, setUsername] = useState('')
   const [isUsernameValid, setIsUsernameValid] = useState(false)
+  const [role, setRole] = useState(sessionStorage.getItem('role'))
   const [loading, setLoading] = useState(false)
   const { showToast, renderToasts } = useToast()
-
-  const getRedirectPath = (role) => {
-    const roleRedirects = {
-      super_admin: '/superAdmin/dashboard',
-      device_admin: '/device',
-      practice_admin: '/practice/patients',
-      technician: '/technician/mct',
-      physician: '/physician/patients',
-    }
-    const path = roleRedirects[role] || '/login'
-    return path
-  }
 
   const handleLogin = async (e) => {
     e.preventDefault()
@@ -41,27 +30,17 @@ const Login = () => {
       }
       if (username && password) {
         const data = await login(username, password)
-        const { status, user, role } = data
-        const oldUser = localStorage.getItem('currentUser')
-        const newUser = user.username
-        // Store data in localStorage
-        sessionStorage.setItem('isLoggedIn', status)
-        localStorage.setItem('id', user.id)
-        sessionStorage.setItem('username', user.username) // tab-specific
-        localStorage.setItem('currentUser', user.username) // shared across tabs
-        localStorage.setItem('role', role)
-        localStorage.setItem('name', newUser)
-        localStorage.setItem('practice', user.practice)
-        window.dispatchEvent(new Event('authChanged'))
-        if (oldUser && oldUser !== newUser) {
-          localStorage.setItem(
-            'logoutReason',
-            'You have been logged out because another user logged in.',
-          )
-        }
-        // Directly navigate after successful login and session storage update
-        const redirectPath = getRedirectPath(role)
-        navigate(redirectPath, { replace: true })
+        const { IdToken, user, role } = data
+
+        sessionStorage.setItem('IdToken', IdToken)
+        sessionStorage.setItem('id', user.id)
+        sessionStorage.setItem('username', user.username)
+        sessionStorage.setItem('role', role)
+        sessionStorage.setItem('name', user.name)
+        sessionStorage.setItem('practice', user.practice)
+        // Set role state to trigger navigation
+        setRole(role)
+        window.location.reload()
       }
     } catch (error) {
       setLoading(false)
@@ -75,6 +54,26 @@ const Login = () => {
       setLoading(false) // Ensure loading is always set to false
     }
   }
+  const redirectToRolePage = useCallback(() => {
+    if (role) {
+      const roleRedirects = {
+        super_admin: '/superAdmin/dashboard',
+        device_admin: '/device',
+        practice_admin: '/practice/patients',
+        technician: '/technician/mct',
+        physician: '/physician/patients',
+      }
+      const redirectPath = roleRedirects[role] || '/login'
+      navigate(redirectPath, { replace: true })
+    }
+  }, [role, navigate])
+
+  useEffect(() => {
+    if (role && !loading) {
+      console.log(role)
+      redirectToRolePage()
+    }
+  }, [role, loading, redirectToRolePage]) // Ensure useEffect runs only once after role is set
 
   const handleUsernameChange = (e) => {
     const inputUsername = e.target.value

@@ -35,7 +35,7 @@ const AppSidebar = () => {
           <img src={logo} alt="Logo" height={32} />
         </CSidebarBrand>
       </CSidebarHeader>
-      <AppSidebarNav items={getUserNav(localStorage.getItem('role'))} />
+      <AppSidebarNav items={getUserNav(sessionStorage.getItem('role'))} />
     </CSidebar>
   )
 }

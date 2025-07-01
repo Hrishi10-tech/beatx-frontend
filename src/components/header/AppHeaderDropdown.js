@@ -3,15 +3,20 @@ import CIcon from '@coreui/icons-react'
 import { CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle } from '@coreui/react-pro'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { logout } from 'src/service/login.js'
+// import { logout } from 'src/service/login.js'
 import ChangePasswordModal from 'src/components/models/ChangePassword.js'
-const username = localStorage.getItem('currentUser')
+const username = sessionStorage.getItem('username')
 
-const handleLogout = async () => {
-  await logout()
-  localStorage.clear() // Clear all localStorage data
+// const handleLogout = async () => {
+//   await logout()
+//   sessionStorage.clear() // Clear all sessionStorage data
+//   window.location.reload()
+//   window.location.href = '/'
+// }
+
+const handleLogout = () => {
+  sessionStorage.clear() // Clear all sessionStorage data
   window.location.reload()
-  window.location.href = '/'
 }
 
 const AppHeaderDropdown = () => {
